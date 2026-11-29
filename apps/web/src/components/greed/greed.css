@@ -1,0 +1,644 @@
+.greed-game {
+  --greed-accent: #9e5b14;
+  --greed-teal: #0f766e;
+  --greed-paper: #fffaf0;
+  --greed-border: #e5d3ba;
+  --greed-ink: #2c241d;
+  --greed-muted: #78634e;
+  --greed-danger: #b91c1c;
+  --greed-serif: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--greed-ink);
+  font-size: 13px;
+}
+
+.greed-game svg {
+  display: inline-block;
+}
+
+.greed-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 768px) {
+  .greed-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    align-items: start;
+    gap: 14px;
+  }
+
+  .greed-main {
+    min-width: 0;
+  }
+
+  .greed-side {
+    position: sticky;
+    top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+.greed-panel {
+  background: var(--greed-paper);
+  border: 1px solid var(--greed-border);
+  border-radius: 18px;
+  box-shadow: 0 2px 10px rgba(82, 46, 12, 0.06);
+}
+
+.greed-hud {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.greed-hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.greed-round-title {
+  font-family: var(--greed-serif);
+  font-weight: 800;
+  font-size: 15px;
+  color: #451a03;
+}
+
+.greed-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #f5eadb;
+  color: #6b451c;
+  white-space: nowrap;
+}
+
+.greed-pill[data-tone='relic'] {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b66;
+}
+
+.greed-pill[data-tone='danger'] {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.greed-hazard-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.greed-hazard-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 3px;
+  border-radius: 10px;
+  border: 1px solid #e7d9c5;
+  background: #faf3e8;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 0;
+  white-space: nowrap;
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+.greed-hazard-chip[data-warn='true'] {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #991b1b;
+  animation: greed-pulse 1.5s ease-in-out infinite;
+}
+
+.greed-hazard-chip[data-bust='true'] {
+  background: #7f1d1d;
+  border-color: #450a0a;
+  color: #ffffff;
+}
+
+.greed-hazard-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+@media (max-width: 440px) {
+  .greed-hazard-chip {
+    font-size: 10.5px;
+    padding: 4px 2px;
+  }
+}
+
+.greed-stage {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: linear-gradient(180deg, #fffaf0 0%, #f8efe0 100%);
+}
+
+.greed-stage[data-bust='true'] {
+  animation: greed-shake 420ms ease;
+}
+
+.greed-loot-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(15, 118, 110, 0.08);
+  border: 1px solid rgba(15, 118, 110, 0.18);
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f524c;
+}
+
+.greed-banner {
+  border-radius: 14px;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  border: 1px solid #e2c79d;
+  background: #fef7e8;
+  color: #5c3710;
+  animation: greed-pop 260ms ease;
+}
+
+.greed-banner[data-kind='bust'] {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.greed-banner[data-kind='safe'] {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+  color: #115e59;
+}
+
+.greed-trail {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .greed-trail {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 10px;
+  }
+}
+
+.greed-card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #d5bfa0;
+  background: #2c1e12;
+  box-shadow: 0 3px 8px rgba(45, 22, 6, 0.14);
+}
+
+.greed-card[data-latest='true'] {
+  animation: greed-flip-in 380ms cubic-bezier(0.2, 0.85, 0.35, 1);
+  box-shadow: 0 0 0 2px #f59e0b, 0 6px 14px rgba(158, 91, 20, 0.25);
+}
+
+.greed-card[data-bust='true'] {
+  box-shadow: 0 0 0 2px #dc2626, 0 6px 14px rgba(185, 28, 28, 0.35);
+}
+
+.greed-card[data-claimed='true'] {
+  opacity: 0.72;
+}
+
+.greed-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.greed-card-step {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  border-radius: 999px;
+  background: rgba(20, 14, 8, 0.72);
+  color: #fef3c7;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  backdrop-filter: blur(2px);
+}
+
+.greed-card-value {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 14px 6px 5px;
+  background: linear-gradient(180deg, rgba(16, 10, 4, 0) 0%, rgba(16, 10, 4, 0.88) 70%);
+  color: #fffbeb;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.greed-card-num {
+  font-family: var(--greed-serif);
+  font-size: 19px;
+  line-height: 1;
+  font-weight: 900;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}
+
+.greed-card-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  line-height: 1.3;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.greed-card-tag[data-tone='path'] {
+  background: rgba(20, 184, 166, 0.9);
+  color: #042f2e;
+}
+
+.greed-card-tag[data-tone='relic'] {
+  background: rgba(251, 191, 36, 0.95);
+  color: #451a03;
+}
+
+.greed-card-tag[data-tone='warn'] {
+  background: rgba(254, 226, 226, 0.92);
+  color: #991b1b;
+}
+
+.greed-card-tag[data-tone='bust'] {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.greed-players {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+
+.greed-player-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--greed-paper);
+  border: 1.5px solid var(--greed-border);
+  min-width: 0;
+}
+
+.greed-player-card[data-me='true'] {
+  border-color: var(--greed-accent);
+  background: #fff8eb;
+}
+
+.greed-player-card[data-out='true'] {
+  background: #f5efe6;
+  opacity: 0.88;
+}
+
+.greed-player-card[data-win='true'] {
+  border-color: #d97706;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+}
+
+.greed-player-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.greed-player-name {
+  font-weight: 700;
+  font-size: 12.5px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.greed-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-top: 2px;
+}
+
+.greed-status-badge[data-state='in'] {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.greed-status-badge[data-state='ready'] {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.greed-status-badge[data-state='retreated'] {
+  background: #ccfbf1;
+  color: #115e59;
+}
+
+.greed-status-badge[data-state='busted'] {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.greed-player-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.greed-dock-wrap {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  background: rgba(255, 250, 240, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid var(--greed-border);
+  border-radius: 18px;
+  padding: 10px 12px;
+  box-shadow: 0 -4px 18px rgba(69, 26, 3, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.greed-prompt {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5c3d1e;
+  line-height: 1.4;
+}
+
+.greed-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto auto;
+  gap: 8px;
+  align-items: stretch;
+}
+
+@media (max-width: 440px) {
+  .greed-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.greed-choice-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  font-weight: 800;
+  color: #ffffff;
+  transition: transform 120ms ease, filter 120ms ease, box-shadow 120ms ease;
+  cursor: pointer;
+}
+
+.greed-choice-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.greed-choice-btn:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.greed-choice-btn[data-kind='explore'] {
+  background: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+}
+
+.greed-choice-btn[data-kind='retreat'] {
+  background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+}
+
+.greed-choice-btn[data-selected='true'] {
+  border-color: #fde047;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.45);
+}
+
+.greed-choice-sub {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.greed-util-row {
+  display: contents;
+}
+
+@media (max-width: 440px) {
+  .greed-util-row {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
+.greed-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--greed-border);
+  background: #ffffff;
+  color: #5c3d1e;
+  cursor: pointer;
+}
+
+.greed-feed {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.greed-feed-title {
+  font-family: var(--greed-serif);
+  font-weight: 800;
+  font-size: 14px;
+  color: #451a03;
+}
+
+.greed-feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 220px;
+  overflow-y: auto;
+  font-size: 12px;
+  color: #523b24;
+}
+
+.greed-feed-item {
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: #f9f2e6;
+  line-height: 1.4;
+}
+
+.greed-final {
+  padding: 12px;
+  overflow-x: auto;
+}
+
+.greed-final table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.greed-final th,
+.greed-final td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid #eadbc5;
+}
+
+.greed-final tr[data-win='true'] {
+  background: #fef3c7;
+  font-weight: 700;
+}
+
+.greed-rules-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(20, 14, 8, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.greed-rules-dialog {
+  width: 100%;
+  max-width: 460px;
+  max-height: 85vh;
+  overflow-y: auto;
+  border-radius: 20px;
+  background: var(--greed-paper);
+  border: 1px solid var(--greed-border);
+  padding: 15px 16px;
+  color: var(--greed-ink);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+}
+
+.greed-rules-dialog h3 {
+  font-family: var(--greed-serif);
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.greed-rules-dialog ul {
+  list-style: disc;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+@keyframes greed-flip-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes greed-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes greed-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0);
+  }
+}
+
+@keyframes greed-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .greed-card[data-latest='true'],
+  .greed-banner,
+  .greed-hazard-chip[data-warn='true'],
+  .greed-stage[data-bust='true'] {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,61 @@
+.duel-game svg {
+  display: inline-block;
+}
+
+.duel-pyramid-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.duel-pyramid-row-overlap {
+  margin-top: -22px;
+}
+
+.duel-card {
+  position: relative;
+  width: 102px;
+  min-height: 98px;
+  border-radius: 11px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.duel-card-exposed:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(44, 36, 29, 0.18);
+}
+
+.duel-card-selected {
+  box-shadow:
+    0 0 0 3px #d97706,
+    0 10px 22px rgba(217, 119, 6, 0.28);
+  transform: translateY(-3px);
+}
+
+.duel-military-banner {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #d6c8b0;
+  background-color: #f7efe0;
+}
+
+@media (max-width: 639px) {
+  .duel-pyramid-row {
+    gap: 3px;
+  }
+  .duel-pyramid-row-overlap {
+    margin-top: -12px;
+  }
+  .duel-card {
+    width: 54px;
+    min-height: 70px;
+    border-radius: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duel-card {
+    transition: none;
+  }
+}

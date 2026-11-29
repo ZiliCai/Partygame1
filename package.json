@@ -1,0 +1,25 @@
+{
+  "name": "partygame",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.4.1",
+  "scripts": {
+    "dev": "pnpm --filter @partygame/shared build && concurrently -n server,web -c cyan,green \"pnpm --filter @partygame/server dev\" \"pnpm --filter @partygame/web dev\"",
+    "build": "pnpm --filter @partygame/shared build && pnpm --filter @partygame/server build && pnpm --filter @partygame/web build",
+    "typecheck": "pnpm --filter @partygame/shared typecheck && pnpm --filter @partygame/server typecheck && pnpm --filter @partygame/web typecheck",
+    "test": "pnpm --filter @partygame/shared test && pnpm --filter @partygame/server test",
+    "start": "pnpm --filter @partygame/server start",
+    "admin": "pnpm --filter @partygame/server admin"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  },
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

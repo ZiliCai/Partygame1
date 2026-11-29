@@ -1,0 +1,473 @@
+[
+  {
+    "suite": "baseline",
+    "n": 2,
+    "group": "hard",
+    "games": 2016,
+    "options": {},
+    "seed": 2289677495,
+    "rounds": 31907,
+    "squared": 522493,
+    "turnCount": 66422,
+    "positions": [
+      957,
+      1059
+    ],
+    "owners": 1710,
+    "millGames": 1426,
+    "actions": 182241,
+    "soldOut": 0,
+    "extra": 592,
+    "policies": {
+      "hard": {
+        "entries": 2016,
+        "wins": 1465,
+        "rolls": 32494,
+        "doubles": 10931
+      },
+      "normal": {
+        "entries": 2016,
+        "wins": 551,
+        "rolls": 31912,
+        "doubles": 1879
+      }
+    },
+    "timing": {
+      "all": {
+        "decisions": 92246,
+        "p95ms": 0.1502500000000282
+      },
+      "build": {
+        "decisions": 32494,
+        "p95ms": 0.1924589999998716
+      },
+      "node": "v22.23.1",
+      "platform": "darwin",
+      "arch": "arm64"
+    },
+    "id": "base"
+  },
+  {
+    "suite": "baseline",
+    "n": 2,
+    "group": "league",
+    "games": 4032,
+    "options": {},
+    "seed": 814219713,
+    "rounds": 69550,
+    "squared": 1290648,
+    "turnCount": 145533,
+    "positions": [
+      1922,
+      2110
+    ],
+    "owners": 4354,
+    "millGames": 3301,
+    "actions": 413339,
+    "soldOut": 0,
+    "extra": 2401,
+    "policies": {
+      "single": {
+        "entries": 896,
+        "wins": 354,
+        "rolls": 14796,
+        "doubles": 0
+      },
+      "double": {
+        "entries": 896,
+        "wins": 623,
+        "rolls": 14642,
+        "doubles": 13722
+      },
+      "food": {
+        "entries": 896,
+        "wins": 155,
+        "rolls": 16520,
+        "doubles": 0
+      },
+      "weaver": {
+        "entries": 896,
+        "wins": 584,
+        "rolls": 14251,
+        "doubles": 0
+      },
+      "carpenter": {
+        "entries": 896,
+        "wins": 674,
+        "rolls": 13928,
+        "doubles": 9130
+      },
+      "pickle": {
+        "entries": 896,
+        "wins": 604,
+        "rolls": 15058,
+        "doubles": 11467
+      },
+      "estate": {
+        "entries": 896,
+        "wins": 386,
+        "rolls": 18991,
+        "doubles": 10200
+      },
+      "rush": {
+        "entries": 896,
+        "wins": 307,
+        "rolls": 16044,
+        "doubles": 0
+      },
+      "hybrid": {
+        "entries": 896,
+        "wins": 345,
+        "rolls": 17271,
+        "doubles": 9802
+      }
+    },
+    "id": "base"
+  },
+  {
+    "suite": "baseline",
+    "n": 2,
+    "group": "normal",
+    "games": 2016,
+    "options": {},
+    "seed": 3776814375,
+    "rounds": 28771,
+    "squared": 423951,
+    "turnCount": 59580,
+    "positions": [
+      989,
+      1027
+    ],
+    "owners": 1523,
+    "millGames": 1175,
+    "actions": 163247,
+    "soldOut": 0,
+    "extra": 22,
+    "policies": {
+      "normal": {
+        "entries": 4032,
+        "wins": 2016,
+        "rolls": 57564,
+        "doubles": 4928
+      }
+    },
+    "id": "base"
+  },
+  {
+    "suite": "baseline",
+    "n": 3,
+    "group": "hard",
+    "games": 2016,
+    "options": {},
+    "seed": 2577517061,
+    "rounds": 34325,
+    "squared": 604825,
+    "turnCount": 105405,
+    "positions": [
+      582,
+      758,
+      676
+    ],
+    "owners": 4473,
+    "millGames": 2014,
+    "actions": 293712,
+    "soldOut": 0,
+    "extra": 414,
+    "policies": {
+      "hard": {
+        "entries": 2016,
+        "wins": 1096,
+        "rolls": 34734,
+        "doubles": 12274
+      },
+      "normal": {
+        "entries": 4032,
+        "wins": 920,
+        "rolls": 68655,
+        "doubles": 12805
+      }
+    },
+    "timing": {
+      "all": {
+        "decisions": 101453,
+        "p95ms": 0.22658300000057352
+      },
+      "build": {
+        "decisions": 34734,
+        "p95ms": 0.28716700000040873
+      },
+      "node": "v22.23.1",
+      "platform": "darwin",
+      "arch": "arm64"
+    },
+    "id": "base"
+  },
+  {
+    "suite": "baseline",
+    "n": 3,
+    "group": "league",
+    "games": 4032,
+    "options": {},
+    "seed": 4073783671,
+    "rounds": 67648,
+    "squared": 1184886,
+    "turnCount": 209356,
+    "positions": [
+      1288,
+      1191,
+      1553
+    ],
+    "owners": 5457,
+    "millGames": 3578,
+    "actions": 584892,
+    "soldOut": 0,
+    "extra": 2380,
+    "policies": {
+      "single": {
+        "entries": 1344,
+        "wins": 358,
+        "rolls": 21379,
+        "doubles": 0
+      },
+      "double": {
+        "entries": 1344,
+        "wins": 714,
+        "rolls": 23625,
+        "doubles": 22277
+      },
+      "food": {
+        "entries": 1344,
+        "wins": 165,
+        "rolls": 23258,
+        "doubles": 0
+      },
+      "weaver": {
+        "entries": 1344,
+        "wins": 431,
+        "rolls": 22028,
+        "doubles": 0
+      },
+      "carpenter": {
+        "entries": 1344,
+        "wins": 646,
+        "rolls": 22287,
+        "doubles": 14231
+      },
+      "pickle": {
+        "entries": 1344,
+        "wins": 691,
+        "rolls": 22705,
+        "doubles": 15603
+      },
+      "estate": {
+        "entries": 1344,
+        "wins": 343,
+        "rolls": 24801,
+        "doubles": 9366
+      },
+      "rush": {
+        "entries": 1344,
+        "wins": 403,
+        "rolls": 22399,
+        "doubles": 0
+      },
+      "hybrid": {
+        "entries": 1344,
+        "wins": 281,
+        "rolls": 22842,
+        "doubles": 2882
+      }
+    },
+    "id": "base"
+  },
+  {
+    "suite": "baseline",
+    "n": 3,
+    "group": "normal",
+    "games": 2016,
+    "options": {},
+    "seed": 2953445049,
+    "rounds": 34843,
+    "squared": 618943,
+    "turnCount": 106604,
+    "positions": [
+      520,
+      702,
+      794
+    ],
+    "owners": 4750,
+    "millGames": 2016,
+    "actions": 294247,
+    "soldOut": 0,
+    "extra": 59,
+    "policies": {
+      "normal": {
+        "entries": 6048,
+        "wins": 2016,
+        "rolls": 104588,
+        "doubles": 23640
+      }
+    },
+    "id": "base"
+  },
+  {
+    "suite": "baseline",
+    "n": 4,
+    "group": "hard",
+    "games": 2016,
+    "options": {},
+    "seed": 4071832174,
+    "rounds": 34845,
+    "squared": 622001,
+    "turnCount": 142631,
+    "positions": [
+      530,
+      494,
+      463,
+      529
+    ],
+    "owners": 6573,
+    "millGames": 2016,
+    "actions": 398804,
+    "soldOut": 309,
+    "extra": 1235,
+    "policies": {
+      "hard": {
+        "entries": 2016,
+        "wins": 1017,
+        "rolls": 36013,
+        "doubles": 13071
+      },
+      "normal": {
+        "entries": 6048,
+        "wins": 999,
+        "rolls": 104602,
+        "doubles": 30068
+      }
+    },
+    "timing": {
+      "all": {
+        "decisions": 106582,
+        "p95ms": 0.3112920000003214
+      },
+      "build": {
+        "decisions": 36013,
+        "p95ms": 0.3894170000003214
+      },
+      "node": "v22.23.1",
+      "platform": "darwin",
+      "arch": "arm64"
+    },
+    "id": "base"
+  },
+  {
+    "suite": "baseline",
+    "n": 4,
+    "group": "league",
+    "games": 4032,
+    "options": {},
+    "seed": 2779418563,
+    "rounds": 69730,
+    "squared": 1241846,
+    "turnCount": 287741,
+    "positions": [
+      1174,
+      1064,
+      929,
+      865
+    ],
+    "owners": 8709,
+    "millGames": 3988,
+    "actions": 797668,
+    "soldOut": 688,
+    "extra": 4789,
+    "policies": {
+      "single": {
+        "entries": 1792,
+        "wins": 240,
+        "rolls": 30162,
+        "doubles": 0
+      },
+      "double": {
+        "entries": 1792,
+        "wins": 805,
+        "rolls": 33285,
+        "doubles": 28963
+      },
+      "food": {
+        "entries": 1792,
+        "wins": 141,
+        "rolls": 31431,
+        "doubles": 0
+      },
+      "weaver": {
+        "entries": 1792,
+        "wins": 505,
+        "rolls": 30111,
+        "doubles": 0
+      },
+      "carpenter": {
+        "entries": 1792,
+        "wins": 755,
+        "rolls": 31279,
+        "doubles": 20208
+      },
+      "pickle": {
+        "entries": 1792,
+        "wins": 879,
+        "rolls": 32259,
+        "doubles": 23639
+      },
+      "estate": {
+        "entries": 1792,
+        "wins": 221,
+        "rolls": 32573,
+        "doubles": 12701
+      },
+      "rush": {
+        "entries": 1792,
+        "wins": 226,
+        "rolls": 30397,
+        "doubles": 0
+      },
+      "hybrid": {
+        "entries": 1792,
+        "wins": 260,
+        "rolls": 32212,
+        "doubles": 11667
+      }
+    },
+    "id": "base"
+  },
+  {
+    "suite": "baseline",
+    "n": 4,
+    "group": "normal",
+    "games": 2016,
+    "options": {},
+    "seed": 3214910823,
+    "rounds": 35818,
+    "squared": 653318,
+    "turnCount": 145452,
+    "positions": [
+      575,
+      483,
+      474,
+      484
+    ],
+    "owners": 6664,
+    "millGames": 2016,
+    "actions": 400641,
+    "soldOut": 444,
+    "extra": 164,
+    "policies": {
+      "normal": {
+        "entries": 8064,
+        "wins": 2016,
+        "rolls": 143436,
+        "doubles": 39738
+      }
+    },
+    "id": "base"
+  }
+]

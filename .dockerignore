@@ -1,0 +1,18 @@
+# Only what the image needs; everything else stays out of the build.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!packages
+!apps
+**/node_modules
+**/dist
+**/data
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/.env
+**/.env.*
+**/.DS_Store
+**/*.log

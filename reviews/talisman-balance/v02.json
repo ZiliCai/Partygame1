@@ -1,0 +1,22 @@
+{
+  "version": "0.2",
+  "maxHp": 6,
+  "handSize": {"2":5,"3":5,"4":5,"5":4},
+  "exposedAtSetup": {"2":12,"3":6,"4":0,"5":0},
+  "failLoss": 1,
+  "failLossById": {"1":2},
+  "score": {"finishBonus":2,"survivor":1},
+  "victory": {"2":11,"3":11,"4":11,"5":8},
+  "emptyRack": "immediate",
+  "laterStarter": "nextAfterLast",
+  "spells": [
+    {"id":1,"name":"雷霆符","count":1,"target":"allOthers","damage":2,"heal":0,"peek":0},
+    {"id":2,"name":"摄魂符","count":2,"target":"allOthers","damage":1,"heal":1,"peek":0},
+    {"id":3,"name":"回春符","count":3,"target":"none","damage":0,"heal":2,"peek":0},
+    {"id":4,"name":"天眼符","count":4,"target":"none","damage":0,"heal":0,"peek":1},
+    {"id":5,"name":"风雷符","count":5,"target":"neighbors","damage":1,"heal":0,"peek":0},
+    {"id":6,"name":"寒冰符","count":6,"target":"previous","damage":1,"heal":0,"peek":0},
+    {"id":7,"name":"烈火符","count":7,"target":"next","damage":1,"heal":0,"peek":0},
+    {"id":8,"name":"清心符","count":8,"target":"none","damage":0,"heal":1,"peek":0}
+  ]
+}

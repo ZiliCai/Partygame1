@@ -1,0 +1,2132 @@
+{
+  "screen": {
+    "acreage": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "arcade": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "arcade2": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "arch": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "autumn": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "awning": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "awning2": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "bankFair": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "banks": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "base": {
+      "2": [
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "bazaar": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "bistro": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "booth": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "budget": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "cache": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "canteen": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "charter": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "civic": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "collect": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "coops": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "council": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "counter": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "coupon": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "crossing": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "deli": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "depot": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "depot2": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "embers": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "exchange": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "fairDay": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "fairWeek": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "fall": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "fare": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "feast": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "festival": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "forum": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "galA": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "galB": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "gallery": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "granary": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "grill": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "guild": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "guild12": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "guildhall": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "harvest": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "harvest2": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "hill": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "inn": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "interest": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "kiln": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "lane": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "lean": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "levy": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "licenses": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "licenses10": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "loom": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "lunch": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "mart": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "mart2": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "mart3": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "mature": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "mill": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "narrow": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "night": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "orchard": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "pantry": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "passbook": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "permit": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "permit10": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "pier": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "plaza": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "pottery": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "quay": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "quaylight": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "river": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "saverules": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "savings": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "scale": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "season": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "shares": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "simple": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "spring": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "square": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "stalls": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "stamp": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "step": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "stock": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "summer": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "sunA": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "sunB": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "supper": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "supply": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "timber": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "tin": {
+      "2": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "3": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ],
+      "4": [
+        "expert=432",
+        "league=1134",
+        "normal=432",
+        "pickle=432"
+      ]
+    },
+    "toll": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "vendors": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "village": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    },
+    "wheel": {
+      "2": [
+        "league=1134",
+        "normal=432"
+      ],
+      "3": [
+        "league=1134",
+        "normal=432"
+      ],
+      "4": [
+        "league=1134",
+        "normal=432"
+      ]
+    }
+  },
+  "refine": {
+    "banks": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ]
+    },
+    "base": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ]
+    },
+    "depot": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ]
+    },
+    "fairDay": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ]
+    },
+    "fall": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ]
+    },
+    "galA": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ]
+    },
+    "galB": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ]
+    },
+    "gallery": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ]
+    },
+    "granary": {
+      "4": [
+        "option=864",
+        "pickle=864",
+        "pivot=864",
+        "pivot4=864",
+        "wait=864"
+      ]
+    },
+    "guildhall": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "banker=864",
+        "broker=864",
+        "cash=864",
+        "expert=864",
+        "invest=864",
+        "league=4536",
+        "market=864",
+        "normal=1296",
+        "normalPlus=864",
+        "option=864",
+        "pickle=864",
+        "pivot=864",
+        "pivot4=864",
+        "reserve=864",
+        "saver=864",
+        "tempo=864",
+        "wait=864"
+      ]
+    },
+    "hill": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ]
+    },
+    "kiln": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ]
+    },
+    "mart": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ]
+    },
+    "pottery": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "banker=864",
+        "broker=864",
+        "cash=864",
+        "expert=864",
+        "invest=864",
+        "league=4536",
+        "market=864",
+        "normal=1296",
+        "normalPlus=864",
+        "option=864",
+        "pickle=864",
+        "pivot=864",
+        "pivot4=864",
+        "reserve=864",
+        "saver=864",
+        "tempo=864",
+        "wait=864"
+      ]
+    },
+    "river": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "banker=864",
+        "broker=864",
+        "cash=864",
+        "expert=864",
+        "invest=864",
+        "league=4536",
+        "market=864",
+        "normal=1296",
+        "normalPlus=864",
+        "option=864",
+        "pickle=864",
+        "pivot=864",
+        "pivot4=864",
+        "reserve=864",
+        "saver=864",
+        "tempo=864",
+        "wait=864"
+      ]
+    },
+    "spring": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ]
+    },
+    "summer": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ]
+    },
+    "sunA": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ]
+    },
+    "sunB": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ]
+    },
+    "wheel": {
+      "2": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "3": [
+        "expert=864",
+        "league=4536",
+        "normal=1296",
+        "pickle=864"
+      ],
+      "4": [
+        "expert=864",
+        "invest=864",
+        "league=4536",
+        "market=864",
+        "normal=1296",
+        "normalPlus=864",
+        "pickle=864",
+        "reserve=864",
+        "tempo=864"
+      ]
+    }
+  },
+  "confirm": {
+    "base": {
+      "2": [
+        "expert=6048",
+        "league=12096",
+        "normal=6048",
+        "pickle=6048"
+      ],
+      "3": [
+        "expert=6048",
+        "league=12096",
+        "normal=6048",
+        "pickle=6048"
+      ],
+      "4": [
+        "expert=6048",
+        "league=12096",
+        "normal=6048",
+        "pickle=6048"
+      ]
+    },
+    "v03": {
+      "2": [
+        "expert=6048",
+        "league=12096",
+        "normal=6048",
+        "pickle=6048"
+      ],
+      "3": [
+        "expert=6048",
+        "league=12096",
+        "normal=6048",
+        "pickle=6048"
+      ],
+      "4": [
+        "expert=6048",
+        "league=12096",
+        "normal=6048",
+        "pickle=6048"
+      ]
+    }
+  },
+  "tune": {
+    "river": {
+      "4": [
+        "banker=2880",
+        "broker=2880",
+        "expert=2880",
+        "pickle=2880",
+        "pivot4=2880",
+        "recommended=2880",
+        "tactBank=2880",
+        "tactBroker=2880",
+        "tactical=2880",
+        "tactPivot=2880",
+        "tempo=2880"
+      ]
+    }
+  },
+  "verify": {
+    "base": {
+      "2": [
+        "league=12096",
+        "normal=6048",
+        "pickle=6048",
+        "recommended=6048"
+      ],
+      "3": [
+        "league=12096",
+        "normal=6048",
+        "pickle=6048",
+        "recommended=6048"
+      ],
+      "4": [
+        "league=12096",
+        "normal=6048",
+        "pickle=6048",
+        "recommended=6048"
+      ]
+    },
+    "v03": {
+      "2": [
+        "league=12096",
+        "normal=6048",
+        "pickle=6048",
+        "recommended=6048"
+      ],
+      "3": [
+        "league=12096",
+        "normal=6048",
+        "pickle=6048",
+        "recommended=6048"
+      ],
+      "4": [
+        "expert=6048",
+        "league=12096",
+        "normal=6048",
+        "pickle=6048",
+        "recommended=6048"
+      ]
+    }
+  }
+}

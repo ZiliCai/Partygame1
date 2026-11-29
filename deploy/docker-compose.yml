@@ -1,0 +1,69 @@
+name: partygame
+
+services:
+  partygame:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        VITE_SITE_CONTACT: ${SITE_CONTACT:-}
+        VITE_SITE_ICP: ${SITE_ICP:-}
+        VITE_SITE_POLICE: ${SITE_POLICE:-}
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 15s
+    environment:
+      # On unless explicitly turned off: a missing setting must not open the site to everyone
+      INVITE_REQUIRED: ${INVITE_REQUIRED:-1}
+      # Caddy is the one proxy in front
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      AWAY_SECONDS: ${AWAY_SECONDS:-60}
+      IDLE_SECONDS: ${IDLE_SECONDS:-300}
+      DISABLED_GAMES: ${DISABLED_GAMES:-}
+      FREE_DAILY_FRIEND_MATCHES: ${FREE_DAILY_FRIEND_MATCHES:-2}
+      HARD_BOT_MEMBERS_ONLY: ${HARD_BOT_MEMBERS_ONLY:-1}
+      NICKNAME_BLOCKLIST: /app/config/nickname-blocklist.txt
+      TZ: Asia/Shanghai
+    volumes:
+      - ./data:/app/data
+      - ./backups:/app/backups
+      - ./config:/app/config:ro
+    # Reachable only from Caddy, never from the internet
+    expose:
+      - "3001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    pids_limit: 200
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?请先在 deploy/.env 里填写 DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      partygame:
+        condition: service_healthy
+    logging: *logging
+
+volumes:
+  caddy_data:
+  caddy_config:

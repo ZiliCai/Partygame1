@@ -1,0 +1,434 @@
+[
+  {
+    "suite": "align",
+    "n": 2,
+    "group": "hard",
+    "games": 18,
+    "options": {},
+    "seed": 740541619,
+    "rounds": 277,
+    "squared": 4401,
+    "turnCount": 579,
+    "positions": [
+      9,
+      9
+    ],
+    "owners": 17,
+    "millGames": 13,
+    "actions": 1575,
+    "soldOut": 0,
+    "extra": 7,
+    "policies": {
+      "hard": {
+        "entries": 18,
+        "wins": 14,
+        "rolls": 284,
+        "doubles": 84
+      },
+      "normal": {
+        "entries": 18,
+        "wins": 4,
+        "rolls": 277,
+        "doubles": 18
+      }
+    },
+    "id": "base"
+  },
+  {
+    "suite": "align",
+    "n": 2,
+    "group": "league",
+    "games": 18,
+    "options": {},
+    "seed": 1459441413,
+    "rounds": 311,
+    "squared": 5783,
+    "turnCount": 655,
+    "positions": [
+      12,
+      6
+    ],
+    "owners": 19,
+    "millGames": 16,
+    "actions": 1890,
+    "soldOut": 0,
+    "extra": 15,
+    "policies": {
+      "single": {
+        "entries": 4,
+        "wins": 1,
+        "rolls": 55,
+        "doubles": 0
+      },
+      "double": {
+        "entries": 4,
+        "wins": 2,
+        "rolls": 62,
+        "doubles": 58
+      },
+      "food": {
+        "entries": 4,
+        "wins": 0,
+        "rolls": 73,
+        "doubles": 0
+      },
+      "weaver": {
+        "entries": 4,
+        "wins": 3,
+        "rolls": 64,
+        "doubles": 0
+      },
+      "carpenter": {
+        "entries": 4,
+        "wins": 3,
+        "rolls": 64,
+        "doubles": 39
+      },
+      "pickle": {
+        "entries": 4,
+        "wins": 2,
+        "rolls": 66,
+        "doubles": 48
+      },
+      "estate": {
+        "entries": 4,
+        "wins": 3,
+        "rolls": 95,
+        "doubles": 46
+      },
+      "rush": {
+        "entries": 4,
+        "wins": 3,
+        "rolls": 69,
+        "doubles": 0
+      },
+      "hybrid": {
+        "entries": 4,
+        "wins": 1,
+        "rolls": 89,
+        "doubles": 44
+      }
+    },
+    "id": "base"
+  },
+  {
+    "suite": "align",
+    "n": 2,
+    "group": "normal",
+    "games": 36,
+    "options": {},
+    "seed": 2931373375,
+    "rounds": 510,
+    "squared": 7392,
+    "turnCount": 1056,
+    "positions": [
+      19,
+      17
+    ],
+    "owners": 29,
+    "millGames": 20,
+    "actions": 2900,
+    "soldOut": 0,
+    "extra": 0,
+    "policies": {
+      "normal": {
+        "entries": 72,
+        "wins": 36,
+        "rolls": 1020,
+        "doubles": 100
+      }
+    },
+    "id": "base"
+  },
+  {
+    "suite": "align",
+    "n": 3,
+    "group": "hard",
+    "games": 18,
+    "options": {},
+    "seed": 1410690986,
+    "rounds": 320,
+    "squared": 5852,
+    "turnCount": 985,
+    "positions": [
+      8,
+      3,
+      7
+    ],
+    "owners": 40,
+    "millGames": 18,
+    "actions": 2725,
+    "soldOut": 0,
+    "extra": 7,
+    "policies": {
+      "hard": {
+        "entries": 18,
+        "wins": 12,
+        "rolls": 327,
+        "doubles": 133
+      },
+      "normal": {
+        "entries": 36,
+        "wins": 6,
+        "rolls": 640,
+        "doubles": 96
+      }
+    },
+    "id": "base"
+  },
+  {
+    "suite": "align",
+    "n": 3,
+    "group": "league",
+    "games": 18,
+    "options": {},
+    "seed": 2908559421,
+    "rounds": 268,
+    "squared": 4100,
+    "turnCount": 826,
+    "positions": [
+      4,
+      6,
+      8
+    ],
+    "owners": 25,
+    "millGames": 18,
+    "actions": 2287,
+    "soldOut": 0,
+    "extra": 4,
+    "policies": {
+      "single": {
+        "entries": 6,
+        "wins": 1,
+        "rolls": 95,
+        "doubles": 0
+      },
+      "double": {
+        "entries": 6,
+        "wins": 2,
+        "rolls": 88,
+        "doubles": 82
+      },
+      "food": {
+        "entries": 6,
+        "wins": 0,
+        "rolls": 81,
+        "doubles": 0
+      },
+      "weaver": {
+        "entries": 6,
+        "wins": 2,
+        "rolls": 95,
+        "doubles": 0
+      },
+      "carpenter": {
+        "entries": 6,
+        "wins": 3,
+        "rolls": 88,
+        "doubles": 45
+      },
+      "pickle": {
+        "entries": 6,
+        "wins": 4,
+        "rolls": 81,
+        "doubles": 55
+      },
+      "estate": {
+        "entries": 6,
+        "wins": 2,
+        "rolls": 87,
+        "doubles": 30
+      },
+      "rush": {
+        "entries": 6,
+        "wins": 3,
+        "rolls": 90,
+        "doubles": 0
+      },
+      "hybrid": {
+        "entries": 6,
+        "wins": 1,
+        "rolls": 103,
+        "doubles": 31
+      }
+    },
+    "id": "base"
+  },
+  {
+    "suite": "align",
+    "n": 3,
+    "group": "normal",
+    "games": 36,
+    "options": {},
+    "seed": 1471143275,
+    "rounds": 626,
+    "squared": 11080,
+    "turnCount": 1915,
+    "positions": [
+      15,
+      9,
+      12
+    ],
+    "owners": 80,
+    "millGames": 36,
+    "actions": 5227,
+    "soldOut": 0,
+    "extra": 1,
+    "policies": {
+      "normal": {
+        "entries": 108,
+        "wins": 36,
+        "rolls": 1879,
+        "doubles": 337
+      }
+    },
+    "id": "base"
+  },
+  {
+    "suite": "align",
+    "n": 4,
+    "group": "hard",
+    "games": 18,
+    "options": {},
+    "seed": 1424031985,
+    "rounds": 304,
+    "squared": 5196,
+    "turnCount": 1244,
+    "positions": [
+      4,
+      6,
+      5,
+      3
+    ],
+    "owners": 60,
+    "millGames": 18,
+    "actions": 3498,
+    "soldOut": 2,
+    "extra": 10,
+    "policies": {
+      "hard": {
+        "entries": 18,
+        "wins": 13,
+        "rolls": 314,
+        "doubles": 112
+      },
+      "normal": {
+        "entries": 54,
+        "wins": 5,
+        "rolls": 912,
+        "doubles": 246
+      }
+    },
+    "id": "base"
+  },
+  {
+    "suite": "align",
+    "n": 4,
+    "group": "league",
+    "games": 18,
+    "options": {},
+    "seed": 604286751,
+    "rounds": 327,
+    "squared": 6121,
+    "turnCount": 1348,
+    "positions": [
+      2,
+      8,
+      3,
+      5
+    ],
+    "owners": 39,
+    "millGames": 17,
+    "actions": 3717,
+    "soldOut": 5,
+    "extra": 22,
+    "policies": {
+      "single": {
+        "entries": 8,
+        "wins": 2,
+        "rolls": 137,
+        "doubles": 0
+      },
+      "double": {
+        "entries": 8,
+        "wins": 4,
+        "rolls": 148,
+        "doubles": 127
+      },
+      "food": {
+        "entries": 8,
+        "wins": 1,
+        "rolls": 153,
+        "doubles": 0
+      },
+      "weaver": {
+        "entries": 8,
+        "wins": 1,
+        "rolls": 136,
+        "doubles": 0
+      },
+      "carpenter": {
+        "entries": 8,
+        "wins": 2,
+        "rolls": 148,
+        "doubles": 109
+      },
+      "pickle": {
+        "entries": 8,
+        "wins": 3,
+        "rolls": 150,
+        "doubles": 116
+      },
+      "estate": {
+        "entries": 8,
+        "wins": 2,
+        "rolls": 158,
+        "doubles": 62
+      },
+      "rush": {
+        "entries": 8,
+        "wins": 2,
+        "rolls": 152,
+        "doubles": 0
+      },
+      "hybrid": {
+        "entries": 8,
+        "wins": 1,
+        "rolls": 148,
+        "doubles": 57
+      }
+    },
+    "id": "base"
+  },
+  {
+    "suite": "align",
+    "n": 4,
+    "group": "normal",
+    "games": 36,
+    "options": {},
+    "seed": 801725753,
+    "rounds": 648,
+    "squared": 12012,
+    "turnCount": 2635,
+    "positions": [
+      8,
+      6,
+      8,
+      14
+    ],
+    "owners": 120,
+    "millGames": 36,
+    "actions": 7263,
+    "soldOut": 12,
+    "extra": 7,
+    "policies": {
+      "normal": {
+        "entries": 144,
+        "wins": 36,
+        "rolls": 2599,
+        "doubles": 789
+      }
+    },
+    "id": "base"
+  }
+]

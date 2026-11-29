@@ -1,0 +1,71 @@
+import type { GameType } from '@partygame/shared';
+
+/** One-line summary of a player's match stats, worded for each game. */
+export function matchStatLine(gameType: GameType, stats: Record<string, number | string>): string {
+  const n = (key: string) => Number(stats[key] ?? 0);
+  if (gameType === 'isle') return `${n('points')} 分 · 城镇 ${n('cities')} 座 · 村庄 ${n('settlements')} 座`;
+  if (gameType === 'avalon') {
+    return `${n('won') ? '获胜' : '落败'} · ${n('good') ? '蓝方' : '红方'} · 出征 ${n('questsJoined')} 次`;
+  }
+  if (gameType === 'lastcard') return `${n('cards') ? `剩 ${n('cards')} 张 · ${n('left')} 分` : '出完手牌'} · 出牌 ${n('played')} 张 · 摸牌 ${n('drawn')} 张`;
+  if (gameType === 'citadels') return `${n('score')} 分 · 建成 ${n('districts')} 座 · 拆城 ${n('destroyed')} 次`;
+  if (gameType === 'arknova') return `${n('score')} 分 · 魅力 ${n('appeal')} · 保护 ${n('cp')} · 动物 ${n('animals')} 只`;
+  if (gameType === 'greed') return `${n('gems')} 宝石 · 圣物 ${n('relics')} 件 · 塌方 ${n('busts')} 次`;
+  if (gameType === 'codenames') return `${n('won') ? '获胜' : '落败'} · ${n('isSpymaster') ? `出题 ${n('clues')} 次` : `猜中 ${n('hits')} 词`}`;
+  if (gameType === 'monopoly') return `净资产 $${n('worth')} · 地产 ${n('props')} 块 · 收租 $${n('rentCollected')}`;
+  if (gameType === 'mosaic') return `${n('score')} 分 · 贴砖 ${n('tilesPlaced')} 块 · 整列 ${n('colsDone')} / 五色 ${n('setsDone')}`;
+  if (gameType === 'duel') return `${n('vp')} 分 · 建筑 ${n('cardsBuilt')} 座 · 奇观 ${n('wondersBuilt')} 座 · 科研 ${n('scienceSymbols')} 种`;
+  if (gameType === 'sixth') return `罚 ${n('penalty')} 点 · 收牌 ${n('takes')} 次 · 第六张 ${n('sixths')} 次`;
+  if (gameType === 'railway') return `${n('score')} 分 · 完成 ${n('completed')} 张车票 · 最长 ${n('longest')} 节`;
+  if (gameType === 'luckybox') {
+    return `${n('score')} 分 · 满盒 ${n('filled')} 个 · 月亮 ${n('moons')} 个`;
+  }
+  if (gameType === 'fengsheng') {
+    return `${n('won') ? '获胜' : '未胜'} · ${n('alive') ? '存活' : '出局'} · 面前情报 ${n('intel')} 张`;
+  }
+  if (gameType === 'talisman') {
+    return `${n('score')} 分 · 念中 ${n('casts')} 次 · 念空 ${n('misses')} 次 · 收官 ${n('finishes')} 次`;
+  }
+  if (gameType === 'valley') {
+    return `地标 ${n('landmarks')}/4 座 · 建筑 ${n('buildings')} 座 · 余 ${n('coins')} 金`;
+  }
+  if (gameType === 'gems') {
+    return `${n('points')} 分 · 购入卡牌 ${n('cards')} 张 · 贵客 ${n('patrons')} 位`;
+  }
+  return `抵达 ${n('finishedPieces')}/4 架 · 撞击 ${n('captures')} 次 · 飞跃 ${n('flights')} 次`;
+}
+
+/** Lifetime highlights line for the profile page. */
+export function highlightLine(gameType: GameType, h: Record<string, number>): string {
+  const n = (key: string) => h[key] ?? 0;
+  if (gameType === 'isle') return `累计城镇 ${n('cities')} 座 · 最长道路 ${n('longest')} 次`;
+  if (gameType === 'avalon') {
+    return `累计获胜 ${n('won')} 局 · 出征 ${n('questsJoined')} 次 · 刺中梅林 ${n('assassinatedMerlin')} 次`;
+  }
+  if (gameType === 'lastcard') return `累计出牌 ${n('played')} 张 · 忘喊一张 ${n('forgot')} 次`;
+  if (gameType === 'citadels') return `累计总分 ${n('score')} · 建成 ${n('districts')} 座 · 拆城 ${n('destroyed')} 次`;
+  if (gameType === 'arknova') return `累计放养动物 ${n('animals')} 只 · 支持项目 ${n('projects')} 项 · 总得分 ${n('score')}`;
+  if (gameType === 'greed') return `累计带回 ${n('gems')} 宝石 · 圣物 ${n('relics')} 件 · 塌方 ${n('busts')} 次`;
+  if (gameType === 'codenames') return `累计获胜 ${n('won')} 局 · 猜中 ${n('hits')} 词 · 出题 ${n('clues')} 次`;
+  if (gameType === 'monopoly') return `累计收租 $${n('rentCollected')} · 盖房 ${n('housesBuilt')} 栋 · 购地 ${n('props')} 块`;
+  if (gameType === 'mosaic') return `累计得分 ${n('score')} · 上墙 ${n('tilesPlaced')} 块 · 整列 ${n('colsDone')} / 五色 ${n('setsDone')}`;
+  if (gameType === 'duel') return `累计文明分 ${n('vp')} · 建成 ${n('cardsBuilt')} 建筑 · ${n('wondersBuilt')} 奇观`;
+  if (gameType === 'sixth') return `累计收牌 ${n('takes')} 次 · 收走 ${n('cards')} 张`;
+  if (gameType === 'railway') return `累计完成 ${n('completed')} 张车票 · 线路得分 ${n('routePoints')}`;
+  if (gameType === 'luckybox') {
+    return `累计满盒 ${n('filled')} 个 · 月亮 ${n('moons')} 个`;
+  }
+  if (gameType === 'fengsheng') {
+    return `累计获胜 ${n('won')} 局 · 存活 ${n('alive')} 局`;
+  }
+  if (gameType === 'talisman') {
+    return `累计念中 ${n('casts')} 次 · 收官 ${n('finishes')} 次`;
+  }
+  if (gameType === 'valley') {
+    return `累计建成地标 ${n('landmarks')} 座 · 建筑 ${n('buildings')} 座`;
+  }
+  if (gameType === 'gems') {
+    return `累计购入卡牌 ${n('cards')} 张 · 迎来贵客 ${n('patrons')} 位 · 总得分 ${n('points')}`;
+  }
+  return `累计撞击 ${n('captures')} 次 · 累计飞跃 ${n('flights')} 次 · 抵达终点 ${n('finishedPieces')} 架`;
+}

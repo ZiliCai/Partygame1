@@ -1,0 +1,486 @@
+{
+  "survey": {
+    "bake": [
+      2,
+      3,
+      4
+    ],
+    "base": [
+      2,
+      3,
+      4
+    ],
+    "crossFood": [
+      2,
+      3,
+      4
+    ],
+    "duelFood": [
+      2
+    ],
+    "enginePack": [
+      2,
+      3,
+      4
+    ],
+    "entry": [
+      2,
+      3,
+      4
+    ],
+    "entryDefer": [
+      2,
+      3,
+      4
+    ],
+    "entryGentle": [
+      2,
+      3,
+      4
+    ],
+    "entryRestaurant": [
+      2,
+      3,
+      4
+    ],
+    "fare": [
+      2,
+      3,
+      4
+    ],
+    "fare18": [
+      2,
+      3,
+      4
+    ],
+    "fare2": [
+      2,
+      3,
+      4
+    ],
+    "fare3": [
+      2,
+      3,
+      4
+    ],
+    "fare3Cheap": [
+      2,
+      3,
+      4
+    ],
+    "fareDual": [
+      2
+    ],
+    "fareDuo": [
+      2
+    ],
+    "fareExtra": [
+      2,
+      3,
+      4
+    ],
+    "fareNoBaker": [
+      2,
+      3,
+      4
+    ],
+    "fareNoComp": [
+      2,
+      3,
+      4
+    ],
+    "farmPrices": [
+      2,
+      3,
+      4
+    ],
+    "free": [
+      2,
+      3,
+      4
+    ],
+    "freePack": [
+      2,
+      3,
+      4
+    ],
+    "gate": [
+      2,
+      3,
+      4
+    ],
+    "gate16": [
+      2,
+      3,
+      4
+    ],
+    "gate18": [
+      2,
+      3,
+      4
+    ],
+    "high": [
+      2,
+      3,
+      4
+    ],
+    "initiative": [
+      2,
+      3,
+      4
+    ],
+    "kitchen": [
+      2,
+      3,
+      4
+    ],
+    "kitchen12": [
+      2,
+      3,
+      4
+    ],
+    "kitchenI": [
+      2,
+      3,
+      4
+    ],
+    "kitchenM": [
+      2,
+      3,
+      4
+    ],
+    "kitchenNoGate": [
+      2,
+      3,
+      4
+    ],
+    "kitchenNoMill": [
+      2,
+      3,
+      4
+    ],
+    "lean": [
+      2,
+      3,
+      4
+    ],
+    "lean18": [
+      2,
+      3,
+      4
+    ],
+    "low": [
+      2,
+      3,
+      4
+    ],
+    "luck0": [
+      2,
+      3,
+      4
+    ],
+    "luck1": [
+      2,
+      3,
+      4
+    ],
+    "meals": [
+      2,
+      3,
+      4
+    ],
+    "menu3": [
+      2,
+      3,
+      4
+    ],
+    "menuDuo": [
+      2,
+      3,
+      4
+    ],
+    "menuGame": [
+      2,
+      3,
+      4
+    ],
+    "menuLater": [
+      2,
+      3,
+      4
+    ],
+    "menuMeals": [
+      2,
+      3,
+      4
+    ],
+    "menuMine": [
+      2,
+      3,
+      4
+    ],
+    "menuNoBake": [
+      2,
+      3,
+      4
+    ],
+    "menuNoComp": [
+      2,
+      3,
+      4
+    ],
+    "menuNoFarms": [
+      2,
+      3,
+      4
+    ],
+    "menuNoFood": [
+      2,
+      3,
+      4
+    ],
+    "menuOldGate": [
+      2,
+      3,
+      4
+    ],
+    "mid": [
+      2,
+      3,
+      4
+    ],
+    "midI": [
+      2,
+      3,
+      4
+    ],
+    "mill2": [
+      2,
+      3,
+      4
+    ],
+    "modest": [
+      2,
+      3,
+      4
+    ],
+    "monuments": [
+      2,
+      3,
+      4
+    ],
+    "noodle": [
+      2,
+      3,
+      4
+    ],
+    "opening": [
+      2,
+      3,
+      4
+    ],
+    "openingModest": [
+      2,
+      3,
+      4
+    ],
+    "pre02": [
+      2,
+      3,
+      4
+    ],
+    "recipe": [
+      2,
+      3,
+      4
+    ],
+    "recipeDefer": [
+      2,
+      3,
+      4
+    ],
+    "recipeFarm": [
+      2,
+      3,
+      4
+    ],
+    "recipeNoComp": [
+      2,
+      3,
+      4
+    ],
+    "recipeSoft": [
+      2,
+      3,
+      4
+    ],
+    "restaurant": [
+      2,
+      3,
+      4
+    ],
+    "selective": [
+      2,
+      3,
+      4
+    ],
+    "stalls10": [
+      2,
+      3,
+      4
+    ],
+    "stalls6": [
+      2,
+      3,
+      4
+    ],
+    "starter": [
+      2,
+      3,
+      4
+    ],
+    "starterDuo": [
+      2
+    ],
+    "starterI": [
+      2,
+      3,
+      4
+    ],
+    "starterPlus": [
+      2,
+      3,
+      4
+    ],
+    "starterPlusI": [
+      2,
+      3,
+      4
+    ],
+    "starterPlusM": [
+      2,
+      3,
+      4
+    ],
+    "starterTavern": [
+      2,
+      3,
+      4
+    ],
+    "target12": [
+      2,
+      3,
+      4
+    ],
+    "trial": [
+      2,
+      3,
+      4
+    ],
+    "v02": [
+      2,
+      3,
+      4
+    ],
+    "v02BakeryOne": [
+      2,
+      3,
+      4
+    ],
+    "v02FoodTwo": [
+      2,
+      3,
+      4
+    ],
+    "v02NoBake": [
+      2,
+      3,
+      4
+    ],
+    "v02NoComp": [
+      2,
+      3,
+      4
+    ],
+    "v02NoFood": [
+      2,
+      3,
+      4
+    ],
+    "v02OldGate": [
+      2,
+      3,
+      4
+    ]
+  },
+  "anchor": {
+    "base": [
+      2,
+      3,
+      4
+    ],
+    "v02": [
+      2,
+      3,
+      4
+    ]
+  },
+  "confirm": {
+    "base": [
+      2,
+      3,
+      4
+    ],
+    "v02": [
+      2,
+      3,
+      4
+    ]
+  },
+  "initiative": {
+    "base": [
+      2,
+      3,
+      4
+    ],
+    "bothPrivate": [
+      2,
+      3,
+      4
+    ],
+    "fullMarket": [
+      2,
+      3,
+      4
+    ],
+    "personal": [
+      2,
+      3,
+      4
+    ]
+  },
+  "matrix": {
+    "base": [
+      2,
+      3,
+      4
+    ],
+    "v02": [
+      2,
+      3,
+      4
+    ]
+  },
+  "mirrors": {
+    "base": [
+      2,
+      3,
+      4
+    ],
+    "v02": [
+      2,
+      3,
+      4
+    ]
+  }
+}

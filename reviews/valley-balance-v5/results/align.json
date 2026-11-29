@@ -1,0 +1,1514 @@
+[
+  {
+    "stage": "align",
+    "id": "official",
+    "n": 2,
+    "group": "hard",
+    "options": {},
+    "games": 12,
+    "counts": {
+      "games": 12,
+      "rounds": 162,
+      "squares": 2262,
+      "turns": 336,
+      "extra": 0,
+      "actions": 921,
+      "seats": [
+        8,
+        4
+      ],
+      "landmarks": {
+        "bridge": {
+          "seen": 12,
+          "built": 12,
+          "won": 2
+        },
+        "granary": {
+          "seen": 12,
+          "built": 11,
+          "won": 4
+        },
+        "bell": {
+          "seen": 12,
+          "built": 8,
+          "won": 3
+        },
+        "teahouse": {
+          "seen": 12,
+          "built": 9,
+          "won": 6
+        },
+        "lantern": {
+          "seen": 12,
+          "built": 10,
+          "won": 5
+        },
+        "dock": {
+          "seen": 12,
+          "built": 12,
+          "won": 10
+        },
+        "observatory": {
+          "seen": 12,
+          "built": 2,
+          "won": 2
+        },
+        "post": {
+          "seen": 12,
+          "built": 12,
+          "won": 10
+        },
+        "shrine": {
+          "seen": 11,
+          "built": 2,
+          "won": 1
+        },
+        "gate": {
+          "seen": 12,
+          "built": 1,
+          "won": 0
+        }
+      },
+      "policy": {
+        "normal": {
+          "entries": 12,
+          "wins": 2,
+          "rolls": 162,
+          "two": 0,
+          "seats": [
+            6,
+            6
+          ]
+        },
+        "hard": {
+          "entries": 12,
+          "wins": 10,
+          "rolls": 162,
+          "two": 2,
+          "seats": [
+            6,
+            6
+          ]
+        }
+      },
+      "events": {
+        "normal": {
+          "bridgeOthers": 41,
+          "toll": 10,
+          "granaryTurns": 62,
+          "pass": 26,
+          "postTurns": 8,
+          "saved": 1,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "hard": {
+          "bridgeOthers": 5,
+          "toll": 1,
+          "granaryTurns": 10,
+          "pass": 1,
+          "postTurns": 15,
+          "saved": 8,
+          "shrineTurns": 1,
+          "charms": 1,
+          "shrineNudges": 1
+        }
+      },
+      "latency": {},
+      "buildLatency": {}
+    },
+    "seed": 779097260
+  },
+  {
+    "stage": "align",
+    "id": "official",
+    "n": 2,
+    "group": "league",
+    "options": {},
+    "games": 18,
+    "counts": {
+      "games": 18,
+      "rounds": 332,
+      "squares": 6420,
+      "turns": 688,
+      "extra": 6,
+      "actions": 1975,
+      "seats": [
+        11,
+        7
+      ],
+      "landmarks": {
+        "bridge": {
+          "seen": 17,
+          "built": 16,
+          "won": 9
+        },
+        "granary": {
+          "seen": 18,
+          "built": 17,
+          "won": 13
+        },
+        "bell": {
+          "seen": 15,
+          "built": 14,
+          "won": 6
+        },
+        "teahouse": {
+          "seen": 16,
+          "built": 14,
+          "won": 8
+        },
+        "lantern": {
+          "seen": 17,
+          "built": 16,
+          "won": 11
+        },
+        "dock": {
+          "seen": 18,
+          "built": 9,
+          "won": 9
+        },
+        "observatory": {
+          "seen": 18,
+          "built": 4,
+          "won": 4
+        },
+        "post": {
+          "seen": 18,
+          "built": 17,
+          "won": 12
+        },
+        "shrine": {
+          "seen": 18,
+          "built": 5,
+          "won": 4
+        },
+        "gate": {
+          "seen": 17,
+          "built": 0,
+          "won": 0
+        }
+      },
+      "policy": {
+        "single": {
+          "entries": 4,
+          "wins": 2,
+          "rolls": 60,
+          "two": 0,
+          "seats": [
+            2,
+            2
+          ]
+        },
+        "double": {
+          "entries": 4,
+          "wins": 2,
+          "rolls": 83,
+          "two": 70,
+          "seats": [
+            2,
+            2
+          ]
+        },
+        "food": {
+          "entries": 4,
+          "wins": 0,
+          "rolls": 54,
+          "two": 0,
+          "seats": [
+            2,
+            2
+          ]
+        },
+        "weaver": {
+          "entries": 4,
+          "wins": 4,
+          "rolls": 75,
+          "two": 0,
+          "seats": [
+            2,
+            2
+          ]
+        },
+        "carpenter": {
+          "entries": 4,
+          "wins": 3,
+          "rolls": 83,
+          "two": 39,
+          "seats": [
+            2,
+            2
+          ]
+        },
+        "pickle": {
+          "entries": 4,
+          "wins": 2,
+          "rolls": 89,
+          "two": 43,
+          "seats": [
+            2,
+            2
+          ]
+        },
+        "estate": {
+          "entries": 4,
+          "wins": 2,
+          "rolls": 63,
+          "two": 0,
+          "seats": [
+            2,
+            2
+          ]
+        },
+        "rush": {
+          "entries": 4,
+          "wins": 1,
+          "rolls": 91,
+          "two": 0,
+          "seats": [
+            2,
+            2
+          ]
+        },
+        "hybrid": {
+          "entries": 4,
+          "wins": 2,
+          "rolls": 72,
+          "two": 0,
+          "seats": [
+            2,
+            2
+          ]
+        }
+      },
+      "events": {
+        "single": {
+          "bridgeOthers": 8,
+          "toll": 0,
+          "granaryTurns": 16,
+          "pass": 10,
+          "postTurns": 13,
+          "saved": 1,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "double": {
+          "bridgeOthers": 3,
+          "toll": 0,
+          "granaryTurns": 26,
+          "pass": 17,
+          "postTurns": 4,
+          "saved": 0,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "food": {
+          "bridgeOthers": 10,
+          "toll": 1,
+          "granaryTurns": 0,
+          "pass": 0,
+          "postTurns": 0,
+          "saved": 0,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "weaver": {
+          "bridgeOthers": 19,
+          "toll": 1,
+          "granaryTurns": 12,
+          "pass": 7,
+          "postTurns": 17,
+          "saved": 6,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "carpenter": {
+          "bridgeOthers": 37,
+          "toll": 2,
+          "granaryTurns": 9,
+          "pass": 4,
+          "postTurns": 4,
+          "saved": 0,
+          "shrineTurns": 1,
+          "charms": 1,
+          "shrineNudges": 1
+        },
+        "pickle": {
+          "bridgeOthers": 2,
+          "toll": 1,
+          "granaryTurns": 19,
+          "pass": 12,
+          "postTurns": 2,
+          "saved": 0,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "estate": {
+          "bridgeOthers": 1,
+          "toll": 0,
+          "granaryTurns": 34,
+          "pass": 24,
+          "postTurns": 11,
+          "saved": 0,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "rush": {
+          "bridgeOthers": 47,
+          "toll": 5,
+          "granaryTurns": 12,
+          "pass": 10,
+          "postTurns": 29,
+          "saved": 2,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "hybrid": {
+          "bridgeOthers": 2,
+          "toll": 0,
+          "granaryTurns": 1,
+          "pass": 0,
+          "postTurns": 8,
+          "saved": 0,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        }
+      },
+      "latency": {},
+      "buildLatency": {}
+    },
+    "seed": 2059785625
+  },
+  {
+    "stage": "align",
+    "id": "official",
+    "n": 2,
+    "group": "normal",
+    "options": {},
+    "games": 18,
+    "counts": {
+      "games": 18,
+      "rounds": 221,
+      "squares": 2941,
+      "turns": 460,
+      "extra": 0,
+      "actions": 1249,
+      "seats": [
+        8,
+        10
+      ],
+      "landmarks": {
+        "bridge": {
+          "seen": 17,
+          "built": 13,
+          "won": 4
+        },
+        "granary": {
+          "seen": 16,
+          "built": 15,
+          "won": 11
+        },
+        "bell": {
+          "seen": 17,
+          "built": 12,
+          "won": 10
+        },
+        "teahouse": {
+          "seen": 18,
+          "built": 18,
+          "won": 16
+        },
+        "lantern": {
+          "seen": 18,
+          "built": 16,
+          "won": 8
+        },
+        "dock": {
+          "seen": 17,
+          "built": 7,
+          "won": 6
+        },
+        "observatory": {
+          "seen": 17,
+          "built": 3,
+          "won": 2
+        },
+        "post": {
+          "seen": 18,
+          "built": 11,
+          "won": 10
+        },
+        "shrine": {
+          "seen": 14,
+          "built": 8,
+          "won": 7
+        },
+        "gate": {
+          "seen": 18,
+          "built": 1,
+          "won": 1
+        }
+      },
+      "policy": {
+        "normal": {
+          "entries": 36,
+          "wins": 18,
+          "rolls": 442,
+          "two": 1,
+          "seats": [
+            18,
+            18
+          ]
+        }
+      },
+      "events": {
+        "normal": {
+          "bridgeOthers": 70,
+          "toll": 14,
+          "granaryTurns": 82,
+          "pass": 27,
+          "postTurns": 19,
+          "saved": 3,
+          "shrineTurns": 1,
+          "charms": 1,
+          "shrineNudges": 1
+        }
+      },
+      "latency": {},
+      "buildLatency": {}
+    },
+    "seed": 1112328934
+  },
+  {
+    "stage": "align",
+    "id": "official",
+    "n": 3,
+    "group": "hard",
+    "options": {},
+    "games": 12,
+    "counts": {
+      "games": 12,
+      "rounds": 187,
+      "squares": 2961,
+      "turns": 573,
+      "extra": 0,
+      "actions": 1552,
+      "seats": [
+        3,
+        3,
+        6
+      ],
+      "landmarks": {
+        "bridge": {
+          "seen": 12,
+          "built": 9,
+          "won": 4
+        },
+        "granary": {
+          "seen": 12,
+          "built": 12,
+          "won": 9
+        },
+        "bell": {
+          "seen": 11,
+          "built": 9,
+          "won": 5
+        },
+        "teahouse": {
+          "seen": 12,
+          "built": 12,
+          "won": 9
+        },
+        "lantern": {
+          "seen": 11,
+          "built": 11,
+          "won": 3
+        },
+        "dock": {
+          "seen": 12,
+          "built": 9,
+          "won": 9
+        },
+        "observatory": {
+          "seen": 12,
+          "built": 1,
+          "won": 1
+        },
+        "post": {
+          "seen": 11,
+          "built": 7,
+          "won": 6
+        },
+        "shrine": {
+          "seen": 12,
+          "built": 5,
+          "won": 3
+        },
+        "gate": {
+          "seen": 12,
+          "built": 1,
+          "won": 1
+        }
+      },
+      "policy": {
+        "normal": {
+          "entries": 24,
+          "wins": 5,
+          "rolls": 374,
+          "two": 57,
+          "seats": [
+            8,
+            8,
+            8
+          ]
+        },
+        "hard": {
+          "entries": 12,
+          "wins": 7,
+          "rolls": 187,
+          "two": 12,
+          "seats": [
+            4,
+            4,
+            4
+          ]
+        }
+      },
+      "events": {
+        "normal": {
+          "bridgeOthers": 91,
+          "toll": 12,
+          "granaryTurns": 54,
+          "pass": 20,
+          "postTurns": 14,
+          "saved": 4,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "hard": {
+          "bridgeOthers": 20,
+          "toll": 4,
+          "granaryTurns": 28,
+          "pass": 10,
+          "postTurns": 9,
+          "saved": 0,
+          "shrineTurns": 1,
+          "charms": 1,
+          "shrineNudges": 0
+        }
+      },
+      "latency": {},
+      "buildLatency": {}
+    },
+    "seed": 1302661308
+  },
+  {
+    "stage": "align",
+    "id": "official",
+    "n": 3,
+    "group": "league",
+    "options": {},
+    "games": 18,
+    "counts": {
+      "games": 18,
+      "rounds": 297,
+      "squares": 5549,
+      "turns": 910,
+      "extra": 1,
+      "actions": 2555,
+      "seats": [
+        7,
+        4,
+        7
+      ],
+      "landmarks": {
+        "bridge": {
+          "seen": 18,
+          "built": 18,
+          "won": 5
+        },
+        "granary": {
+          "seen": 17,
+          "built": 17,
+          "won": 12
+        },
+        "bell": {
+          "seen": 17,
+          "built": 16,
+          "won": 9
+        },
+        "teahouse": {
+          "seen": 17,
+          "built": 17,
+          "won": 11
+        },
+        "lantern": {
+          "seen": 18,
+          "built": 18,
+          "won": 8
+        },
+        "dock": {
+          "seen": 18,
+          "built": 12,
+          "won": 7
+        },
+        "observatory": {
+          "seen": 18,
+          "built": 8,
+          "won": 4
+        },
+        "post": {
+          "seen": 18,
+          "built": 18,
+          "won": 14
+        },
+        "shrine": {
+          "seen": 18,
+          "built": 6,
+          "won": 6
+        },
+        "gate": {
+          "seen": 18,
+          "built": 0,
+          "won": 0
+        }
+      },
+      "policy": {
+        "single": {
+          "entries": 6,
+          "wins": 4,
+          "rolls": 86,
+          "two": 0,
+          "seats": [
+            2,
+            2,
+            2
+          ]
+        },
+        "double": {
+          "entries": 6,
+          "wins": 3,
+          "rolls": 121,
+          "two": 100,
+          "seats": [
+            2,
+            2,
+            2
+          ]
+        },
+        "food": {
+          "entries": 6,
+          "wins": 0,
+          "rolls": 120,
+          "two": 0,
+          "seats": [
+            2,
+            2,
+            2
+          ]
+        },
+        "weaver": {
+          "entries": 6,
+          "wins": 1,
+          "rolls": 94,
+          "two": 0,
+          "seats": [
+            2,
+            2,
+            2
+          ]
+        },
+        "carpenter": {
+          "entries": 6,
+          "wins": 2,
+          "rolls": 96,
+          "two": 25,
+          "seats": [
+            2,
+            2,
+            2
+          ]
+        },
+        "pickle": {
+          "entries": 6,
+          "wins": 1,
+          "rolls": 81,
+          "two": 42,
+          "seats": [
+            2,
+            2,
+            2
+          ]
+        },
+        "estate": {
+          "entries": 6,
+          "wins": 3,
+          "rolls": 92,
+          "two": 12,
+          "seats": [
+            2,
+            2,
+            2
+          ]
+        },
+        "rush": {
+          "entries": 6,
+          "wins": 2,
+          "rolls": 87,
+          "two": 0,
+          "seats": [
+            2,
+            2,
+            2
+          ]
+        },
+        "hybrid": {
+          "entries": 6,
+          "wins": 2,
+          "rolls": 115,
+          "two": 0,
+          "seats": [
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      "events": {
+        "single": {
+          "bridgeOthers": 20,
+          "toll": 1,
+          "granaryTurns": 23,
+          "pass": 18,
+          "postTurns": 2,
+          "saved": 1,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "double": {
+          "bridgeOthers": 81,
+          "toll": 5,
+          "granaryTurns": 14,
+          "pass": 10,
+          "postTurns": 14,
+          "saved": 1,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "food": {
+          "bridgeOthers": 8,
+          "toll": 1,
+          "granaryTurns": 2,
+          "pass": 2,
+          "postTurns": 3,
+          "saved": 0,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "weaver": {
+          "bridgeOthers": 79,
+          "toll": 8,
+          "granaryTurns": 15,
+          "pass": 12,
+          "postTurns": 6,
+          "saved": 0,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "carpenter": {
+          "bridgeOthers": 47,
+          "toll": 5,
+          "granaryTurns": 10,
+          "pass": 8,
+          "postTurns": 10,
+          "saved": 0,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "pickle": {
+          "bridgeOthers": 34,
+          "toll": 2,
+          "granaryTurns": 16,
+          "pass": 9,
+          "postTurns": 5,
+          "saved": 0,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "estate": {
+          "bridgeOthers": 43,
+          "toll": 2,
+          "granaryTurns": 29,
+          "pass": 19,
+          "postTurns": 8,
+          "saved": 0,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "rush": {
+          "bridgeOthers": 32,
+          "toll": 5,
+          "granaryTurns": 16,
+          "pass": 12,
+          "postTurns": 0,
+          "saved": 0,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "hybrid": {
+          "bridgeOthers": 11,
+          "toll": 1,
+          "granaryTurns": 4,
+          "pass": 2,
+          "postTurns": 19,
+          "saved": 1,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        }
+      },
+      "latency": {},
+      "buildLatency": {}
+    },
+    "seed": 3800061281
+  },
+  {
+    "stage": "align",
+    "id": "official",
+    "n": 3,
+    "group": "normal",
+    "options": {},
+    "games": 18,
+    "counts": {
+      "games": 18,
+      "rounds": 295,
+      "squares": 4949,
+      "turns": 904,
+      "extra": 1,
+      "actions": 2510,
+      "seats": [
+        9,
+        2,
+        7
+      ],
+      "landmarks": {
+        "bridge": {
+          "seen": 15,
+          "built": 12,
+          "won": 5
+        },
+        "granary": {
+          "seen": 17,
+          "built": 16,
+          "won": 8
+        },
+        "bell": {
+          "seen": 18,
+          "built": 12,
+          "won": 4
+        },
+        "teahouse": {
+          "seen": 15,
+          "built": 15,
+          "won": 11
+        },
+        "lantern": {
+          "seen": 17,
+          "built": 16,
+          "won": 10
+        },
+        "dock": {
+          "seen": 17,
+          "built": 12,
+          "won": 9
+        },
+        "observatory": {
+          "seen": 17,
+          "built": 6,
+          "won": 3
+        },
+        "post": {
+          "seen": 18,
+          "built": 14,
+          "won": 10
+        },
+        "shrine": {
+          "seen": 18,
+          "built": 8,
+          "won": 5
+        },
+        "gate": {
+          "seen": 18,
+          "built": 2,
+          "won": 2
+        }
+      },
+      "policy": {
+        "normal": {
+          "entries": 54,
+          "wins": 18,
+          "rolls": 886,
+          "two": 230,
+          "seats": [
+            18,
+            18,
+            18
+          ]
+        }
+      },
+      "events": {
+        "normal": {
+          "bridgeOthers": 173,
+          "toll": 23,
+          "granaryTurns": 112,
+          "pass": 54,
+          "postTurns": 30,
+          "saved": 9,
+          "shrineTurns": 8,
+          "charms": 5,
+          "shrineNudges": 3
+        }
+      },
+      "latency": {},
+      "buildLatency": {}
+    },
+    "seed": 761163827
+  },
+  {
+    "stage": "align",
+    "id": "official",
+    "n": 4,
+    "group": "hard",
+    "options": {},
+    "games": 12,
+    "counts": {
+      "games": 12,
+      "rounds": 207,
+      "squares": 3649,
+      "turns": 840,
+      "extra": 0,
+      "actions": 2364,
+      "seats": [
+        3,
+        1,
+        4,
+        4
+      ],
+      "landmarks": {
+        "bridge": {
+          "seen": 12,
+          "built": 11,
+          "won": 4
+        },
+        "granary": {
+          "seen": 12,
+          "built": 12,
+          "won": 4
+        },
+        "bell": {
+          "seen": 12,
+          "built": 12,
+          "won": 3
+        },
+        "teahouse": {
+          "seen": 12,
+          "built": 12,
+          "won": 4
+        },
+        "lantern": {
+          "seen": 12,
+          "built": 12,
+          "won": 3
+        },
+        "dock": {
+          "seen": 12,
+          "built": 12,
+          "won": 10
+        },
+        "observatory": {
+          "seen": 12,
+          "built": 6,
+          "won": 1
+        },
+        "post": {
+          "seen": 12,
+          "built": 12,
+          "won": 6
+        },
+        "shrine": {
+          "seen": 12,
+          "built": 12,
+          "won": 10
+        },
+        "gate": {
+          "seen": 12,
+          "built": 8,
+          "won": 7
+        }
+      },
+      "policy": {
+        "normal": {
+          "entries": 36,
+          "wins": 8,
+          "rolls": 621,
+          "two": 219,
+          "seats": [
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        "hard": {
+          "entries": 12,
+          "wins": 4,
+          "rolls": 207,
+          "two": 51,
+          "seats": [
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      },
+      "events": {
+        "normal": {
+          "bridgeOthers": 209,
+          "toll": 24,
+          "granaryTurns": 62,
+          "pass": 18,
+          "postTurns": 22,
+          "saved": 13,
+          "shrineTurns": 16,
+          "charms": 9,
+          "shrineNudges": 7
+        },
+        "hard": {
+          "bridgeOthers": 50,
+          "toll": 12,
+          "granaryTurns": 27,
+          "pass": 12,
+          "postTurns": 13,
+          "saved": 0,
+          "shrineTurns": 9,
+          "charms": 5,
+          "shrineNudges": 4
+        }
+      },
+      "latency": {},
+      "buildLatency": {}
+    },
+    "seed": 1221658292
+  },
+  {
+    "stage": "align",
+    "id": "official",
+    "n": 4,
+    "group": "league",
+    "options": {},
+    "games": 18,
+    "counts": {
+      "games": 18,
+      "rounds": 301,
+      "squares": 5279,
+      "turns": 1240,
+      "extra": 18,
+      "actions": 3458,
+      "seats": [
+        9,
+        1,
+        2,
+        6
+      ],
+      "landmarks": {
+        "bridge": {
+          "seen": 18,
+          "built": 18,
+          "won": 5
+        },
+        "granary": {
+          "seen": 18,
+          "built": 18,
+          "won": 6
+        },
+        "bell": {
+          "seen": 18,
+          "built": 17,
+          "won": 6
+        },
+        "teahouse": {
+          "seen": 18,
+          "built": 17,
+          "won": 8
+        },
+        "lantern": {
+          "seen": 18,
+          "built": 18,
+          "won": 4
+        },
+        "dock": {
+          "seen": 18,
+          "built": 17,
+          "won": 9
+        },
+        "observatory": {
+          "seen": 18,
+          "built": 15,
+          "won": 9
+        },
+        "post": {
+          "seen": 18,
+          "built": 17,
+          "won": 6
+        },
+        "shrine": {
+          "seen": 18,
+          "built": 17,
+          "won": 11
+        },
+        "gate": {
+          "seen": 18,
+          "built": 14,
+          "won": 13
+        }
+      },
+      "policy": {
+        "single": {
+          "entries": 8,
+          "wins": 1,
+          "rolls": 116,
+          "two": 0,
+          "seats": [
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "double": {
+          "entries": 8,
+          "wins": 4,
+          "rolls": 150,
+          "two": 120,
+          "seats": [
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "food": {
+          "entries": 8,
+          "wins": 2,
+          "rolls": 136,
+          "two": 0,
+          "seats": [
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "weaver": {
+          "entries": 8,
+          "wins": 5,
+          "rolls": 126,
+          "two": 0,
+          "seats": [
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "carpenter": {
+          "entries": 8,
+          "wins": 2,
+          "rolls": 148,
+          "two": 50,
+          "seats": [
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "pickle": {
+          "entries": 8,
+          "wins": 0,
+          "rolls": 148,
+          "two": 80,
+          "seats": [
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "estate": {
+          "entries": 8,
+          "wins": 3,
+          "rolls": 137,
+          "two": 28,
+          "seats": [
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "rush": {
+          "entries": 8,
+          "wins": 1,
+          "rolls": 126,
+          "two": 0,
+          "seats": [
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "hybrid": {
+          "entries": 8,
+          "wins": 0,
+          "rolls": 135,
+          "two": 22,
+          "seats": [
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      "events": {
+        "single": {
+          "bridgeOthers": 138,
+          "toll": 17,
+          "granaryTurns": 0,
+          "pass": 0,
+          "postTurns": 33,
+          "saved": 7,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "double": {
+          "bridgeOthers": 7,
+          "toll": 1,
+          "granaryTurns": 0,
+          "pass": 0,
+          "postTurns": 15,
+          "saved": 9,
+          "shrineTurns": 38,
+          "charms": 11,
+          "shrineNudges": 20
+        },
+        "food": {
+          "bridgeOthers": 59,
+          "toll": 5,
+          "granaryTurns": 34,
+          "pass": 21,
+          "postTurns": 0,
+          "saved": 0,
+          "shrineTurns": 8,
+          "charms": 7,
+          "shrineNudges": 5
+        },
+        "weaver": {
+          "bridgeOthers": 42,
+          "toll": 1,
+          "granaryTurns": 8,
+          "pass": 4,
+          "postTurns": 20,
+          "saved": 8,
+          "shrineTurns": 11,
+          "charms": 11,
+          "shrineNudges": 8
+        },
+        "carpenter": {
+          "bridgeOthers": 35,
+          "toll": 3,
+          "granaryTurns": 19,
+          "pass": 10,
+          "postTurns": 1,
+          "saved": 0,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "pickle": {
+          "bridgeOthers": 0,
+          "toll": 0,
+          "granaryTurns": 0,
+          "pass": 0,
+          "postTurns": 14,
+          "saved": 9,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "estate": {
+          "bridgeOthers": 152,
+          "toll": 6,
+          "granaryTurns": 50,
+          "pass": 29,
+          "postTurns": 5,
+          "saved": 0,
+          "shrineTurns": 2,
+          "charms": 2,
+          "shrineNudges": 2
+        },
+        "rush": {
+          "bridgeOthers": 87,
+          "toll": 9,
+          "granaryTurns": 17,
+          "pass": 13,
+          "postTurns": 11,
+          "saved": 0,
+          "shrineTurns": 0,
+          "charms": 0,
+          "shrineNudges": 0
+        },
+        "hybrid": {
+          "bridgeOthers": 65,
+          "toll": 9,
+          "granaryTurns": 32,
+          "pass": 21,
+          "postTurns": 0,
+          "saved": 0,
+          "shrineTurns": 4,
+          "charms": 1,
+          "shrineNudges": 4
+        }
+      },
+      "latency": {},
+      "buildLatency": {}
+    },
+    "seed": 2109324091
+  },
+  {
+    "stage": "align",
+    "id": "official",
+    "n": 4,
+    "group": "normal",
+    "options": {},
+    "games": 18,
+    "counts": {
+      "games": 18,
+      "rounds": 325,
+      "squares": 6115,
+      "turns": 1321,
+      "extra": 3,
+      "actions": 3670,
+      "seats": [
+        3,
+        7,
+        5,
+        3
+      ],
+      "landmarks": {
+        "bridge": {
+          "seen": 18,
+          "built": 18,
+          "won": 7
+        },
+        "granary": {
+          "seen": 18,
+          "built": 17,
+          "won": 7
+        },
+        "bell": {
+          "seen": 18,
+          "built": 10,
+          "won": 1
+        },
+        "teahouse": {
+          "seen": 18,
+          "built": 17,
+          "won": 8
+        },
+        "lantern": {
+          "seen": 18,
+          "built": 18,
+          "won": 9
+        },
+        "dock": {
+          "seen": 18,
+          "built": 16,
+          "won": 11
+        },
+        "observatory": {
+          "seen": 18,
+          "built": 11,
+          "won": 6
+        },
+        "post": {
+          "seen": 18,
+          "built": 17,
+          "won": 8
+        },
+        "shrine": {
+          "seen": 18,
+          "built": 17,
+          "won": 13
+        },
+        "gate": {
+          "seen": 18,
+          "built": 10,
+          "won": 7
+        }
+      },
+      "policy": {
+        "normal": {
+          "entries": 72,
+          "wins": 18,
+          "rolls": 1303,
+          "two": 455,
+          "seats": [
+            18,
+            18,
+            18,
+            18
+          ]
+        }
+      },
+      "events": {
+        "normal": {
+          "bridgeOthers": 249,
+          "toll": 38,
+          "granaryTurns": 101,
+          "pass": 23,
+          "postTurns": 42,
+          "saved": 17,
+          "shrineTurns": 55,
+          "charms": 33,
+          "shrineNudges": 32
+        }
+      },
+      "latency": {},
+      "buildLatency": {}
+    },
+    "seed": 902088211
+  }
+]

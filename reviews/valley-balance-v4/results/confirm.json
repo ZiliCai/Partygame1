@@ -1,0 +1,1148 @@
+[
+  {
+    "suite": "confirm",
+    "n": 2,
+    "group": "hard",
+    "games": 8064,
+    "firstGame": 0,
+    "options": {
+      "coins": [
+        6,
+        8
+      ],
+      "target": 8,
+      "copies": {
+        "rice": 3,
+        "ranch": 3,
+        "bamboo": 4,
+        "pond": 6,
+        "tea": 6,
+        "mine": 6,
+        "bakery": 6,
+        "grocery": 4,
+        "weaver": 6,
+        "carpenter": 6,
+        "pickle": 6,
+        "teastall": 4,
+        "tavern": 6,
+        "noodle": 6,
+        "fair": 4,
+        "pawn": 4
+      },
+      "payouts": {
+        "rice": 1,
+        "ranch": 1,
+        "bamboo": 1,
+        "pond": 2,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 1,
+        "grocery": 2,
+        "weaver": 1,
+        "carpenter": 1,
+        "pickle": 1,
+        "teastall": 3,
+        "tavern": 2,
+        "noodle": 2,
+        "fair": 2,
+        "pawn": 3
+      },
+      "prices": {
+        "rice": 2,
+        "ranch": 2,
+        "bamboo": 2,
+        "pond": 2,
+        "tea": 3,
+        "mine": 3,
+        "bakery": 3,
+        "grocery": 2,
+        "weaver": 4,
+        "carpenter": 2,
+        "pickle": 2,
+        "teastall": 2,
+        "tavern": 3,
+        "noodle": 2,
+        "fair": 5,
+        "pawn": 6
+      },
+      "landmarkPrices": {
+        "bridge": 5,
+        "granary": 5,
+        "bell": 6,
+        "teahouse": 5,
+        "lantern": 5,
+        "dock": 11,
+        "observatory": 12,
+        "post": 10,
+        "shrine": 14,
+        "gate": 18
+      },
+      "windmill": 4
+    },
+    "seed": 542688463,
+    "rounds": 105820,
+    "squared": 1448460,
+    "turnCount": 220047,
+    "positions": [
+      4281,
+      3783
+    ],
+    "owners": 2268,
+    "millGames": 2148,
+    "actions": 600339,
+    "soldOut": 0,
+    "extra": 343,
+    "policies": {
+      "hard": {
+        "entries": 8064,
+        "wins": 5911,
+        "rolls": 106161,
+        "doubles": 7546
+      },
+      "normal": {
+        "entries": 8064,
+        "wins": 2153,
+        "rolls": 105822,
+        "doubles": 2301
+      }
+    },
+    "timing": {
+      "all": {
+        "decisions": 304083,
+        "p95ms": 0.209
+      },
+      "build": {
+        "decisions": 106161,
+        "p95ms": 0.418
+      },
+      "node": "v22.23.1",
+      "platform": "darwin",
+      "arch": "arm64"
+    },
+    "id": "final"
+  },
+  {
+    "suite": "confirm",
+    "n": 2,
+    "group": "league",
+    "games": 30240,
+    "firstGame": 0,
+    "options": {
+      "coins": [
+        6,
+        8
+      ],
+      "target": 8,
+      "copies": {
+        "rice": 3,
+        "ranch": 3,
+        "bamboo": 4,
+        "pond": 6,
+        "tea": 6,
+        "mine": 6,
+        "bakery": 6,
+        "grocery": 4,
+        "weaver": 6,
+        "carpenter": 6,
+        "pickle": 6,
+        "teastall": 4,
+        "tavern": 6,
+        "noodle": 6,
+        "fair": 4,
+        "pawn": 4
+      },
+      "payouts": {
+        "rice": 1,
+        "ranch": 1,
+        "bamboo": 1,
+        "pond": 2,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 1,
+        "grocery": 2,
+        "weaver": 1,
+        "carpenter": 1,
+        "pickle": 1,
+        "teastall": 3,
+        "tavern": 2,
+        "noodle": 2,
+        "fair": 2,
+        "pawn": 3
+      },
+      "prices": {
+        "rice": 2,
+        "ranch": 2,
+        "bamboo": 2,
+        "pond": 2,
+        "tea": 3,
+        "mine": 3,
+        "bakery": 3,
+        "grocery": 2,
+        "weaver": 4,
+        "carpenter": 2,
+        "pickle": 2,
+        "teastall": 2,
+        "tavern": 3,
+        "noodle": 2,
+        "fair": 5,
+        "pawn": 6
+      },
+      "landmarkPrices": {
+        "bridge": 5,
+        "granary": 5,
+        "bell": 6,
+        "teahouse": 5,
+        "lantern": 5,
+        "dock": 11,
+        "observatory": 12,
+        "post": 10,
+        "shrine": 14,
+        "gate": 18
+      },
+      "windmill": 4
+    },
+    "seed": 421411641,
+    "rounds": 491130,
+    "squared": 8477920,
+    "turnCount": 1018866,
+    "positions": [
+      12029,
+      18211
+    ],
+    "owners": 20703,
+    "millGames": 17985,
+    "actions": 2848176,
+    "soldOut": 0,
+    "extra": 6366,
+    "policies": {
+      "single": {
+        "entries": 6720,
+        "wins": 3151,
+        "rolls": 103913,
+        "doubles": 0
+      },
+      "double": {
+        "entries": 6720,
+        "wins": 3340,
+        "rolls": 116880,
+        "doubles": 97535
+      },
+      "food": {
+        "entries": 6720,
+        "wins": 3299,
+        "rolls": 110191,
+        "doubles": 0
+      },
+      "weaver": {
+        "entries": 6720,
+        "wins": 4354,
+        "rolls": 100431,
+        "doubles": 0
+      },
+      "carpenter": {
+        "entries": 6720,
+        "wins": 3473,
+        "rolls": 109338,
+        "doubles": 41723
+      },
+      "pickle": {
+        "entries": 6720,
+        "wins": 3035,
+        "rolls": 115447,
+        "doubles": 50922
+      },
+      "estate": {
+        "entries": 6720,
+        "wins": 2909,
+        "rolls": 117237,
+        "doubles": 15183
+      },
+      "rush": {
+        "entries": 6720,
+        "wins": 3506,
+        "rolls": 109338,
+        "doubles": 0
+      },
+      "hybrid": {
+        "entries": 6720,
+        "wins": 3173,
+        "rolls": 105851,
+        "doubles": 0
+      }
+    },
+    "id": "final"
+  },
+  {
+    "suite": "confirm",
+    "n": 2,
+    "group": "normal",
+    "games": 8064,
+    "firstGame": 0,
+    "options": {
+      "coins": [
+        6,
+        8
+      ],
+      "target": 8,
+      "copies": {
+        "rice": 3,
+        "ranch": 3,
+        "bamboo": 4,
+        "pond": 6,
+        "tea": 6,
+        "mine": 6,
+        "bakery": 6,
+        "grocery": 4,
+        "weaver": 6,
+        "carpenter": 6,
+        "pickle": 6,
+        "teastall": 4,
+        "tavern": 6,
+        "noodle": 6,
+        "fair": 4,
+        "pawn": 4
+      },
+      "payouts": {
+        "rice": 1,
+        "ranch": 1,
+        "bamboo": 1,
+        "pond": 2,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 1,
+        "grocery": 2,
+        "weaver": 1,
+        "carpenter": 1,
+        "pickle": 1,
+        "teastall": 3,
+        "tavern": 2,
+        "noodle": 2,
+        "fair": 2,
+        "pawn": 3
+      },
+      "prices": {
+        "rice": 2,
+        "ranch": 2,
+        "bamboo": 2,
+        "pond": 2,
+        "tea": 3,
+        "mine": 3,
+        "bakery": 3,
+        "grocery": 2,
+        "weaver": 4,
+        "carpenter": 2,
+        "pickle": 2,
+        "teastall": 2,
+        "tavern": 3,
+        "noodle": 2,
+        "fair": 5,
+        "pawn": 6
+      },
+      "landmarkPrices": {
+        "bridge": 5,
+        "granary": 5,
+        "bell": 6,
+        "teahouse": 5,
+        "lantern": 5,
+        "dock": 11,
+        "observatory": 12,
+        "post": 10,
+        "shrine": 14,
+        "gate": 18
+      },
+      "windmill": 4
+    },
+    "seed": 825360303,
+    "rounds": 105532,
+    "squared": 1439822,
+    "turnCount": 219139,
+    "positions": [
+      4034,
+      4030
+    ],
+    "owners": 3222,
+    "millGames": 2989,
+    "actions": 591883,
+    "soldOut": 0,
+    "extra": 11,
+    "policies": {
+      "normal": {
+        "entries": 16128,
+        "wins": 8064,
+        "rolls": 211075,
+        "doubles": 6649
+      }
+    },
+    "id": "final"
+  },
+  {
+    "suite": "confirm",
+    "n": 3,
+    "group": "hard",
+    "games": 8064,
+    "firstGame": 0,
+    "options": {
+      "coins": [
+        4,
+        5,
+        7
+      ],
+      "target": 8,
+      "copies": {
+        "rice": 3,
+        "ranch": 3,
+        "bamboo": 4,
+        "pond": 6,
+        "tea": 6,
+        "mine": 6,
+        "bakery": 6,
+        "grocery": 4,
+        "weaver": 6,
+        "carpenter": 6,
+        "pickle": 6,
+        "teastall": 4,
+        "tavern": 6,
+        "noodle": 6,
+        "fair": 4,
+        "pawn": 4
+      },
+      "payouts": {
+        "rice": 1,
+        "ranch": 1,
+        "bamboo": 1,
+        "pond": 2,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 1,
+        "grocery": 2,
+        "weaver": 1,
+        "carpenter": 1,
+        "pickle": 1,
+        "teastall": 3,
+        "tavern": 2,
+        "noodle": 2,
+        "fair": 2,
+        "pawn": 3
+      },
+      "prices": {
+        "rice": 4,
+        "ranch": 4,
+        "bamboo": 4,
+        "pond": 3,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 3,
+        "grocery": 2,
+        "weaver": 4,
+        "carpenter": 2,
+        "pickle": 2,
+        "teastall": 2,
+        "tavern": 3,
+        "noodle": 2,
+        "fair": 5,
+        "pawn": 6
+      },
+      "landmarkPrices": {
+        "bridge": 5,
+        "granary": 5,
+        "bell": 6,
+        "teahouse": 5,
+        "lantern": 5,
+        "dock": 11,
+        "observatory": 12,
+        "post": 10,
+        "shrine": 14,
+        "gate": 18
+      },
+      "windmill": 4
+    },
+    "seed": 190484784,
+    "rounds": 120560,
+    "squared": 1894614,
+    "turnCount": 369996,
+    "positions": [
+      2827,
+      2573,
+      2664
+    ],
+    "owners": 12928,
+    "millGames": 7854,
+    "actions": 1022264,
+    "soldOut": 0,
+    "extra": 252,
+    "policies": {
+      "hard": {
+        "entries": 8064,
+        "wins": 4214,
+        "rolls": 120770,
+        "doubles": 10804
+      },
+      "normal": {
+        "entries": 16128,
+        "wins": 3850,
+        "rolls": 241162,
+        "doubles": 39452
+      }
+    },
+    "timing": {
+      "all": {
+        "decisions": 349651,
+        "p95ms": 0.309
+      },
+      "build": {
+        "decisions": 120770,
+        "p95ms": 0.611
+      },
+      "node": "v22.23.1",
+      "platform": "darwin",
+      "arch": "arm64"
+    },
+    "id": "final"
+  },
+  {
+    "suite": "confirm",
+    "n": 3,
+    "group": "league",
+    "games": 30240,
+    "firstGame": 0,
+    "options": {
+      "coins": [
+        4,
+        5,
+        7
+      ],
+      "target": 8,
+      "copies": {
+        "rice": 3,
+        "ranch": 3,
+        "bamboo": 4,
+        "pond": 6,
+        "tea": 6,
+        "mine": 6,
+        "bakery": 6,
+        "grocery": 4,
+        "weaver": 6,
+        "carpenter": 6,
+        "pickle": 6,
+        "teastall": 4,
+        "tavern": 6,
+        "noodle": 6,
+        "fair": 4,
+        "pawn": 4
+      },
+      "payouts": {
+        "rice": 1,
+        "ranch": 1,
+        "bamboo": 1,
+        "pond": 2,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 1,
+        "grocery": 2,
+        "weaver": 1,
+        "carpenter": 1,
+        "pickle": 1,
+        "teastall": 3,
+        "tavern": 2,
+        "noodle": 2,
+        "fair": 2,
+        "pawn": 3
+      },
+      "prices": {
+        "rice": 4,
+        "ranch": 4,
+        "bamboo": 4,
+        "pond": 3,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 3,
+        "grocery": 2,
+        "weaver": 4,
+        "carpenter": 2,
+        "pickle": 2,
+        "teastall": 2,
+        "tavern": 3,
+        "noodle": 2,
+        "fair": 5,
+        "pawn": 6
+      },
+      "landmarkPrices": {
+        "bridge": 5,
+        "granary": 5,
+        "bell": 6,
+        "teahouse": 5,
+        "lantern": 5,
+        "dock": 11,
+        "observatory": 12,
+        "post": 10,
+        "shrine": 14,
+        "gate": 18
+      },
+      "windmill": 4
+    },
+    "seed": 4062701375,
+    "rounds": 457521,
+    "squared": 7324105,
+    "turnCount": 1410803,
+    "positions": [
+      9052,
+      9614,
+      11574
+    ],
+    "owners": 31326,
+    "millGames": 23065,
+    "actions": 3908350,
+    "soldOut": 0,
+    "extra": 8000,
+    "policies": {
+      "single": {
+        "entries": 10080,
+        "wins": 3253,
+        "rolls": 146475,
+        "doubles": 0
+      },
+      "double": {
+        "entries": 10080,
+        "wins": 3285,
+        "rolls": 161968,
+        "doubles": 117254
+      },
+      "food": {
+        "entries": 10080,
+        "wins": 2955,
+        "rolls": 153796,
+        "doubles": 0
+      },
+      "weaver": {
+        "entries": 10080,
+        "wins": 3655,
+        "rolls": 148529,
+        "doubles": 0
+      },
+      "carpenter": {
+        "entries": 10080,
+        "wins": 3326,
+        "rolls": 153758,
+        "doubles": 42004
+      },
+      "pickle": {
+        "entries": 10080,
+        "wins": 3449,
+        "rolls": 159281,
+        "doubles": 81783
+      },
+      "estate": {
+        "entries": 10080,
+        "wins": 3048,
+        "rolls": 160470,
+        "doubles": 30128
+      },
+      "rush": {
+        "entries": 10080,
+        "wins": 3874,
+        "rolls": 148601,
+        "doubles": 0
+      },
+      "hybrid": {
+        "entries": 10080,
+        "wins": 3395,
+        "rolls": 147685,
+        "doubles": 4
+      }
+    },
+    "id": "final"
+  },
+  {
+    "suite": "confirm",
+    "n": 3,
+    "group": "normal",
+    "games": 8064,
+    "firstGame": 0,
+    "options": {
+      "coins": [
+        4,
+        5,
+        7
+      ],
+      "target": 8,
+      "copies": {
+        "rice": 3,
+        "ranch": 3,
+        "bamboo": 4,
+        "pond": 6,
+        "tea": 6,
+        "mine": 6,
+        "bakery": 6,
+        "grocery": 4,
+        "weaver": 6,
+        "carpenter": 6,
+        "pickle": 6,
+        "teastall": 4,
+        "tavern": 6,
+        "noodle": 6,
+        "fair": 4,
+        "pawn": 4
+      },
+      "payouts": {
+        "rice": 1,
+        "ranch": 1,
+        "bamboo": 1,
+        "pond": 2,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 1,
+        "grocery": 2,
+        "weaver": 1,
+        "carpenter": 1,
+        "pickle": 1,
+        "teastall": 3,
+        "tavern": 2,
+        "noodle": 2,
+        "fair": 2,
+        "pawn": 3
+      },
+      "prices": {
+        "rice": 4,
+        "ranch": 4,
+        "bamboo": 4,
+        "pond": 3,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 3,
+        "grocery": 2,
+        "weaver": 4,
+        "carpenter": 2,
+        "pickle": 2,
+        "teastall": 2,
+        "tavern": 3,
+        "noodle": 2,
+        "fair": 5,
+        "pawn": 6
+      },
+      "landmarkPrices": {
+        "bridge": 5,
+        "granary": 5,
+        "bell": 6,
+        "teahouse": 5,
+        "lantern": 5,
+        "dock": 11,
+        "observatory": 12,
+        "post": 10,
+        "shrine": 14,
+        "gate": 18
+      },
+      "windmill": 4
+    },
+    "seed": 1751982733,
+    "rounds": 129560,
+    "squared": 2183834,
+    "turnCount": 396882,
+    "positions": [
+      2865,
+      2401,
+      2798
+    ],
+    "owners": 16230,
+    "millGames": 8014,
+    "actions": 1092673,
+    "soldOut": 0,
+    "extra": 138,
+    "policies": {
+      "normal": {
+        "entries": 24192,
+        "wins": 8064,
+        "rolls": 388818,
+        "doubles": 75295
+      }
+    },
+    "id": "final"
+  },
+  {
+    "suite": "confirm",
+    "n": 4,
+    "group": "hard",
+    "games": 8064,
+    "firstGame": 0,
+    "options": {
+      "coins": [
+        2,
+        5,
+        7,
+        8
+      ],
+      "target": 12,
+      "copies": {
+        "rice": 3,
+        "ranch": 3,
+        "bamboo": 4,
+        "pond": 6,
+        "tea": 6,
+        "mine": 6,
+        "bakery": 6,
+        "grocery": 4,
+        "weaver": 6,
+        "carpenter": 6,
+        "pickle": 6,
+        "teastall": 4,
+        "tavern": 6,
+        "noodle": 6,
+        "fair": 4,
+        "pawn": 4
+      },
+      "payouts": {
+        "rice": 1,
+        "ranch": 1,
+        "bamboo": 1,
+        "pond": 2,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 1,
+        "grocery": 2,
+        "weaver": 1,
+        "carpenter": 1,
+        "pickle": 1,
+        "teastall": 3,
+        "tavern": 2,
+        "noodle": 2,
+        "fair": 2,
+        "pawn": 3
+      },
+      "prices": {
+        "rice": 4,
+        "ranch": 4,
+        "bamboo": 4,
+        "pond": 3,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 3,
+        "grocery": 2,
+        "weaver": 4,
+        "carpenter": 2,
+        "pickle": 2,
+        "teastall": 2,
+        "tavern": 3,
+        "noodle": 2,
+        "fair": 5,
+        "pawn": 6
+      },
+      "landmarkPrices": {
+        "bridge": 5,
+        "granary": 5,
+        "bell": 6,
+        "teahouse": 5,
+        "lantern": 5,
+        "dock": 11,
+        "observatory": 12,
+        "post": 10,
+        "shrine": 14,
+        "gate": 18
+      },
+      "windmill": 4
+    },
+    "seed": 3935392489,
+    "rounds": 130075,
+    "squared": 2169833,
+    "turnCount": 531001,
+    "positions": [
+      1964,
+      2087,
+      2070,
+      1943
+    ],
+    "owners": 20471,
+    "millGames": 8062,
+    "actions": 1482272,
+    "soldOut": 1303,
+    "extra": 2637,
+    "policies": {
+      "hard": {
+        "entries": 8064,
+        "wins": 4264,
+        "rolls": 132332,
+        "doubles": 23201
+      },
+      "normal": {
+        "entries": 24192,
+        "wins": 3800,
+        "rolls": 390605,
+        "doubles": 108132
+      }
+    },
+    "timing": {
+      "all": {
+        "decisions": 394700,
+        "p95ms": 0.433
+      },
+      "build": {
+        "decisions": 132332,
+        "p95ms": 0.825
+      },
+      "node": "v22.23.1",
+      "platform": "darwin",
+      "arch": "arm64"
+    },
+    "id": "final"
+  },
+  {
+    "suite": "confirm",
+    "n": 4,
+    "group": "league",
+    "games": 30240,
+    "firstGame": 0,
+    "options": {
+      "coins": [
+        2,
+        5,
+        7,
+        8
+      ],
+      "target": 12,
+      "copies": {
+        "rice": 3,
+        "ranch": 3,
+        "bamboo": 4,
+        "pond": 6,
+        "tea": 6,
+        "mine": 6,
+        "bakery": 6,
+        "grocery": 4,
+        "weaver": 6,
+        "carpenter": 6,
+        "pickle": 6,
+        "teastall": 4,
+        "tavern": 6,
+        "noodle": 6,
+        "fair": 4,
+        "pawn": 4
+      },
+      "payouts": {
+        "rice": 1,
+        "ranch": 1,
+        "bamboo": 1,
+        "pond": 2,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 1,
+        "grocery": 2,
+        "weaver": 1,
+        "carpenter": 1,
+        "pickle": 1,
+        "teastall": 3,
+        "tavern": 2,
+        "noodle": 2,
+        "fair": 2,
+        "pawn": 3
+      },
+      "prices": {
+        "rice": 4,
+        "ranch": 4,
+        "bamboo": 4,
+        "pond": 3,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 3,
+        "grocery": 2,
+        "weaver": 4,
+        "carpenter": 2,
+        "pickle": 2,
+        "teastall": 2,
+        "tavern": 3,
+        "noodle": 2,
+        "fair": 5,
+        "pawn": 6
+      },
+      "landmarkPrices": {
+        "bridge": 5,
+        "granary": 5,
+        "bell": 6,
+        "teahouse": 5,
+        "lantern": 5,
+        "dock": 11,
+        "observatory": 12,
+        "post": 10,
+        "shrine": 14,
+        "gate": 18
+      },
+      "windmill": 4
+    },
+    "seed": 905584520,
+    "rounds": 475172,
+    "squared": 7724476,
+    "turnCount": 1955607,
+    "positions": [
+      6858,
+      8104,
+      7796,
+      7482
+    ],
+    "owners": 57696,
+    "millGames": 29244,
+    "actions": 5412129,
+    "soldOut": 5179,
+    "extra": 24679,
+    "policies": {
+      "single": {
+        "entries": 13440,
+        "wins": 2996,
+        "rolls": 205065,
+        "doubles": 0
+      },
+      "double": {
+        "entries": 13440,
+        "wins": 3579,
+        "rolls": 226046,
+        "doubles": 170147
+      },
+      "food": {
+        "entries": 13440,
+        "wins": 2591,
+        "rolls": 212026,
+        "doubles": 0
+      },
+      "weaver": {
+        "entries": 13440,
+        "wins": 4426,
+        "rolls": 203546,
+        "doubles": 0
+      },
+      "carpenter": {
+        "entries": 13440,
+        "wins": 3782,
+        "rolls": 214405,
+        "doubles": 87991
+      },
+      "pickle": {
+        "entries": 13440,
+        "wins": 4358,
+        "rolls": 221544,
+        "doubles": 123053
+      },
+      "estate": {
+        "entries": 13440,
+        "wins": 2243,
+        "rolls": 219062,
+        "doubles": 55507
+      },
+      "rush": {
+        "entries": 13440,
+        "wins": 3189,
+        "rolls": 208107,
+        "doubles": 0
+      },
+      "hybrid": {
+        "entries": 13440,
+        "wins": 3076,
+        "rolls": 215566,
+        "doubles": 63237
+      }
+    },
+    "id": "final"
+  },
+  {
+    "suite": "confirm",
+    "n": 4,
+    "group": "normal",
+    "games": 8064,
+    "firstGame": 0,
+    "options": {
+      "coins": [
+        2,
+        5,
+        7,
+        8
+      ],
+      "target": 12,
+      "copies": {
+        "rice": 3,
+        "ranch": 3,
+        "bamboo": 4,
+        "pond": 6,
+        "tea": 6,
+        "mine": 6,
+        "bakery": 6,
+        "grocery": 4,
+        "weaver": 6,
+        "carpenter": 6,
+        "pickle": 6,
+        "teastall": 4,
+        "tavern": 6,
+        "noodle": 6,
+        "fair": 4,
+        "pawn": 4
+      },
+      "payouts": {
+        "rice": 1,
+        "ranch": 1,
+        "bamboo": 1,
+        "pond": 2,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 1,
+        "grocery": 2,
+        "weaver": 1,
+        "carpenter": 1,
+        "pickle": 1,
+        "teastall": 3,
+        "tavern": 2,
+        "noodle": 2,
+        "fair": 2,
+        "pawn": 3
+      },
+      "prices": {
+        "rice": 4,
+        "ranch": 4,
+        "bamboo": 4,
+        "pond": 3,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 3,
+        "grocery": 2,
+        "weaver": 4,
+        "carpenter": 2,
+        "pickle": 2,
+        "teastall": 2,
+        "tavern": 3,
+        "noodle": 2,
+        "fair": 5,
+        "pawn": 6
+      },
+      "landmarkPrices": {
+        "bridge": 5,
+        "granary": 5,
+        "bell": 6,
+        "teahouse": 5,
+        "lantern": 5,
+        "dock": 11,
+        "observatory": 12,
+        "post": 10,
+        "shrine": 14,
+        "gate": 18
+      },
+      "windmill": 4
+    },
+    "seed": 1988041234,
+    "rounds": 142089,
+    "squared": 2583757,
+    "turnCount": 577009,
+    "positions": [
+      1910,
+      2230,
+      1938,
+      1986
+    ],
+    "owners": 22455,
+    "millGames": 8064,
+    "actions": 1587563,
+    "soldOut": 1813,
+    "extra": 589,
+    "policies": {
+      "normal": {
+        "entries": 32256,
+        "wins": 8064,
+        "rolls": 568945,
+        "doubles": 155135
+      }
+    },
+    "id": "final"
+  }
+]

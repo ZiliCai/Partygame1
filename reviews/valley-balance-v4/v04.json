@@ -1,0 +1,244 @@
+{
+  "version": "0.4",
+  "candidate": "full-market",
+  "buildings": {
+    "rice": {
+      "cost": 4,
+      "duelCost": 2,
+      "payout": 1,
+      "numbers": [
+        1
+      ],
+      "copies": 3
+    },
+    "ranch": {
+      "cost": 4,
+      "duelCost": 2,
+      "payout": 1,
+      "numbers": [
+        2
+      ],
+      "copies": 3
+    },
+    "bamboo": {
+      "cost": 4,
+      "duelCost": 2,
+      "payout": 1,
+      "numbers": [
+        5
+      ],
+      "copies": 4
+    },
+    "pond": {
+      "cost": 3,
+      "duelCost": 2,
+      "payout": 2,
+      "numbers": [
+        8
+      ],
+      "copies": 6
+    },
+    "tea": {
+      "cost": 3,
+      "duelCost": 3,
+      "payout": 3,
+      "numbers": [
+        10
+      ],
+      "copies": 6
+    },
+    "mine": {
+      "cost": 4,
+      "duelCost": 3,
+      "payout": 4,
+      "numbers": [
+        11,
+        12
+      ],
+      "copies": 6
+    },
+    "bakery": {
+      "cost": 3,
+      "duelCost": 3,
+      "payout": 1,
+      "numbers": [
+        2,
+        3,
+        7
+      ],
+      "copies": 6
+    },
+    "grocery": {
+      "cost": 2,
+      "duelCost": 2,
+      "payout": 2,
+      "numbers": [
+        4
+      ],
+      "copies": 4
+    },
+    "weaver": {
+      "cost": 4,
+      "duelCost": 4,
+      "payout": 1,
+      "numbers": [
+        6
+      ],
+      "copies": 6
+    },
+    "carpenter": {
+      "cost": 2,
+      "duelCost": 2,
+      "payout": 1,
+      "numbers": [
+        7
+      ],
+      "copies": 6
+    },
+    "pickle": {
+      "cost": 2,
+      "duelCost": 2,
+      "payout": 1,
+      "numbers": [
+        9
+      ],
+      "copies": 6
+    },
+    "teastall": {
+      "cost": 2,
+      "duelCost": 2,
+      "payout": 3,
+      "numbers": [
+        3,
+        4
+      ],
+      "copies": 4
+    },
+    "tavern": {
+      "cost": 3,
+      "duelCost": 3,
+      "payout": 2,
+      "numbers": [
+        7,
+        8
+      ],
+      "copies": 6
+    },
+    "noodle": {
+      "cost": 2,
+      "duelCost": 2,
+      "payout": 2,
+      "numbers": [
+        10,
+        11
+      ],
+      "copies": 6
+    },
+    "fair": {
+      "cost": 5,
+      "duelCost": 5,
+      "payout": 2,
+      "numbers": [
+        8
+      ],
+      "copies": 4
+    },
+    "pawn": {
+      "cost": 6,
+      "duelCost": 6,
+      "payout": 3,
+      "numbers": [
+        6
+      ],
+      "copies": 4
+    }
+  },
+  "landmarks": {
+    "bridge": {
+      "cost": 5,
+      "fame": 1
+    },
+    "granary": {
+      "cost": 5,
+      "fame": 1
+    },
+    "bell": {
+      "cost": 6,
+      "fame": 1
+    },
+    "teahouse": {
+      "cost": 5,
+      "fame": 2
+    },
+    "lantern": {
+      "cost": 5,
+      "fame": 3
+    },
+    "dock": {
+      "cost": 11,
+      "fame": 3
+    },
+    "observatory": {
+      "cost": 12,
+      "fame": 3
+    },
+    "post": {
+      "cost": 10,
+      "fame": 3
+    },
+    "shrine": {
+      "cost": 14,
+      "fame": 4
+    },
+    "gate": {
+      "cost": 18,
+      "fame": 5
+    }
+  },
+  "windmill": {
+    "2": 4,
+    "3": 4,
+    "4": 4
+  },
+  "startCoins": {
+    "2": [
+      6,
+      8
+    ],
+    "3": [
+      4,
+      5,
+      7
+    ],
+    "4": [
+      2,
+      5,
+      7,
+      8
+    ]
+  },
+  "targetFame": {
+    "2": 8,
+    "3": 8,
+    "4": 12
+  },
+  "rowStalls": {
+    "low": 8,
+    "high": 8
+  },
+  "hardRoute": {
+    "2": "expert",
+    "3": "expert",
+    "4": "tactBroker"
+  },
+  "hardPolicy": {
+    "module": "packages/shared/src/games/valley/hardBot.ts",
+    "entry": "chooseHard",
+    "diceRoute": {
+      "2": "hybrid",
+      "3": "hybrid",
+      "4": "tacticalDice"
+    },
+    "fourPlayerDiceModule": "packages/shared/src/games/valley/hardBot.ts"
+  }
+}

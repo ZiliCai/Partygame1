@@ -1,0 +1,107 @@
+[
+  {
+    "suite": "precision",
+    "n": 3,
+    "group": "normal",
+    "games": 32256,
+    "firstGame": 0,
+    "options": {
+      "coins": [
+        4,
+        5,
+        7
+      ],
+      "target": 8,
+      "copies": {
+        "rice": 3,
+        "ranch": 3,
+        "bamboo": 4,
+        "pond": 6,
+        "tea": 6,
+        "mine": 6,
+        "bakery": 6,
+        "grocery": 4,
+        "weaver": 6,
+        "carpenter": 6,
+        "pickle": 6,
+        "teastall": 4,
+        "tavern": 6,
+        "noodle": 6,
+        "fair": 4,
+        "pawn": 4
+      },
+      "payouts": {
+        "rice": 1,
+        "ranch": 1,
+        "bamboo": 1,
+        "pond": 2,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 1,
+        "grocery": 2,
+        "weaver": 1,
+        "carpenter": 1,
+        "pickle": 1,
+        "teastall": 3,
+        "tavern": 2,
+        "noodle": 2,
+        "fair": 2,
+        "pawn": 3
+      },
+      "prices": {
+        "rice": 4,
+        "ranch": 4,
+        "bamboo": 4,
+        "pond": 3,
+        "tea": 3,
+        "mine": 4,
+        "bakery": 3,
+        "grocery": 2,
+        "weaver": 4,
+        "carpenter": 2,
+        "pickle": 2,
+        "teastall": 2,
+        "tavern": 3,
+        "noodle": 2,
+        "fair": 5,
+        "pawn": 6
+      },
+      "landmarkPrices": {
+        "bridge": 5,
+        "granary": 5,
+        "bell": 6,
+        "teahouse": 5,
+        "lantern": 5,
+        "dock": 11,
+        "observatory": 12,
+        "post": 10,
+        "shrine": 14,
+        "gate": 18
+      },
+      "windmill": 4
+    },
+    "seed": 3470765774,
+    "rounds": 518666,
+    "squared": 8746468,
+    "turnCount": 1588824,
+    "positions": [
+      11499,
+      9608,
+      11149
+    ],
+    "owners": 65227,
+    "millGames": 32059,
+    "actions": 4374282,
+    "soldOut": 0,
+    "extra": 570,
+    "policies": {
+      "normal": {
+        "entries": 96768,
+        "wins": 32256,
+        "rolls": 1556568,
+        "doubles": 303395
+      }
+    },
+    "id": "final"
+  }
+]

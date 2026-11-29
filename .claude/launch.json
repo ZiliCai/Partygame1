@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "partygame",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "PORT=3001 pnpm dev"],
+      "port": 5173
+    }
+  ]
+}

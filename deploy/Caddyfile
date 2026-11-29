@@ -1,0 +1,16 @@
+# 域名写在 deploy/.env 的 DOMAIN 里，这里不用改
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=15552000"
+		-Server
+	}
+	request_body {
+		max_size 64KB
+	}
+	reverse_proxy partygame:3001 {
+		# 更新重启的几秒里先等一等，不直接报错
+		lb_try_duration 10s
+		lb_try_interval 250ms
+	}
+}

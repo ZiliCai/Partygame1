@@ -1,0 +1,3413 @@
+{
+  "openings": [
+    {
+      "n": 2,
+      "deals": 4000,
+      "deck": 26,
+      "visible_to_you": 5,
+      "hidden_positions": 31,
+      "mean_p": {
+        "1": 0.139,
+        "2": 0.261,
+        "3": 0.37,
+        "4": 0.467,
+        "5": 0.551,
+        "6": 0.622,
+        "7": 0.685,
+        "8": 0.738
+      },
+      "thunder_already_visible_rate": 0.136,
+      "p7_at_least_50": 0.998,
+      "p8_at_least_60": 0.994,
+      "all_neighbor_spells_under_45": 0.0,
+      "boring_open_blank8": 0.0
+    },
+    {
+      "n": 3,
+      "deals": 4000,
+      "deck": 21,
+      "visible_to_you": 10,
+      "hidden_positions": 26,
+      "mean_p": {
+        "1": 0.139,
+        "2": 0.26,
+        "3": 0.372,
+        "4": 0.468,
+        "5": 0.55,
+        "6": 0.621,
+        "7": 0.684,
+        "8": 0.74
+      },
+      "thunder_already_visible_rate": 0.279,
+      "p7_at_least_50": 0.924,
+      "p8_at_least_60": 0.872,
+      "all_neighbor_spells_under_45": 0.0,
+      "boring_open_blank8": 0.0
+    },
+    {
+      "n": 4,
+      "deals": 4000,
+      "deck": 16,
+      "visible_to_you": 15,
+      "hidden_positions": 21,
+      "mean_p": {
+        "1": 0.139,
+        "2": 0.265,
+        "3": 0.368,
+        "4": 0.466,
+        "5": 0.55,
+        "6": 0.624,
+        "7": 0.686,
+        "8": 0.736
+      },
+      "thunder_already_visible_rate": 0.418,
+      "p7_at_least_50": 0.913,
+      "p8_at_least_60": 0.824,
+      "all_neighbor_spells_under_45": 0.001,
+      "boring_open_blank8": 0.001
+    },
+    {
+      "n": 5,
+      "deals": 4000,
+      "deck": 11,
+      "visible_to_you": 20,
+      "hidden_positions": 16,
+      "mean_p": {
+        "1": 0.14,
+        "2": 0.261,
+        "3": 0.372,
+        "4": 0.461,
+        "5": 0.552,
+        "6": 0.623,
+        "7": 0.686,
+        "8": 0.739
+      },
+      "thunder_already_visible_rate": 0.552,
+      "p7_at_least_50": 0.917,
+      "p8_at_least_60": 0.797,
+      "all_neighbor_spells_under_45": 0.001,
+      "boring_open_blank8": 0.001
+    },
+    {
+      "n": 2,
+      "deals": 4000,
+      "deck": 14,
+      "visible_to_you": 17,
+      "hidden_positions": 19,
+      "mean_p": {
+        "1": 0.137,
+        "2": 0.262,
+        "3": 0.368,
+        "4": 0.472,
+        "5": 0.548,
+        "6": 0.621,
+        "7": 0.69,
+        "8": 0.737
+      },
+      "thunder_already_visible_rate": 0.48,
+      "p7_at_least_50": 0.851,
+      "p8_at_least_60": 0.91,
+      "all_neighbor_spells_under_45": 0.0,
+      "boring_open_blank8": 0.0
+    },
+    {
+      "n": 3,
+      "deals": 4000,
+      "deck": 15,
+      "visible_to_you": 16,
+      "hidden_positions": 20,
+      "mean_p": {
+        "1": 0.137,
+        "2": 0.262,
+        "3": 0.373,
+        "4": 0.465,
+        "5": 0.545,
+        "6": 0.624,
+        "7": 0.688,
+        "8": 0.737
+      },
+      "thunder_already_visible_rate": 0.454,
+      "p7_at_least_50": 0.885,
+      "p8_at_least_60": 0.941,
+      "all_neighbor_spells_under_45": 0.002,
+      "boring_open_blank8": 0.002
+    }
+  ],
+  "experiments": [
+    {
+      "config": "v0.1",
+      "n": 2,
+      "games": 400,
+      "seed": 2002,
+      "profiles": [
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.5325,
+        0.4675
+      ],
+      "mean_score": [
+        6.385,
+        5.915
+      ],
+      "mean_rounds": 5.558,
+      "mean_turns": 42.68,
+      "mean_turns_per_round": 7.68,
+      "mean_chants_per_turn": 1.562,
+      "mean_casts_per_turn": 1.562,
+      "end_reasons": {
+        "suicide": 1324,
+        "kill": 899
+      },
+      "end_reason_rate": {
+        "suicide": 0.596,
+        "kill": 0.404
+      },
+      "finisher_offset_rate": {
+        "0": 0.487,
+        "1": 0.513
+      },
+      "blank_heals": 40,
+      "blank_heal_per_round": 0.018,
+      "peeks": 764,
+      "hit_lowest_rate": 1.0,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 0,
+      "shared_wins": 0,
+      "nonfinisher_match_win_rate": 0.037,
+      "minutes_at_20s": 14.23,
+      "minutes_at_35s": 24.9,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 1881,
+          "success": 469,
+          "fail": 1412,
+          "success_rate": 0.249,
+          "damage": 938,
+          "heal": 0,
+          "kills": 1,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 2,
+          "attempts": 113,
+          "success": 106,
+          "fail": 7,
+          "success_rate": 0.938,
+          "damage": 106,
+          "heal": 102,
+          "kills": 6,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 3,
+          "attempts": 350,
+          "success": 228,
+          "fail": 122,
+          "success_rate": 0.651,
+          "damage": 0,
+          "heal": 434,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 1494,
+          "success": 764,
+          "fail": 730,
+          "success_rate": 0.511,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 1999,
+          "success": 1339,
+          "fail": 660,
+          "success_rate": 0.67,
+          "damage": 1339,
+          "heal": 0,
+          "kills": 126,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 6,
+          "attempts": 5661,
+          "success": 2874,
+          "fail": 2787,
+          "success_rate": 0.508,
+          "damage": 2874,
+          "heal": 0,
+          "kills": 286,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 10346,
+          "success": 4514,
+          "fail": 5832,
+          "success_rate": 0.436,
+          "damage": 4514,
+          "heal": 0,
+          "kills": 480,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 4824,
+          "success": 2934,
+          "fail": 1890,
+          "success_rate": 0.608,
+          "damage": 0,
+          "heal": 2895,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "v0.1",
+      "n": 3,
+      "games": 400,
+      "seed": 2003,
+      "profiles": [
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.305,
+        0.3787,
+        0.3162
+      ],
+      "mean_score": [
+        4.89,
+        5.52,
+        5.14
+      ],
+      "mean_rounds": 3.685,
+      "mean_turns": 25.52,
+      "mean_turns_per_round": 6.93,
+      "mean_chants_per_turn": 1.559,
+      "mean_casts_per_turn": 1.559,
+      "end_reasons": {
+        "kill": 1094,
+        "suicide": 380
+      },
+      "end_reason_rate": {
+        "kill": 0.742,
+        "suicide": 0.258
+      },
+      "finisher_offset_rate": {
+        "0": 0.317,
+        "1": 0.365,
+        "2": 0.318
+      },
+      "blank_heals": 4,
+      "blank_heal_per_round": 0.003,
+      "peeks": 259,
+      "hit_lowest_rate": 0.902,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 0,
+      "shared_wins": 1,
+      "nonfinisher_match_win_rate": 0.03,
+      "minutes_at_20s": 8.51,
+      "minutes_at_35s": 14.89,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 1076,
+          "success": 367,
+          "fail": 709,
+          "success_rate": 0.341,
+          "damage": 1468,
+          "heal": 0,
+          "kills": 11,
+          "dmg_per_success": 4.0
+        },
+        {
+          "spell": 2,
+          "attempts": 239,
+          "success": 99,
+          "fail": 140,
+          "success_rate": 0.414,
+          "damage": 198,
+          "heal": 97,
+          "kills": 8,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 3,
+          "attempts": 86,
+          "success": 54,
+          "fail": 32,
+          "success_rate": 0.628,
+          "damage": 0,
+          "heal": 106,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 426,
+          "success": 259,
+          "fail": 167,
+          "success_rate": 0.608,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 6827,
+          "success": 2474,
+          "fail": 4353,
+          "success_rate": 0.362,
+          "damage": 4948,
+          "heal": 0,
+          "kills": 90,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 2423,
+          "success": 1416,
+          "fail": 1007,
+          "success_rate": 0.584,
+          "damage": 1416,
+          "heal": 0,
+          "kills": 519,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 3731,
+          "success": 2157,
+          "fail": 1574,
+          "success_rate": 0.578,
+          "damage": 2157,
+          "heal": 0,
+          "kills": 476,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 1109,
+          "success": 746,
+          "fail": 363,
+          "success_rate": 0.673,
+          "damage": 0,
+          "heal": 742,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "v0.1",
+      "n": 4,
+      "games": 400,
+      "seed": 2004,
+      "profiles": [
+        "普通",
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.2525,
+        0.2225,
+        0.275,
+        0.25
+      ],
+      "mean_score": [
+        5.03,
+        4.688,
+        4.94,
+        5.018
+      ],
+      "mean_rounds": 3.652,
+      "mean_turns": 27.46,
+      "mean_turns_per_round": 7.52,
+      "mean_chants_per_turn": 1.614,
+      "mean_casts_per_turn": 1.614,
+      "end_reasons": {
+        "kill": 1171,
+        "suicide": 284,
+        "empty": 6
+      },
+      "end_reason_rate": {
+        "kill": 0.802,
+        "suicide": 0.194,
+        "empty": 0.004
+      },
+      "finisher_offset_rate": {
+        "0": 0.257,
+        "1": 0.23,
+        "2": 0.266,
+        "3": 0.247
+      },
+      "blank_heals": 10,
+      "blank_heal_per_round": 0.007,
+      "peeks": 388,
+      "hit_lowest_rate": 0.739,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 10,
+      "shared_wins": 2,
+      "nonfinisher_match_win_rate": 0.048,
+      "minutes_at_20s": 9.15,
+      "minutes_at_35s": 16.02,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 1450,
+          "success": 505,
+          "fail": 945,
+          "success_rate": 0.348,
+          "damage": 3010,
+          "heal": 0,
+          "kills": 162,
+          "dmg_per_success": 5.96
+        },
+        {
+          "spell": 2,
+          "attempts": 2162,
+          "success": 734,
+          "fail": 1428,
+          "success_rate": 0.34,
+          "damage": 2202,
+          "heal": 522,
+          "kills": 121,
+          "dmg_per_success": 3.0
+        },
+        {
+          "spell": 3,
+          "attempts": 162,
+          "success": 117,
+          "fail": 45,
+          "success_rate": 0.722,
+          "damage": 0,
+          "heal": 233,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 642,
+          "success": 389,
+          "fail": 253,
+          "success_rate": 0.606,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 6433,
+          "success": 2744,
+          "fail": 3689,
+          "success_rate": 0.427,
+          "damage": 5488,
+          "heal": 0,
+          "kills": 172,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 2469,
+          "success": 1553,
+          "fail": 916,
+          "success_rate": 0.629,
+          "damage": 1553,
+          "heal": 0,
+          "kills": 423,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 3301,
+          "success": 2070,
+          "fail": 1231,
+          "success_rate": 0.627,
+          "damage": 2070,
+          "heal": 0,
+          "kills": 343,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 1110,
+          "success": 800,
+          "fail": 310,
+          "success_rate": 0.721,
+          "damage": 0,
+          "heal": 790,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "v0.1",
+      "n": 5,
+      "games": 400,
+      "seed": 2005,
+      "profiles": [
+        "普通",
+        "普通",
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.255,
+        0.1825,
+        0.155,
+        0.1963,
+        0.2112
+      ],
+      "mean_score": [
+        4.893,
+        4.258,
+        4.1,
+        4.605,
+        4.812
+      ],
+      "mean_rounds": 3.433,
+      "mean_turns": 23.41,
+      "mean_turns_per_round": 6.82,
+      "mean_chants_per_turn": 1.609,
+      "mean_casts_per_turn": 1.609,
+      "end_reasons": {
+        "kill": 1224,
+        "suicide": 140,
+        "empty": 9
+      },
+      "end_reason_rate": {
+        "kill": 0.891,
+        "suicide": 0.102,
+        "empty": 0.007
+      },
+      "finisher_offset_rate": {
+        "0": 0.156,
+        "1": 0.133,
+        "2": 0.198,
+        "3": 0.262,
+        "4": 0.251
+      },
+      "blank_heals": 23,
+      "blank_heal_per_round": 0.017,
+      "peeks": 386,
+      "hit_lowest_rate": 0.715,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 9,
+      "shared_wins": 1,
+      "nonfinisher_match_win_rate": 0.035,
+      "minutes_at_20s": 7.8,
+      "minutes_at_35s": 13.65,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 2778,
+          "success": 861,
+          "fail": 1917,
+          "success_rate": 0.31,
+          "damage": 6838,
+          "heal": 0,
+          "kills": 213,
+          "dmg_per_success": 7.942
+        },
+        {
+          "spell": 2,
+          "attempts": 3198,
+          "success": 993,
+          "fail": 2205,
+          "success_rate": 0.311,
+          "damage": 3972,
+          "heal": 573,
+          "kills": 219,
+          "dmg_per_success": 4.0
+        },
+        {
+          "spell": 3,
+          "attempts": 110,
+          "success": 90,
+          "fail": 20,
+          "success_rate": 0.818,
+          "damage": 0,
+          "heal": 179,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 503,
+          "success": 386,
+          "fail": 117,
+          "success_rate": 0.767,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 4059,
+          "success": 2181,
+          "fail": 1878,
+          "success_rate": 0.537,
+          "damage": 4362,
+          "heal": 0,
+          "kills": 274,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 1875,
+          "success": 1246,
+          "fail": 629,
+          "success_rate": 0.665,
+          "damage": 1246,
+          "heal": 0,
+          "kills": 360,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 2035,
+          "success": 1393,
+          "fail": 642,
+          "success_rate": 0.685,
+          "damage": 1393,
+          "heal": 0,
+          "kills": 291,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 508,
+          "success": 405,
+          "fail": 103,
+          "success_rate": 0.797,
+          "damage": 0,
+          "heal": 382,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "v0.1-先手锁定",
+      "n": 4,
+      "games": 400,
+      "seed": 2100,
+      "profiles": [
+        "普通",
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.2625,
+        0.2,
+        0.31,
+        0.2275
+      ],
+      "mean_score": [
+        4.815,
+        4.447,
+        5.465,
+        4.862
+      ],
+      "mean_rounds": 3.615,
+      "mean_turns": 26.63,
+      "mean_turns_per_round": 7.37,
+      "mean_chants_per_turn": 1.627,
+      "mean_casts_per_turn": 1.627,
+      "end_reasons": {
+        "kill": 1183,
+        "suicide": 262,
+        "empty": 1
+      },
+      "end_reason_rate": {
+        "kill": 0.818,
+        "suicide": 0.181,
+        "empty": 0.001
+      },
+      "finisher_offset_rate": {
+        "0": 0.258,
+        "1": 0.221,
+        "2": 0.285,
+        "3": 0.236
+      },
+      "blank_heals": 7,
+      "blank_heal_per_round": 0.005,
+      "peeks": 387,
+      "hit_lowest_rate": 0.742,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 6,
+      "shared_wins": 2,
+      "nonfinisher_match_win_rate": 0.058,
+      "minutes_at_20s": 8.88,
+      "minutes_at_35s": 15.53,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 1379,
+          "success": 538,
+          "fail": 841,
+          "success_rate": 0.39,
+          "damage": 3208,
+          "heal": 0,
+          "kills": 172,
+          "dmg_per_success": 5.963
+        },
+        {
+          "spell": 2,
+          "attempts": 2040,
+          "success": 727,
+          "fail": 1313,
+          "success_rate": 0.356,
+          "damage": 2181,
+          "heal": 524,
+          "kills": 108,
+          "dmg_per_success": 3.0
+        },
+        {
+          "spell": 3,
+          "attempts": 158,
+          "success": 107,
+          "fail": 51,
+          "success_rate": 0.677,
+          "damage": 0,
+          "heal": 212,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 635,
+          "success": 387,
+          "fail": 248,
+          "success_rate": 0.609,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 6234,
+          "success": 2704,
+          "fail": 3530,
+          "success_rate": 0.434,
+          "damage": 5408,
+          "heal": 0,
+          "kills": 182,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 2355,
+          "success": 1479,
+          "fail": 876,
+          "success_rate": 0.628,
+          "damage": 1479,
+          "heal": 0,
+          "kills": 453,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 3414,
+          "success": 2101,
+          "fail": 1313,
+          "success_rate": 0.615,
+          "damage": 2101,
+          "heal": 0,
+          "kills": 323,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 1118,
+          "success": 822,
+          "fail": 296,
+          "success_rate": 0.735,
+          "damage": 0,
+          "heal": 815,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "v0.1",
+      "n": 4,
+      "games": 400,
+      "seed": 2200,
+      "profiles": [
+        "高手",
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.2338,
+        0.225,
+        0.2512,
+        0.29
+      ],
+      "mean_score": [
+        4.76,
+        4.755,
+        4.925,
+        5.18
+      ],
+      "mean_rounds": 3.59,
+      "mean_turns": 26.13,
+      "mean_turns_per_round": 7.28,
+      "mean_chants_per_turn": 1.644,
+      "mean_casts_per_turn": 1.644,
+      "end_reasons": {
+        "kill": 1198,
+        "suicide": 238
+      },
+      "end_reason_rate": {
+        "kill": 0.834,
+        "suicide": 0.166
+      },
+      "finisher_offset_rate": {
+        "0": 0.246,
+        "1": 0.237,
+        "2": 0.24,
+        "3": 0.276
+      },
+      "blank_heals": 12,
+      "blank_heal_per_round": 0.008,
+      "peeks": 395,
+      "hit_lowest_rate": 0.739,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 2,
+      "shared_wins": 6,
+      "nonfinisher_match_win_rate": 0.058,
+      "minutes_at_20s": 8.71,
+      "minutes_at_35s": 15.24,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 1379,
+          "success": 485,
+          "fail": 894,
+          "success_rate": 0.352,
+          "damage": 2879,
+          "heal": 0,
+          "kills": 177,
+          "dmg_per_success": 5.936
+        },
+        {
+          "spell": 2,
+          "attempts": 1979,
+          "success": 735,
+          "fail": 1244,
+          "success_rate": 0.371,
+          "damage": 2205,
+          "heal": 541,
+          "kills": 121,
+          "dmg_per_success": 3.0
+        },
+        {
+          "spell": 3,
+          "attempts": 151,
+          "success": 109,
+          "fail": 42,
+          "success_rate": 0.722,
+          "damage": 0,
+          "heal": 216,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 694,
+          "success": 395,
+          "fail": 299,
+          "success_rate": 0.569,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 5824,
+          "success": 2592,
+          "fail": 3232,
+          "success_rate": 0.445,
+          "damage": 5184,
+          "heal": 0,
+          "kills": 199,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 2529,
+          "success": 1581,
+          "fail": 948,
+          "success_rate": 0.625,
+          "damage": 1581,
+          "heal": 0,
+          "kills": 423,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 3665,
+          "success": 2233,
+          "fail": 1432,
+          "success_rate": 0.609,
+          "damage": 2233,
+          "heal": 0,
+          "kills": 332,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 965,
+          "success": 693,
+          "fail": 272,
+          "success_rate": 0.718,
+          "damage": 0,
+          "heal": 681,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "v0.1",
+      "n": 4,
+      "games": 400,
+      "seed": 2201,
+      "profiles": [
+        "普通",
+        "简单",
+        "简单",
+        "简单"
+      ],
+      "seat_win_rate": [
+        0.6887,
+        0.0887,
+        0.1263,
+        0.0963
+      ],
+      "mean_score": [
+        7.855,
+        3.788,
+        4.68,
+        3.91
+      ],
+      "mean_rounds": 4.43,
+      "mean_turns": 42.28,
+      "mean_turns_per_round": 9.55,
+      "mean_chants_per_turn": 1.364,
+      "mean_casts_per_turn": 1.364,
+      "end_reasons": {
+        "kill": 964,
+        "suicide": 808
+      },
+      "end_reason_rate": {
+        "kill": 0.544,
+        "suicide": 0.456
+      },
+      "finisher_offset_rate": {
+        "0": 0.293,
+        "1": 0.2,
+        "2": 0.215,
+        "3": 0.293
+      },
+      "blank_heals": 1105,
+      "blank_heal_per_round": 0.624,
+      "peeks": 607,
+      "hit_lowest_rate": 0.633,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 18,
+      "shared_wins": 3,
+      "nonfinisher_match_win_rate": 0.107,
+      "minutes_at_20s": 14.09,
+      "minutes_at_35s": 24.67,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 3615,
+          "success": 793,
+          "fail": 2822,
+          "success_rate": 0.219,
+          "damage": 4668,
+          "heal": 0,
+          "kills": 315,
+          "dmg_per_success": 5.887
+        },
+        {
+          "spell": 2,
+          "attempts": 2970,
+          "success": 766,
+          "fail": 2204,
+          "success_rate": 0.258,
+          "damage": 2298,
+          "heal": 444,
+          "kills": 99,
+          "dmg_per_success": 3.0
+        },
+        {
+          "spell": 3,
+          "attempts": 1190,
+          "success": 448,
+          "fail": 742,
+          "success_rate": 0.376,
+          "damage": 0,
+          "heal": 443,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 1155,
+          "success": 607,
+          "fail": 548,
+          "success_rate": 0.526,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 3562,
+          "success": 1649,
+          "fail": 1913,
+          "success_rate": 0.463,
+          "damage": 3298,
+          "heal": 0,
+          "kills": 141,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 2795,
+          "success": 1456,
+          "fail": 1339,
+          "success_rate": 0.521,
+          "damage": 1456,
+          "heal": 0,
+          "kills": 264,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 3969,
+          "success": 2279,
+          "fail": 1690,
+          "success_rate": 0.574,
+          "damage": 2279,
+          "heal": 0,
+          "kills": 260,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 3818,
+          "success": 2239,
+          "fail": 1579,
+          "success_rate": 0.586,
+          "damage": 0,
+          "heal": 1313,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "v0.1",
+      "n": 2,
+      "games": 400,
+      "seed": 2202,
+      "profiles": [
+        "高手",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.24,
+        0.76
+      ],
+      "mean_score": [
+        4.282,
+        7.77
+      ],
+      "mean_rounds": 5.393,
+      "mean_turns": 37.97,
+      "mean_turns_per_round": 7.04,
+      "mean_chants_per_turn": 1.545,
+      "mean_casts_per_turn": 1.545,
+      "end_reasons": {
+        "suicide": 1269,
+        "kill": 888
+      },
+      "end_reason_rate": {
+        "suicide": 0.588,
+        "kill": 0.412
+      },
+      "finisher_offset_rate": {
+        "0": 0.445,
+        "1": 0.555
+      },
+      "blank_heals": 14,
+      "blank_heal_per_round": 0.006,
+      "peeks": 323,
+      "hit_lowest_rate": 1.0,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 0,
+      "shared_wins": 0,
+      "nonfinisher_match_win_rate": 0.03,
+      "minutes_at_20s": 12.66,
+      "minutes_at_35s": 22.15,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 1524,
+          "success": 322,
+          "fail": 1202,
+          "success_rate": 0.211,
+          "damage": 644,
+          "heal": 0,
+          "kills": 2,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 2,
+          "attempts": 30,
+          "success": 27,
+          "fail": 3,
+          "success_rate": 0.9,
+          "damage": 27,
+          "heal": 27,
+          "kills": 0,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 3,
+          "attempts": 114,
+          "success": 82,
+          "fail": 32,
+          "success_rate": 0.719,
+          "damage": 0,
+          "heal": 157,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 571,
+          "success": 323,
+          "fail": 248,
+          "success_rate": 0.566,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 1381,
+          "success": 921,
+          "fail": 460,
+          "success_rate": 0.667,
+          "damage": 921,
+          "heal": 0,
+          "kills": 180,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 6,
+          "attempts": 5832,
+          "success": 2870,
+          "fail": 2962,
+          "success_rate": 0.492,
+          "damage": 2870,
+          "heal": 0,
+          "kills": 248,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 11208,
+          "success": 4215,
+          "fail": 6993,
+          "success_rate": 0.376,
+          "damage": 4215,
+          "heal": 0,
+          "kills": 458,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 2802,
+          "success": 1803,
+          "fail": 999,
+          "success_rate": 0.643,
+          "damage": 0,
+          "heal": 1790,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "v0.1",
+      "n": 2,
+      "games": 400,
+      "seed": 2203,
+      "profiles": [
+        "普通",
+        "简单"
+      ],
+      "seat_win_rate": [
+        0.7225,
+        0.2775
+      ],
+      "mean_score": [
+        7.348,
+        4.45
+      ],
+      "mean_rounds": 5.317,
+      "mean_turns": 43.48,
+      "mean_turns_per_round": 8.18,
+      "mean_chants_per_turn": 1.42,
+      "mean_casts_per_turn": 1.42,
+      "end_reasons": {
+        "suicide": 1263,
+        "kill": 864
+      },
+      "end_reason_rate": {
+        "suicide": 0.594,
+        "kill": 0.406
+      },
+      "finisher_offset_rate": {
+        "0": 0.507,
+        "1": 0.493
+      },
+      "blank_heals": 677,
+      "blank_heal_per_round": 0.318,
+      "peeks": 775,
+      "hit_lowest_rate": 1.0,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 0,
+      "shared_wins": 0,
+      "nonfinisher_match_win_rate": 0.043,
+      "minutes_at_20s": 14.49,
+      "minutes_at_35s": 25.36,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 2210,
+          "success": 441,
+          "fail": 1769,
+          "success_rate": 0.2,
+          "damage": 863,
+          "heal": 0,
+          "kills": 34,
+          "dmg_per_success": 1.957
+        },
+        {
+          "spell": 2,
+          "attempts": 1059,
+          "success": 349,
+          "fail": 710,
+          "success_rate": 0.33,
+          "damage": 349,
+          "heal": 273,
+          "kills": 34,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 3,
+          "attempts": 998,
+          "success": 388,
+          "fail": 610,
+          "success_rate": 0.389,
+          "damage": 0,
+          "heal": 553,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 1515,
+          "success": 775,
+          "fail": 740,
+          "success_rate": 0.512,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 1857,
+          "success": 1123,
+          "fail": 734,
+          "success_rate": 0.605,
+          "damage": 1123,
+          "heal": 0,
+          "kills": 124,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 6,
+          "attempts": 3829,
+          "success": 2057,
+          "fail": 1772,
+          "success_rate": 0.537,
+          "damage": 2057,
+          "heal": 0,
+          "kills": 225,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 8032,
+          "success": 3436,
+          "fail": 4596,
+          "success_rate": 0.428,
+          "damage": 3436,
+          "heal": 0,
+          "kills": 447,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 5201,
+          "success": 2910,
+          "fail": 2291,
+          "success_rate": 0.56,
+          "damage": 0,
+          "heal": 2315,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "v0.1",
+      "n": 4,
+      "games": 400,
+      "seed": 2204,
+      "profiles": [
+        "冒进",
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.22,
+        0.2838,
+        0.2437,
+        0.2525
+      ],
+      "mean_score": [
+        4.518,
+        4.965,
+        4.985,
+        5.085
+      ],
+      "mean_rounds": 3.605,
+      "mean_turns": 26.43,
+      "mean_turns_per_round": 7.33,
+      "mean_chants_per_turn": 1.59,
+      "mean_casts_per_turn": 1.59,
+      "end_reasons": {
+        "kill": 1180,
+        "suicide": 262
+      },
+      "end_reason_rate": {
+        "kill": 0.818,
+        "suicide": 0.182
+      },
+      "finisher_offset_rate": {
+        "0": 0.231,
+        "1": 0.25,
+        "2": 0.254,
+        "3": 0.264
+      },
+      "blank_heals": 7,
+      "blank_heal_per_round": 0.005,
+      "peeks": 276,
+      "hit_lowest_rate": 0.767,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 13,
+      "shared_wins": 4,
+      "nonfinisher_match_win_rate": 0.065,
+      "minutes_at_20s": 8.81,
+      "minutes_at_35s": 15.42,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 1508,
+          "success": 494,
+          "fail": 1014,
+          "success_rate": 0.328,
+          "damage": 2943,
+          "heal": 0,
+          "kills": 151,
+          "dmg_per_success": 5.957
+        },
+        {
+          "spell": 2,
+          "attempts": 2182,
+          "success": 673,
+          "fail": 1509,
+          "success_rate": 0.308,
+          "damage": 2019,
+          "heal": 476,
+          "kills": 112,
+          "dmg_per_success": 3.0
+        },
+        {
+          "spell": 3,
+          "attempts": 124,
+          "success": 87,
+          "fail": 37,
+          "success_rate": 0.702,
+          "damage": 0,
+          "heal": 174,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 434,
+          "success": 276,
+          "fail": 158,
+          "success_rate": 0.636,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 6424,
+          "success": 2692,
+          "fail": 3732,
+          "success_rate": 0.419,
+          "damage": 5384,
+          "heal": 0,
+          "kills": 156,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 2286,
+          "success": 1460,
+          "fail": 826,
+          "success_rate": 0.639,
+          "damage": 1460,
+          "heal": 0,
+          "kills": 473,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 3077,
+          "success": 1885,
+          "fail": 1192,
+          "success_rate": 0.613,
+          "damage": 1885,
+          "heal": 0,
+          "kills": 333,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 773,
+          "success": 575,
+          "fail": 198,
+          "success_rate": 0.744,
+          "damage": 0,
+          "heal": 568,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "v0.1",
+      "n": 4,
+      "games": 400,
+      "seed": 2205,
+      "profiles": [
+        "保守",
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.2838,
+        0.2062,
+        0.2675,
+        0.2425
+      ],
+      "mean_score": [
+        5.325,
+        4.548,
+        4.855,
+        5.058
+      ],
+      "mean_rounds": 3.61,
+      "mean_turns": 28.12,
+      "mean_turns_per_round": 7.79,
+      "mean_chants_per_turn": 1.573,
+      "mean_casts_per_turn": 1.573,
+      "end_reasons": {
+        "kill": 1205,
+        "suicide": 236,
+        "empty": 3
+      },
+      "end_reason_rate": {
+        "kill": 0.834,
+        "suicide": 0.163,
+        "empty": 0.002
+      },
+      "finisher_offset_rate": {
+        "0": 0.214,
+        "1": 0.239,
+        "2": 0.281,
+        "3": 0.265
+      },
+      "blank_heals": 18,
+      "blank_heal_per_round": 0.012,
+      "peeks": 452,
+      "hit_lowest_rate": 0.743,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 5,
+      "shared_wins": 3,
+      "nonfinisher_match_win_rate": 0.062,
+      "minutes_at_20s": 9.37,
+      "minutes_at_35s": 16.4,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 1376,
+          "success": 505,
+          "fail": 871,
+          "success_rate": 0.367,
+          "damage": 3007,
+          "heal": 0,
+          "kills": 166,
+          "dmg_per_success": 5.954
+        },
+        {
+          "spell": 2,
+          "attempts": 1993,
+          "success": 738,
+          "fail": 1255,
+          "success_rate": 0.37,
+          "damage": 2214,
+          "heal": 564,
+          "kills": 104,
+          "dmg_per_success": 3.0
+        },
+        {
+          "spell": 3,
+          "attempts": 248,
+          "success": 155,
+          "fail": 93,
+          "success_rate": 0.625,
+          "damage": 0,
+          "heal": 304,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 796,
+          "success": 452,
+          "fail": 344,
+          "success_rate": 0.568,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 5898,
+          "success": 2720,
+          "fail": 3178,
+          "success_rate": 0.461,
+          "damage": 5440,
+          "heal": 0,
+          "kills": 165,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 2421,
+          "success": 1572,
+          "fail": 849,
+          "success_rate": 0.649,
+          "damage": 1572,
+          "heal": 0,
+          "kills": 476,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 3385,
+          "success": 2192,
+          "fail": 1193,
+          "success_rate": 0.648,
+          "damage": 2192,
+          "heal": 0,
+          "kills": 339,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 1576,
+          "success": 1189,
+          "fail": 387,
+          "success_rate": 0.754,
+          "damage": 0,
+          "heal": 1172,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "v0.1",
+      "n": 4,
+      "games": 400,
+      "seed": 2206,
+      "profiles": [
+        "冒进",
+        "保守",
+        "普通",
+        "简单"
+      ],
+      "seat_win_rate": [
+        0.2537,
+        0.4675,
+        0.25,
+        0.0288
+      ],
+      "mean_score": [
+        4.747,
+        6.263,
+        5.223,
+        2.98
+      ],
+      "mean_rounds": 3.692,
+      "mean_turns": 30.48,
+      "mean_turns_per_round": 8.25,
+      "mean_chants_per_turn": 1.448,
+      "mean_casts_per_turn": 1.448,
+      "end_reasons": {
+        "suicide": 376,
+        "kill": 1101
+      },
+      "end_reason_rate": {
+        "suicide": 0.255,
+        "kill": 0.745
+      },
+      "finisher_offset_rate": {
+        "0": 0.262,
+        "1": 0.248,
+        "2": 0.242,
+        "3": 0.249
+      },
+      "blank_heals": 220,
+      "blank_heal_per_round": 0.149,
+      "peeks": 307,
+      "hit_lowest_rate": 0.739,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 11,
+      "shared_wins": 4,
+      "nonfinisher_match_win_rate": 0.075,
+      "minutes_at_20s": 10.16,
+      "minutes_at_35s": 17.78,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 2090,
+          "success": 544,
+          "fail": 1546,
+          "success_rate": 0.26,
+          "damage": 3226,
+          "heal": 0,
+          "kills": 181,
+          "dmg_per_success": 5.93
+        },
+        {
+          "spell": 2,
+          "attempts": 2135,
+          "success": 610,
+          "fail": 1525,
+          "success_rate": 0.286,
+          "damage": 1830,
+          "heal": 416,
+          "kills": 120,
+          "dmg_per_success": 3.0
+        },
+        {
+          "spell": 3,
+          "attempts": 365,
+          "success": 185,
+          "fail": 180,
+          "success_rate": 0.507,
+          "damage": 0,
+          "heal": 285,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 523,
+          "success": 307,
+          "fail": 216,
+          "success_rate": 0.587,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 4992,
+          "success": 2267,
+          "fail": 2725,
+          "success_rate": 0.454,
+          "damage": 4534,
+          "heal": 0,
+          "kills": 154,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 2591,
+          "success": 1489,
+          "fail": 1102,
+          "success_rate": 0.575,
+          "damage": 1489,
+          "heal": 0,
+          "kills": 426,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 3302,
+          "success": 2015,
+          "fail": 1287,
+          "success_rate": 0.61,
+          "damage": 2015,
+          "heal": 0,
+          "kills": 269,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 1660,
+          "success": 1153,
+          "fail": 507,
+          "success_rate": 0.695,
+          "damage": 0,
+          "heal": 964,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "雷霆成功3失败2",
+      "n": 4,
+      "games": 400,
+      "seed": 2300,
+      "profiles": [
+        "普通",
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.2425,
+        0.2175,
+        0.3,
+        0.24
+      ],
+      "mean_score": [
+        4.763,
+        4.31,
+        5.005,
+        4.723
+      ],
+      "mean_rounds": 3.408,
+      "mean_turns": 20.62,
+      "mean_turns_per_round": 6.05,
+      "mean_chants_per_turn": 1.476,
+      "mean_casts_per_turn": 1.476,
+      "end_reasons": {
+        "kill": 1188,
+        "suicide": 175
+      },
+      "end_reason_rate": {
+        "kill": 0.872,
+        "suicide": 0.128
+      },
+      "finisher_offset_rate": {
+        "0": 0.202,
+        "1": 0.203,
+        "2": 0.327,
+        "3": 0.268
+      },
+      "blank_heals": 12,
+      "blank_heal_per_round": 0.009,
+      "peeks": 207,
+      "hit_lowest_rate": 0.81,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 6,
+      "shared_wins": 0,
+      "nonfinisher_match_win_rate": 0.025,
+      "minutes_at_20s": 6.88,
+      "minutes_at_35s": 12.03,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 3123,
+          "success": 679,
+          "fail": 2444,
+          "success_rate": 0.217,
+          "damage": 6047,
+          "heal": 0,
+          "kills": 340,
+          "dmg_per_success": 8.906
+        },
+        {
+          "spell": 2,
+          "attempts": 962,
+          "success": 399,
+          "fail": 563,
+          "success_rate": 0.415,
+          "damage": 1197,
+          "heal": 288,
+          "kills": 101,
+          "dmg_per_success": 3.0
+        },
+        {
+          "spell": 3,
+          "attempts": 55,
+          "success": 32,
+          "fail": 23,
+          "success_rate": 0.582,
+          "damage": 0,
+          "heal": 63,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 316,
+          "success": 207,
+          "fail": 109,
+          "success_rate": 0.655,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 3968,
+          "success": 1860,
+          "fail": 2108,
+          "success_rate": 0.469,
+          "damage": 3720,
+          "heal": 0,
+          "kills": 238,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 1489,
+          "success": 906,
+          "fail": 583,
+          "success_rate": 0.608,
+          "damage": 906,
+          "heal": 0,
+          "kills": 352,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 1832,
+          "success": 1198,
+          "fail": 634,
+          "success_rate": 0.654,
+          "damage": 1198,
+          "heal": 0,
+          "kills": 290,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 428,
+          "success": 319,
+          "fail": 109,
+          "success_rate": 0.745,
+          "damage": 0,
+          "heal": 307,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "雷霆双方d6",
+      "n": 4,
+      "games": 400,
+      "seed": 2301,
+      "profiles": [
+        "普通",
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.2662,
+        0.2362,
+        0.2288,
+        0.2687
+      ],
+      "mean_score": [
+        4.925,
+        4.87,
+        4.865,
+        5.128
+      ],
+      "mean_rounds": 3.982,
+      "mean_turns": 26.24,
+      "mean_turns_per_round": 6.59,
+      "mean_chants_per_turn": 1.56,
+      "mean_casts_per_turn": 1.56,
+      "end_reasons": {
+        "kill": 1127,
+        "suicide": 466
+      },
+      "end_reason_rate": {
+        "kill": 0.707,
+        "suicide": 0.293
+      },
+      "finisher_offset_rate": {
+        "0": 0.211,
+        "1": 0.232,
+        "2": 0.268,
+        "3": 0.288
+      },
+      "blank_heals": 7,
+      "blank_heal_per_round": 0.004,
+      "peeks": 331,
+      "hit_lowest_rate": 0.753,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 8,
+      "shared_wins": 4,
+      "nonfinisher_match_win_rate": 0.06,
+      "minutes_at_20s": 8.75,
+      "minutes_at_35s": 15.31,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 1244,
+          "success": 408,
+          "fail": 836,
+          "success_rate": 0.328,
+          "damage": 3737,
+          "heal": 0,
+          "kills": 420,
+          "dmg_per_success": 9.159
+        },
+        {
+          "spell": 2,
+          "attempts": 2306,
+          "success": 637,
+          "fail": 1669,
+          "success_rate": 0.276,
+          "damage": 1911,
+          "heal": 447,
+          "kills": 89,
+          "dmg_per_success": 3.0
+        },
+        {
+          "spell": 3,
+          "attempts": 202,
+          "success": 118,
+          "fail": 84,
+          "success_rate": 0.584,
+          "damage": 0,
+          "heal": 316,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 501,
+          "success": 331,
+          "fail": 170,
+          "success_rate": 0.661,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 5982,
+          "success": 2400,
+          "fail": 3582,
+          "success_rate": 0.401,
+          "damage": 4800,
+          "heal": 0,
+          "kills": 133,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 2137,
+          "success": 1361,
+          "fail": 776,
+          "success_rate": 0.637,
+          "damage": 1361,
+          "heal": 0,
+          "kills": 387,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 3046,
+          "success": 1896,
+          "fail": 1150,
+          "success_rate": 0.622,
+          "damage": 1896,
+          "heal": 0,
+          "kills": 343,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 953,
+          "success": 668,
+          "fail": 285,
+          "success_rate": 0.701,
+          "damage": 0,
+          "heal": 661,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "收官只+3",
+      "n": 4,
+      "games": 400,
+      "seed": 2302,
+      "profiles": [
+        "普通",
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.2412,
+        0.23,
+        0.2387,
+        0.29
+      ],
+      "mean_score": [
+        5.298,
+        5.197,
+        5.44,
+        5.438
+      ],
+      "mean_rounds": 4.73,
+      "mean_turns": 37.95,
+      "mean_turns_per_round": 8.02,
+      "mean_chants_per_turn": 1.573,
+      "mean_casts_per_turn": 1.573,
+      "end_reasons": {
+        "kill": 1491,
+        "suicide": 398,
+        "empty": 3
+      },
+      "end_reason_rate": {
+        "kill": 0.788,
+        "suicide": 0.21,
+        "empty": 0.002
+      },
+      "finisher_offset_rate": {
+        "0": 0.249,
+        "1": 0.226,
+        "2": 0.258,
+        "3": 0.268
+      },
+      "blank_heals": 18,
+      "blank_heal_per_round": 0.01,
+      "peeks": 557,
+      "hit_lowest_rate": 0.717,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 25,
+      "shared_wins": 7,
+      "nonfinisher_match_win_rate": 0.225,
+      "minutes_at_20s": 12.65,
+      "minutes_at_35s": 22.14,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 1656,
+          "success": 552,
+          "fail": 1104,
+          "success_rate": 0.333,
+          "damage": 3277,
+          "heal": 0,
+          "kills": 234,
+          "dmg_per_success": 5.937
+        },
+        {
+          "spell": 2,
+          "attempts": 3482,
+          "success": 996,
+          "fail": 2486,
+          "success_rate": 0.286,
+          "damage": 2988,
+          "heal": 739,
+          "kills": 173,
+          "dmg_per_success": 3.0
+        },
+        {
+          "spell": 3,
+          "attempts": 236,
+          "success": 157,
+          "fail": 79,
+          "success_rate": 0.665,
+          "damage": 0,
+          "heal": 310,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 907,
+          "success": 557,
+          "fail": 350,
+          "success_rate": 0.614,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 8616,
+          "success": 3587,
+          "fail": 5029,
+          "success_rate": 0.416,
+          "damage": 7174,
+          "heal": 0,
+          "kills": 270,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 3092,
+          "success": 1965,
+          "fail": 1127,
+          "success_rate": 0.636,
+          "damage": 1965,
+          "heal": 0,
+          "kills": 562,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 4325,
+          "success": 2686,
+          "fail": 1639,
+          "success_rate": 0.621,
+          "damage": 2686,
+          "heal": 0,
+          "kills": 370,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 1561,
+          "success": 1128,
+          "fail": 433,
+          "success_rate": 0.723,
+          "damage": 0,
+          "heal": 1110,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "天眼存活每张+1",
+      "n": 4,
+      "games": 400,
+      "seed": 2303,
+      "profiles": [
+        "普通",
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.255,
+        0.22,
+        0.2787,
+        0.2462
+      ],
+      "mean_score": [
+        5.207,
+        4.935,
+        5.407,
+        5.067
+      ],
+      "mean_rounds": 2.998,
+      "mean_turns": 26.88,
+      "mean_turns_per_round": 8.97,
+      "mean_chants_per_turn": 1.594,
+      "mean_casts_per_turn": 1.594,
+      "end_reasons": {
+        "kill": 1038,
+        "suicide": 160,
+        "empty": 1
+      },
+      "end_reason_rate": {
+        "kill": 0.866,
+        "suicide": 0.133,
+        "empty": 0.001
+      },
+      "finisher_offset_rate": {
+        "0": 0.228,
+        "1": 0.272,
+        "2": 0.264,
+        "3": 0.236
+      },
+      "blank_heals": 54,
+      "blank_heal_per_round": 0.045,
+      "peeks": 2081,
+      "hit_lowest_rate": 0.71,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 14,
+      "shared_wins": 7,
+      "nonfinisher_match_win_rate": 0.2,
+      "minutes_at_20s": 8.96,
+      "minutes_at_35s": 15.68,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 1089,
+          "success": 423,
+          "fail": 666,
+          "success_rate": 0.388,
+          "damage": 2498,
+          "heal": 0,
+          "kills": 172,
+          "dmg_per_success": 5.905
+        },
+        {
+          "spell": 2,
+          "attempts": 1258,
+          "success": 580,
+          "fail": 678,
+          "success_rate": 0.461,
+          "damage": 1740,
+          "heal": 510,
+          "kills": 109,
+          "dmg_per_success": 3.0
+        },
+        {
+          "spell": 3,
+          "attempts": 197,
+          "success": 179,
+          "fail": 18,
+          "success_rate": 0.909,
+          "damage": 0,
+          "heal": 307,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 6379,
+          "success": 2081,
+          "fail": 4298,
+          "success_rate": 0.326,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 3452,
+          "success": 1903,
+          "fail": 1549,
+          "success_rate": 0.551,
+          "damage": 3806,
+          "heal": 0,
+          "kills": 242,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 1707,
+          "success": 1239,
+          "fail": 468,
+          "success_rate": 0.726,
+          "damage": 1239,
+          "heal": 0,
+          "kills": 389,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 2179,
+          "success": 1484,
+          "fail": 695,
+          "success_rate": 0.681,
+          "damage": 1484,
+          "heal": 0,
+          "kills": 226,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 879,
+          "success": 676,
+          "fail": 203,
+          "success_rate": 0.769,
+          "damage": 0,
+          "heal": 624,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "打空即收官-别人仍存活",
+      "n": 4,
+      "games": 400,
+      "seed": 2304,
+      "profiles": [
+        "普通",
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.2737,
+        0.23,
+        0.28,
+        0.2162
+      ],
+      "mean_score": [
+        5.112,
+        4.888,
+        5.11,
+        4.782
+      ],
+      "mean_rounds": 3.683,
+      "mean_turns": 28.06,
+      "mean_turns_per_round": 7.62,
+      "mean_chants_per_turn": 1.599,
+      "mean_casts_per_turn": 1.599,
+      "end_reasons": {
+        "kill": 1198,
+        "suicide": 274,
+        "empty": 1
+      },
+      "end_reason_rate": {
+        "kill": 0.813,
+        "suicide": 0.186,
+        "empty": 0.001
+      },
+      "finisher_offset_rate": {
+        "0": 0.253,
+        "1": 0.247,
+        "2": 0.232,
+        "3": 0.269
+      },
+      "blank_heals": 10,
+      "blank_heal_per_round": 0.007,
+      "peeks": 418,
+      "hit_lowest_rate": 0.732,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 9,
+      "shared_wins": 2,
+      "nonfinisher_match_win_rate": 0.068,
+      "minutes_at_20s": 9.35,
+      "minutes_at_35s": 16.37,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 1466,
+          "success": 509,
+          "fail": 957,
+          "success_rate": 0.347,
+          "damage": 3027,
+          "heal": 0,
+          "kills": 181,
+          "dmg_per_success": 5.947
+        },
+        {
+          "spell": 2,
+          "attempts": 2255,
+          "success": 742,
+          "fail": 1513,
+          "success_rate": 0.329,
+          "damage": 2226,
+          "heal": 526,
+          "kills": 101,
+          "dmg_per_success": 3.0
+        },
+        {
+          "spell": 3,
+          "attempts": 160,
+          "success": 112,
+          "fail": 48,
+          "success_rate": 0.7,
+          "damage": 0,
+          "heal": 223,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 703,
+          "success": 418,
+          "fail": 285,
+          "success_rate": 0.595,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 6547,
+          "success": 2736,
+          "fail": 3811,
+          "success_rate": 0.418,
+          "damage": 5472,
+          "heal": 0,
+          "kills": 207,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 2384,
+          "success": 1524,
+          "fail": 860,
+          "success_rate": 0.639,
+          "damage": 1524,
+          "heal": 0,
+          "kills": 437,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 3352,
+          "success": 2098,
+          "fail": 1254,
+          "success_rate": 0.626,
+          "damage": 2098,
+          "heal": 0,
+          "kills": 332,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 1083,
+          "success": 792,
+          "fail": 291,
+          "success_rate": 0.731,
+          "damage": 0,
+          "heal": 782,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "打空即收官-其他人清零",
+      "n": 4,
+      "games": 400,
+      "seed": 2305,
+      "profiles": [
+        "普通",
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.235,
+        0.265,
+        0.225,
+        0.275
+      ],
+      "mean_score": [
+        5.253,
+        5.442,
+        5.295,
+        5.518
+      ],
+      "mean_rounds": 4.77,
+      "mean_turns": 38.7,
+      "mean_turns_per_round": 8.11,
+      "mean_chants_per_turn": 1.572,
+      "mean_casts_per_turn": 1.572,
+      "end_reasons": {
+        "kill": 1499,
+        "suicide": 408,
+        "empty": 1
+      },
+      "end_reason_rate": {
+        "kill": 0.786,
+        "suicide": 0.214,
+        "empty": 0.001
+      },
+      "finisher_offset_rate": {
+        "0": 0.243,
+        "1": 0.252,
+        "2": 0.263,
+        "3": 0.243
+      },
+      "blank_heals": 17,
+      "blank_heal_per_round": 0.009,
+      "peeks": 525,
+      "hit_lowest_rate": 0.714,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 24,
+      "shared_wins": 0,
+      "nonfinisher_match_win_rate": 0.22,
+      "minutes_at_20s": 12.9,
+      "minutes_at_35s": 22.57,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 1690,
+          "success": 582,
+          "fail": 1108,
+          "success_rate": 0.344,
+          "damage": 3447,
+          "heal": 0,
+          "kills": 273,
+          "dmg_per_success": 5.923
+        },
+        {
+          "spell": 2,
+          "attempts": 3277,
+          "success": 999,
+          "fail": 2278,
+          "success_rate": 0.305,
+          "damage": 2997,
+          "heal": 742,
+          "kills": 157,
+          "dmg_per_success": 3.0
+        },
+        {
+          "spell": 3,
+          "attempts": 250,
+          "success": 178,
+          "fail": 72,
+          "success_rate": 0.712,
+          "damage": 0,
+          "heal": 354,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 906,
+          "success": 525,
+          "fail": 381,
+          "success_rate": 0.579,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 9002,
+          "success": 3540,
+          "fail": 5462,
+          "success_rate": 0.393,
+          "damage": 7080,
+          "heal": 0,
+          "kills": 229,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 3082,
+          "success": 1980,
+          "fail": 1102,
+          "success_rate": 0.642,
+          "damage": 1980,
+          "heal": 0,
+          "kills": 583,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 4475,
+          "success": 2807,
+          "fail": 1668,
+          "success_rate": 0.627,
+          "damage": 2807,
+          "heal": 0,
+          "kills": 376,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 1652,
+          "success": 1175,
+          "fail": 477,
+          "success_rate": 0.711,
+          "damage": 0,
+          "heal": 1158,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "两人公开12",
+      "n": 2,
+      "games": 400,
+      "seed": 2306,
+      "profiles": [
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.535,
+        0.465
+      ],
+      "mean_score": [
+        5.878,
+        5.593
+      ],
+      "mean_rounds": 3.955,
+      "mean_turns": 29.9,
+      "mean_turns_per_round": 7.56,
+      "mean_chants_per_turn": 1.817,
+      "mean_casts_per_turn": 1.817,
+      "end_reasons": {
+        "suicide": 632,
+        "kill": 794,
+        "empty": 156
+      },
+      "end_reason_rate": {
+        "suicide": 0.399,
+        "kill": 0.502,
+        "empty": 0.099
+      },
+      "finisher_offset_rate": {
+        "0": 0.519,
+        "1": 0.481
+      },
+      "blank_heals": 80,
+      "blank_heal_per_round": 0.051,
+      "peeks": 1219,
+      "hit_lowest_rate": 1.0,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 0,
+      "shared_wins": 0,
+      "nonfinisher_match_win_rate": 0.013,
+      "minutes_at_20s": 9.97,
+      "minutes_at_35s": 17.44,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 892,
+          "success": 455,
+          "fail": 437,
+          "success_rate": 0.51,
+          "damage": 910,
+          "heal": 0,
+          "kills": 16,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 2,
+          "attempts": 884,
+          "success": 540,
+          "fail": 344,
+          "success_rate": 0.611,
+          "damage": 540,
+          "heal": 523,
+          "kills": 22,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 3,
+          "attempts": 933,
+          "success": 719,
+          "fail": 214,
+          "success_rate": 0.771,
+          "damage": 0,
+          "heal": 1381,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 2275,
+          "success": 1219,
+          "fail": 1056,
+          "success_rate": 0.536,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 2868,
+          "success": 1798,
+          "fail": 1070,
+          "success_rate": 0.627,
+          "damage": 1798,
+          "heal": 0,
+          "kills": 125,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 6,
+          "attempts": 4426,
+          "success": 2666,
+          "fail": 1760,
+          "success_rate": 0.602,
+          "damage": 2666,
+          "heal": 0,
+          "kills": 228,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 6169,
+          "success": 3302,
+          "fail": 2867,
+          "success_rate": 0.535,
+          "damage": 3302,
+          "heal": 0,
+          "kills": 403,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 3285,
+          "success": 2480,
+          "fail": 805,
+          "success_rate": 0.755,
+          "damage": 0,
+          "heal": 2405,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "三人公开6",
+      "n": 3,
+      "games": 400,
+      "seed": 2307,
+      "profiles": [
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.3525,
+        0.335,
+        0.3125
+      ],
+      "mean_score": [
+        5.24,
+        5.155,
+        5.025
+      ],
+      "mean_rounds": 3.575,
+      "mean_turns": 24.26,
+      "mean_turns_per_round": 6.79,
+      "mean_chants_per_turn": 1.649,
+      "mean_casts_per_turn": 1.649,
+      "end_reasons": {
+        "kill": 1098,
+        "suicide": 325,
+        "empty": 7
+      },
+      "end_reason_rate": {
+        "kill": 0.768,
+        "suicide": 0.227,
+        "empty": 0.005
+      },
+      "finisher_offset_rate": {
+        "0": 0.345,
+        "1": 0.341,
+        "2": 0.314
+      },
+      "blank_heals": 11,
+      "blank_heal_per_round": 0.008,
+      "peeks": 443,
+      "hit_lowest_rate": 0.859,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 3,
+      "shared_wins": 0,
+      "nonfinisher_match_win_rate": 0.022,
+      "minutes_at_20s": 8.09,
+      "minutes_at_35s": 14.15,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 933,
+          "success": 409,
+          "fail": 524,
+          "success_rate": 0.438,
+          "damage": 1632,
+          "heal": 0,
+          "kills": 76,
+          "dmg_per_success": 3.99
+        },
+        {
+          "spell": 2,
+          "attempts": 984,
+          "success": 448,
+          "fail": 536,
+          "success_rate": 0.455,
+          "damage": 896,
+          "heal": 419,
+          "kills": 36,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 3,
+          "attempts": 240,
+          "success": 186,
+          "fail": 54,
+          "success_rate": 0.775,
+          "damage": 0,
+          "heal": 365,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 726,
+          "success": 443,
+          "fail": 283,
+          "success_rate": 0.61,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 6019,
+          "success": 2346,
+          "fail": 3673,
+          "success_rate": 0.39,
+          "damage": 4692,
+          "heal": 0,
+          "kills": 140,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 2404,
+          "success": 1593,
+          "fail": 811,
+          "success_rate": 0.663,
+          "damage": 1593,
+          "heal": 0,
+          "kills": 464,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 3604,
+          "success": 2183,
+          "fail": 1421,
+          "success_rate": 0.606,
+          "damage": 2183,
+          "heal": 0,
+          "kills": 396,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 1098,
+          "success": 793,
+          "fail": 305,
+          "success_rate": 0.722,
+          "damage": 0,
+          "heal": 782,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "五人每人4张",
+      "n": 5,
+      "games": 400,
+      "seed": 2308,
+      "profiles": [
+        "普通",
+        "普通",
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.2125,
+        0.2375,
+        0.1638,
+        0.1862,
+        0.2
+      ],
+      "mean_score": [
+        4.952,
+        4.968,
+        4.625,
+        4.787,
+        4.897
+      ],
+      "mean_rounds": 3.853,
+      "mean_turns": 40.39,
+      "mean_turns_per_round": 10.48,
+      "mean_chants_per_turn": 1.336,
+      "mean_casts_per_turn": 1.336,
+      "end_reasons": {
+        "kill": 1222,
+        "suicide": 318,
+        "empty": 1
+      },
+      "end_reason_rate": {
+        "kill": 0.793,
+        "suicide": 0.206,
+        "empty": 0.001
+      },
+      "finisher_offset_rate": {
+        "0": 0.164,
+        "1": 0.213,
+        "2": 0.215,
+        "3": 0.205,
+        "4": 0.202
+      },
+      "blank_heals": 18,
+      "blank_heal_per_round": 0.012,
+      "peeks": 373,
+      "hit_lowest_rate": 0.672,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 20,
+      "shared_wins": 6,
+      "nonfinisher_match_win_rate": 0.105,
+      "minutes_at_20s": 13.46,
+      "minutes_at_35s": 23.56,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 2274,
+          "success": 633,
+          "fail": 1641,
+          "success_rate": 0.278,
+          "damage": 5024,
+          "heal": 0,
+          "kills": 316,
+          "dmg_per_success": 7.937
+        },
+        {
+          "spell": 2,
+          "attempts": 5492,
+          "success": 897,
+          "fail": 4595,
+          "success_rate": 0.163,
+          "damage": 3588,
+          "heal": 527,
+          "kills": 131,
+          "dmg_per_success": 4.0
+        },
+        {
+          "spell": 3,
+          "attempts": 129,
+          "success": 77,
+          "fail": 52,
+          "success_rate": 0.597,
+          "damage": 0,
+          "heal": 153,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 724,
+          "success": 374,
+          "fail": 350,
+          "success_rate": 0.517,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 6785,
+          "success": 2479,
+          "fail": 4306,
+          "success_rate": 0.365,
+          "damage": 4958,
+          "heal": 0,
+          "kills": 229,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 2307,
+          "success": 1397,
+          "fail": 910,
+          "success_rate": 0.606,
+          "damage": 1397,
+          "heal": 0,
+          "kills": 431,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 2790,
+          "success": 1699,
+          "fail": 1091,
+          "success_rate": 0.609,
+          "damage": 1699,
+          "heal": 0,
+          "kills": 257,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 1084,
+          "success": 771,
+          "fail": 313,
+          "success_rate": 0.711,
+          "damage": 0,
+          "heal": 753,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "近似原作",
+      "n": 4,
+      "games": 400,
+      "seed": 2309,
+      "profiles": [
+        "普通",
+        "普通",
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.2208,
+        0.2808,
+        0.235,
+        0.2633
+      ],
+      "mean_score": [
+        5.155,
+        5.46,
+        5.308,
+        5.47
+      ],
+      "mean_rounds": 4.465,
+      "mean_turns": 41.46,
+      "mean_turns_per_round": 9.28,
+      "mean_chants_per_turn": 1.489,
+      "mean_casts_per_turn": 1.489,
+      "end_reasons": {
+        "kill": 1302,
+        "suicide": 481,
+        "empty": 3
+      },
+      "end_reason_rate": {
+        "kill": 0.729,
+        "suicide": 0.269,
+        "empty": 0.002
+      },
+      "finisher_offset_rate": {
+        "0": 0.215,
+        "1": 0.297,
+        "2": 0.24,
+        "3": 0.249
+      },
+      "blank_heals": 0,
+      "blank_heal_per_round": 0.0,
+      "peeks": 0,
+      "hit_lowest_rate": 0.685,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 17,
+      "shared_wins": 4,
+      "nonfinisher_match_win_rate": 0.24,
+      "minutes_at_20s": 13.82,
+      "minutes_at_35s": 24.18,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 1077,
+          "success": 295,
+          "fail": 782,
+          "success_rate": 0.274,
+          "damage": 2687,
+          "heal": 0,
+          "kills": 344,
+          "dmg_per_success": 9.108
+        },
+        {
+          "spell": 2,
+          "attempts": 2309,
+          "success": 772,
+          "fail": 1537,
+          "success_rate": 0.334,
+          "damage": 2316,
+          "heal": 684,
+          "kills": 177,
+          "dmg_per_success": 3.0
+        },
+        {
+          "spell": 3,
+          "attempts": 348,
+          "success": 244,
+          "fail": 104,
+          "success_rate": 0.701,
+          "damage": 0,
+          "heal": 611,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 9042,
+          "success": 2524,
+          "fail": 6518,
+          "success_rate": 0.279,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 5888,
+          "success": 2576,
+          "fail": 3312,
+          "success_rate": 0.438,
+          "damage": 5152,
+          "heal": 0,
+          "kills": 353,
+          "dmg_per_success": 2.0
+        },
+        {
+          "spell": 6,
+          "attempts": 1980,
+          "success": 1318,
+          "fail": 662,
+          "success_rate": 0.666,
+          "damage": 1318,
+          "heal": 0,
+          "kills": 428,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 2693,
+          "success": 1787,
+          "fail": 906,
+          "success_rate": 0.664,
+          "damage": 1787,
+          "heal": 0,
+          "kills": 326,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 1350,
+          "success": 987,
+          "fail": 363,
+          "success_rate": 0.731,
+          "damage": 0,
+          "heal": 987,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    },
+    {
+      "config": "近似原作",
+      "n": 2,
+      "games": 400,
+      "seed": 2310,
+      "profiles": [
+        "普通",
+        "普通"
+      ],
+      "seat_win_rate": [
+        0.445,
+        0.555
+      ],
+      "mean_score": [
+        5.83,
+        6.508
+      ],
+      "mean_rounds": 4.995,
+      "mean_turns": 34.99,
+      "mean_turns_per_round": 7.01,
+      "mean_chants_per_turn": 1.545,
+      "mean_casts_per_turn": 1.545,
+      "end_reasons": {
+        "kill": 1268,
+        "suicide": 703,
+        "empty": 27
+      },
+      "end_reason_rate": {
+        "kill": 0.635,
+        "suicide": 0.352,
+        "empty": 0.014
+      },
+      "finisher_offset_rate": {
+        "0": 0.398,
+        "1": 0.602
+      },
+      "blank_heals": 7,
+      "blank_heal_per_round": 0.004,
+      "peeks": 0,
+      "hit_lowest_rate": 1.0,
+      "unfinished_games": 0,
+      "hp_tiebreak_games": 0,
+      "shared_wins": 0,
+      "nonfinisher_match_win_rate": 0.043,
+      "minutes_at_20s": 11.66,
+      "minutes_at_35s": 20.41,
+      "spells": [
+        {
+          "spell": 1,
+          "attempts": 1006,
+          "success": 344,
+          "fail": 662,
+          "success_rate": 0.342,
+          "damage": 1065,
+          "heal": 0,
+          "kills": 134,
+          "dmg_per_success": 3.096
+        },
+        {
+          "spell": 2,
+          "attempts": 537,
+          "success": 286,
+          "fail": 251,
+          "success_rate": 0.533,
+          "damage": 286,
+          "heal": 276,
+          "kills": 16,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 3,
+          "attempts": 623,
+          "success": 412,
+          "fail": 211,
+          "success_rate": 0.661,
+          "damage": 0,
+          "heal": 957,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 4,
+          "attempts": 7814,
+          "success": 2055,
+          "fail": 5759,
+          "success_rate": 0.263,
+          "damage": 0,
+          "heal": 0,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        },
+        {
+          "spell": 5,
+          "attempts": 1965,
+          "success": 1289,
+          "fail": 676,
+          "success_rate": 0.656,
+          "damage": 1289,
+          "heal": 0,
+          "kills": 112,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 6,
+          "attempts": 3314,
+          "success": 1939,
+          "fail": 1375,
+          "success_rate": 0.585,
+          "damage": 1939,
+          "heal": 0,
+          "kills": 298,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 7,
+          "attempts": 4721,
+          "success": 2736,
+          "fail": 1985,
+          "success_rate": 0.58,
+          "damage": 2736,
+          "heal": 0,
+          "kills": 708,
+          "dmg_per_success": 1.0
+        },
+        {
+          "spell": 8,
+          "attempts": 1642,
+          "success": 1206,
+          "fail": 436,
+          "success_rate": 0.734,
+          "damage": 0,
+          "heal": 1199,
+          "kills": 0,
+          "dmg_per_success": 0.0
+        }
+      ]
+    }
+  ]
+}

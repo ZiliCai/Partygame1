@@ -1,0 +1,49 @@
+import { Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { InviteGate } from './components/InviteGate';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { lazyPage } from './lib/lazyPage';
+import { HomePage } from './pages/HomePage';
+
+const ProfilePage = lazyPage(() => import('./pages/ProfilePage'), 'ProfilePage');
+const RoomPage = lazyPage(() => import('./pages/RoomPage'), 'RoomPage');
+const PrivacyPage = lazyPage(() => import('./pages/PrivacyPage'), 'PrivacyPage');
+
+function Loading() {
+  return (
+    <div className="app-shell flex items-center justify-center text-sm text-[#574C41]">
+      <span className="on-table rounded-full px-4 py-2">正在打开…</span>
+    </div>
+  );
+}
+
+function Pages() {
+  const { needsInvite, user } = useAuth();
+  const { pathname } = useLocation();
+  // The address stays as it is, so a shared room link opens that room right after the code is accepted.
+  if (needsInvite && !user && pathname !== '/privacy') return <InviteGate />;
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/room/:code" element={<RoomPage />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+export function App() {
+  return (
+    <ErrorBoundary>
+      <AuthProvider>
+        <BrowserRouter>
+          <Suspense fallback={<Loading />}>
+            <Pages />
+          </Suspense>
+        </BrowserRouter>
+      </AuthProvider>
+    </ErrorBoundary>
+  );
+}

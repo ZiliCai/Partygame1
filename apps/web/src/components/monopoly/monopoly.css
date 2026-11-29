@@ -1,0 +1,141 @@
+.mono-game svg {
+  display: inline-block;
+}
+
+.mono-board-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  padding: 5px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #d8cab3 0%, #c6b599 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.55),
+    0 12px 28px rgba(44, 36, 29, 0.14);
+}
+
+.mono-center-plaza {
+  grid-column: 2 / 8;
+  grid-row: 2 / 8;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #f6ebd9;
+  border: 1px solid rgba(140, 126, 111, 0.25);
+}
+
+.mono-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 8px;
+  background: #fffdf8;
+  border: 1px solid rgba(140, 126, 111, 0.28);
+  overflow: hidden;
+  padding: 0;
+  text-align: center;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mono-tile:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(44, 36, 29, 0.14);
+  z-index: 3;
+}
+
+.mono-tile-selected {
+  border: 2px solid #d97706;
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.24), 0 6px 14px rgba(44, 36, 29, 0.16);
+  z-index: 4;
+}
+
+.mono-tile-mortgaged {
+  background: #f1ede5;
+  opacity: 0.78;
+}
+
+.mono-tile-name {
+  font-size: clamp(8.5px, 1.45vw, 11px);
+  line-height: 1.15;
+  font-weight: 700;
+  color: #2c241d;
+  overflow-wrap: anywhere;
+}
+
+.mono-tile-sub {
+  font-size: clamp(7.5px, 1.25vw, 10px);
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+@keyframes monoDicePop {
+  0% {
+    transform: scale(0.84) rotate(-8deg);
+  }
+  55% {
+    transform: scale(1.08) rotate(5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.mono-dice-pop {
+  animation: monoDicePop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes monoCardReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mono-card-reveal {
+  animation: monoCardReveal 0.28s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mono-dice-pop,
+  .mono-card-reveal {
+    animation: none;
+  }
+  .mono-tile {
+    transition: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .mono-board-grid {
+    aspect-ratio: 1 / 1.16;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 14px;
+  }
+  .mono-center-plaza {
+    border-radius: 10px;
+  }
+  .mono-tile {
+    border-radius: 5px;
+  }
+  .mono-tile-name {
+    font-size: 8.5px;
+    line-height: 1.05;
+  }
+  .mono-tile-sub {
+    font-size: 8px;
+    line-height: 1;
+  }
+}

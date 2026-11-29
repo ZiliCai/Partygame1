@@ -1,0 +1,113 @@
+{
+  "baseSeed": 20261126,
+  "targetScore": 15,
+  "results": [
+    {
+      "levels": [
+        "hard",
+        "normal"
+      ],
+      "games": 1000,
+      "finished": 1000,
+      "wins": {
+        "easy": 0,
+        "normal": 158,
+        "hard": 842
+      },
+      "meanRounds": 25.799,
+      "passes": 0,
+      "failures": []
+    },
+    {
+      "levels": [
+        "normal",
+        "easy"
+      ],
+      "games": 1000,
+      "finished": 1000,
+      "wins": {
+        "easy": 158,
+        "normal": 842,
+        "hard": 0
+      },
+      "meanRounds": 26.744,
+      "passes": 0,
+      "failures": []
+    },
+    {
+      "levels": [
+        "hard",
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "games": 1000,
+      "finished": 1000,
+      "wins": {
+        "easy": 0,
+        "normal": 561,
+        "hard": 439
+      },
+      "meanRounds": 24.474,
+      "passes": 0,
+      "failures": []
+    },
+    {
+      "levels": [
+        "hard",
+        "hard",
+        "hard",
+        "hard"
+      ],
+      "games": 1000,
+      "finished": 1000,
+      "wins": {
+        "easy": 0,
+        "normal": 0,
+        "hard": 1000
+      },
+      "meanRounds": 25.557,
+      "passes": 0,
+      "failures": []
+    },
+    {
+      "levels": [
+        "easy",
+        "easy",
+        "easy",
+        "easy"
+      ],
+      "games": 1000,
+      "finished": 1000,
+      "wins": {
+        "easy": 1000,
+        "normal": 0,
+        "hard": 0
+      },
+      "meanRounds": 24.353,
+      "passes": 0,
+      "failures": []
+    },
+    {
+      "levels": [
+        "normal",
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "games": 1000,
+      "finished": 1000,
+      "wins": {
+        "easy": 0,
+        "normal": 1000,
+        "hard": 0
+      },
+      "meanRounds": 24.125,
+      "passes": 0,
+      "failures": []
+    }
+  ],
+  "hardDecisions": 153790,
+  "hardP95Ms": 0.07612499999959255,
+  "passed": true
+}

@@ -1,0 +1,21 @@
+原版固定路线，每格 800 局
+n=2 cheese vs normal: 16.0%
+n=2 furniture vs normal: 2.1%
+n=2 fields vs normal: 0.0%
+n=2 low vs normal: 21.3%
+n=4 cheese vs normal: 7.1%
+n=4 furniture vs normal: 1.5%
+n=4 fields vs normal: 0.0%
+n=4 low vs normal: 9.5%
+
+原版人机，每格 800 局
+normal n=2 rounds 14.0 order 55/45 stuck 0 steals/g 0.22 swaps/g 0.00
+   buys/g grocery:6.0 rice:5.9 bakery:5.5 ranch:3.3 pawn:0.2 teastall:0.0 bamboo:0.0
+normal n=3 rounds 14.1 order 42/31/27 stuck 0 steals/g 1.22 swaps/g 0.00
+   buys/g rice:6.0 ranch:6.0 bakery:6.0 grocery:5.5 teastall:3.8 pawn:0.8 bamboo:0.6 fair:0.1 weaver:0.0 pickle:0.0 noodle:0.0 exchange:0.0 tea:0.0
+normal n=4 rounds 14.3 order 34/27/22/17 stuck 0 steals/g 1.23 swaps/g 0.04
+   buys/g rice:6.0 ranch:6.0 bakery:5.9 teastall:5.9 bamboo:5.8 grocery:5.0 fair:3.5 pawn:1.4 carpenter:0.2 mine:0.1 exchange:0.1 pickle:0.1 tavern:0.0 weaver:0.0 noodle:0.0 tea:0.0
+hard1 n=2 rounds 13.9 order 55/45 stuck 0 focusWin 52.3% steals/g 0.15 swaps/g 0.00
+hard1 n=3 rounds 14.1 order 44/30/27 stuck 0 focusWin 33.8% steals/g 1.08 swaps/g 0.00
+hard1 n=4 rounds 14.0 order 35/28/21/16 stuck 0 focusWin 27.1% steals/g 1.11 swaps/g 0.01
+normal-vs-easy n=2 rounds 16.1 order 51/49 stuck 0 focusWin 98.5% steals/g 0.01 swaps/g 0.00
