@@ -11,7 +11,6 @@ import {
   type RoomState,
 } from '@partygame/shared';
 import { BookOpen, Eye, Layers, Trophy } from 'lucide-react';
-import { AvatarBadge } from '../AvatarBadge';
 import { EmoteButton } from '../EmoteBar';
 import { sound } from '../../lib/sound';
 import { FoundryActionDock, type FoundryIntent } from './FoundryActionDock';
@@ -19,8 +18,9 @@ import { FoundryCityModal } from './FoundryCityModal';
 import { FoundryMap } from './FoundryMap';
 import { FoundryMarketBar } from './FoundryMarketBar';
 import { FoundryMatPanel } from './FoundryMatPanel';
+import { FoundryPlayerCards } from './FoundryPlayers';
 import { FoundryLogCard, FoundryRulesModal } from './FoundryPanels';
-import { FOUNDRY_SEAT_META, foundryViewAsSimState } from './FoundryPieces';
+import { foundryViewAsSimState } from './FoundryPieces';
 import './foundry.css';
 
 interface Props {
@@ -177,41 +177,17 @@ export function FoundryGameView({ view, mySeatIndex, onAction, onEmote }: Props)
         </div>
       </div>
 
-      {/* Player Strips */}
-      <div className="foundry-players-row">
-        {view.players.map((p) => {
-          const meta = FOUNDRY_SEAT_META[p.seatIndex % FOUNDRY_SEAT_META.length];
-          const isTurn = view.phase !== 'finished' && view.currentSeat === p.seatIndex;
-          const isMe = mySeatIndex === p.seatIndex;
-          return (
-            <div
-              key={p.seatIndex}
-              className="foundry-player-card"
-              style={{
-                borderColor: isTurn ? meta.color : undefined,
-                boxShadow: isTurn ? `0 0 0 2px ${meta.ring}` : undefined,
-              }}
-            >
-              <div className="flex items-center gap-1.5 min-w-0">
-                <AvatarBadge avatarId={p.avatarId} size="sm" />
-                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: meta.color }} />
-                <span className="min-w-0 flex-1 text-xs font-bold text-[#2C241D] [overflow-wrap:anywhere] leading-tight">{p.nickname}</span>
-                {isMe && (
-                  <span className="rounded-full bg-[#2C241D] text-white px-1.5 py-0.5 text-[10px] font-bold shrink-0">
-                    你
-                  </span>
-                )}
-              </div>
-              <div className="foundry-player-stats">
-                <span className="font-extrabold text-[#0F766E]">£{p.cash}</span>
-                <span className="font-extrabold text-[#7C2D12]">{p.vp} 分</span>
-                <span className="text-[#5C4F42]">收 {p.income >= 0 ? `+${p.income}` : p.income}</span>
-                <span className="text-[#786B5D]">手牌 {p.handCount} · 路 {p.linksLeft}</span>
-              </div>
-            </div>
+      {/* Player cards: equal size, stats as pictures; tap one for names and meanings. */}
+      <FoundryPlayerCards
+        view={view}
+        mySeatIndex={mySeatIndex}
+        onInspectMat={(seat) => {
+          setInspectSeat(seat);
+          requestAnimationFrame(() =>
+            document.querySelector('.foundry-mat-slot')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
           );
-        })}
-      </div>
+        }}
+      />
 
       {/* Wide: map on the left, everything you act on in one column on the right.
           Narrow: the side column dissolves (display: contents) so the dock can pin to the screen bottom. */}

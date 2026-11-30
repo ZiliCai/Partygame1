@@ -175,7 +175,7 @@ export function FoundryCityModal({
                               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold"
                               style={{ backgroundColor: FOUNDRY_INDUSTRY_META[ind].bg, color: FOUNDRY_INDUSTRY_META[ind].color }}
                             >
-                              <IndustryIcon industry={ind} size={15} />
+                              <IndustryIcon industry={ind} size={18} />
                               {FOUNDRY_INDUSTRY_META[ind].name}
                             </span>
                           ))}

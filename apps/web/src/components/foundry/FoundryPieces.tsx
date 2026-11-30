@@ -118,7 +118,74 @@ function FallbackIndustrySvg({ industry, size }: { industry: FoundryIndustry; si
   );
 }
 
-/** Industry graphic emblem: tries `/assets/foundry/ind-<id>.webp`, seamlessly falls back to multi-layer SVG. */
+/** Strong, well-separated colours so industries read apart even at a glance. */
+export const FOUNDRY_TOKEN_COLOR: Record<FoundryIndustry, string> = {
+  coal: '#3A3430',
+  iron: '#D9480F',
+  brewery: '#C98A06',
+  cotton: '#2F7BC8',
+  goods: '#B4236A',
+  pottery: '#0E8A7E',
+};
+
+/** White silhouette for each industry, drawn in a 24-unit box. */
+function IndustryGlyph({ industry, tint }: { industry: FoundryIndustry; tint: string }) {
+  switch (industry) {
+    case 'coal': // mine cart heaped with coal
+      return (
+        <g fill="#fff">
+          <path d="M7.4 10.3c0-1.4 1.1-2.3 2.3-2.1.5-1 1.4-1.6 2.4-1.5 1.1.1 1.9.8 2.2 1.8 1.2-.1 2.3.8 2.3 1.8z" opacity=".8" />
+          <path d="M5.3 10.9h13.4l-1.7 6.1H7z" />
+          <circle cx="9" cy="18.4" r="1.4" />
+          <circle cx="15" cy="18.4" r="1.4" />
+        </g>
+      );
+    case 'iron': // anvil
+      return (
+        <g fill="#fff">
+          <path d="M4.3 8.2h11.8c.4 1.7 1.9 2.7 4 2.9v1.4c-2.4.1-3.9.8-4.7 2.1H8.9c-.6-1.6-2.1-2.7-4.6-3.2z" />
+          <path d="M9.6 15.1h5v1.7h1.9v2.1H7.7v-2.1h1.9z" />
+        </g>
+      );
+    case 'brewery': // barrel
+      return (
+        <g>
+          <path d="M8 4.8h8c1.6 2.1 2.4 4.5 2.4 7.2s-.8 5.1-2.4 7.2H8c-1.6-2.1-2.4-4.5-2.4-7.2S6.4 6.9 8 4.8z" fill="#fff" />
+          <path d="M6 9.1h12M6 14.9h12" stroke={tint} strokeWidth="1.5" />
+        </g>
+      );
+    case 'cotton': // spool of thread
+      return (
+        <g>
+          <path d="M6.3 4.8h11.4v2.3H6.3zM6.3 16.9h11.4v2.3H6.3z" fill="#fff" />
+          <path d="M8.2 7.1h7.6v9.8H8.2z" fill="#fff" opacity=".85" />
+          <path d="M8.2 9.6h7.6M8.2 12h7.6M8.2 14.4h7.6" stroke={tint} strokeWidth=".9" />
+        </g>
+      );
+    case 'goods': // gear
+      return (
+        <g>
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((r) => (
+            <rect key={r} x="10.6" y="4.2" width="2.8" height="3.4" rx=".5" fill="#fff" transform={`rotate(${r} 12 12)`} />
+          ))}
+          <circle cx="12" cy="12" r="5" fill="#fff" />
+          <circle cx="12" cy="12" r="1.9" fill={tint} />
+        </g>
+      );
+    case 'pottery': // vase
+      return (
+        <g>
+          <path d="M9.3 4.4h5.4v1.4l-.9 1.4c2.6 1.3 4 3.5 4 6.2 0 2.5-1.2 4.6-2.7 6.1H8.9c-1.5-1.5-2.7-3.6-2.7-6.1 0-2.7 1.4-4.9 4-6.2l-.9-1.4z" fill="#fff" />
+          <path d="M6.6 12.8h10.8" stroke={tint} strokeWidth="1.1" />
+        </g>
+      );
+  }
+}
+
+/**
+ * Industry token: a white silhouette on a disc of the industry's own colour,
+ * crisp and easy to tell apart at any size. Very large sizes keep the painted emblem.
+ */
 export function IndustryIcon({
   industry,
   size = 18,
@@ -129,72 +196,68 @@ export function IndustryIcon({
   className?: string;
 }) {
   const [broken, setBroken] = useState(false);
-  if (broken) {
+  const name = FOUNDRY_INDUSTRY_META[industry].name;
+  if (size >= 30) {
+    if (broken) {
+      return (
+        <span className={`inline-flex shrink-0 ${className}`} title={name}>
+          <FallbackIndustrySvg industry={industry} size={size} />
+        </span>
+      );
+    }
     return (
-      <span className={`inline-flex shrink-0 ${className}`} title={FOUNDRY_INDUSTRY_META[industry].name}>
-        <FallbackIndustrySvg industry={industry} size={size} />
-      </span>
+      <img
+        src={`/assets/foundry/ind-${industry}.webp`}
+        alt={name}
+        title={name}
+        width={size}
+        height={size}
+        draggable={false}
+        onError={() => setBroken(true)}
+        className={`inline-block shrink-0 rounded-md object-cover select-none ${className}`}
+        style={{ width: size, height: size }}
+      />
     );
   }
+  const tint = FOUNDRY_TOKEN_COLOR[industry];
   return (
-    <img
-      src={`/assets/foundry/ind-${industry}.webp`}
-      alt={FOUNDRY_INDUSTRY_META[industry].name}
-      title={FOUNDRY_INDUSTRY_META[industry].name}
+    <svg
       width={size}
       height={size}
-      draggable={false}
-      onError={() => setBroken(true)}
-      className={`inline-block shrink-0 rounded-md object-cover select-none ${className}`}
-      style={{ width: size, height: size }}
-    />
+      viewBox="0 0 24 24"
+      role="img"
+      aria-label={name}
+      className={`foundry-ind-token inline-block shrink-0 ${className}`}
+    >
+      <title>{name}</title>
+      <circle cx="12" cy="12" r="11.3" fill={tint} />
+      <circle cx="12" cy="12" r="10.2" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth=".8" />
+      <IndustryGlyph industry={industry} tint={tint} />
+    </svg>
   );
 }
 
 export type FoundryResourceKind = 'coal' | 'iron' | 'beer';
 
-function FallbackResourceSvg({ kind, size }: { kind: FoundryResourceKind; size: number }) {
+/** Coal and iron as cubes of their own colour, beer as a barrel: flat and crisp. */
+export function ResourceIcon({ kind, size = 14 }: { kind: FoundryResourceKind; size?: number }) {
   const label = kind === 'coal' ? '煤' : kind === 'iron' ? '铁' : '啤酒';
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" aria-label={label} className="shrink-0">
-      {kind === 'coal' && (
+    <svg width={size} height={size} viewBox="0 0 20 20" role="img" aria-label={label} className="inline-block shrink-0">
+      <title>{label}</title>
+      {kind === 'beer' ? (
         <g>
-          <polygon points="4,15 3,8 9,4 16,7 17,14 10,17" fill="#292524" stroke="#78716C" strokeWidth="1.2" />
-          <polygon points="9,4 16,7 11,10 5,8" fill="#57534E" />
+          <path d="M6 2.5h8c1.5 2.2 2.2 4.7 2.2 7.5s-.7 5.3-2.2 7.5H6C4.5 15.3 3.8 12.8 3.8 10S4.5 4.7 6 2.5z" fill="#C98A06" stroke="#7A4F04" strokeWidth="1.1" />
+          <path d="M4.3 6.8h11.4M4.3 13.2h11.4" stroke="#FDE68A" strokeWidth="1.4" />
         </g>
-      )}
-      {kind === 'iron' && (
-        <g>
-          <polygon points="3,14 5,7 15,7 17,14" fill="#EA580C" stroke="#7C2D12" strokeWidth="1.2" />
-          <polygon points="5,7 15,7 13,10 7,10" fill="#FDBA74" />
-        </g>
-      )}
-      {kind === 'beer' && (
-        <g>
-          <rect x="4.5" y="3" width="11" height="14" rx="4" fill="#B45309" stroke="#78350F" strokeWidth="1.2" />
-          <path d="M5 7.5H15M5 12.5H15" stroke="#FDE68A" strokeWidth="1.4" />
-          <path d="M4.5 4.2C4.5 2 15.5 2 15.5 4.2Z" fill="#FFFBEB" />
+      ) : (
+        <g strokeLinejoin="round" strokeWidth="1">
+          <path d="M10 2.2 17.4 6v8L10 17.8 2.6 14V6z" fill={kind === 'coal' ? '#2B2724' : '#C2410C'} stroke={kind === 'coal' ? '#0f0d0c' : '#7C2D12'} />
+          <path d="M10 2.2 17.4 6 10 9.8 2.6 6z" fill={kind === 'coal' ? '#6B625B' : '#FDBA74'} />
+          <path d="M10 9.8v8L2.6 14V6z" fill={kind === 'coal' ? '#443d38' : '#EA580C'} />
         </g>
       )}
     </svg>
-  );
-}
-
-export function ResourceIcon({ kind, size = 14 }: { kind: FoundryResourceKind; size?: number }) {
-  const [broken, setBroken] = useState(false);
-  const label = kind === 'coal' ? '煤' : kind === 'iron' ? '铁' : '啤酒';
-  if (broken) return <FallbackResourceSvg kind={kind} size={size} />;
-  return (
-    <img
-      src={`/assets/foundry/res-${kind}.webp`}
-      alt={label}
-      width={size}
-      height={size}
-      draggable={false}
-      onError={() => setBroken(true)}
-      className="inline-block shrink-0 rounded object-contain select-none"
-      style={{ width: size, height: size }}
-    />
   );
 }
 
@@ -390,7 +453,7 @@ export function FoundryCardFace({
           {city.slots.map((allowed, slotIdx) => (
             <span key={slotIdx} className="foundry-card-slot-pill">
               {allowed.map((ind) => (
-                <IndustryIcon key={ind} industry={ind} size={13} />
+                <IndustryIcon key={ind} industry={ind} size={17} />
               ))}
             </span>
           ))}
@@ -421,7 +484,7 @@ export function FoundryCardFace({
         </div>
         <div className="foundry-card-slots">
           <span className="foundry-card-slot-pill">
-            {card.industries.map((ind) => <IndustryIcon key={ind} industry={ind} size={13} />)}
+            {card.industries.map((ind) => <IndustryIcon key={ind} industry={ind} size={17} />)}
           </span>
         </div>
       </button>

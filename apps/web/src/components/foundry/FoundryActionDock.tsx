@@ -96,7 +96,7 @@ export function FoundryActionDock({
                 onClick={() => void onAction({ type: 'bonus_develop', industry: ind })}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold disabled:opacity-40 cursor-pointer"
               >
-                <IndustryIcon industry={ind} size={14} /> {FOUNDRY_INDUSTRY_META[ind].name}
+                <IndustryIcon industry={ind} size={18} /> {FOUNDRY_INDUSTRY_META[ind].name}
               </button>
             );
           })}
@@ -311,7 +311,7 @@ export function FoundryActionDock({
                       }
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#7C2D12] text-white text-xs font-bold shadow-xs hover:bg-[#9A3412] cursor-pointer"
                     >
-                      <IndustryIcon industry={c.industry} size={15} />
+                      <IndustryIcon industry={c.industry} size={18} />
                       <span>
                         建 {FOUNDRY_INDUSTRY_META[c.industry].name}（£{c.preview.cashCost}
                         {c.preview.isOverbuild ? ' · 覆建' : ''}）
@@ -376,7 +376,7 @@ export function FoundryActionDock({
                       onClick={() => setDevPicks((prev) => (prev.length < 2 ? [...prev, ind] : prev))}
                       className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[#D6C5A9] bg-[#FAF5EC] text-[11px] font-bold disabled:opacity-40 cursor-pointer"
                     >
-                      <IndustryIcon industry={ind} size={13} />
+                      <IndustryIcon industry={ind} size={18} />
                       {FOUNDRY_INDUSTRY_META[ind].name}
                       {err?.includes('灯泡') && <Lightbulb size={10} className="text-amber-700" />}
                       {pickedCount > 0 && <span className="text-[#0F766E]">×{pickedCount}</span>}

@@ -86,7 +86,7 @@ function renderEventBody(
           <span className="foundry-log-place">{cname}</span>
           <span>建</span>
           <span className="foundry-log-ind">
-            <IndustryIcon industry={e.industry} size={13} />
+            <IndustryIcon industry={e.industry} size={16} />
             L{e.level}
           </span>
           <em className="foundry-log-badge" data-kind="cost">-£{e.cost}</em>
@@ -109,7 +109,7 @@ function renderEventBody(
           <span>{e.bonus ? '免费' : ''}研发</span>
           {e.items.map((x, idx) => (
             <span key={idx} className="foundry-log-ind">
-              <IndustryIcon industry={x.industry} size={13} />
+              <IndustryIcon industry={x.industry} size={16} />
               L{x.level}
             </span>
           ))}
