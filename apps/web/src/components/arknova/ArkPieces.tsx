@@ -291,8 +291,8 @@ const ICO_FOR_TAG: Partial<Record<string, ArkIcoName>> = {
 };
 
 /**
- * Card icon: categories, science and terrain show as a picture only; continents keep their
- * short name next to a landscape thumb because the landscapes are not readable at 16px.
+ * Card icon: categories, science and terrain show as a picture only; continents show their
+ * silhouette as a free-standing icon followed by a small coloured name chip.
  */
 export function ArkIconTag({ icon, count = 1, label }: { icon: string; count?: number; label?: string }) {
   const ico = ICO_FOR_TAG[icon];
@@ -308,13 +308,21 @@ export function ArkIconTag({ icon, count = 1, label }: { icon: string; count?: n
   const m = ICON_META[icon] ?? { label: name, bg: '#6B5E4E', fg: '#FFF', short: icon.slice(0, 1) };
   const thumb = ARK_ICON_THUMB_MAP[icon];
   const shape = ARK_PARTNER_ZOO_SHAPE[icon as ArkContinent];
+  if (shape) {
+    // Continent: the silhouette stands on its own; only the name gets the coloured chip.
+    return (
+      <span className="ark-icon-cont" title={count > 1 ? `${name} ×${count}` : name}>
+        <ArkArtImg srcs={shape} alt="" className="ark-cont-shape" />
+        <span className="ark-cont-name" style={{ background: m.bg, color: m.fg }}>
+          {label ?? m.label}
+        </span>
+        {count > 1 && <b className="ark-icon-count">×{count}</b>}
+      </span>
+    );
+  }
   return (
     <span className="ark-icon-pill" style={{ background: m.bg, color: m.fg }} title={count > 1 ? `${name} ×${count}` : name}>
-      {shape ? (
-        <ArkArtImg srcs={shape} alt="" className="ark-icon-thumb ark-shape-thumb" />
-      ) : (
-        thumb && <img src={thumb} alt="" className="ark-icon-thumb" draggable={false} />
-      )}
+      {thumb && <img src={thumb} alt="" className="ark-icon-thumb" draggable={false} />}
       <span>{label ?? m.label}</span>
       {count > 1 && <b className="ark-icon-count">×{count}</b>}
     </span>
