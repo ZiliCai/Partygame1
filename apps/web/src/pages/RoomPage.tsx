@@ -101,6 +101,7 @@ import { BonusIcon } from '../components/luckybox/LuckyboxPieces';
 import { CATEGORY_STYLE, CoinIcon } from '../components/valley/ValleyPieces';
 import { SettlementModal } from '../components/SettlementModal';
 import { ConfettiOverlay, TreatBar } from '../components/GrowthItems';
+import { AiLevelChip, AiMark } from '../components/AiMark';
 
 // Each game's screen is its own file, downloaded when a game of that kind starts.
 const GemsGameView = lazyPage(() => import('../components/gems/GemsGameView'), 'GemsGameView');
@@ -125,8 +126,6 @@ const XiangqiGameView = lazyPage(() => import('../components/xiangqi/XiangqiGame
 const IsleGameView = lazyPage(() => import('../components/isle/IsleGameView'), 'IsleGameView');
 const AvalonGameView = lazyPage(() => import('../components/avalon/AvalonGameView'), 'AvalonGameView');
 const LuckyboxGameView = lazyPage(() => import('../components/luckybox/LuckyboxGameView'), 'LuckyboxGameView');
-
-const botBadge = 'text-[10px] font-semibold whitespace-nowrap text-indigo-700 bg-indigo-100 px-1.5 py-0.2 rounded';
 
 export function RoomPage() {
   const { code: rawCode = '' } = useParams<{ code: string }>();
@@ -563,7 +562,7 @@ export function RoomPage() {
             }`}
           >
             <img
-              src={isGomoku ? '/assets/gomoku/cover.svg' : isXiangqi ? '/assets/xiangqi/cover.svg' : isArknova ? '/assets/arknova/cover.jpg' : isDrift ? '/assets/drift/cover.jpg' : isFoundry ? '/assets/foundry/cover.jpg' : isDuel ? '/assets/duel/cover.jpg' : isMosaic ? '/assets/mosaic/cover.jpg' : isMonopoly ? '/assets/cover-estate.jpg' : isCodenames ? '/assets/codenames/cover.jpg' : isGreed ? '/assets/greed/cover.jpg' : isCitadels ? '/assets/citadels/cover.jpg' : isLastcard ? '/assets/lastcard/cover.jpg' : isAvalon ? '/assets/avalon/cover.jpg' : isIsle ? '/assets/isle/cover.jpg' : isSixth ? '/assets/sixth/cover.jpg' : isRailway ? '/assets/railway/cover.jpg' : isGems ? '/assets/gems/cover-gems.jpg' : isValley ? '/assets/valley/cover.jpg' : isTalisman ? '/assets/talisman/cover.jpg' : isFengsheng ? '/assets/fengsheng/cover.jpg' : isLuckybox ? '/assets/luckybox/cover.jpg' : '/assets/art-airport.jpg'}
+              src={isGomoku ? '/assets/gomoku/cover.jpg' : isXiangqi ? '/assets/xiangqi/cover.jpg' : isArknova ? '/assets/arknova/cover.jpg' : isDrift ? '/assets/drift/cover.jpg' : isFoundry ? '/assets/foundry/cover.jpg' : isDuel ? '/assets/duel/cover.jpg' : isMosaic ? '/assets/mosaic/cover.jpg' : isMonopoly ? '/assets/cover-estate.jpg' : isCodenames ? '/assets/codenames/cover.jpg' : isGreed ? '/assets/greed/cover.jpg' : isCitadels ? '/assets/citadels/cover.jpg' : isLastcard ? '/assets/lastcard/cover.jpg' : isAvalon ? '/assets/avalon/cover.jpg' : isIsle ? '/assets/isle/cover.jpg' : isSixth ? '/assets/sixth/cover.jpg' : isRailway ? '/assets/railway/cover.jpg' : isGems ? '/assets/gems/cover-gems.jpg' : isValley ? '/assets/valley/cover.jpg' : isTalisman ? '/assets/talisman/cover.jpg' : isFengsheng ? '/assets/fengsheng/cover.jpg' : isLuckybox ? '/assets/luckybox/cover.jpg' : '/assets/art-airport.jpg'}
               alt=""
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
@@ -823,15 +822,16 @@ export function RoomPage() {
                           )}
                           {!seat.isBot && seat.isMember && <MemberMark height={14} />}
                           {seat.isBot && (supportsBotLevels && isHost ? (
-                            <button type="button" className={`${botBadge} relative cursor-pointer inline-flex items-center gap-0.5 after:absolute after:-inset-y-2 after:inset-x-0`}
+                            <button type="button" className="ai-chip relative cursor-pointer after:absolute after:-inset-y-2 after:inset-x-0"
                               aria-label={`调整${seat.nickname}的人机水平，当前${BOT_LEVEL_NAMES[level]}`}
                               onClick={() => setLevelSeat(seat.seatIndex)}
                             >
-                              AI·{BOT_LEVEL_NAMES[level]}
+                              <AiMark size={13} />
+                              {BOT_LEVEL_NAMES[level]}
                               <ChevronDown className="w-3 h-3 -mr-0.5" />
                             </button>
                           ) : (
-                            <span className={botBadge}>{supportsBotLevels ? `AI·${BOT_LEVEL_NAMES[level]}` : 'AI'}</span>
+                            <AiLevelChip level={supportsBotLevels ? level : undefined} />
                           ))}
                           {!seat.isHost && !seat.isBot && (
                             <span

@@ -40,6 +40,8 @@ export function GomokuGameView({ room, view, mySeatIndex, onAction, onEmote }: P
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<number | null>(null);
   const [sheet, setSheet] = useState<'rules' | 'log' | null>(null);
+  // The stone that just came down (ours or the opponent's) falls in; nothing falls on load or undo.
+  const [dropIdx, setDropIdx] = useState<number | null>(null);
   const prevMoves = useRef(view.moves.length);
   const prevPhase = useRef(view.phase);
 
@@ -53,10 +55,16 @@ export function GomokuGameView({ room, view, mySeatIndex, onAction, onEmote }: P
   // A new stone or an undo clears the picked point.
   useEffect(() => {
     setPreview(null);
-    if (view.moves.length > prevMoves.current) sound.playStep();
+    if (view.moves.length > prevMoves.current) {
+      sound.playStep();
+      setDropIdx(view.moves[view.moves.length - 1]);
+    } else if (view.moves.length < prevMoves.current) {
+      setDropIdx(null);
+    }
     prevMoves.current = view.moves.length;
     if (view.phase === 'finished' && prevPhase.current !== 'finished') sound.playWin();
     prevPhase.current = view.phase;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change in the number of stones matters
   }, [view.moves.length, view.phase]);
 
   const submit = async (action: GomokuAction) => {
@@ -138,6 +146,7 @@ export function GomokuGameView({ room, view, mySeatIndex, onAction, onEmote }: P
         size={view.size}
         board={view.board}
         lastIdx={lastIdx}
+        dropIdx={dropIdx}
         winLine={view.winLine}
         preview={preview}
         previewColor={me?.color ?? 0}

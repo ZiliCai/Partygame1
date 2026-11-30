@@ -4,6 +4,7 @@ import type { RoomSeat } from '@partygame/shared';
 import { AvatarBadge } from '../AvatarBadge';
 import { MarkedLog } from '../LogText';
 import './classic.css';
+import { AiLevelChip, AiMark } from '../AiMark';
 
 /** Shared pieces of the two-player classic board games (五子棋、中国象棋). */
 
@@ -47,9 +48,7 @@ export function ClassicPlayerCard({ player, seat, piece, stats, active, isMe, de
           <span className="block text-[13px] font-bold leading-snug text-[#2C241D] [overflow-wrap:anywhere]">
             {player.nickname}
             {isMe && <span className="ml-1 text-[10px] font-semibold text-[#9A5B13]">（我）</span>}
-            {player.isBot && (
-              <span className="ml-1 text-[10px] font-semibold text-indigo-700 bg-indigo-100 px-1 rounded">AI</span>
-            )}
+            {player.isBot && <AiMark size={14} className="ml-1" />}
           </span>
           <span className="mt-0.5 flex items-center gap-2 text-[11px] font-semibold text-[#6B5E50]">{stats}</span>
         </span>
@@ -69,7 +68,7 @@ export function ClassicPlayerCard({ player, seat, piece, stats, active, isMe, de
             <AvatarBadge avatarId={player.avatarId} frameId={seat?.frameId} size="lg" />
             <div className="min-w-0">
               <p className="text-sm font-bold text-[#2C241D] [overflow-wrap:anywhere]">{player.nickname}</p>
-              <p className="text-[11px] text-[#786B5D]">{player.isBot ? `AI · ${botLevelName(seat)}` : `Lv.${seat?.level ?? 1}`}</p>
+              <p className="mt-0.5 text-[11px] text-[#786B5D]">{player.isBot ? <AiLevelChip level={seat?.botLevel ?? 'normal'} /> : `Lv.${seat?.level ?? 1}`}</p>
             </div>
           </div>
           <ul className="space-y-1.5">
@@ -87,10 +86,6 @@ export function ClassicPlayerCard({ player, seat, piece, stats, active, isMe, de
       )}
     </>
   );
-}
-
-function botLevelName(seat?: RoomSeat): string {
-  return seat?.botLevel === 'easy' ? '入门' : seat?.botLevel === 'hard' ? '高手' : '普通';
 }
 
 export function ClassicSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { Bot, Check, Lock, X } from 'lucide-react';
+import { Check, Lock, X } from 'lucide-react';
+import { AiMark } from './AiMark';
 import { MemberMark } from './MemberMark';
 import { BOT_LEVEL_DESCRIPTIONS, BOT_LEVEL_NAMES, type BotLevel } from '@partygame/shared';
 
@@ -91,7 +92,7 @@ export function AddBotButton({ onAdd }: { onAdd: (level?: BotLevel) => void }) {
       onClick={() => onAdd('normal')}
       className="flex items-center gap-1 rounded-xl bg-[#F7F3EC] hover:bg-[#FEF3C7] px-3 py-1.5 text-xs font-semibold text-[#2C241D]"
     >
-      <Bot className="w-3.5 h-3.5 text-[#D97706]" />
+      <AiMark size={16} />
       <span>加人机补位</span>
     </button>
   );

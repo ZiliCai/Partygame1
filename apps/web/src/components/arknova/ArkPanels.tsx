@@ -52,6 +52,7 @@ import {
   ArkUniReward,
   arkCardArtChain,
 } from './ArkPieces';
+import { AiMark } from '../AiMark';
 
 export function ArkPromptSheet({
   view,
@@ -1381,7 +1382,7 @@ export function ArkSettlementModal({
                   <div className="flex-1 min-w-0">
                     <div className="ark-result-name">
                       <span>{pl.nickname}</span>
-                      {pl.isBot && <span className="ark-ai-badge">AI</span>}
+                      {pl.isBot && <AiMark size={14} />}
                     </div>
                     <div className="ark-result-meta">
                       魅力 {bd?.appeal ?? pl.appeal} · 保护 {bd?.finalCp ?? pl.conservation}（含终局卡 +{bd?.finalCardCp ?? 0} · 赞助 +{bd?.sponsorEndgameCp ?? 0}）· 支持项目 {bd?.projectsSupported ?? pl.stats.projects} 项

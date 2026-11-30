@@ -44,6 +44,7 @@ import {
   arkBuildingLabel,
   arkBuildingTileArt,
 } from './ArkPieces';
+import { AiMark } from '../AiMark';
 
 const R = 48;
 const HEX_S3_H = Math.sqrt(3) * R;
@@ -355,7 +356,7 @@ export function ArkZooMap({
               <div className="ark-seat-tab-top">
                 <ArkCube seat={pl.seatIndex} size={18} />
                 <span className="ark-seat-nick">{isMe ? `${pl.nickname}（你）` : pl.nickname}</span>
-                {pl.isBot && <span className="ark-ai-badge">AI</span>}
+                {pl.isBot && <AiMark size={14} />}
                 {isCur && <span className="ark-turn-dot" title="当前行动" />}
               </div>
               <div className="ark-seat-metrics">

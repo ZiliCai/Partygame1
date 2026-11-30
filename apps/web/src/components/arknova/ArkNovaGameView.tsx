@@ -73,6 +73,7 @@ import { ArkPromptSheet, ArkRulesModal, ArkSettlementModal, type ArkRulesTab } f
 import './arknova.css';
 import './arknova-v2.css';
 import { MarkedLog } from '../LogText';
+import { AiMark } from '../AiMark';
 
 interface Props {
   room: RoomState;
@@ -1192,7 +1193,7 @@ export function ArkNovaGameView({
                     <span className="ark-player-name">
                       <ArkCube seat={pl.seatIndex} size={16} />
                       {isMe ? `${pl.nickname}（你）` : pl.nickname}
-                      {pl.isBot && <span className="ark-ai-badge">AI</span>}
+                      {pl.isBot && <AiMark size={14} />}
                       {pl.seatIndex === v.currentSeat && !finished && <span className="ark-turn-dot" title="当前行动" />}
                     </span>
                     <span className="ark-player-diff" data-diff={diff >= 0 ? 'pos' : 'neg'}>

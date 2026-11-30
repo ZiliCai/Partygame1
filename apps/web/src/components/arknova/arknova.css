@@ -445,15 +445,6 @@
   overflow-wrap: anywhere;
 }
 
-.ark-ai-badge {
-  padding: 0 4px;
-  border-radius: 4px;
-  background: #e0e7ff;
-  color: #4338ca;
-  font-size: 9.5px;
-  font-weight: 800;
-}
-
 .ark-turn-dot {
   width: 7px;
   height: 7px;

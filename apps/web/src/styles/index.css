@@ -1096,3 +1096,23 @@ button.press-soft:not(:disabled):active {
 @media (prefers-reduced-motion: reduce) {
   .lv::after { animation: none; display: none; }
 }
+
+/* AI player chip: painted mark plus difficulty name. */
+.ai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  padding: 0 6px 0 3px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.ai-chip-dark {
+  background: #2c241d;
+  color: #f2c14e;
+}

@@ -20,6 +20,7 @@ import { ItemIcon } from './GrowthArt';
 import { matchStatLine } from '../lib/matchStats';
 import { generateSettlementPoster } from '../lib/poster';
 import { AvatarBadge } from './AvatarBadge';
+import { AiMark } from './AiMark';
 
 interface SettlementModalProps {
   roomCode: string;
@@ -103,7 +104,7 @@ export function SettlementModal({
                 <div className="min-w-0">
                   <p className="text-sm font-semibold leading-snug text-[#2C241D] [overflow-wrap:anywhere]">
                     {p.nickname}
-                    {p.isBot && <span className="ml-1 text-[10px] text-[#786B5D]">(AI)</span>}
+                    {p.isBot && <AiMark size={14} className="ml-1" />}
                   </p>
                   <p className="text-[11px] text-[#786B5D]">
                     {matchStatLine(result.gameType, p.stats)}

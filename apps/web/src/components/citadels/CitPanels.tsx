@@ -36,6 +36,7 @@ import {
 import { AvatarBadge } from '../AvatarBadge';
 import { useLogMarker, type LogMarker } from '../LogText';
 import { CitCharNum, CitCharThumb, CitColorDots, CitCrownIcon, CitDistrictChip, CitHandCard, CitText } from './CitPieces';
+import { AiMark } from '../AiMark';
 
 /* ------------------------------------------------------------------ */
 /* Secret character draft sheet: tap to look, confirm to take          */
@@ -737,7 +738,7 @@ export function CitSettlementModal({
                     <p className="cit-result-name">
                       {p.nickname}
                       {you(sc.seat) && <span className="cit-seat-you">你</span>}
-                      {p.isBot && <span className="cit-result-ai">AI</span>}
+                      {p.isBot && <AiMark size={14} />}
                     </p>
                     <p className="cit-result-chars">
                       {p.revealedChars.map((cid) => (

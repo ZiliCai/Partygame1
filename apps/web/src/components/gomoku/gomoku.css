@@ -1,0 +1,97 @@
+/* 五子棋 stone and win animations. Only transform and opacity move, so phones stay smooth.
+   Every element's resting style is its final look: with reduced motion the animations are dropped
+   and the board shows the end state at once. Stones are drawn around their own origin (the point),
+   so transforms scale and lift from the stone's centre. */
+
+.gm-drop {
+  animation: gm-drop 0.42s cubic-bezier(0.33, 0, 0.45, 1) both;
+}
+@keyframes gm-drop {
+  0% { transform: translateY(-34px) scale(1.12); opacity: 0; }
+  55% { transform: translateY(0) scale(1); opacity: 1; }
+  72% { transform: translateY(-4px) scale(1); }
+  86% { transform: translateY(0) scale(1); }
+  93% { transform: translateY(-1px) scale(1); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* The shadow grows and darkens as the stone comes down. */
+.gm-drop-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gm-drop-shadow 0.42s ease-out both;
+}
+@keyframes gm-drop-shadow {
+  0% { transform: scale(0.45); opacity: 0; }
+  55% { transform: scale(1); opacity: 0.22; }
+  72% { transform: scale(0.9); opacity: 0.18; }
+  100% { transform: scale(1); opacity: 0.22; }
+}
+
+.gm-ripple {
+  opacity: 0;
+  animation: gm-ripple 0.6s ease-out 0.22s both;
+}
+@keyframes gm-ripple {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(2.3); opacity: 0; }
+}
+
+/* Win: a band of light sweeps along the five, the stones lift one by one, the rest dim. */
+.gm-band {
+  animation: gm-band 0.55s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+@keyframes gm-band {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.gm-glint {
+  opacity: 0;
+  animation: gm-glint 0.7s ease-in-out both;
+}
+@keyframes gm-glint {
+  0% { transform: translateX(0); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(var(--len, 0px)); opacity: 0; }
+}
+
+.gm-win-pop {
+  animation: gm-win-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes gm-win-pop {
+  0% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-7px) scale(1.16); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.gm-win-ring {
+  animation: gm-win-ring 0.35s ease-out both;
+}
+@keyframes gm-win-ring {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.gm-dim {
+  opacity: 0.42;
+  animation: gm-dim 0.5s ease-out both;
+}
+@keyframes gm-dim {
+  from { opacity: 1; }
+  to { opacity: 0.42; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-drop,
+  .gm-drop-shadow,
+  .gm-ripple,
+  .gm-band,
+  .gm-glint,
+  .gm-win-pop,
+  .gm-win-ring,
+  .gm-dim {
+    animation: none !important;
+  }
+}
