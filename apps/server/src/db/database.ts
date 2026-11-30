@@ -5,6 +5,29 @@ import { DatabaseSync } from 'node:sqlite';
 import { promisify } from 'node:util';
 import {
   AVATARS,
+  BADGES,
+  WEEKLY_GOALS,
+  WEEKLY_GOAL_XP,
+  WEEKLY_LONG_MINUTES,
+  BIG_TABLE_HUMANS,
+  ITEM_MAX_HOLD,
+  MARATHON_MINUTES,
+  gameMastery,
+  TREAT_BONUS,
+  XP_MIN_SECONDS,
+  XP_PRACTICE_DAILY_CAP,
+  beijingWeekKey,
+  levelUpItem,
+  type GrowthItemId,
+  type GrowthItems,
+  getGrowthFrame,
+  getGrowthTitle,
+  levelForXp,
+  matchXp,
+  xpKindFor,
+  xpMinuteCap,
+  type GrowthSummary,
+  type WeeklyLeaderboard,
   isSupporter,
   isTableThemeId,
   type GameStatsEntry,
@@ -27,6 +50,11 @@ interface UserRow {
   is_guest: number;
   supporter_until: number | null;
   table_theme: string | null;
+  xp: number | null;
+  title_id: string | null;
+  frame_id: string | null;
+  leaderboard_hidden: number | null;
+  items_json: string | null;
   created_at: number;
   updated_at: number;
 }
@@ -99,6 +127,21 @@ export function beijingDayKey(now = Date.now()): string {
   return new Date(now + 8 * 3_600_000).toISOString().slice(0, 10);
 }
 
+function parseItems(json: string | null | undefined): GrowthItems {
+  if (!json) return {};
+  try {
+    const raw = JSON.parse(json) as Record<string, unknown>;
+    const out: GrowthItems = {};
+    for (const id of ['treat', 'confetti'] as const) {
+      const n = Number(raw[id]);
+      if (Number.isFinite(n) && n > 0) out[id] = Math.min(ITEM_MAX_HOLD, Math.floor(n));
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
 function rowToProfile(row: UserRow): UserProfile {
   const supporterUntil = row.supporter_until ?? null;
   const theme: TableThemeId = isTableThemeId(row.table_theme) ? row.table_theme : 'classic';
@@ -110,6 +153,11 @@ function rowToProfile(row: UserRow): UserProfile {
     isGuest: row.is_guest === 1,
     supporterUntil,
     tableTheme: theme,
+    xp: row.xp ?? 0,
+    titleId: row.title_id ?? null,
+    frameId: row.frame_id ?? null,
+    leaderboardHidden: row.leaderboard_hidden === 1,
+    items: parseItems(row.items_json),
     createdAt: row.created_at,
   };
 }
@@ -229,6 +277,44 @@ export class AppDatabase {
     );
     if (!cols.has('supporter_until')) this.db.exec('ALTER TABLE users ADD COLUMN supporter_until INTEGER;');
     if (!cols.has('table_theme')) this.db.exec("ALTER TABLE users ADD COLUMN table_theme TEXT NOT NULL DEFAULT 'classic';");
+    if (!cols.has('xp')) this.db.exec('ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0;');
+    if (!cols.has('title_id')) this.db.exec('ALTER TABLE users ADD COLUMN title_id TEXT;');
+    if (!cols.has('frame_id')) this.db.exec('ALTER TABLE users ADD COLUMN frame_id TEXT;');
+    if (!cols.has('leaderboard_hidden')) this.db.exec('ALTER TABLE users ADD COLUMN leaderboard_hidden INTEGER NOT NULL DEFAULT 0;');
+    if (!cols.has('items_json')) this.db.exec("ALTER TABLE users ADD COLUMN items_json TEXT NOT NULL DEFAULT '{}';");
+    if (!cols.has('treats_used')) this.db.exec('ALTER TABLE users ADD COLUMN treats_used INTEGER NOT NULL DEFAULT 0;');
+
+    // Growth ledger: one row per human per finished match (constants/growth.ts has the rules).
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS xp_events (
+        match_id TEXT NOT NULL,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        game_type TEXT NOT NULL,
+        xp INTEGER NOT NULL,
+        kind TEXT NOT NULL,
+        minutes REAL NOT NULL,
+        day_key TEXT NOT NULL,
+        week_key TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        PRIMARY KEY (match_id, user_id)
+      );
+      CREATE INDEX IF NOT EXISTS idx_xp_week ON xp_events(week_key, kind);
+      CREATE INDEX IF NOT EXISTS idx_xp_user_day ON xp_events(user_id, day_key);
+
+      CREATE TABLE IF NOT EXISTS weekly_goal_claims (
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        week_key TEXT NOT NULL,
+        goal_id TEXT NOT NULL,
+        xp INTEGER NOT NULL,
+        claimed_at INTEGER NOT NULL,
+        PRIMARY KEY (user_id, week_key, goal_id)
+      );
+    `);
+    // Treat-card experience is kept apart from `xp`, so the weekly board leaves it out.
+    const xpCols = new Set(
+      (this.db.prepare('PRAGMA table_info(xp_events)').all() as Array<{ name: string }>).map((c) => c.name),
+    );
+    if (!xpCols.has('bonus')) this.db.exec('ALTER TABLE xp_events ADD COLUMN bonus INTEGER NOT NULL DEFAULT 0;');
   }
 
   private transaction<T>(fn: () => T): T {
@@ -536,6 +622,8 @@ export class AppDatabase {
   deleteUser(userId: string): boolean {
     return this.transaction(() => {
       const anonymous = `deleted_${crypto.randomUUID().slice(0, 8)}`;
+      this.db.prepare('DELETE FROM xp_events WHERE user_id = ?').run(userId);
+      this.db.prepare('DELETE FROM weekly_goal_claims WHERE user_id = ?').run(userId);
       this.db
         .prepare('UPDATE match_participants SET user_id = ?, nickname = ?, avatar_id = ? WHERE user_id = ?')
         .run(anonymous, DELETED_NICKNAME, AVATARS[0].id, userId);
@@ -575,7 +663,14 @@ export class AppDatabase {
 
   updateProfile(
     userId: string,
-    updates: { nickname?: unknown; avatarId?: unknown; tableTheme?: unknown },
+    updates: {
+      nickname?: unknown;
+      avatarId?: unknown;
+      tableTheme?: unknown;
+      titleId?: unknown;
+      frameId?: unknown;
+      leaderboardHidden?: unknown;
+    },
   ): UserProfile {
     const current = this.db
       .prepare('SELECT * FROM users WHERE id = ?')
@@ -599,15 +694,44 @@ export class AppDatabase {
       tableTheme = updates.tableTheme;
     }
 
+    // Titles and frames are earned by level; the server checks again rather than trust the page.
+    const level = levelForXp(current.xp ?? 0);
+    let titleId = current.title_id ?? null;
+    if (updates.titleId !== undefined) {
+      if (updates.titleId === null) titleId = null;
+      else {
+        const t = getGrowthTitle(typeof updates.titleId === 'string' ? updates.titleId : null);
+        if (!t) throw new Error('称号无效');
+        if (level < t.level) throw new Error(`称号「${t.name}」需要 Lv.${t.level}`);
+        titleId = t.id;
+      }
+    }
+    let frameId = current.frame_id ?? null;
+    if (updates.frameId !== undefined) {
+      if (updates.frameId === null) frameId = null;
+      else {
+        const f = getGrowthFrame(typeof updates.frameId === 'string' ? updates.frameId : null);
+        if (!f) throw new Error('头像框无效');
+        if (level < f.level) throw new Error(`头像框「${f.name}」需要 Lv.${f.level}`);
+        frameId = f.id;
+      }
+    }
+    const hidden =
+      typeof updates.leaderboardHidden === 'boolean' ? (updates.leaderboardHidden ? 1 : 0) : (current.leaderboard_hidden ?? 0);
+
     this.db
-      .prepare('UPDATE users SET nickname = ?, avatar_id = ?, table_theme = ?, updated_at = ? WHERE id = ?')
-      .run(nickname, avatarId, tableTheme, Date.now(), userId);
+      .prepare(
+        `UPDATE users SET nickname = ?, avatar_id = ?, table_theme = ?, title_id = ?, frame_id = ?,
+         leaderboard_hidden = ?, updated_at = ? WHERE id = ?`,
+      )
+      .run(nickname, avatarId, tableTheme, titleId, frameId, hidden, Date.now(), userId);
 
     const row = this.db.prepare('SELECT * FROM users WHERE id = ?').get(userId) as unknown as UserRow;
     return rowToProfile(row);
   }
 
-  saveMatchResult(roomCode: string, result: MatchResult): string {
+  /** `treatUserId`: the host who put a treat card on this match; the card is used here if it applies. */
+  saveMatchResult(roomCode: string, result: MatchResult, treatUserId?: string | null): string {
     const matchId = `m_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
     const winner = result.participants.find((p) => p.seatIndex === result.winnerSeatIndex);
 
@@ -646,6 +770,7 @@ export class AppDatabase {
           JSON.stringify(p.stats ?? {}),
         );
       }
+      this.awardGrowth(matchId, result, treatUserId ?? null);
       this.db.exec('COMMIT');
     } catch (err) {
       this.db.exec('ROLLBACK');
@@ -781,7 +906,296 @@ export class AppDatabase {
       winRate: totalMatches > 0 ? Math.round((totalWins / totalMatches) * 100) : 0,
       byGame,
       recentMatches,
+      growth: this.getGrowth(userId),
     };
+  }
+
+  /**
+   * Give each human in a finished match their experience, inside saveMatchResult's transaction.
+   * Writes xpGained / xpTotal / xpCapped / goalsDone onto the participants so the settlement shows them.
+   */
+  private awardGrowth(matchId: string, result: MatchResult, treatUserId: string | null): void {
+    const humans = result.participants.filter((p) => !p.isBot);
+    const humanCount = new Set(humans.map((p) => p.userId)).size;
+    const kind = xpKindFor(humanCount);
+    const dayKey = beijingDayKey(result.finishedAt);
+    const weekKey = beijingWeekKey(result.finishedAt);
+    const minutes = Math.min(xpMinuteCap(result.gameType), result.durationSec / 60);
+    const seen = new Set<string>();
+
+    // A treat card only works on a match with friends that gives experience; otherwise the host keeps it.
+    const treater = treatUserId ? humans.find((p) => p.userId === treatUserId) : undefined;
+    const treating =
+      !!treater && kind !== 'practice' && result.durationSec >= XP_MIN_SECONDS && this.takeItemRaw(treater.userId, 'treat');
+    if (treating) {
+      result.treatBy = treater!.nickname;
+      this.db.prepare('UPDATE users SET treats_used = treats_used + 1 WHERE id = ?').run(treater!.userId);
+    }
+
+    for (const p of humans) {
+      if (seen.has(p.userId)) continue;
+      seen.add(p.userId);
+      const user = this.db.prepare('SELECT xp FROM users WHERE id = ?').get(p.userId) as { xp: number | null } | undefined;
+      if (!user) continue;
+
+      const full = matchXp(result.gameType, result.durationSec, p.rank, humanCount);
+      let xp = full;
+      if (kind === 'practice') {
+        const used = this.db
+          .prepare("SELECT COALESCE(SUM(xp), 0) AS n FROM xp_events WHERE user_id = ? AND day_key = ? AND kind = 'practice'")
+          .get(p.userId, dayKey) as { n: number };
+        xp = Math.max(0, Math.min(full, XP_PRACTICE_DAILY_CAP - Number(used.n)));
+      }
+      const bonus = treating ? Math.round(xp * TREAT_BONUS) : 0;
+      this.db
+        .prepare(
+          `INSERT OR IGNORE INTO xp_events (match_id, user_id, game_type, xp, bonus, kind, minutes, day_key, week_key, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .run(matchId, p.userId, result.gameType, xp, bonus, kind, minutes, dayKey, weekKey, result.finishedAt);
+
+      const goalsDone: string[] = [];
+      if (kind !== 'practice' && xp > 0) {
+        for (const g of this.weeklyGoalProgress(p.userId, weekKey)) {
+          if (g.done || g.progress < (WEEKLY_GOALS.find((d) => d.id === g.id)?.target ?? Infinity)) continue;
+          this.db
+            .prepare('INSERT OR IGNORE INTO weekly_goal_claims (user_id, week_key, goal_id, xp, claimed_at) VALUES (?, ?, ?, ?, ?)')
+            .run(p.userId, weekKey, g.id, WEEKLY_GOAL_XP, result.finishedAt);
+          goalsDone.push(g.id);
+        }
+      }
+      const before = user.xp ?? 0;
+      const gained = xp + bonus + goalsDone.length * WEEKLY_GOAL_XP;
+      const total = before + gained;
+      if (gained > 0) this.db.prepare('UPDATE users SET xp = ? WHERE id = ?').run(total, p.userId);
+
+      // From Lv.20 each level reached gives one item, as long as there is room for it.
+      const itemsGained: GrowthItemId[] = [];
+      const fromLevel = levelForXp(before);
+      const toLevel = levelForXp(total);
+      if (toLevel > fromLevel) {
+        const held = this.readItems(p.userId);
+        for (let l = fromLevel + 1; l <= toLevel; l++) {
+          const id = levelUpItem(l, held);
+          if (!id) continue;
+          held[id] = (held[id] ?? 0) + 1;
+          itemsGained.push(id);
+        }
+        if (itemsGained.length) this.writeItems(p.userId, held);
+      }
+
+      for (const q of result.participants) {
+        if (q.isBot || q.userId !== p.userId) continue;
+        q.xpGained = gained;
+        q.xpTotal = total;
+        if (xp < full) q.xpCapped = true;
+        if (goalsDone.length) q.goalsDone = goalsDone;
+        if (bonus) q.xpTreat = bonus;
+        if (itemsGained.length) q.itemsGained = itemsGained;
+      }
+    }
+  }
+
+  private readItems(userId: string): GrowthItems {
+    const row = this.db.prepare('SELECT items_json FROM users WHERE id = ?').get(userId) as { items_json: string | null } | undefined;
+    return parseItems(row?.items_json);
+  }
+
+  private writeItems(userId: string, items: GrowthItems): void {
+    this.db.prepare('UPDATE users SET items_json = ? WHERE id = ?').run(JSON.stringify(items), userId);
+  }
+
+  /** Takes one item if the player has it. Call inside a transaction. */
+  private takeItemRaw(userId: string, id: GrowthItemId): boolean {
+    const held = this.readItems(userId);
+    if ((held[id] ?? 0) <= 0) return false;
+    held[id] = (held[id] ?? 0) - 1;
+    this.writeItems(userId, held);
+    return true;
+  }
+
+  /** Uses one item now (the confetti). False when the player has none left. */
+  useItem(userId: string, id: GrowthItemId): boolean {
+    return this.transaction(() => this.takeItemRaw(userId, id));
+  }
+
+  itemCount(userId: string, id: GrowthItemId): number {
+    return this.readItems(userId)[id] ?? 0;
+  }
+
+  /** This week's goal progress from the ledger, and which goals have already paid out. */
+  private weeklyGoalProgress(userId: string, weekKey: string): GrowthSummary['weekly'] {
+    const row = this.db
+      .prepare(
+        `SELECT COUNT(*) AS n, COUNT(DISTINCT game_type) AS games, SUM(CASE WHEN minutes >= ? THEN 1 ELSE 0 END) AS long
+         FROM xp_events WHERE user_id = ? AND week_key = ? AND kind != 'practice' AND xp > 0`,
+      )
+      .get(WEEKLY_LONG_MINUTES, userId, weekKey) as { n: number; games: number; long: number | null };
+    const claimed = new Set(
+      (
+        this.db.prepare('SELECT goal_id FROM weekly_goal_claims WHERE user_id = ? AND week_key = ?').all(userId, weekKey) as Array<{
+          goal_id: string;
+        }>
+      ).map((r) => r.goal_id),
+    );
+    const progress: Record<string, number> = { friend1: Number(row.n), games2: Number(row.games), long40: Number(row.long ?? 0) };
+    return WEEKLY_GOALS.map((g) => ({ id: g.id, progress: progress[g.id] ?? 0, done: claimed.has(g.id) }));
+  }
+
+  /** Experience, per-game counts, weekly goals and badges. Counts read the whole history, not the last 100. */
+  getGrowth(userId: string, now = Date.now()): GrowthSummary {
+    const user = this.db.prepare('SELECT xp, treats_used FROM users WHERE id = ?').get(userId) as
+      | { xp: number | null; treats_used: number | null }
+      | undefined;
+    const rows = this.db
+      .prepare(
+        `SELECT m.game_type, m.duration_sec, m.finished_at, mp.rank,
+                (SELECT COUNT(DISTINCT x.user_id) FROM match_participants x WHERE x.match_id = m.id AND x.is_bot = 0) AS humans
+         FROM match_participants mp JOIN matches m ON m.id = mp.match_id
+         WHERE mp.user_id = ? AND mp.is_bot = 0`,
+      )
+      .all(userId) as Array<{ game_type: GameType; duration_sec: number; finished_at: number; rank: number; humans: number }>;
+
+    const games: GrowthSummary['games'] = {};
+    const friendWeeks = new Map<string, number>();
+    let maxHumans = 0;
+    let longest = 0;
+    let midnight = 0;
+    let wins = 0;
+    let seconds = 0;
+    for (const r of rows) {
+      const g = (games[r.game_type] ??= { friend: 0, practice: 0 });
+      if (r.humans >= 2) {
+        g.friend += 1;
+        const wk = beijingWeekKey(r.finished_at);
+        friendWeeks.set(wk, (friendWeeks.get(wk) ?? 0) + 1);
+        if (r.rank === 1) wins += 1;
+        if (r.rank === 2) seconds += 1;
+      } else g.practice += 1;
+      maxHumans = Math.max(maxHumans, r.humans);
+      longest = Math.max(longest, r.duration_sec);
+      if (new Date(r.finished_at + 8 * 3_600_000).getUTCHours() < 5) midnight = 1;
+    }
+
+    // Longest run of consecutive weeks with a friend match.
+    const weeks = [...friendWeeks.keys()].sort();
+    let streak = 0;
+    let run = 0;
+    for (let i = 0; i < weeks.length; i++) {
+      const gap = i > 0 ? Date.parse(`${weeks[i]}T00:00:00Z`) - Date.parse(`${weeks[i - 1]}T00:00:00Z`) : 0;
+      run = i > 0 && gap === 7 * 86_400_000 ? run + 1 : 1;
+      streak = Math.max(streak, run);
+    }
+
+    const fullWeek = this.db
+      .prepare('SELECT COUNT(*) AS n FROM weekly_goal_claims WHERE user_id = ? GROUP BY week_key ORDER BY n DESC LIMIT 1')
+      .get(userId) as { n: number } | undefined;
+
+    const topMastery = Math.max(0, ...Object.values(games).map((g) => gameMastery(g!.friend, g!.practice).points));
+    const weekKey = beijingWeekKey(now);
+    const progress: Record<string, number> = {
+      first: rows.length,
+      ten: rows.length,
+      fifty: rows.length,
+      hundred: rows.length,
+      firstwin: wins,
+      tenwins: wins,
+      runnerup: seconds,
+      party: maxHumans >= 4 ? 1 : 0,
+      bigtable: maxHumans >= BIG_TABLE_HUMANS ? 1 : 0,
+      longnight: longest >= WEEKLY_LONG_MINUTES * 60 ? 1 : 0,
+      marathon: longest >= MARATHON_MINUTES * 60 ? 1 : 0,
+      midnight,
+      variety: Object.keys(games).length,
+      explorer: Object.keys(games).length,
+      specialist: topMastery,
+      regular: Math.max(0, ...friendWeeks.values()),
+      fourweeks: streak,
+      fullweek: Number(fullWeek?.n ?? 0),
+      host: Number(user?.treats_used ?? 0),
+      champion: this.weeksWon(userId, weekKey),
+    };
+    return {
+      xp: user?.xp ?? 0,
+      games,
+      weekKey,
+      weekly: this.weeklyGoalProgress(userId, weekKey),
+      badges: BADGES.map((b) => ({ id: b.id, progress: Math.min(b.target, progress[b.id] ?? 0), earned: (progress[b.id] ?? 0) >= b.target })),
+    };
+  }
+
+  /** Finished weeks (before `currentWeek`) where this player topped the friends board. Ties count. */
+  private weeksWon(userId: string, currentWeek: string): number {
+    const rows = this.db
+      .prepare(
+        `SELECT e.week_key, e.user_id, SUM(e.xp) AS n
+         FROM xp_events e JOIN users u ON u.id = e.user_id
+         WHERE e.kind != 'practice' AND u.is_guest = 0 AND e.week_key < ?
+           AND e.week_key IN (SELECT DISTINCT week_key FROM xp_events WHERE user_id = ? AND kind != 'practice')
+         GROUP BY e.week_key, e.user_id`,
+      )
+      .all(currentWeek, userId) as Array<{ week_key: string; user_id: string; n: number }>;
+    const best = new Map<string, number>();
+    for (const r of rows) best.set(r.week_key, Math.max(best.get(r.week_key) ?? 0, Number(r.n)));
+    return rows.filter((r) => r.user_id === userId && Number(r.n) > 0 && Number(r.n) === best.get(r.week_key)).length;
+  }
+
+  /** This week's experience from matches with friends. Guests and hidden players are left off. */
+  getWeeklyLeaderboard(viewerId: string | null, now = Date.now(), limit = 50): WeeklyLeaderboard {
+    const weekKey = beijingWeekKey(now);
+    const rows = this.db
+      .prepare(
+        `SELECT u.id, u.nickname, u.avatar_id, u.title_id, u.frame_id, u.xp, u.supporter_until, SUM(e.xp) AS week_xp
+         FROM xp_events e JOIN users u ON u.id = e.user_id
+         WHERE e.week_key = ? AND e.kind != 'practice' AND u.is_guest = 0 AND u.leaderboard_hidden = 0
+         GROUP BY u.id HAVING week_xp > 0
+         ORDER BY week_xp DESC, u.created_at ASC`,
+      )
+      .all(weekKey) as Array<{
+      id: string;
+      nickname: string;
+      avatar_id: string;
+      title_id: string | null;
+      frame_id: string | null;
+      xp: number | null;
+      supporter_until: number | null;
+      week_xp: number;
+    }>;
+
+    // Ties share a place: 1, 2, 2, 4.
+    const ranked = rows.map((r, i) => ({ r, rank: i === 0 ? 1 : 0 }));
+    for (let i = 1; i < ranked.length; i++) {
+      ranked[i].rank = ranked[i].r.week_xp === ranked[i - 1].r.week_xp ? ranked[i - 1].rank : i + 1;
+    }
+    const entries = ranked.slice(0, limit).map(({ r, rank }) => ({
+      rank,
+      nickname: r.nickname,
+      avatarId: r.avatar_id,
+      titleId: r.title_id,
+      frameId: r.frame_id,
+      level: levelForXp(r.xp ?? 0),
+      isMember: isSupporter({ supporterUntil: r.supporter_until }, now),
+      weekXp: Number(r.week_xp),
+      isMe: r.id === viewerId,
+    }));
+
+    let me: WeeklyLeaderboard['me'] = null;
+    const viewer = viewerId
+      ? (this.db.prepare('SELECT is_guest, leaderboard_hidden FROM users WHERE id = ?').get(viewerId) as
+          | { is_guest: number; leaderboard_hidden: number }
+          | undefined)
+      : undefined;
+    if (viewerId && viewer && viewer.is_guest === 0) {
+      const mine = this.db
+        .prepare("SELECT COALESCE(SUM(xp), 0) AS n FROM xp_events WHERE user_id = ? AND week_key = ? AND kind != 'practice'")
+        .get(viewerId, weekKey) as { n: number };
+      me = {
+        rank: ranked.find((x) => x.r.id === viewerId)?.rank ?? null,
+        weekXp: Number(mine.n),
+        hidden: viewer.leaderboard_hidden === 1,
+      };
+    }
+    return { weekKey, entries, me };
   }
 
   saveRoomSnapshot(code: string, gameType: GameType, status: string, snapshot: unknown): void {

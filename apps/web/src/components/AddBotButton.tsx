@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Bot, Check, Lock, X } from 'lucide-react';
+import { MemberMark } from './MemberMark';
 import { BOT_LEVEL_DESCRIPTIONS, BOT_LEVEL_NAMES, type BotLevel } from '@partygame/shared';
 
 /** Bottom sheet for changing a bot seat's level; `current` is highlighted. */
@@ -64,9 +65,9 @@ export function BotLevelSheet({
                   <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#2C241D]">
                     <span>{BOT_LEVEL_NAMES[level]}</span>
                     {locked && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 border border-amber-300 px-1.5 py-0.2 text-[10px] font-bold text-amber-900">
-                        <Lock className="w-2.5 h-2.5" />
-                        <span>会员</span>
+                      <span className="inline-flex items-center gap-0.5" aria-label="桌友会员专属">
+                        <Lock className="w-3 h-3 text-[#8C7E6F]" />
+                        <MemberMark height={14} />
                       </span>
                     )}
                   </span>

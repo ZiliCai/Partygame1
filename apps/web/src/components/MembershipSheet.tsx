@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bot, CheckCircle2, Crown, Gift, Palette, ShieldCheck, Users, X } from 'lucide-react';
+import { Bot, CheckCircle2, Gift, Palette, ShieldCheck, Users, X } from 'lucide-react';
+import { MemberMark } from './MemberMark';
 import { useAuth } from '../context/AuthContext';
 
 export interface MembershipSheetProps {
@@ -109,9 +110,7 @@ export function MembershipSheet({
         </button>
 
         <div className="flex items-center gap-2 pr-9">
-          <span className="grid size-9 shrink-0 place-items-center rounded-2xl bg-amber-100 text-[#B45309]">
-            <Crown className="w-5 h-5" />
-          </span>
+          <MemberMark height={20} />
           <div>
             <h2 id="member-sheet-title" className="text-base font-extrabold text-[#2C241D] leading-snug">
               {title}

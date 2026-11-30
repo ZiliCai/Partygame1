@@ -284,6 +284,34 @@ body {
   animation: victory-pop 0.6s cubic-bezier(0.3, 0.8, 0.4, 1.2);
 }
 
+/* ---------- Confetti (a growth reward item) ---------- */
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(var(--spin, 540deg));
+  }
+}
+
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  animation: confetti-fall var(--dur, 2.6s) cubic-bezier(0.25, 0.6, 0.45, 1) var(--delay, 0s) forwards;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece {
+    display: none;
+  }
+}
+
 /* ---------- Table top (fixed layer; background-attachment: fixed is unreliable on iOS) ---------- */
 /* Only <html> gets a color: a body background would paint over the z-index:-1 layer below. */
 html {
@@ -957,3 +985,114 @@ button.press-soft:not(:disabled):active {
 }
 /* inside clamped one-line card text: flatter so line heights stay put */
 .pg-rt-flat .pg-rt { padding-top: 0; padding-bottom: 0; margin: 0; line-height: inherit; }
+
+/* ---- Level mark: the "Lv.N" chip itself grows richer with each stage ---- */
+.lv {
+  --h: 16px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  height: var(--h);
+  padding: 0 0.5em;
+  border-radius: 0.34em;
+  font-size: calc(var(--h) * 0.62);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+  vertical-align: middle;
+  isolation: isolate;
+  overflow: hidden;
+}
+.lv-sm { --h: 16px; }
+.lv-md { --h: 20px; }
+.lv-lg { --h: 26px; }
+.lv-xl { --h: 40px; }
+.lv-orn { width: 0.95em; height: 0.95em; flex-shrink: 0; }
+.lv-dim { filter: saturate(0.6); opacity: 0.6; }
+
+/* 木牌: plain card */
+.lv-wood {
+  background: #f3e8d2;
+  color: #7a5a2e;
+  box-shadow: inset 0 0 0 1px #dcc9a6;
+}
+/* 青铜: cast bronze */
+.lv-bronze {
+  background: linear-gradient(180deg, #e9b98e, #b87333 58%, #8e5524);
+  color: #fff4e6;
+  text-shadow: 0 1px 0 rgba(80, 40, 10, 0.5);
+  box-shadow: inset 0 0 0 1px #7a451a, inset 0 1.5px 0 rgba(255, 230, 200, 0.55);
+}
+/* 白银: polished silver */
+.lv-silver {
+  background: linear-gradient(180deg, #ffffff, #dde2e8 45%, #aab3be);
+  color: #34404e;
+  box-shadow: inset 0 0 0 1px #87919e, inset 0 1.5px 0 #fff, 0 1px 2px rgba(60, 70, 85, 0.25);
+}
+/* 赤金: gold, first ornament */
+.lv-gold {
+  background: linear-gradient(180deg, #fff1b8, #f2c14e 40%, #c98a12);
+  color: #4a2f0a;
+  box-shadow: inset 0 0 0 1px #9a6508, inset 0 1.5px 0 #fff8dc, 0 1px 3px rgba(154, 101, 8, 0.4);
+}
+/* 翠玉: jade set in a gold rim */
+.lv-jade {
+  background: radial-gradient(120% 90% at 30% 20%, #b6f0cd, transparent 55%), linear-gradient(180deg, #59c48a, #2f9e66 50%, #17603c);
+  color: #f4fff7;
+  text-shadow: 0 1px 0 rgba(0, 50, 25, 0.55);
+  box-shadow: inset 0 0 0 1px #e0a526, inset 0 0 0 2px #14563a, 0 1px 3px rgba(20, 86, 58, 0.4);
+}
+/* 琉璃: iridescent glaze, slow sheen */
+.lv-glaze {
+  background: linear-gradient(120deg, #7dd3fc, #a78bfa 38%, #f0abfc 68%, #67e8f9);
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(70, 30, 130, 0.7);
+  box-shadow: inset 0 0 0 1px #e0a526, inset 0 0 0 2px rgba(255, 255, 255, 0.65), 0 1px 4px rgba(124, 58, 237, 0.4);
+}
+/* 星辰: night sky with stars, gold double rim */
+.lv-star {
+  background:
+    radial-gradient(circle at 18% 30%, #fff 0 0.5px, transparent 1.2px),
+    radial-gradient(circle at 42% 78%, #fde68a 0 0.5px, transparent 1.2px),
+    radial-gradient(circle at 70% 22%, #fff 0 0.6px, transparent 1.3px),
+    radial-gradient(circle at 88% 70%, #c7d2fe 0 0.5px, transparent 1.2px),
+    linear-gradient(180deg, #2b3a75, #141b3f 60%, #0b1030);
+  color: #f7d26a;
+  text-shadow: 0 0 4px rgba(247, 210, 106, 0.55);
+  box-shadow: inset 0 0 0 1px #e0a526, inset 0 0 0 2px #0b1030, inset 0 0 0 2.6px rgba(224, 165, 38, 0.6), 0 1px 5px rgba(15, 21, 48, 0.5);
+}
+/* 日轮: blazing sun, glow and fast sheen */
+.lv-sun {
+  background: radial-gradient(130% 150% at 50% 0%, #ffe58a, #f59e0b 32%, #c2410c 68%, #7f1d1d);
+  color: #fff8e1;
+  text-shadow: 0 1px 0 #7f1d1d, 0 0 6px rgba(255, 210, 90, 0.95);
+  box-shadow: inset 0 0 0 1px #ffe9a8, inset 0 0 0 2px #9a3412, 0 0 0 1px #f2c14e, 0 0 8px rgba(245, 158, 11, 0.75);
+}
+
+.lv-glaze::after,
+.lv-star::after,
+.lv-sun::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.6) 50%, transparent 65%);
+  transform: translateX(-130%);
+  animation: lv-sheen 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.lv-star::after { animation-duration: 3.6s; background: linear-gradient(105deg, transparent 38%, rgba(253, 230, 138, 0.45) 50%, transparent 62%); }
+.lv-sun::after { animation-duration: 2.6s; }
+.lv > * { position: relative; z-index: 1; }
+@keyframes lv-sheen {
+  0%, 55% { transform: translateX(-130%); }
+  100% { transform: translateX(130%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lv::after { animation: none; display: none; }
+}

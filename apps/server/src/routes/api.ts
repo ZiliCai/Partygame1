@@ -217,6 +217,9 @@ export function registerApiRoutes(
         nickname: body.nickname,
         avatarId: body.avatarId,
         tableTheme: body.tableTheme,
+        titleId: body.titleId,
+        frameId: body.frameId,
+        leaderboardHidden: body.leaderboardHidden,
       });
       roomManager.syncUserInRooms(user.id);
       return { user: updated };
@@ -232,6 +235,12 @@ export function registerApiRoutes(
       return reply.code(401).send({ error: '未登录' });
     }
     return { stats: db.getUserStats(user.id) };
+  });
+
+  app.get('/api/leaderboard', async (req, reply) => {
+    const user = db.getUserByToken(extractBearerToken(req));
+    if (!user) return reply.code(401).send({ error: '未登录' });
+    return { board: db.getWeeklyLeaderboard(user.id) };
   });
 
   app.get('/api/rooms/:code', async (req, reply) => {

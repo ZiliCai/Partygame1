@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ChevronRight, Clock, Crown, Dices, Plus, Sparkles, Trophy, Users, X } from 'lucide-react';
+import { ArrowRight, ChevronRight, Clock, Dices, Medal, Plus, Sparkles, Trophy, Users, X } from 'lucide-react';
+import { MemberMark } from '../components/MemberMark';
 import {
   GAME_CATALOG,
   isSupporter,
@@ -112,13 +113,14 @@ export function HomePage() {
             onClick={() => navigate('/profile')}
             className="flex items-center gap-2 rounded-full bg-[#FFFDF9] border border-[#E7DFD1] pl-1.5 pr-3 py-1 shadow-xs active:scale-95 transition"
           >
-            <AvatarBadge avatarId={user.avatarId} size="sm" />
+            <AvatarBadge avatarId={user.avatarId} frameId={user.frameId} size="sm" />
             <div className="text-left">
               <p className="text-xs font-semibold leading-tight text-[#2C241D] max-w-[110px] [overflow-wrap:anywhere]">
                 {user.nickname}
               </p>
-              <p className="text-[10px] text-[#786B5D]">
-                {isSupporter(user) ? '桌友会员 · ' : ''}{user.isGuest ? '游客 · 战绩' : '个人中心'}
+              <p className="flex items-center gap-1 text-[10px] text-[#786B5D]">
+                {isSupporter(user) && <MemberMark height={12} />}
+                <span>{user.isGuest ? '游客 · 战绩' : '个人中心'}</span>
               </p>
             </div>
           </button>
@@ -211,18 +213,33 @@ export function HomePage() {
         {user && quotaLimit > 0 && (
           <Link
             to="/profile"
-            className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-[#FAF6EE] border border-[#EFE7D8] px-3 py-1.5 text-[11px] text-[#574C41] hover:bg-[#FEF3C7]/60 transition"
+            className="@container mt-2.5 block rounded-xl bg-[#FAF6EE] border border-[#EFE7D8] px-3 py-1.5 text-[11px] leading-[16px] text-[#574C41] hover:bg-[#FEF3C7]/60 transition"
           >
-            <span className="inline-flex items-center gap-1.5">
-              <Crown className={`w-3.5 h-3.5 shrink-0 ${isMember ? 'text-[#D97706]' : 'text-[#8C7E6F]'}`} />
-              <span>
-                {isMember
-                  ? '桌友会员生效中 · 全桌无限好友开局'
-                  : `今日免费好友开局剩余 ${quotaRemaining}/${quotaLimit} 局 · 单人 AI 不限`}
+            <span className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 min-w-0">
+                <MemberMark height={14} dim={!isMember} />
+                {/* One line when it fits (about 315px); otherwise two whole phrases, never a break mid-phrase. */}
+                <span className="flex flex-col @min-[320px]:flex-row @min-[320px]:gap-1 whitespace-nowrap">
+                  {isMember ? (
+                    <>
+                      <span>桌友会员生效中</span>
+                      <span className="hidden @min-[320px]:inline">·</span>
+                      <span className="text-[#786B5D] @min-[320px]:text-inherit">全桌无限好友开局</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>
+                        今日免费好友开局剩余 <b className="font-semibold text-[#2C241D] tabular-nums">{quotaRemaining}/{quotaLimit}</b> 局
+                      </span>
+                      <span className="hidden @min-[320px]:inline">·</span>
+                      <span className="text-[#786B5D] @min-[320px]:text-inherit">单人 AI 不限</span>
+                    </>
+                  )}
+                </span>
               </span>
-            </span>
-            <span className="shrink-0 font-semibold text-[#D97706]">
-              {isMember ? '查看权益' : '¥6/月 畅玩'}
+              <span className="shrink-0 whitespace-nowrap font-semibold text-[#D97706]">
+                {isMember ? '查看权益' : '¥6/月 畅玩'}
+              </span>
             </span>
           </Link>
         )}
@@ -230,22 +247,31 @@ export function HomePage() {
 
       {/* Game Catalog: a compact grid; tap a game for details and to open a room */}
       <section className="flex-1">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="on-table rounded-full px-3 py-1 text-sm font-bold text-[#2C241D] flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-[#D97706]" />
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <h2 className="on-table rounded-full px-2.5 min-[360px]:px-3 py-1.5 text-sm font-bold text-[#2C241D] flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <Sparkles className="hidden min-[360px]:block w-4 h-4 text-[#D97706]" />
             <span>选择桌游开黑</span>
-            <span className="text-[11px] font-semibold text-[#8C7E6F]">
-              {visibleGames.filter((g) => g.status === 'available').length} 款可玩
-            </span>
           </h2>
-          <button
-            type="button"
-            onClick={() => navigate('/profile')}
-            className="on-table rounded-full px-3 py-1 flex items-center gap-1 text-xs font-medium text-[#574C41] hover:text-[#2C241D]"
-          >
-            <Trophy className="w-3.5 h-3.5 text-amber-600" />
-            <span>我的战绩</span>
-          </button>
+          {/* One pill, two halves: the weekly board and my record. */}
+          <nav className="on-table flex items-center rounded-full p-0.5 text-xs font-semibold text-[#574C41] whitespace-nowrap shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate('/leaderboard')}
+              className="flex items-center gap-1 rounded-full px-2 min-[360px]:px-2.5 py-1 hover:bg-white/70 hover:text-[#2C241D] transition"
+            >
+              <Medal className="hidden min-[360px]:block w-3.5 h-3.5 text-amber-600" />
+              <span>本周榜</span>
+            </button>
+            <span className="h-3.5 w-px bg-[#D8CCB8]" aria-hidden />
+            <button
+              type="button"
+              onClick={() => navigate('/profile')}
+              className="flex items-center gap-1 rounded-full px-2 min-[360px]:px-2.5 py-1 hover:bg-white/70 hover:text-[#2C241D] transition"
+            >
+              <Trophy className="hidden min-[360px]:block w-3.5 h-3.5 text-amber-600" />
+              <span>我的战绩</span>
+            </button>
+          </nav>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">

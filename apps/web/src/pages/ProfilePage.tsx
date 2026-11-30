@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, Crown, ShieldCheck, Trophy, UserPlus } from 'lucide-react';
-import { AVATARS, GAME_CATALOG, getAvatarById, isSupporter, type UserStats } from '@partygame/shared';
+import { ArrowLeft, Check, ChevronRight, Pencil, ShieldCheck, Trophy, UserPlus } from 'lucide-react';
+import { MemberMark } from '../components/MemberMark';
+import { GAME_CATALOG, gameMastery, isSupporter, type UserStats } from '@partygame/shared';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { AvatarBadge } from '../components/AvatarBadge';
@@ -9,13 +10,14 @@ import { AccountPanel } from '../components/AccountPanel';
 import { AuthModal } from '../components/AuthModal';
 import { SupporterPanel } from '../components/SupporterPanel';
 import { highlightLine } from '../lib/matchStats';
+import { LevelBar, TitleTag } from '../components/GrowthBits';
+import { GrowthCard } from '../components/GrowthCard';
 
 export function ProfilePage() {
   const { user, updateProfile } = useAuth();
   const navigate = useNavigate();
 
   const [nickname, setNickname] = useState(user?.nickname ?? '');
-  const [avatarId, setAvatarId] = useState(user ? getAvatarById(user.avatarId).id : AVATARS[0].id);
   const [saving, setSaving] = useState(false);
   const [savedTip, setSavedTip] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -25,7 +27,6 @@ export function ProfilePage() {
   useEffect(() => {
     if (user) {
       setNickname(user.nickname);
-      setAvatarId(user.avatarId);
       api
         .getStats()
         .then((res) => setStats(res.stats))
@@ -39,7 +40,7 @@ export function ProfilePage() {
     setSavedTip(false);
     setSaveError(null);
     try {
-      await updateProfile({ nickname, avatarId });
+      await updateProfile({ nickname });
       setSavedTip(true);
       setTimeout(() => setSavedTip(false), 2000);
     } catch (err) {
@@ -89,12 +90,7 @@ export function ProfilePage() {
             <div>
               <p className="text-sm font-bold text-emerald-900 flex items-center gap-1.5">
                 <span>已登录账号：{user?.username}</span>
-                {isSupporter(user) && (
-                  <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px] font-bold">
-                    <Crown className="w-3 h-3" />
-                    桌友会员
-                  </span>
-                )}
+                {isSupporter(user) && <MemberMark height={16} />}
               </p>
               <p className="text-xs text-emerald-700">战绩已持久保存</p>
             </div>
@@ -102,70 +98,71 @@ export function ProfilePage() {
         </div>
       )}
 
-      {/* Profile Editor */}
+      {/* Profile card: tap the avatar for the avatar detail page */}
       <form
         onSubmit={handleSaveProfile}
-        className="rounded-3xl bg-[#FFFDF9] border border-[#E7DFD1] p-4 shadow-xs mb-5 space-y-4"
+        className="rounded-3xl bg-[#FFFDF9] border border-[#E7DFD1] p-4 shadow-xs mb-5"
       >
-        <div className="flex items-center gap-3">
-          <AvatarBadge avatarId={avatarId} size="lg" />
-          <div className="flex-1">
-            <label className="block text-xs font-medium text-[#786B5D] mb-1">我的昵称</label>
-            <input
-              type="text"
-              maxLength={16}
-              value={nickname}
-              onChange={(e) => setNickname(e.target.value)}
-              className="w-full rounded-xl border border-[#E7DFD1] bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-[#D97706]"
-            />
-          </div>
-        </div>
-
-        <div>
-          <p className="text-xs font-medium text-[#786B5D] mb-2">选择头像</p>
-          <div className="grid grid-cols-4 gap-2">
-            {AVATARS.map((av) => {
-              const selected = av.id === avatarId;
-              return (
+        <div className="flex items-center gap-3.5">
+          <button
+            type="button"
+            onClick={() => navigate('/profile/look')}
+            aria-label="更换头像与外观"
+            className="relative shrink-0 p-1 active:scale-95 transition"
+          >
+            {user && <AvatarBadge avatarId={user.avatarId} frameId={user.frameId} size="xl" />}
+            <span className="absolute bottom-0 right-0 grid size-6 place-items-center rounded-full bg-[#2C241D] text-white border-2 border-[#FFFDF9]">
+              <Pencil className="w-3 h-3" />
+            </span>
+          </button>
+          <div className="flex-1 min-w-0">
+            <label className="block text-[11px] font-medium text-[#786B5D] mb-1">我的昵称</label>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="text"
+                maxLength={16}
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value)}
+                className="min-w-0 flex-1 rounded-xl border border-[#E7DFD1] bg-white px-3 py-1.5 text-sm font-semibold outline-none focus:border-[#D97706]"
+              />
+              {(nickname !== user?.nickname || savedTip) && (
                 <button
-                  key={av.id}
-                  type="button"
-                  onClick={() => setAvatarId(av.id)}
-                  className={`flex flex-col items-center gap-1 rounded-2xl py-2 border transition ${
-                    selected
-                      ? 'border-[#D97706] bg-amber-50'
-                      : 'border-[#E7DFD1] bg-[#FAF6EE]/50'
-                  }`}
+                  type="submit"
+                  disabled={saving || savedTip}
+                  className="shrink-0 rounded-xl bg-[#2C241D] text-white px-3 py-1.5 text-xs font-semibold active:scale-95 transition"
                 >
-                  <img src={av.img} alt="" draggable={false} className="h-11 w-11 rounded-full object-cover" style={{ backgroundColor: av.bg }} />
-                  <span className="text-[11px] font-medium text-[#574C41]">{av.label}</span>
+                  {savedTip ? <Check className="w-4 h-4 text-emerald-400" /> : saving ? '…' : '保存'}
                 </button>
-              );
-            })}
+              )}
+            </div>
+            {user?.titleId && (
+              <div className="mt-2 flex items-center gap-1.5">
+                <TitleTag titleId={user.titleId} />
+              </div>
+            )}
+            <div className="mt-2">
+              <LevelBar xp={user?.xp ?? 0} />
+            </div>
           </div>
         </div>
 
         {saveError && (
-          <p role="alert" className="text-xs font-medium text-red-600 bg-red-50 rounded-xl px-3 py-2">
+          <p role="alert" className="mt-3 text-xs font-medium text-red-600 bg-red-50 rounded-xl px-3 py-2">
             {saveError}
           </p>
         )}
 
         <button
-          type="submit"
-          disabled={saving}
-          className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#2C241D] hover:bg-black text-white py-2.5 text-sm font-semibold active:scale-95 transition fx-ripple press-soft"
+          type="button"
+          onClick={() => navigate('/profile/look')}
+          className="mt-3 w-full flex items-center justify-between rounded-2xl bg-[#FAF6EE] border border-[#EFE7D8] px-3.5 py-2.5 text-xs font-semibold text-[#3B2F25] active:scale-[0.98] transition"
         >
-          {savedTip ? (
-            <>
-              <Check className="w-4 h-4 text-emerald-400" />
-              <span>已保存</span>
-            </>
-          ) : (
-            <span>{saving ? '保存中...' : '保存个人资料'}</span>
-          )}
+          <span>更换头像、称号与头像框</span>
+          <ChevronRight className="w-4 h-4 text-[#8C7E6F]" />
         </button>
       </form>
+
+      {stats && <GrowthCard growth={stats.growth} items={user?.items ?? {}} />}
 
       {/* Supporter Themes & Redeem Code */}
       <SupporterPanel />
@@ -195,10 +192,22 @@ export function ProfilePage() {
         {stats &&
           GAME_CATALOG.filter((g) => stats.byGame[g.id]?.matches > 0).map((g) => {
             const entry = stats.byGame[g.id];
+            const counts = stats.growth.games[g.id];
+            const mastery = counts ? gameMastery(counts.friend, counts.practice) : null;
             return (
               <div key={g.id} className="rounded-2xl border border-[#E7DFD1] p-3 bg-[#FAF6EE]/60 mt-2 first:mt-0">
                 <div className="flex items-center justify-between text-xs font-bold text-[#2C241D]">
-                  <span>{g.name}数据</span>
+                  <span className="flex items-center gap-1.5">
+                    <span>{g.name}</span>
+                    {mastery?.name && (
+                      <span
+                        className="rounded-full bg-[#E7F0E3] text-[#3F6B4A] px-1.5 py-px text-[10px] font-bold"
+                        title={mastery.next ? `再打 ${Math.ceil(mastery.next - mastery.points)} 局升一档（练习局算半局）` : '最高一档'}
+                      >
+                        {mastery.name}
+                      </span>
+                    )}
+                  </span>
                   <span>
                     {entry.wins} 胜 / {entry.matches} 局（{entry.winRate}%）
                   </span>

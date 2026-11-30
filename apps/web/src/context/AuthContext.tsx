@@ -16,6 +16,7 @@ import {
   isInviteRequired,
   setStoredLastRoom,
   setStoredToken,
+  type ProfileUpdate,
 } from '../lib/api';
 import { resetSocket } from '../lib/socket';
 
@@ -26,7 +27,7 @@ interface AuthContextValue {
   ensureAuth: () => Promise<UserProfile>;
   login: (username: string, password: string) => Promise<void>;
   register: (username: string, password: string, nickname?: string) => Promise<void>;
-  updateProfile: (updates: { nickname?: string; avatarId?: string; tableTheme?: TableThemeId }) => Promise<void>;
+  updateProfile: (updates: ProfileUpdate) => Promise<void>;
   redeemCode: (code: string) => Promise<void>;
   /** Games hidden from lobby and blocked on room creation. */
   disabledGames: GameType[];
@@ -179,7 +180,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(res.user);
   }, []);
 
-  const updateProfile = useCallback(async (updates: { nickname?: string; avatarId?: string; tableTheme?: TableThemeId }) => {
+  const updateProfile = useCallback(async (updates: ProfileUpdate) => {
     const res = await api.updateProfile(updates);
     setUser(res.user);
   }, []);

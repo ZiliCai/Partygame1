@@ -23,6 +23,7 @@ import {
   gemsEngine,
   isBotLevel,
   isSupporter,
+  levelForXp,
   isValidRoomCode,
   ludoEngine,
   valleyEngine,
@@ -103,6 +104,10 @@ interface InternalRoom {
   hostIsMember?: boolean;
   tableHasMember?: boolean;
   hostDailyFriendMatchesUsed?: number;
+  /** Host's treat card on the next match; used when it finishes. */
+  treat?: { userId: string; nickname: string } | null;
+  /** Who already threw confetti on this finished match. */
+  confettiBy?: string[];
   startedAt: number | null;
   createdAt: number;
   updatedAt: number;
@@ -277,8 +282,22 @@ export class RoomManager {
     const hostUser = hostSeat ? this.db.getUser(hostSeat.userId) : null;
     const hostIsMember = isSupporter(hostUser, now);
     const humanSeats = room.seats.filter((s) => !s.isBot);
+    // Seats wear the player's current growth title and frame.
+    for (const s of humanSeats) {
+      const u = this.db.getUser(s.userId);
+      s.titleId = u?.titleId ?? null;
+      s.frameId = u?.frameId ?? null;
+      s.level = levelForXp(u?.xp ?? 0);
+      s.isMember = isSupporter(u, now);
+    }
     const tableHasMember =
-      hostIsMember || humanSeats.some((s) => s !== hostSeat && isSupporter(this.db.getUser(s.userId), now));
+      hostIsMember || humanSeats.some((s) => s.isMember);
+
+    // A treat stays only while its owner is still the host and still holds a card.
+    if (room.treat && (room.treat.userId !== hostSeat?.userId || this.db.itemCount(room.treat.userId, 'treat') <= 0)) {
+      room.treat = null;
+    }
+    if (room.treat && hostSeat) room.treat.nickname = hostSeat.nickname;
 
     room.hostIsMember = hostIsMember;
     room.tableHasMember = tableHasMember;
@@ -329,6 +348,7 @@ export class RoomManager {
       hostIsMember: room.hostIsMember ?? false,
       tableHasMember: room.tableHasMember ?? false,
       hostDailyFriendMatchesUsed: room.hostDailyFriendMatchesUsed ?? 0,
+      treat: room.treat ?? null,
       createdAt: room.createdAt,
       updatedAt: room.updatedAt,
     };
@@ -799,8 +819,11 @@ export class RoomManager {
         participants: extracted.participants,
       };
       room.result = result;
+      room.confettiBy = [];
+      const treatUserId = room.treat?.userId ?? null;
+      room.treat = null;
       try {
-        this.db.saveMatchResult(room.code, result);
+        this.db.saveMatchResult(room.code, result, treatUserId);
       } catch (err) {
         // Players should still see who won.
         this.logError(err, `save result ${room.code}`);
@@ -1406,6 +1429,64 @@ export class RoomManager {
         createdAt: now,
       };
       this.io.to(code).emit('room:emote', broadcast);
+      cb({ ok: true });
+    });
+
+    on('room:treat', (payload, cb) => {
+      const room = this.rooms.get(normalizeRoomCode(payload.code));
+      if (!room || room.status !== 'waiting') {
+        cb({ ok: false, error: '只能在开局前请客' });
+        return;
+      }
+      const host = room.seats.find((s) => s.userId === user.id && !s.isBot);
+      if (!host?.isHost) {
+        cb({ ok: false, error: '只有房主可以请客' });
+        return;
+      }
+      if (payload.on === true) {
+        if (this.db.itemCount(user.id, 'treat') <= 0) {
+          cb({ ok: false, error: '没有请客卡了，Lv.20 起升级会发' });
+          return;
+        }
+        room.treat = { userId: user.id, nickname: host.nickname };
+      } else {
+        room.treat = null;
+      }
+      room.updatedAt = Date.now();
+      this.persistRoom(room);
+      this.broadcastRoom(room);
+      cb({ ok: true });
+    });
+
+    on('room:confetti', (payload, cb) => {
+      const code = normalizeRoomCode(payload.code);
+      const room = this.rooms.get(code);
+      if (!room || room.status !== 'finished') {
+        cb({ ok: false, error: '对局结束后才能放彩带' });
+        return;
+      }
+      const seat = room.seats.find((s) => s.userId === user.id && !s.isBot);
+      if (!seat) {
+        cb({ ok: false, error: '只有这局的玩家可以放彩带' });
+        return;
+      }
+      room.confettiBy ??= [];
+      if (room.confettiBy.includes(user.id)) {
+        cb({ ok: false, error: '这局已经放过彩带了' });
+        return;
+      }
+      if (!this.db.useItem(user.id, 'confetti')) {
+        cb({ ok: false, error: '没有结算彩带了，Lv.20 起升级会发' });
+        return;
+      }
+      room.confettiBy.push(user.id);
+      const now = Date.now();
+      this.io.to(code).emit('room:confetti', {
+        id: `${now}-${Math.random().toString(36).slice(2, 6)}`,
+        roomCode: code,
+        userId: user.id,
+        nickname: seat.nickname,
+      });
       cb({ ok: true });
     });
 

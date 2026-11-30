@@ -6,7 +6,6 @@ import {
   ChevronDown,
   Coins,
   Copy,
-  Crown,
   Eye,
   Leaf,
   Play,
@@ -59,6 +58,7 @@ import {
   GEM_COLORS,
   GEM_META,
   normalizeRoomCode,
+  type ConfettiBroadcast,
   type EmoteBroadcast,
   type GemsConfig,
   type GemsState,
@@ -74,6 +74,7 @@ import { lazyPage } from '../lib/lazyPage';
 import { sound } from '../lib/sound';
 import { AddBotButton, BotLevelSheet } from '../components/AddBotButton';
 import { AvatarBadge } from '../components/AvatarBadge';
+import { LevelTag, TitleTag } from '../components/GrowthBits';
 import { EmoteButton, EmoteOverlay } from '../components/EmoteBar';
 import { MembershipSheet, type MembershipSheetProps } from '../components/MembershipSheet';
 import { InlineGem } from '../components/gems/GemPieces';
@@ -91,9 +92,11 @@ import { LcCardFace } from '../components/lastcard/LcCard';
 import { CitCoinIcon, CitCrownIcon } from '../components/citadels/CitPieces';
 import { ResIcon } from '../components/isle/IslePieces';
 import { TokenCrown, TokenFail, TokenLady, TokenSuccess } from '../components/avalon/AvPieces';
+import { MemberMark } from '../components/MemberMark';
 import { BonusIcon } from '../components/luckybox/LuckyboxPieces';
 import { CATEGORY_STYLE, CoinIcon } from '../components/valley/ValleyPieces';
 import { SettlementModal } from '../components/SettlementModal';
+import { ConfettiOverlay, TreatBar } from '../components/GrowthItems';
 
 // Each game's screen is its own file, downloaded when a game of that kind starts.
 const GemsGameView = lazyPage(() => import('../components/gems/GemsGameView'), 'GemsGameView');
@@ -152,6 +155,9 @@ export function RoomPage() {
   const [showSettlement, setShowSettlement] = useState(false);
   const [muted, setMuted] = useState(sound.isMuted());
   const [emotes, setEmotes] = useState<EmoteBroadcast[]>([]);
+  const [confetti, setConfetti] = useState<ConfettiBroadcast[]>([]);
+  /** finishedAt of the match this player already threw confetti on. */
+  const [confettiFor, setConfettiFor] = useState<number | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -197,6 +203,13 @@ export function RoomPage() {
       setTimeout(() => {
         setEmotes((prev) => prev.filter((item) => item.id !== emote.id));
       }, 2800);
+    };
+
+    const onConfetti = (c: ConfettiBroadcast) => {
+      if (c.roomCode !== code) return;
+      sound.playEmote();
+      setConfetti((prev) => [...prev.slice(-2), c]);
+      setTimeout(() => setConfetti((prev) => prev.filter((x) => x.id !== c.id)), 4000);
     };
 
     const onConnect = () => {
@@ -248,6 +261,7 @@ export function RoomPage() {
 
     socket.on('room:state', onRoomState);
     socket.on('room:emote', onEmote);
+    socket.on('room:confetti', onConfetti);
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('room:closed', onClosed);
@@ -260,6 +274,7 @@ export function RoomPage() {
       left = true;
       socket.off('room:state', onRoomState);
       socket.off('room:emote', onEmote);
+      socket.off('room:confetti', onConfetti);
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
       socket.off('room:closed', onClosed);
@@ -286,8 +301,9 @@ export function RoomPage() {
     return () => setRoomThemeOverride(null);
   }, [room?.tableTheme, setRoomThemeOverride]);
 
+  // Starting uses quota; finishing can use a treat card and level-ups give items.
   useEffect(() => {
-    if (room?.status === 'playing') void refreshQuota();
+    if (room?.status === 'playing' || room?.status === 'finished') void refreshQuota();
   }, [room?.status, refreshQuota]);
 
   const mySeat = useMemo(
@@ -466,6 +482,7 @@ export function RoomPage() {
       }`}
     >
       <EmoteOverlay emotes={emotes} />
+      <ConfettiOverlay bursts={confetti} />
 
       {toast && (
         <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#2C241D] text-white text-xs font-medium px-4 py-2 shadow-lg">
@@ -697,6 +714,16 @@ export function RoomPage() {
             </div>
           </div>
 
+          <TreatBar
+            treat={room.treat}
+            isHost={isHost}
+            cards={user?.items?.treat ?? 0}
+            humans={room.seats.filter((s) => !s.isBot).length}
+            onToggle={(on) =>
+              void sendRoomCommand(() => emitAck((cb) => getSocket().emit('room:treat', { code: room.code, on }, cb)))
+            }
+          />
+
           {/* Seats Grid */}
           <section className="rounded-3xl bg-[#FFFDF9] border border-[#E7DFD1] p-4 shadow-xs">
             <div className="flex items-center justify-between mb-3 h-8">
@@ -758,19 +785,21 @@ export function RoomPage() {
                     className="seat-card relative rounded-2xl border border-[#E7DFD1] bg-[#FAF6EE] pl-2 pr-1.5 py-2 flex items-center"
                   >
                     <div key={seat.userId} className="seat-enter flex flex-1 items-center gap-1.5 min-[370px]:gap-2 min-w-0">
-                      <AvatarBadge avatarId={seat.avatarId} size="lg" className="!w-[42px] !h-[42px] min-[370px]:!w-[48px] min-[370px]:!h-[48px]" />
+                      <AvatarBadge avatarId={seat.avatarId} frameId={seat.frameId} size="lg" className="!w-[42px] !h-[42px] min-[370px]:!w-[48px] min-[370px]:!h-[48px]" />
                       <div className="min-w-0 flex-1">
                         {/* Full name: six characters per line, wrapping if longer. */}
                         <p className="text-xs font-bold leading-[15px] text-[#2C241D] [overflow-wrap:anywhere]">
                           {seat.nickname}
                         </p>
                         <div className="flex flex-wrap items-center gap-1 mt-1">
+                          {!seat.isBot && <LevelTag level={seat.level} />}
+                          {!seat.isBot && <TitleTag titleId={seat.titleId} />}
                           {seat.isHost && (
-                            <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-amber-700 bg-amber-100 px-1.5 py-0.2 rounded">
-                              {room.hostIsMember && <Crown className="w-2.5 h-2.5" />}
-                              <span>{room.hostIsMember ? '会员房主' : '房主'}</span>
+                            <span className="inline-flex items-center text-[10px] font-semibold text-amber-700 bg-amber-100 px-1.5 py-0.2 rounded">
+                              房主
                             </span>
                           )}
+                          {!seat.isBot && seat.isMember && <MemberMark height={14} />}
                           {seat.isBot && (supportsBotLevels && isHost ? (
                             <button type="button" className={`${botBadge} relative cursor-pointer inline-flex items-center gap-0.5 after:absolute after:-inset-y-2 after:inset-x-0`}
                               aria-label={`调整${seat.nickname}的人机水平，当前${BOT_LEVEL_NAMES[level]}`}
@@ -1674,7 +1703,7 @@ export function RoomPage() {
           {room.tableHasMember ? (
             <div className="rounded-2xl bg-amber-50/90 border border-amber-200 px-3.5 py-2 flex items-center justify-between gap-2 text-xs text-amber-900">
               <span className="inline-flex items-center gap-1.5 font-semibold">
-                <Crown className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                <MemberMark height={14} />
                 <span>
                   桌友会员牌桌 · 全桌无限好友开局
                   {sharedThemeName ? ` · 共享「${sharedThemeName}」桌布` : ''}
@@ -2116,6 +2145,19 @@ export function RoomPage() {
             )
           }
           onLeave={() => void handleLeave()}
+          confettiSent={confettiFor === room.result.finishedAt}
+          onConfetti={
+            role === 'player'
+              ? () => {
+                  const at = room.result?.finishedAt ?? null;
+                  void sendRoomCommand(async () => {
+                    await emitAck((cb) => getSocket().emit('room:confetti', { code: room.code }, cb));
+                    setConfettiFor(at);
+                    void refreshQuota();
+                  });
+                }
+              : undefined
+          }
         />
       )}
     </div>

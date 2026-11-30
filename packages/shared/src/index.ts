@@ -1,5 +1,6 @@
 export * from './types/common.js';
 export * from './constants/catalog.js';
+export * from './constants/growth.js';
 export * from './engine/types.js';
 export * from './games/ludo/types.js';
 export * from './games/ludo/board.js';
