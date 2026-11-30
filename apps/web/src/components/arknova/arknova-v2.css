@@ -879,3 +879,75 @@ button.ark-prog-blk:hover {
   width: 11px;
   height: 11px;
 }
+
+/* ---------- rule text keywords (card details + card faces) ----------
+   Chips are inline-blocks at the sentence's own font size and sit on its baseline, so the word
+   inside a chip lines up exactly with the words around it. Icons are sized in em. */
+.ark-kw,
+.ark-kw-chip,
+.ark-kw-cont .ark-cont-name {
+  display: inline-block;
+  vertical-align: baseline;
+  height: auto;
+  margin: 0 1px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 1em;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.ark-kw {
+  padding-left: 2px;
+  background: rgba(120, 100, 60, 0.12);
+  color: #3f3424;
+}
+.ark-kw .ark-ico {
+  display: inline-block;
+  width: 1.15em !important;
+  height: 1.15em !important;
+  margin-right: 2px;
+  vertical-align: -0.2em;
+}
+.ark-kw[data-ico='conservation'] { background: #dcfce7; color: #166534; }
+.ark-kw[data-ico='reputation'] { background: #dbeafe; color: #1e40af; }
+.ark-kw[data-ico='appeal'] { background: #fef3c7; color: #92400e; }
+.ark-kw[data-ico='money'] { background: #fef9c3; color: #854d0e; }
+.ark-kw[data-ico='science'] { background: #cffafe; color: #155e75; }
+.ark-kw[data-ico='xtoken'],
+.ark-kw[data-ico='break'],
+.ark-kw[data-ico='worker'] { background: #ede9fe; color: #5b21b6; }
+.ark-kw[data-ico='rock'] { background: #e7e5e4; color: #44403c; }
+.ark-kw[data-ico='water'] { background: #e0f2fe; color: #075985; }
+.ark-kw-cont { white-space: nowrap; }
+.ark-kw-cont .ark-cont-shape {
+  display: inline-block;
+  width: 1.4em;
+  height: 1.4em;
+  margin-left: 1px;
+  vertical-align: -0.35em;
+}
+.ark-kw-cont .ark-cont-name { margin-left: 1px; border-radius: 4px; }
+.ark-kw-chip { border-radius: 5px; }
+.ark-kw-chip[data-tone='building'] { background: #ffedd5; color: #9a3412; box-shadow: inset 0 0 0 1px rgba(154, 52, 18, 0.2); }
+.ark-kw-chip[data-tone='action'] { background: #1f3b2d; color: #f6e7b0; }
+
+/* label column and text column share one line height so their first lines line up */
+.ark-detail-row { line-height: 24px; }
+.ark-detail-row dt,
+.ark-detail-row dd { line-height: 24px; }
+.ark-detail-ability,
+.ark-detail-note { line-height: 24px; }
+.ark-detail-ability b { line-height: 18px; vertical-align: baseline; }
+.ark-detail-checks li > span { line-height: 22px; }
+.ark-detail-tiers .ark-eff { margin-left: auto; }
+
+/* card faces: same chips, flatter so the clamped lines keep their height */
+.ark-card-text .ark-kw,
+.ark-card-text .ark-kw-chip,
+.ark-card-text .ark-kw-cont .ark-cont-name { padding-top: 0; padding-bottom: 0; margin: 0; padding-right: 3px; line-height: inherit; }
+.ark-card-text .ark-kw-chip,
+.ark-card-text .ark-kw-cont .ark-cont-name { padding-left: 3px; }
+
+.ark-detail-slot-rw { display: inline-flex; align-items: center; gap: 6px; }
+.ark-detail-slot-cond { line-height: 22px; }

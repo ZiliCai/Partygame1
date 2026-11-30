@@ -20,6 +20,7 @@ import { AvatarBadge } from '../AvatarBadge';
 import { EmoteButton } from '../EmoteBar';
 import { sound } from '../../lib/sound';
 import { CampIcon, ChestIcon, GemIcon, HazardIcon, RelicIcon } from './GreedPieces';
+import { RuleText, type RuleTerm } from '../RuleText';
 import './greed.css';
 
 interface Props {
@@ -56,6 +57,18 @@ function cardFallbackBg(item: GreedPathCard): string {
   };
   return map[item.card.hazard];
 }
+
+/** Gems, chest, relics, traps and the two choices in rule text (RuleText). */
+const GREED_TERMS: readonly RuleTerm[] = [
+  { match: ['宝石牌', '宝石'], icon: <GemIcon />, bg: '#e0f2fe', fg: '#075985' },
+  { match: ['个人宝箱', '宝箱'], icon: <ChestIcon />, bg: '#fef3c7', fg: '#78350f' },
+  { match: ['秘境圣物', '圣物'], icon: <RelicIcon />, bg: '#fae8ff', fg: '#86198f' },
+  { match: ['陷阱牌', '陷阱'], icon: <HazardIcon kind="boulder" />, bg: '#fee2e2', fg: '#991b1b' },
+  { match: '塌方', bg: '#7f1d1d', fg: '#fff' },
+  { match: /「?继续深入」?/, icon: <img src="/assets/greed/icon-explore.webp" alt="" />, bg: '#dcfce7', fg: '#14532d', label: (w) => w.replace(/[「」]/g, '') },
+  { match: /「?见好就收」?/, icon: <img src="/assets/greed/icon-retreat.webp" alt="" />, bg: '#ede9fe', fg: '#4c1d95', label: (w) => w.replace(/[「」]/g, '') },
+];
+const GreedText = ({ text }: { text: string }) => <RuleText text={text} terms={GREED_TERMS} />;
 
 export function GreedGameView({ room, view, mySeatIndex, onAction, onEmote }: Props) {
   const v = view;
@@ -638,11 +651,11 @@ function RulesButton() {
           >
             <h3>贪心秘境 · 规则说明</h3>
             <ul>
-              <li>共进行 5 座（快局 3 座）远古秘境探险，每座秘境包含 15 张宝石牌、5 种共 15 张陷阱牌，以及每轮新加入的 1 件秘境圣物。</li>
-              <li>每步仍留在秘境内的玩家同时暗选「继续深入」或「见好就收」。全员选定后同时揭晓。</li>
+              <li><GreedText text="共进行 5 座（快局 3 座）远古秘境探险，每座秘境包含 15 张宝石牌、5 种共 15 张陷阱牌，以及每轮新加入的 1 件秘境圣物。" /></li>
+              <li><GreedText text="每步仍留在秘境内的玩家同时暗选「继续深入」或「见好就收」。全员选定后同时揭晓。" /></li>
               <li><strong>见好就收</strong>：安全把手头宝石存入个人宝箱，并与本步同撤的玩家均分通道上留下的宝石零头；若本步<strong>只有你 1 人撤退</strong>，可独吞通道上尚未被拿走的全部圣物（前 3 件各 5 分，第 4、5 件各 10 分；3 轮快局前 2 件各 5 分，第 3 件 10 分）。</li>
               <li><strong>继续深入</strong>：留守者共同翻开下一张牌。若为宝石则平分入袋，余数留通道；若为已出现过 1 次的同类陷阱，秘境立刻<strong>塌方</strong>！所有留守者手头宝石归零，且导致塌方的那 1 张陷阱牌会在后续几轮中永久移除。</li>
-              <li>全部秘境结束后，宝箱内宝石总数最多者获胜；若宝石相同，依次比较圣物数量与塌方次数（少者胜）。</li>
+              <li><GreedText text="全部秘境结束后，宝箱内宝石总数最多者获胜；若宝石相同，依次比较圣物数量与塌方次数（少者胜）。" /></li>
             </ul>
             <button
               type="button"

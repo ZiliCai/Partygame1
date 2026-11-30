@@ -22,6 +22,7 @@ import { useGameLayout } from '../../lib/gameLayout';
 import { AvatarBadge } from '../AvatarBadge';
 import { EmoteButton } from '../EmoteBar';
 import { BonusIcon, KindIcon, LB_DIGIT_HEX } from './LuckyboxPieces';
+import { RuleText, type RuleTerm } from '../RuleText';
 import { MarkedLog } from '../LogText';
 
 interface Props {
@@ -165,6 +166,16 @@ function liveScore(s: LbState, p: LbPlayer) {
 /* ------------------------------------------------------------------ */
 /* View                                                                */
 /* ------------------------------------------------------------------ */
+
+/** Bonus icons in the rule sheet (RuleText). */
+const LB_TERMS: readonly RuleTerm[] = [
+  { match: '闪电', icon: <KindIcon kind="bolt" size={16} />, bg: '#fff1d6', fg: '#9a5b00' },
+  { match: '月亮', icon: <KindIcon kind="moon" size={16} />, bg: '#e9e5fb', fg: '#3b2a8f' },
+  { match: ['星星', '星'], icon: <KindIcon kind="star" size={16} />, bg: '#fff6cc', fg: '#8a6a00' },
+  { match: '盒子', bg: '#efe6d3', fg: '#5a4526' },
+  { match: /\d+\s?分/, bg: '#fdf1d2', fg: '#7a4b06' },
+];
+const LbText = ({ text }: { text: string }) => <RuleText text={text} terms={LB_TERMS} />;
 
 export function LuckyboxGameView({ state, mySeatIndex, onAction, onEmote }: Props) {
   const { ref: rootRef, width, wide, wideH } = useGameLayout<HTMLDivElement>();
@@ -613,12 +624,12 @@ function RulesSheet({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <ul className="flex flex-col gap-1 rounded-xl bg-[#F7F3EC] px-3 py-2 text-[12px] leading-[18px] text-[#574C41]">
-          <li>共 4 轮，每轮从 18 张数字牌（1–9 各 2 张）里翻 9 张。</li>
-          <li>每翻一张，所有人同时在自己任意一个盒子里划掉 1 个相同数字；有就必须划，没有就跳过。</li>
-          <li>闪电：每花 1 个，本次数字 ±1，9 和 1 相连。开局每人 4 个。</li>
-          <li>划满一行或一列，拿那一行/列的奖励；奖励可以连锁。</li>
+          <li><LbText text="共 4 轮，每轮从 18 张数字牌（1–9 各 2 张）里翻 9 张。" /></li>
+          <li><LbText text="每翻一张，所有人同时在自己任意一个盒子里划掉 1 个相同数字；有就必须划，没有就跳过。" /></li>
+          <li><LbText text="闪电：每花 1 个，本次数字 ±1，9 和 1 相连。开局每人 4 个。" /></li>
+          <li><LbText text="划满一行或一列，拿那一行/列的奖励；奖励可以连锁。" /></li>
           <li>轮末：本轮划满的盒子每个得 {LB_BOX_POINTS.join(' / ')} 分（第 1–4 轮），然后移走；再摸 3 张新盒子留 1 张。没划满的留着继续。</li>
-          <li>终局：没划满的盒子每 2 个叉 1 分；月亮最多 +6、最少 −6（两人局不扣）；同分月亮多者胜。</li>
+          <li><LbText text="终局：没划满的盒子每 2 个叉 1 分；月亮最多 +6、最少 −6（两人局不扣）；同分月亮多者胜。" /></li>
         </ul>
         <div className="mt-2 flex flex-col gap-1.5 text-[12px] text-[#574C41]">
           <div className="flex items-center gap-2">{ex({ kind: 'star' })}<b className="w-12 text-[#2C241D]">星星</b>本轮 1 / 2 / 3 颗得 1 / 4 / 9 分</div>

@@ -8,7 +8,8 @@ import {
   type ArkView,
 } from '@partygame/shared';
 import { Check, X } from 'lucide-react';
-import { ARK_SEAT_COLOR_NAMES, ArkArtImg, ArkIconTag, arkCardArtChain, arkCardTypeLabel } from './ArkPieces';
+import { ARK_SEAT_COLOR_NAMES, ArkArtImg, ArkEffect, ArkIconTag, arkCardArtChain, arkCardTypeLabel } from './ArkPieces';
+import { ArkRichText } from './ArkRichText';
 import {
   ARK_PROJECT_CATEGORY_HELP,
   ARK_SPONSOR_TIMING,
@@ -61,14 +62,17 @@ export function ArkCardDetail({ cardId, view, onClose }: { cardId: string; view:
 
   const reqs = c.type === 'animal' || c.type === 'sponsor' ? arkGroupIcons(c.requirements) : [];
   const tags = c.type === 'animal' || c.type === 'sponsor' ? arkGroupIcons(c.tags) : [];
-  const gains =
+  const gains: Array<['appeal' | 'conservation' | 'reputation', number]> =
     c.type === 'animal' || c.type === 'sponsor'
-      ? [
-          c.appeal > 0 ? `魅力 +${c.appeal}` : null,
-          c.conservation > 0 ? `保护 +${c.conservation}` : null,
-          c.reputation > 0 ? `声望 +${c.reputation}` : null,
-        ].filter(Boolean)
+      ? (
+          [
+            ['appeal', c.appeal],
+            ['conservation', c.conservation],
+            ['reputation', c.reputation],
+          ] as Array<['appeal' | 'conservation' | 'reputation', number]>
+        ).filter(([, n]) => n > 0)
       : [];
+  const rich = (t: string) => <ArkRichText text={t} />;
 
   return (
     <div className="ark-modal-backdrop ark-detail-backdrop" onClick={onClose}>
@@ -104,18 +108,23 @@ export function ArkCardDetail({ cardId, view, onClose }: { cardId: string; view:
                   )}
                 </Row>
                 <Row label="住哪里">
-                  {c.standardSize !== null ? `标准围栏，至少 ${c.standardSize} 格` : '不能住标准围栏'}
-                  {c.specialEnclosures.length > 0 &&
-                    `${c.standardSize !== null ? '；也可以住' : '，只能住'}${c.specialEnclosures
-                      .map((se) => (se.type === 'petting_zoo' ? '宠物园' : `${ENCLOSURE_NAME[se.type]}（占 ${se.size} 个位置）`))
-                      .join('或')}`}
+                  {rich(
+                    (c.standardSize !== null ? `标准围栏，至少 ${c.standardSize} 格` : '不能住标准围栏') +
+                      (c.specialEnclosures.length > 0
+                        ? `${c.standardSize !== null ? '；也可以住' : '，只能住'}${c.specialEnclosures
+                            .map((se) => (se.type === 'petting_zoo' ? '宠物园' : `${ENCLOSURE_NAME[se.type]}（占 ${se.size} 个位置）`))
+                            .join('或')}`
+                        : ''),
+                  )}
                 </Row>
                 {(c.rock > 0 || c.water > 0) && (
                   <Row label="地形">
-                    围栏要紧挨
-                    {[c.rock > 0 ? ` ${c.rock} 个岩石格` : '', c.water > 0 ? ` ${c.water} 个水域格` : '']
-                      .filter(Boolean)
-                      .join('和')}
+                    {rich(
+                      '围栏要紧挨' +
+                        [c.rock > 0 ? ` ${c.rock} 个岩石格` : '', c.water > 0 ? ` ${c.water} 个水域格` : '']
+                          .filter(Boolean)
+                          .join('和'),
+                    )}
                   </Row>
                 )}
               </>
@@ -123,14 +132,16 @@ export function ArkCardDetail({ cardId, view, onClose }: { cardId: string; view:
             {c.type === 'sponsor' && (
               <>
                 <Row label="等级">
-                  {c.level}：用「赞助」行动打出时，行动强度至少要 {c.level}
+                  {rich(`${c.level}：用「赞助」行动打出时，行动强度至少要 ${c.level}`)}
                 </Row>
                 {c.building && (
                   <Row label="附带建筑">
-                    打出后在园区放 1 座占 {c.building.size} 格的独特建筑
-                    {c.building.rock > 0 ? `，要紧挨 ${c.building.rock} 个岩石格` : ''}
-                    {c.building.water > 0 ? `，要紧挨 ${c.building.water} 个水域格` : ''}
-                    {c.building.minBorder > 0 ? `，至少 ${c.building.minBorder} 格在地图边缘` : ''}
+                    {rich(
+                      `打出后在园区放 1 座占 ${c.building.size} 格的独特建筑` +
+                        (c.building.rock > 0 ? `，要紧挨 ${c.building.rock} 个岩石格` : '') +
+                        (c.building.water > 0 ? `，要紧挨 ${c.building.water} 个水域格` : '') +
+                        (c.building.minBorder > 0 ? `，至少 ${c.building.minBorder} 格在地图边缘` : ''),
+                    )}
                   </Row>
                 )}
               </>
@@ -144,7 +155,15 @@ export function ArkCardDetail({ cardId, view, onClose }: { cardId: string; view:
                 </span>
               </Row>
             )}
-            {gains.length > 0 && <Row label="打出就得">{gains.join('、')}</Row>}
+            {gains.length > 0 && (
+              <Row label="打出就得">
+                <span className="ark-detail-chips">
+                  {gains.map(([k, n]) => (
+                    <ArkEffect key={k} k={k} n={n} size={18} />
+                  ))}
+                </span>
+              </Row>
+            )}
           </dl>
           )}
 
@@ -157,7 +176,7 @@ export function ArkCardDetail({ cardId, view, onClose }: { cardId: string; view:
                   return (
                     <li key={r} data-ok={ok === null ? undefined : ok ? 'yes' : 'no'}>
                       {ok !== null && (ok ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />)}
-                      <span>{arkRequirementText(c, r, n)}</span>
+                      <span>{rich(arkRequirementText(c, r, n))}</span>
                       {ok === false && <small>你还没满足</small>}
                     </li>
                   );
@@ -172,7 +191,7 @@ export function ArkCardDetail({ cardId, view, onClose }: { cardId: string; view:
               {c.abilities.map((ab, i) => (
                 <p key={i} className="ark-detail-ability">
                   <b>{ab.name}</b>
-                  {ab.text}
+                  {rich(ab.text)}
                 </p>
               ))}
             </section>
@@ -186,7 +205,7 @@ export function ArkCardDetail({ cardId, view, onClose }: { cardId: string; view:
                 .map((e, i) => (
                   <p key={i} className="ark-detail-ability">
                     <b>{ARK_SPONSOR_TIMING[e.timing]}</b>
-                    {e.text}
+                    {rich(e.text)}
                   </p>
                 ))}
             </section>
@@ -195,7 +214,7 @@ export function ArkCardDetail({ cardId, view, onClose }: { cardId: string; view:
           {c.type === 'project' && (
             <section className="ark-detail-sec">
               <h4>怎么支持</h4>
-              <p className="ark-detail-note">{ARK_PROJECT_CATEGORY_HELP[c.category]}</p>
+              <p className="ark-detail-note">{rich(ARK_PROJECT_CATEGORY_HELP[c.category])}</p>
               <ol className="ark-detail-slots">
                 {c.slots.map((sl) => {
                   const holder = view.projectTokens[cardId]?.[sl.position];
@@ -205,8 +224,12 @@ export function ArkCardDetail({ cardId, view, onClose }: { cardId: string; view:
                       data-state={holder === 'blocked' ? 'blocked' : holder !== undefined ? 'taken' : 'open'}
                     >
                       <span className="ark-detail-slot-no">第 {sl.position} 档</span>
-                      <span className="ark-detail-slot-cond">{arkProjectSlotCondition(c, sl)}</span>
-                      <span className="ark-detail-slot-rw">{arkSlotRewardText(sl)}</span>
+                      <span className="ark-detail-slot-cond">{rich(arkProjectSlotCondition(c, sl))}</span>
+                      <span className="ark-detail-slot-rw" title={arkSlotRewardText(sl)}>
+                        {sl.rewards.map((r, j) => (
+                          <ArkEffect key={j} k={r.reward} n={r.amount} size={17} />
+                        ))}
+                      </span>
                       <small>
                         {holder === 'blocked'
                           ? '本局人数少，这一档封闭'
@@ -221,7 +244,7 @@ export function ArkCardDetail({ cardId, view, onClose }: { cardId: string; view:
                 })}
               </ol>
               {c.playBonus.length > 0 && (
-                <p className="ark-detail-note">从手牌打出这张项目牌时还能获得：{arkEffectsText(c.playBonus)}</p>
+                <p className="ark-detail-note">{rich(`从手牌打出这张项目牌时还能获得：${arkEffectsText(c.playBonus)}`)}</p>
               )}
             </section>
           )}
@@ -229,18 +252,18 @@ export function ArkCardDetail({ cardId, view, onClose }: { cardId: string; view:
           {c.type === 'endgame' && (
             <section className="ark-detail-sec">
               <h4>终局计分</h4>
-              <p className="ark-detail-note">{c.text}</p>
+              <p className="ark-detail-note">{rich(c.text)}</p>
               <ul className="ark-detail-tiers">
                 {c.scoring.map((t, i) => (
                   <li key={i}>
                     <span>达到 {t.threshold}</span>
-                    <b>保护 +{t.conservation}</b>
+                    <ArkEffect k="conservation" n={t.conservation} size={16} />
                   </li>
                 ))}
               </ul>
               {c.rules?.map((r, i) => (
                 <p key={i} className="ark-detail-note">
-                  {r}
+                  {rich(r)}
                 </p>
               ))}
             </section>

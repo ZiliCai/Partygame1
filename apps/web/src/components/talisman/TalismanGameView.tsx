@@ -19,6 +19,7 @@ import { AvatarBadge } from '../AvatarBadge';
 import { EmoteButton } from '../EmoteBar';
 import { CastButton, CopyLegend, EmptySlot, HpPips, SPELL_STYLE, SpellBack, SpellTile, preloadTalismanArt, type SpellCounts } from './TalismanPieces';
 import { MarkedLog } from '../LogText';
+import { RuleText, type RuleTerm } from '../RuleText';
 
 interface TalismanGameViewProps {
   room: RoomState;
@@ -41,6 +42,20 @@ function targetIdx(n: number, caster: number, spell: SpellId): number[] {
   if (spell === 7) return [next];
   return [];
 }
+
+/** Words in spell / rule text that get an icon or a colour (RuleText). */
+const TALISMAN_TERMS: readonly RuleTerm[] = [
+  {
+    match: '元气',
+    icon: <span style={{ borderRadius: '50%', background: '#F2A65A', boxShadow: 'inset 0 -1.5px 0 rgba(0,0,0,0.15)' }} />,
+    bg: '#fdebdc',
+    fg: '#9a4a12',
+  },
+  { match: ['上家', '下家'], bg: '#e8e0f3', fg: '#4c2f7a' },
+  { match: ['符架', '符库', '秘密符', '废符堆', '移出区'], bg: '#efe6d6', fg: '#5a4630' },
+  { match: /\d+\s?分/, bg: '#fdf1d2', fg: '#7a4b06' },
+];
+const TalText = ({ text }: { text: string }) => <RuleText text={text} terms={TALISMAN_TERMS} />;
 
 function effectText(spell: SpellId, names: string[]): string {
   switch (spell) {
@@ -657,17 +672,17 @@ function RulesSheet({ onClose }: { onClose: () => void }) {
           <div key={id} className="flex items-center gap-2">
             <SpellTile spell={id} width={30} />
             <span className="w-[52px] text-[13px] font-black text-[#2C241D]">{SPELLS[id].name}</span>
-            <span className="flex-1 text-[12px] text-[#574C41]">{SPELLS[id].desc}</span>
+            <span className="flex-1 text-[12px] text-[#574C41]"><TalText text={SPELLS[id].desc} /></span>
             <span className="text-[11px] text-[#8C7E6F]">念错 −{SPELLS[id].failLoss}</span>
           </div>
         ))}
       </div>
-      <ul className="mt-3 flex flex-col gap-1 rounded-xl bg-[#F7F3EC] px-3 py-2 text-[12px] leading-[18px] text-[#574C41]">
-        <li>每回合至少念一次；念中可以接着念，但编号只能持平或变大。念错扣元气，回合结束。</li>
-        <li>回合结束把符架补到 5 张。符架上的符你自己看不见，同门都看得见。</li>
-        <li>有人元气归零，或有人打出最后一张，这一小局立刻结束。</li>
-        <li>收官者合计 +3，其他站着的各 +1；打空符架收官时其他人不得分；自己念错倒下，其他人各 +1。</li>
-        <li>先到 8 分获胜。每小局开局还有 4 张秘密符扣在一旁，谁也看不到。</li>
+      <ul className="mt-3 flex flex-col gap-1 rounded-xl bg-[#F7F3EC] px-3 py-2 text-[12px] leading-[20px] text-[#574C41]">
+        <li><TalText text="每回合至少念一次；念中可以接着念，但编号只能持平或变大。念错扣元气，回合结束。" /></li>
+        <li><TalText text="回合结束把符架补到 5 张。符架上的符你自己看不见，同门都看得见。" /></li>
+        <li><TalText text="有人元气归零，或有人打出最后一张，这一小局立刻结束。" /></li>
+        <li><TalText text="收官者合计 +3，其他站着的各 +1；打空符架收官时其他人不得分；自己念错倒下，其他人各 +1。" /></li>
+        <li><TalText text="先到 8 分获胜。每小局开局还有 4 张秘密符扣在一旁，谁也看不到。" /></li>
       </ul>
       <p className="mt-2 text-[11px] leading-[16px] text-[#8C7E6F]">元气上限 {MAX_HP}。念符按钮右上的「符背 ×N」：这种符还有 N 张没露面（不在废符堆、移出区和同门架上），可能在你架上、符库里或秘密符里；×0 就说明你架上肯定没有。照架看到过的显示「你有」，刚念错还没补符的显示「念空」。</p>
     </SheetFrame>

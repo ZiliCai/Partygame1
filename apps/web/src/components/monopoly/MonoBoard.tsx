@@ -16,6 +16,7 @@ import {
   HotelIcon,
   HouseIcon,
   MONO_SEAT_META,
+  MonoText,
   PawnToken,
 } from './MonoPieces';
 
@@ -315,8 +316,8 @@ export function MonoBoard({
                   </span>
                   <span className="text-[11px] sm:text-xs font-bold text-[#2C241D]">{view.lastCard.title}</span>
                 </div>
-                <p className="text-[10px] sm:text-[11px] text-[#5C4F42] leading-snug mt-0.5">
-                  {view.lastCard.text}
+                <p className="text-[10px] sm:text-[11px] text-[#5C4F42] leading-snug mt-0.5 pg-rt-flat">
+                  <MonoText text={view.lastCard.text} />
                 </p>
               </div>
             </div>

@@ -23,6 +23,7 @@ import {
 } from '@partygame/shared';
 import { AvatarBadge } from '../AvatarBadge';
 import { useLogMarker } from '../LogText';
+import { RuleText, type RuleTerm } from '../RuleText';
 import { EmoteButton } from '../EmoteBar';
 import { sound } from '../../lib/sound';
 import './drift.css';
@@ -65,6 +66,24 @@ function Painted({ src, alt, className, fallback }: { src: string; alt: string; 
 }
 
 const charArt = (id: DriftCharId) => `/assets/drift/char-${id}.webp`;
+
+const dImg = (name: string) => <img src={`/assets/drift/${name}.webp`} alt="" draggable={false} />;
+/** Words in skill / supply / sea text that get their icon or a colour (RuleText). */
+const DRIFT_TERMS: readonly RuleTerm[] = [
+  { match: '体力', icon: dImg('stat-stamina'), bg: '#fde4e1', fg: '#9f2d2d' },
+  { match: '力量', icon: dImg('stat-strength'), bg: '#f3e6d8', fg: '#6b3f1d' },
+  { match: ['航程', '海里'], icon: dImg('stat-miles'), bg: '#dcebf7', fg: '#1e4f73' },
+  { match: '手牌', icon: dImg('stat-hand'), bg: '#ece7dc', fg: '#4a3f30' },
+  { match: ['掌舵者', '掌舵', '抢舵', '转舵'], icon: dImg('stat-helm'), bg: '#e2ecef', fg: '#1e5a7a' },
+  { match: '牵挂', icon: dImg('stat-love'), bg: '#fde7ef', fg: '#9d2b5a' },
+  { match: ['宿怨', '记恨'], icon: dImg('stat-hate'), bg: '#ebe4f3', fg: '#4b2e6e' },
+  ...(['water', 'ration', 'oar', 'harpoon', 'buoy', 'medkit', 'flare', 'treasure'] as const).map(
+    (k): RuleTerm => ({ match: DRIFT_SUPPLIES[k].name, icon: dImg(`supply-${k}`), bg: '#f4efe3', fg: '#4a3a22' }),
+  ),
+  { match: '口粮', bg: '#efe6cf', fg: '#6a5321' },
+  { match: ['清晨', '白天', '黄昏', '入夜'], bg: '#1e3a4c', fg: '#f3e3b3' },
+];
+const DriftText = ({ text }: { text: string }) => <RuleText text={text} terms={DRIFT_TERMS} />;
 
 type Detail =
   | { kind: 'seat'; seat: number }
@@ -161,7 +180,19 @@ export function DriftGameView({ view: v, mySeatIndex, onAction, onEmote }: Props
   const charOf = (seat: number) => {
     const p = v.players.find((x) => x.seatIndex === seat);
     return p ? DRIFT_CHARS[p.char].name : '';
+  };  /** A passenger's name in their character colour with a tiny portrait, for "whose turn" lines. */
+  const whoChip = (seat: number) => {
+    const p = v.players.find((x) => x.seatIndex === seat);
+    if (!p) return <b>{nameOf(seat)}</b>;
+    return (
+      <span className="drift-who" style={{ ['--drift-char' as string]: DRIFT_CHARS[p.char].color }}>
+        <Painted src={charArt(p.char)} alt="" className="drift-who-img" fallback={null} />
+        {p.nickname}
+        {seat === mySeatIndex ? '（你）' : ''}
+      </span>
+    );
   };
+
 
   // Reset any half-made choice when the turn moves on.
   const turnKey = `${v.phase}-${v.day}-${v.actor}-${v.turn}-${v.seaCard?.id ?? ''}`;
@@ -310,6 +341,11 @@ export function DriftGameView({ view: v, mySeatIndex, onAction, onEmote }: Props
         aria-label={`${p.nickname}，${def.name}，点开看详情`}
         style={{ ['--drift-char' as string]: def.color }}
       >
+        {v.actor === p.seatIndex && !done && (
+          <span className="drift-seat-turn" data-me={p.seatIndex === mySeatIndex || undefined}>
+            {p.seatIndex === mySeatIndex ? '轮到你' : v.phase === 'dusk' ? '处理海况' : v.phase === 'salvage' ? '挑选中' : '行动中'}
+          </span>
+        )}
         <div className="drift-seat-head">
           <span className="drift-portrait">
             <Painted src={charArt(p.char)} alt={def.name} className="drift-portrait-img" fallback={<span className="drift-portrait-fallback">{def.name.slice(-1)}</span>} />
@@ -401,7 +437,7 @@ export function DriftGameView({ view: v, mySeatIndex, onAction, onEmote }: Props
   const cardButtons = me && myTurn && v.phase === 'day' && selectedCard && (
     <div className="drift-actions">
       <p className="drift-selected-desc">
-        <b>{DRIFT_SUPPLIES[selectedCard.kind].name}{selectedCard.kind === 'treasure' ? ` · ${selectedCard.value} 分` : ''}</b>　{DRIFT_SUPPLIES[selectedCard.kind].desc}
+        <b>{DRIFT_SUPPLIES[selectedCard.kind].name}{selectedCard.kind === 'treasure' ? ` · ${selectedCard.value} 分` : ''}</b>　<DriftText text={DRIFT_SUPPLIES[selectedCard.kind].desc} />
       </p>
       {(selectedCard.kind === 'water' || selectedCard.kind === 'ration' || selectedCard.kind === 'medkit') && (
         <>
@@ -463,7 +499,7 @@ export function DriftGameView({ view: v, mySeatIndex, onAction, onEmote }: Props
             </div>
           </section>
 
-          <section className="drift-panel drift-stage" data-phase={v.phase}>
+          <section className="drift-panel drift-stage" data-phase={v.phase} data-myturn={myTurn || undefined}>
             {v.phase === 'dusk' && v.seaCard ? (
               <>
                 <button type="button" className="drift-stage-art-btn" aria-label="查看海况详情" onClick={() => setDetail({ kind: 'sea', sea: v.seaCard!.kind })}>
@@ -476,9 +512,9 @@ export function DriftGameView({ view: v, mySeatIndex, onAction, onEmote }: Props
                   />
                 </button>
                 <div className="drift-stage-body">
-                  <span className="drift-stage-kicker">黄昏海况 · {nameOf(v.helm)}掌舵</span>
+                  <span className="drift-stage-kicker">黄昏海况 · {whoChip(v.helm)} 掌舵</span>
                   <h3 className="drift-stage-title">{DRIFT_SEAS[v.seaCard.kind].name}</h3>
-                  <p className="drift-stage-text">{DRIFT_SEAS[v.seaCard.kind].desc}</p>
+                  <p className="drift-stage-text" data-full><DriftText text={DRIFT_SEAS[v.seaCard.kind].desc} /></p>
                   <p className="drift-stage-note">处理完后每人吃一份口粮，没有就体力 -1。</p>
                 </div>
               </>
@@ -487,7 +523,7 @@ export function DriftGameView({ view: v, mySeatIndex, onAction, onEmote }: Props
                 <span className="drift-stage-icon" data-kind="salvage"><Package size={28} /></span>
                 <div className="drift-stage-body">
                   <span className="drift-stage-kicker">清晨打捞 · 从掌舵者起依次挑一件</span>
-                  <h3 className="drift-stage-title">{v.actor !== null ? (myTurn ? '轮到你挑选' : `${nameOf(v.actor)} 正在挑选`) : '打捞中'}</h3>
+                  <h3 className="drift-stage-title">{v.actor !== null ? (myTurn ? '轮到你挑选' : <>{whoChip(v.actor)} 正在挑选</>) : '打捞中'}</h3>
                   <div className="drift-stage-chips">
                     {v.salvage.map((c) => (
                       <button key={c.id} type="button" className="drift-mini-chip" data-kind={c.kind} onClick={() => setDetail({ kind: 'supply', card: c })}>
@@ -506,7 +542,7 @@ export function DriftGameView({ view: v, mySeatIndex, onAction, onEmote }: Props
                 <div className="drift-stage-body">
                   <span className="drift-stage-kicker">{done ? '终局' : '白天行动 · 从掌舵者起每人做一件事'}</span>
                   <h3 className="drift-stage-title">
-                    {done ? prompt : v.actor !== null ? (myTurn ? '轮到你行动' : `轮到 ${nameOf(v.actor)}（${charOf(v.actor)}）`) : ''}
+                    {done ? prompt : v.actor !== null ? (myTurn ? '轮到你行动' : <>轮到 {whoChip(v.actor)} 行动</>) : ''}
                   </h3>
                   {v.log.length > 0 && <p className="drift-stage-text">{mark(v.log[v.log.length - 1])}</p>}
                 </div>
@@ -519,27 +555,46 @@ export function DriftGameView({ view: v, mySeatIndex, onAction, onEmote }: Props
           {done && (
             <section className="drift-panel">
               <h3 className="drift-h">终局计分</h3>
-              <div className="drift-score-wrap">
-                <table className="drift-score">
-                  <thead>
-                    <tr><th>乘客</th><th>生还</th><th>牵挂</th><th>宿怨</th><th>珍宝</th><th>总分</th></tr>
-                  </thead>
-                  <tbody>
-                    {[...v.scores].sort((a, b) => b.total - a.total).map((sc) => {
-                      const p = v.players.find((x) => x.seatIndex === sc.seat)!;
-                      return (
-                        <tr key={sc.seat}>
-                          <td><span className="drift-score-name">{p.nickname}</span><span className="drift-score-char">{DRIFT_CHARS[p.char].name}</span></td>
-                          <td>{sc.survival ? `+${sc.survival}` : '—'}</td>
-                          <td>{p.love !== null ? nameOf(p.love) : ''}{sc.love ? ` +${sc.love}` : ' ✗'}</td>
-                          <td>{p.hate !== null ? nameOf(p.hate) : ''}{sc.hate ? ` +${sc.hate}` : ' ✗'}</td>
-                          <td>{sc.treasure || '—'}</td>
-                          <td className="drift-score-total">{sc.total}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              <div className="drift-final">
+                {[...v.scores].sort((a, b) => b.total - a.total).map((sc, rank) => {
+                  const p = v.players.find((x) => x.seatIndex === sc.seat)!;
+                  const def = DRIFT_CHARS[p.char];
+                  const bond = (kind: 'love' | 'hate', target: number | null, pts: number) => (
+                    <span className="drift-sc-chip" data-tone={kind} data-miss={pts ? undefined : true}>
+                      <StatIcon kind={kind} size={16} />
+                      <b>{kind === 'love' ? '牵挂' : '宿怨'}</b>
+                      <span className="drift-sc-who">{target !== null ? nameOf(target) : '—'}</span>
+                      <em>{pts ? `+${pts}` : kind === 'love' ? '对方遇难' : '对方生还'}</em>
+                    </span>
+                  );
+                  return (
+                    <div key={sc.seat} className="drift-final-card" data-rank={rank + 1} data-me={sc.seat === mySeatIndex || undefined} style={{ ['--drift-char' as string]: def.color }}>
+                      <div className="drift-final-head">
+                        <span className="drift-final-rank">{rank + 1}</span>
+                        <Painted src={charArt(p.char)} alt={def.name} className="drift-final-portrait" fallback={null} />
+                        <span className="drift-final-names">
+                          <span className="drift-final-nick">{p.nickname}{sc.seat === mySeatIndex ? '（你）' : ''}</span>
+                          <span className="drift-final-char">{def.name}</span>
+                        </span>
+                        <span className="drift-final-total"><b>{sc.total}</b>分</span>
+                      </div>
+                      <div className="drift-final-chips">
+                        <span className="drift-sc-chip" data-tone="survive" data-miss={sc.survival ? undefined : true}>
+                          <StatIcon kind="stamina" size={16} />
+                          <b>{sc.survival ? '生还' : '遇难'}</b>
+                          <em>{sc.survival ? `+${sc.survival}` : p.diedDay ? `第 ${p.diedDay} 天` : '—'}</em>
+                        </span>
+                        {bond('love', p.love, sc.love)}
+                        {bond('hate', p.hate, sc.hate)}
+                        <span className="drift-sc-chip" data-tone="treasure" data-miss={sc.treasure ? undefined : true}>
+                          <img src="/assets/drift/supply-treasure.webp" alt="" className="drift-sc-img" />
+                          <b>珍宝</b>
+                          <em>{sc.treasure ? `+${sc.treasure}` : '0'}</em>
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </section>
           )}
@@ -550,7 +605,7 @@ export function DriftGameView({ view: v, mySeatIndex, onAction, onEmote }: Props
                 <Painted src={charArt(me.char)} alt={DRIFT_CHARS[me.char].name} className="drift-mine-portrait" fallback={null} />
                 <div className="drift-mine-head">
                   <span className="drift-h">你是{DRIFT_CHARS[me.char].name}</span>
-                  <span className="drift-skill">「{DRIFT_CHARS[me.char].skill}」{DRIFT_CHARS[me.char].skillDesc}</span>
+                  <span className="drift-skill">「{DRIFT_CHARS[me.char].skill}」<DriftText text={DRIFT_CHARS[me.char].skillDesc} /></span>
                 </div>
               </div>
               <div className="drift-secret">
@@ -625,7 +680,7 @@ export function DriftGameView({ view: v, mySeatIndex, onAction, onEmote }: Props
                     <Painted src={`/assets/drift/supply-${c.kind}.webp`} alt="" className="drift-offer-img" fallback={SUPPLY_ICON[c.kind](30)} />
                   </span>
                   <span className="drift-offer-name">{DRIFT_SUPPLIES[c.kind].name}{c.kind === 'treasure' ? ` · ${c.value} 分` : ''}</span>
-                  <span className="drift-offer-desc">{DRIFT_SUPPLIES[c.kind].desc}</span>
+                  <span className="drift-offer-desc"><DriftText text={DRIFT_SUPPLIES[c.kind].desc} /></span>
                 </button>
               ))}
             </div>
@@ -667,7 +722,7 @@ function DetailSheet({ detail, view: v, mySeatIndex, nameOf, onClose }: {
           <Painted src={charArt(p.char)} alt={def.name} className="drift-detail-portrait" fallback={<span className="drift-portrait-fallback drift-detail-portrait" style={{ background: def.color }}>{def.name.slice(-1)}</span>} />
           <div>
             <p className="drift-detail-role">{def.name}</p>
-            <p className="drift-detail-skill"><b>「{def.skill}」</b>{def.skillDesc}</p>
+            <p className="drift-detail-skill"><b>「{def.skill}」</b><DriftText text={def.skillDesc} /></p>
           </div>
         </div>
         <ul className="drift-detail-stats">
@@ -695,8 +750,8 @@ function DetailSheet({ detail, view: v, mySeatIndex, nameOf, onClose }: {
           <Painted src={`/assets/drift/supply-${detail.card.kind}.webp`} alt="" className="drift-offer-img" fallback={SUPPLY_ICON[detail.card.kind](36)} />
         </span>
         <div>
-          <p className="drift-detail-skill">{def.desc}</p>
-          <p className="drift-detail-foot">{def.food ? '算作口粮：入夜自动吃掉一份（干粮优先，烈日只能喝淡水）。' : '握在手里就生效的物品不用打出；可以在白天送给别人。'}</p>
+          <p className="drift-detail-skill"><DriftText text={def.desc} /></p>
+          <p className="drift-detail-foot"><DriftText text={def.food ? '算作口粮：入夜自动吃掉一份（干粮优先，烈日只能喝淡水）。' : '握在手里就生效的物品不用打出；可以在白天送给别人。'} /></p>
         </div>
       </div>
     );
@@ -706,8 +761,8 @@ function DetailSheet({ detail, view: v, mySeatIndex, nameOf, onClose }: {
     body = (
       <>
         <Painted src={`/assets/drift/sea-${detail.sea}.webp`} alt={def.name} className="drift-detail-sea" fallback={null} />
-        <p className="drift-detail-skill">{def.desc}</p>
-        <p className="drift-detail-foot">掌舵者可以花 1 点体力转舵，换一张海况（每晚一次）。处理完后每人吃一份口粮。</p>
+        <p className="drift-detail-skill"><DriftText text={def.desc} /></p>
+        <p className="drift-detail-foot"><DriftText text="掌舵者可以花 1 点体力转舵，换一张海况（每晚一次）。处理完后每人吃一份口粮。" /></p>
       </>
     );
   }

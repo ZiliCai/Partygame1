@@ -917,3 +917,43 @@ button.press-soft:not(:disabled):active {
   text-underline-offset: 3px;
   margin: 0 1px;
 }
+
+/* ---------- rule text chips (RuleText.tsx) ----------
+   Same font size as the sentence and sitting on its baseline, so a marked word never rides
+   higher or lower than the words around it. Icons scale with the text. */
+.pg-rt {
+  display: inline-block;
+  vertical-align: baseline;
+  margin: 0 1px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(120, 100, 60, 0.13);
+  color: #3f3424;
+  font-size: 1em;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.pg-rt[data-icon] { padding-left: 2px; border-radius: 999px; }
+.pg-rt[data-only] { padding: 1px 2px; }
+.pg-rt-ico {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 2px;
+  vertical-align: -0.2em;
+  line-height: 0;
+}
+.pg-rt[data-only] .pg-rt-ico { margin-right: 0; }
+.pg-rt-ico > *,
+.pg-rt-ico svg,
+.pg-rt-ico img {
+  display: block !important;
+  margin: 0 !important;
+  vertical-align: top !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+}
+/* inside clamped one-line card text: flatter so line heights stay put */
+.pg-rt-flat .pg-rt { padding-top: 0; padding-bottom: 0; margin: 0; line-height: inherit; }

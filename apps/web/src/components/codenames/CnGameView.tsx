@@ -14,6 +14,7 @@ import { AvatarBadge } from '../AvatarBadge';
 import { EmoteButton } from '../EmoteBar';
 import { sound } from '../../lib/sound';
 import { AssassinBadgeIcon, BlueSealIcon, KeyEyeIcon, RedSealIcon } from './CnPieces';
+import { RuleText, type RuleTerm } from '../RuleText';
 import './codenames.css';
 
 interface Props {
@@ -46,6 +47,17 @@ const ROLE_TEXT: Record<CnCardRole, string> = {
 };
 
 const COUNT_CHOICES = [1, 2, 3, 4, 5, 0, -1] as const;
+
+/** Teams, roles and card kinds in the rule sheet (RuleText). */
+const CN_TERMS: readonly RuleTerm[] = [
+  { match: /红队|红(?=蓝两队)/, icon: <RedSealIcon />, bg: '#fde2e2', fg: '#991b1b' },
+  { match: /蓝队|蓝(?=两队)/, icon: <BlueSealIcon />, bg: '#dde8fb', fg: '#1e3a8a' },
+  { match: /「?情报官」?/, icon: <KeyEyeIcon />, bg: '#efe6d3', fg: '#4a3720', label: (w) => w.replace(/[「」]/g, '') },
+  { match: /「?外勤」?/, bg: '#efe6d3', fg: '#4a3720', label: (w) => w.replace(/[「」]/g, '') },
+  { match: '路人', bg: '#ede4d3', fg: '#6b5a3e' },
+  { match: '黑牌', icon: <AssassinBadgeIcon />, bg: '#1f1f1f', fg: '#f5f5f5' },
+];
+const CnText = ({ text }: { text: string }) => <RuleText text={text} terms={CN_TERMS} />;
 
 export function CnGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
   const v = view;
@@ -486,10 +498,10 @@ function RulesButton() {
           >
             <h3>暗语行动 · 规则说明</h3>
             <ul>
-              <li>红蓝两队各由 1 名「情报官」和 1–4 名「外勤」组成，共 25 张词卡（先手队 9 张、后手队 8 张、路人 7 张、黑牌 1 张）。</li>
+              <li><CnText text="红蓝两队各由 1 名「情报官」和 1–4 名「外勤」组成，共 25 张词卡（先手队 9 张、后手队 8 张、路人 7 张、黑牌 1 张）。" /></li>
               <li><strong>情报官出题</strong>：只有双方情报官能看到 25 张词卡的秘密底图。轮到本队时，给出「1 个中文关联词 + 数字 N」（N 代表本线索相关词数；0 或 ∞ 表示不限次数）。关联词不得与任何<strong>未翻开</strong>词卡重字或包含。</li>
               <li><strong>外勤猜词</strong>：每回合至少猜 1 张。猜中己方颜色可继续猜（最多猜 N + 1 次）；点到路人立即结束本轮；点到敌方颜色帮对面翻开并结束本轮；误翻<strong>黑牌</strong>直接落败。</li>
-              <li>率先将己方所有词卡全部翻开的队伍获胜。</li>
+              <li><CnText text="率先将己方所有词卡全部翻开的队伍获胜。" /></li>
             </ul>
             <button
               type="button"

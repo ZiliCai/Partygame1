@@ -17,7 +17,7 @@ import { EmoteButton } from '../EmoteBar';
 import { sound } from '../../lib/sound';
 import { DuelCityPanel } from './DuelCityPanel';
 import { DuelMilitaryTrack } from './DuelMilitaryTrack';
-import { CoinIcon, ResourceIcon, ShieldIcon, TokenBadge, VpIcon, WonderArt, WonderCrownIcon } from './DuelPieces';
+import { CoinIcon, DuelText, ResourceIcon, ShieldIcon, TokenBadge, VpIcon, WonderArt, WonderCrownIcon } from './DuelPieces';
 import { DuelPyramid } from './DuelPyramid';
 import './duel.css';
 import { MarkedLog } from '../LogText';
@@ -162,7 +162,7 @@ export function DuelGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-[11px] text-[#5C4F42] leading-snug">{w.summary}</p>
+                  <p className="text-[11px] text-[#5C4F42] leading-snug"><DuelText text={w.summary} /></p>
                   <div className="flex items-center gap-1 pt-0.5 flex-wrap">
                     {Object.entries(w.costRes).map(([r, n]) =>
                       Array.from({ length: n ?? 0 }).map((_, i) => (
@@ -198,7 +198,7 @@ export function DuelGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
                   <TokenBadge id={tid} size={40} />
                   <span className="min-w-0">
                     <span className="block font-bold text-emerald-900">{tok?.name ?? tid}</span>
-                    <span className="block text-[11px] text-[#5C4F42]">{tok?.desc}</span>
+                    <span className="block text-[11px] text-[#5C4F42]"><DuelText text={tok?.desc ?? ''} /></span>
                   </span>
                 </button>
               );

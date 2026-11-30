@@ -1,10 +1,12 @@
 import { useId } from 'react';
 import {
+  DUEL_COLOR_META,
   DUEL_RESOURCE_META,
   DUEL_SCIENCE_META,
   type DuelResource,
   type DuelScienceSymbol,
 } from '@partygame/shared';
+import { RuleText, type RuleTerm } from '../RuleText';
 
 export function ResourceIcon({ res, size = 15 }: { res: DuelResource; size?: number }) {
   const uid = useId();
@@ -151,3 +153,21 @@ export function TokenBadge({ id, size = 28, className = '' }: { id: string; size
     />
   );
 }
+
+
+/** Words in wonder / development-token text that get their icon or card colour (RuleText). */
+const C = DUEL_COLOR_META;
+export const DUEL_TERMS: readonly RuleTerm[] = [
+  { match: /\d+\s?盾/, label: (w) => w.replace(/\s?盾/, ''), icon: <ShieldIcon />, bg: '#fee2e2', fg: '#991b1b' },
+  { match: /\d+\s?金/, label: (w) => w.replace(/\s?金/, ''), icon: <CoinIcon />, bg: '#fef3c7', fg: '#854d0e' },
+  { match: /\d+\s?分/, label: (w) => w.replace(/\s?分/, ''), icon: <VpIcon />, bg: '#dbeafe', fg: '#1e40af' },
+  { match: '奇观', icon: <WonderCrownIcon />, bg: '#fef9c3', fg: '#713f12' },
+  { match: ['再行动', '连续行动'], bg: '#ede9fe', fg: '#5b21b6' },
+  { match: '发展印记', bg: C.science.bg, fg: C.science.color },
+  { match: /科研符号(?:「[^」]+」)?/, bg: C.science.bg, fg: C.science.color },
+  { match: ['红色军备卡', '军备卡'], bg: C.military.bg, fg: C.military.color },
+  { match: ['蓝色市政卡', '市政卡'], bg: C.civic.bg, fg: C.civic.color },
+  { match: ['棕色原料', '原料'], bg: C.raw.bg, fg: C.raw.color },
+  { match: ['灰色工坊', '工艺', '工坊'], bg: C.crafted.bg, fg: C.crafted.color },
+];
+export const DuelText = ({ text }: { text: string }) => <RuleText text={text} terms={DUEL_TERMS} />;

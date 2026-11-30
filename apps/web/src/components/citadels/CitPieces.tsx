@@ -8,6 +8,7 @@ import {
   type CitCharId,
   type CitColor,
 } from '@partygame/shared';
+import { RuleText, type RuleTerm } from '../RuleText';
 
 function ArtOrSvg({
   src,
@@ -250,8 +251,23 @@ export function CitHandCard({
             {cm.name}
           </span>
         </div>
-        {def.ability && <p className="text-[9.5px] leading-snug text-[#6f5f4d] line-clamp-2">{def.ability}</p>}
+        {def.ability && <p className="text-[9.5px] leading-snug text-[#6f5f4d] line-clamp-2 pg-rt-flat"><CitText text={def.ability} /></p>}
       </div>
     </button>
   );
 }
+
+
+/** Words in character / district text that get their icon or district colour (RuleText). */
+export const CIT_TERMS: readonly RuleTerm[] = [
+  { match: /\d+\s?(?:枚)?金币?/, label: (w) => w.replace(/\s?(?:枚)?金币?/, ''), icon: <CitCoinIcon />, bg: '#fdf1d2', fg: '#7a4b06' },
+  { match: /金币|(?<=」\s?)金/, icon: <CitCoinIcon />, bg: '#fdf1d2', fg: '#7a4b06' },
+  { match: '皇冠', icon: <CitCrownIcon />, bg: '#fdf1d2', fg: '#7a4b06' },
+  ...CIT_COLORS.map((c): RuleTerm => {
+    const m = CIT_COLOR_META[c];
+    return { match: new RegExp(`${m.name}(?:（[黄蓝绿红紫]）)?`), bg: m.soft, fg: m.hex };
+  }),
+  { match: Object.values(CIT_CHARACTERS).map((c) => c.name), bg: '#3d3124', fg: '#f6e7c1' },
+  { match: ['地区牌', '手牌'], bg: '#ece4d6', fg: '#4f3f2c' },
+];
+export const CitText = ({ text }: { text: string }) => <RuleText text={text} terms={CIT_TERMS} />;

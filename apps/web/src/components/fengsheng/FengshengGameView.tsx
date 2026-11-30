@@ -22,6 +22,7 @@ import {
 } from '@partygame/shared';
 import { useGameLayout } from '../../lib/gameLayout';
 import { EmoteButton } from '../EmoteBar';
+import { RuleText, type RuleTerm } from '../RuleText';
 
 interface Props {
   room: RoomState;
@@ -36,6 +37,22 @@ export const FS_FACTION_HEX: Record<FsFaction, string> = { red: '#B4232A', blue:
 const MODE_SEAL: Record<string, string> = { secret: '密', direct: '直', text: '文' };
 const BET_SHORT: Record<FsFaction, string> = { red: '潜伏', blue: '军情', grey: '酱油' };
 export const FS_FUNC_ART = (f: FsFunc) => `/assets/fengsheng/func-${f}.png`;
+
+/** Function-card names, message colours and timing in rule text (RuleText). */
+const FS_TERMS: readonly RuleTerm[] = [
+  { match: /^[^：]{2,16}：/, bg: '#2c241d', fg: '#f6ebd3', label: (w) => w.slice(0, -1) },
+  ...(Object.keys(FS_FUNC_NAMES) as FsFunc[]).map((f): RuleTerm => ({
+    match: FS_FUNC_NAMES[f],
+    icon: <img src={FS_FUNC_ART(f)} alt="" draggable={false} style={{ borderRadius: '50%', background: '#F6EBD3' }} />,
+    bg: '#f6ebd3',
+    fg: '#4a3720',
+  })),
+  { match: /红色(?:情报|牌)?/, bg: '#fde2e2', fg: '#b91c1c' },
+  { match: /蓝色(?:情报|牌)?/, bg: '#dde8fb', fg: '#1d4ed8' },
+  { match: /(?:非)?黑色(?:情报|牌)?/, bg: '#2c2c2c', fg: '#f3f3f3' },
+];
+const FS_RULE_TERMS: readonly RuleTerm[] = [...FS_TERMS.slice(1), { match: ['密电', '文本', '直达'], bg: '#efe6d3', fg: '#5a4526' }];
+const FsText = ({ text, rules }: { text: string; rules?: boolean }) => <RuleText text={text} terms={rules ? FS_RULE_TERMS : FS_TERMS} />;
 const FS_BACK_ART = '/assets/fengsheng/card-back.jpg';
 
 /* ------------------------------------------------------------------ */
@@ -420,7 +437,7 @@ export function FengshengGameView({ state, mySeatIndex, onAction, onEmote }: Pro
             )}
           </span>
           <IntelPills p={my} size="md" />
-          {missionRole && <span className="text-[10.5px] leading-[14px] text-[#7A6E61]">任务：{missionRole.mission}</span>}
+          {missionRole && <span className="text-[10.5px] leading-[14px] text-[#7A6E61]">任务：<FsText text={missionRole.mission} /></span>}
         </span>
       </div>
       <div className="mt-1.5 flex gap-1.5 overflow-x-auto pb-1.5 pt-2 [&>*]:shrink-0">
@@ -689,20 +706,20 @@ function RulesSheet({ onClose }: { onClose: () => void }) {
             <X className="h-4 w-4" />
           </button>
         </div>
-        <ul className="flex flex-col gap-1 rounded-xl bg-[#F7F3EC] px-3 py-2 text-[12px] leading-[18px] text-[#574C41]">
-          <li>身份保密，连队友也不知道是谁。潜伏战线任一人集齐 3 张红色情报、军情处任一人集齐 3 张蓝色情报，全阵营获胜；打酱油的完成机密任务单独获胜。</li>
-          <li>收到 3 张黑色情报立即牺牲。</li>
-          <li>回合：抽 2 张 → 可用功能牌 → 必须传出一张手牌当情报 → 还可以再用功能牌。</li>
-          <li>密电、文本从下一位开始依次传，每人决定收不收；没人收回到你面前必须收。直达只给指定的人，他不收就退回给你。</li>
-          <li>每到一站：传递时可用调虎离山、截获、锁定；到达时可用破译、退回；决定收不收时不能出牌。</li>
-          <li>识破可以识破识破；最后出的牌先结算（后发先至）。</li>
+        <ul className="flex flex-col gap-1 rounded-xl bg-[#F7F3EC] px-3 py-2 text-[12px] leading-[20px] text-[#574C41]">
+          <li><FsText rules text="身份保密，连队友也不知道是谁。潜伏战线任一人集齐 3 张红色情报、军情处任一人集齐 3 张蓝色情报，全阵营获胜；打酱油的完成机密任务单独获胜。" /></li>
+          <li><FsText rules text="收到 3 张黑色情报立即牺牲。" /></li>
+          <li><FsText rules text="回合：抽 2 张 → 可用功能牌 → 必须传出一张手牌当情报 → 还可以再用功能牌。" /></li>
+          <li><FsText rules text="密电、文本从下一位开始依次传，每人决定收不收；没人收回到你面前必须收。直达只给指定的人，他不收就退回给你。" /></li>
+          <li><FsText rules text="每到一站：传递时可用调虎离山、截获、锁定；到达时可用破译、退回；决定收不收时不能出牌。" /></li>
+          <li><FsText rules text="识破可以识破识破；最后出的牌先结算（后发先至）。" /></li>
         </ul>
         <div className="mt-2 flex flex-col gap-1.5">
           {(Object.keys(FS_FUNC_NAMES) as FsFunc[]).map((f) => (
             <div key={f} className="flex items-start gap-2 text-[12px]">
               <img src={FS_FUNC_ART(f)} alt="" className="h-7 w-7 shrink-0 rounded-full bg-[#F6EBD3]" />
               <span className="w-[62px] shrink-0 font-black text-[#2C241D]">{FS_FUNC_NAMES[f]}</span>
-              <span className="text-[#574C41]">{FS_FUNC_DESC[f]}</span>
+              <span className="text-[#574C41] leading-[20px]"><FsText text={FS_FUNC_DESC[f]} /></span>
             </div>
           ))}
         </div>

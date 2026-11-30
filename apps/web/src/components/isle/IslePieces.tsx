@@ -1,5 +1,6 @@
 import type { IsleDev, IsleHand, IsleRes } from '@partygame/shared';
-import { ISLE_RES, ISLE_RES_NAMES } from '@partygame/shared';
+import { ISLE_DEV_NAMES, ISLE_RES, ISLE_RES_NAMES } from '@partygame/shared';
+import { RuleText, type RuleTerm } from '../RuleText';
 
 /** Player piece colours by seat. */
 export const ISLE_COLORS = ['#D5442B', '#2C68BF', '#F2ECDD', '#7A47A8'];
@@ -119,3 +120,17 @@ export function RoadPiece({ seat }: { seat: number }) {
     </g>
   );
 }
+
+
+/** Resources, pieces, cards and the robber in rule / card text (RuleText). */
+export const ISLE_TERMS: readonly RuleTerm[] = [
+  ...ISLE_RES.map((r): RuleTerm => ({ match: ISLE_RES_NAMES[r], icon: <img src={resIcon(r)} alt="" />, bg: '#f3eee2', fg: RES_TINT[r] })),
+  { match: '村庄', icon: <PieceGlyph kind="settlement" seat={0} />, bg: '#f3eee2', fg: '#4a3a22' },
+  { match: '城镇', icon: <PieceGlyph kind="city" seat={0} />, bg: '#f3eee2', fg: '#4a3a22' },
+  { match: /「最长道路」|道路|路(?![口上])/, icon: <PieceGlyph kind="road" seat={0} />, bg: '#f3eee2', fg: '#4a3a22', label: (w) => w.replace(/[「」]/g, '') },
+  { match: '山贼', bg: '#2c241d', fg: '#f3e6c8' },
+  { match: '资源牌', bg: '#ece4d4', fg: '#4a3a22' },
+  { match: ['锦囊', '「最强护卫队」', ...Object.values(ISLE_DEV_NAMES)], bg: '#ede4f6', fg: '#5b2d8a', label: (w) => w.replace(/[「」]/g, '') },
+  { match: /\d+\s?分/, bg: '#fdf1d2', fg: '#7a4b06' },
+];
+export const IsleText = ({ text }: { text: string }) => <RuleText text={text} terms={ISLE_TERMS} />;

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AV_ROLES, type AvRole } from '@partygame/shared';
+import { RuleText, type RuleTerm } from '../RuleText';
 
 function ArtOrSvg({
   src,
@@ -209,3 +210,19 @@ export function RolePortrait({
     />
   );
 }
+
+
+/** Role names and sides in identity / vision text: red side red, blue side blue (RuleText). */
+const avImg = (n: string) => <img src={`/assets/avalon/${n}.webp`} alt="" draggable={false} style={{ borderRadius: '50%', objectFit: 'cover' }} />;
+export const AV_TERMS: readonly RuleTerm[] = [
+  ...(Object.keys(AV_ROLES) as AvRole[]).map((r): RuleTerm => ({
+    match: AV_ROLES[r].name,
+    icon: avImg(`role-${r}`),
+    bg: AV_ROLES[r].faction === 'evil' ? '#fde2e2' : '#dde8fb',
+    fg: AV_ROLES[r].faction === 'evil' ? '#991b1b' : '#1e3a8a',
+  })),
+  { match: '红方', bg: '#b91c1c', fg: '#fff' },
+  { match: '蓝方', bg: '#1d4ed8', fg: '#fff' },
+  { match: '任务', bg: '#efe6d3', fg: '#5a4526' },
+];
+export const AvText = ({ text }: { text: string }) => <RuleText text={text} terms={AV_TERMS} />;

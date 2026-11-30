@@ -13,7 +13,7 @@ import {
   type DuelView,
 } from '@partygame/shared';
 import { AvatarBadge } from '../AvatarBadge';
-import { CoinIcon, ResourceIcon, ScienceIcon, TokenBadge, VpIcon, WonderArt, WonderCrownIcon } from './DuelPieces';
+import { CoinIcon, DuelText, ResourceIcon, ScienceIcon, TokenBadge, VpIcon, WonderArt, WonderCrownIcon } from './DuelPieces';
 
 interface Props {
   view: DuelView;
@@ -187,7 +187,7 @@ export function DuelCityPanel({
                     <span className="text-[#78350F] shrink-0">${wCost.cost}</span>
                   )}
                 </div>
-                <p className="relative text-[9.5px] text-[#5C4F42] leading-snug">{wDef.summary}</p>
+                <p className="relative text-[9.5px] text-[#5C4F42] leading-snug pg-rt-flat"><DuelText text={wDef.summary} /></p>
                 {canBuildThis && (
                   <button
                     type="button"

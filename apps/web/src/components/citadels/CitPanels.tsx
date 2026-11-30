@@ -35,7 +35,7 @@ import {
 } from '@partygame/shared';
 import { AvatarBadge } from '../AvatarBadge';
 import { useLogMarker, type LogMarker } from '../LogText';
-import { CitCharNum, CitCharThumb, CitColorDots, CitCrownIcon, CitDistrictChip, CitHandCard } from './CitPieces';
+import { CitCharNum, CitCharThumb, CitColorDots, CitCrownIcon, CitDistrictChip, CitHandCard, CitText } from './CitPieces';
 
 /* ------------------------------------------------------------------ */
 /* Secret character draft sheet: tap to look, confirm to take          */
@@ -119,7 +119,7 @@ export function CitDraftSheet({
                 <b>
                   {picked} 号{CIT_CHARACTERS[picked].name}
                 </b>
-                ：{CIT_CHARACTERS[picked].shortDesc}
+                ：<CitText text={CIT_CHARACTERS[picked].shortDesc} />
               </>
             ) : (
               '点一张角色查看能力，再确认。'
@@ -528,11 +528,11 @@ export function CitRulesModal({
             <ol className="cit-steps">
               <li>
                 <b>开局</b>
-                <p>每人 2 枚金币、4 张地区牌，随机一人拿皇冠。</p>
+                <p><CitText text="每人 2 枚金币、4 张地区牌，随机一人拿皇冠。" /></p>
               </li>
               <li>
                 <b>暗抽角色</b>
-                <p>皇冠玩家先选，按座位轮流，从剩下的角色里秘密挑一张。</p>
+                <p><CitText text="皇冠玩家先选，按座位轮流，从剩下的角色里秘密挑一张。" /></p>
                 <div className="cit-draft-table">
                   {DRAFT_ROWS.map((r) => (
                     <div key={r.n[0]} data-on={r.n.includes(playerCount) || undefined}>
@@ -577,7 +577,7 @@ export function CitRulesModal({
                           <span style={{ background: tc.soft, color: tc.hex, borderColor: tc.border }}>收{tc.name}税</span>
                         )}
                       </p>
-                      <p className="cit-rules-char-desc">{meta.shortDesc}</p>
+                      <p className="cit-rules-char-desc"><CitText text={meta.shortDesc} /></p>
                       {CHAR_NOTES[id] && <p className="cit-rules-char-note">{CHAR_NOTES[id]}</p>}
                     </div>
                   </div>
@@ -617,7 +617,7 @@ export function CitRulesModal({
                               {d.name}
                               {d.copies > 1 && <small>×{d.copies}</small>}
                             </b>
-                            <span>{d.ability}</span>
+                            <span><CitText text={d.ability ?? ''} /></span>
                           </li>
                         ))}
                       </ul>

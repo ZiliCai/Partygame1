@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Eye } from 'lucide-react';
 import { AV_ROLES, type AvView } from '@partygame/shared';
+import { AvText } from './AvPieces';
 
 const CARD_BACK = '/assets/avalon/card-back.webp';
 
@@ -191,13 +192,13 @@ export function AvRoleDeal({
           {meta.name}
           <span>{vision.faction === 'good' ? '蓝方' : '红方'}</span>
         </p>
-        <p className="av-deal-desc">{meta.shortDesc}</p>
+        <p className="av-deal-desc"><AvText text={meta.shortDesc} /></p>
         <div className="av-deal-vision" data-faction={vision.faction}>
           <p className="font-extrabold">
             <Eye className="w-3.5 h-3.5 mr-1" />
             夜里你看到
           </p>
-          <p>{vision.summary}</p>
+          <p><AvText text={vision.summary} /></p>
           {known.length > 0 && (
             <div className="flex flex-wrap justify-center gap-1.5 mt-1.5">
               {known.map((k) => (

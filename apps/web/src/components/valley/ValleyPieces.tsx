@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  BUILDINGS,
   BUILDING_BY_KIND,
   LANDMARK_BY_ID,
   type BuildingKind,
@@ -7,6 +8,7 @@ import {
   type ValleyCategory,
   type ValleyPlayerState,
 } from '@partygame/shared';
+import { RuleText, type RuleTerm } from '../RuleText';
 
 export const CATEGORY_STYLE: Record<ValleyCategory, { color: string; light: string; label: string; rule: string }> = {
   field: { color: '#4E9A2E', light: '#E3F2D6', label: '田园', rule: '任何人掷出都开工' },
@@ -418,21 +420,18 @@ export function Sparkles() {
   );
 }
 
-/** Text with every "N金" drawn as N plus a coin, so amounts read at a glance. */
-export function CoinText({ text, size = 13 }: { text: string; size?: number }) {
-  const parts = text.split(/(\d+)金/);
-  return (
-    <>
-      {parts.map((part, i) =>
-        i % 2 === 1 ? (
-          <span key={i} className="inline-flex items-center gap-[1px] font-black whitespace-nowrap align-[-0.1em]">
-            {part}
-            <CoinIcon size={size} />
-          </span>
-        ) : (
-          <span key={i}>{part}</span>
-        ),
-      )}
-    </>
-  );
+/** Words in building / landmark text that get an icon or their category colour (RuleText). */
+export const VALLEY_TERMS: readonly RuleTerm[] = [
+  { match: /\d+金/, icon: <CoinIcon />, bg: '#fdf3cf', fg: '#7a5a04', label: (w) => w.replace('金', '') },
+  { match: /掷出\s?\d+(?:–\d+)?/, bg: '#2c241d', fg: '#fbecc8' },
+  ...(Object.keys(CATEGORY_STYLE) as ValleyCategory[]).map((c): RuleTerm => ({
+    match: [CATEGORY_STYLE[c].label, ...BUILDINGS.filter((b) => b.category === c).map((b) => b.name)],
+    bg: CATEGORY_STYLE[c].light,
+    fg: CATEGORY_STYLE[c].color,
+  })),
+];
+
+/** Rule text with amounts as coin + number, dice rolls and building names marked. */
+export function CoinText({ text }: { text: string; size?: number }) {
+  return <RuleText text={text} terms={VALLEY_TERMS} />;
 }

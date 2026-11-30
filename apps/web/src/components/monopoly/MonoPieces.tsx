@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { RuleText, type RuleTerm } from '../RuleText';
 
 export const MONO_SEAT_META = [
   { color: '#DC2626', light: '#FCA5A5', dark: '#991B1B', label: '朱红', ring: 'rgba(220,38,38,0.28)' },
@@ -134,3 +135,17 @@ export function DiceCube({ value, size = 34, rolling = false }: { value: number;
     </div>
   );
 }
+
+
+/** Words in chance / fate cards and map rules that get an icon or a colour (RuleText). */
+export const MONO_TERMS: readonly RuleTerm[] = [
+  { match: /[$¥£€]\s?\d+/, icon: <BanknoteIcon />, bg: '#dcfce7', fg: '#14532d' },
+  { match: ['大酒店', '酒店'], icon: <HotelIcon />, bg: '#fee2e2', fg: '#7f1d1d' },
+  { match: ['小屋', '房子', '房屋'], icon: <HouseIcon />, bg: '#dcfce7', fg: '#166534' },
+  { match: ['暂留区'], icon: <JailBarsIcon />, bg: '#e2e8f0', fg: '#334155' },
+  { match: ['交通枢纽', '车站'], icon: <StationIcon />, bg: '#e2e8f0', fg: '#334155' },
+  { match: ['起点', '工薪'], bg: '#fef3c7', fg: '#92400e' },
+  { match: ['免拘通行证', '对子'], bg: '#ede9fe', fg: '#5b21b6' },
+  { match: /「[^」]{1,16}」/, bg: '#f3eadb', fg: '#5c4632', label: (w) => w.slice(1, -1) },
+];
+export const MonoText = ({ text }: { text: string }) => <RuleText text={text} terms={MONO_TERMS} />;

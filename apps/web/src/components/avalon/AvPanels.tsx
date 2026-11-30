@@ -24,6 +24,7 @@ import {
 import { AvatarBadge } from '../AvatarBadge';
 import { EmoteButton } from '../EmoteBar';
 import {
+  AvText,
   RolePortrait,
   TokenApprove,
   TokenCrown,
@@ -479,7 +480,7 @@ export function AvRoleModal({
                 <Eye className="w-3.5 h-3.5" />
                 你的夜晚视野
               </p>
-              <p>{vision.summary}</p>
+              <p><AvText text={vision.summary} /></p>
               {knownList.length > 0 && (
                 <label className="mt-2 flex items-center justify-between gap-2 font-bold">
                   <span>圆桌座位上一直显示这些标记</span>

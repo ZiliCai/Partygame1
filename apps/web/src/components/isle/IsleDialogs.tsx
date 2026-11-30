@@ -15,7 +15,7 @@ import {
   type IsleView,
 } from '@partygame/shared';
 import { AvatarBadge } from '../AvatarBadge';
-import { devArt, HandChips, ResIcon } from './IslePieces';
+import { devArt, HandChips, IsleText, ResIcon } from './IslePieces';
 
 type Act = (a: IsleAction) => Promise<boolean>;
 
@@ -348,7 +348,7 @@ export function DevReveal({ d, onClose }: { d: IsleDev; onClose: () => void }) {
               <img src={devArt(d)} alt="" />
               <div>
                 <b>{ISLE_DEV_NAMES[d]}</b>
-                <p>{ISLE_DEV_TEXT[d]}</p>
+                <p><IsleText text={ISLE_DEV_TEXT[d]} /></p>
               </div>
             </div>
           </div>
@@ -392,7 +392,7 @@ export function DevSheet({
         <img src={devArt(d)} alt="" />
         <div>
           <b>{ISLE_DEV_NAMES[d]}</b>
-          <p>{ISLE_DEV_TEXT[d]}</p>
+          <p><IsleText text={ISLE_DEV_TEXT[d]} /></p>
         </div>
       </div>
       {d === 'point' ? (

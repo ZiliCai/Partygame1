@@ -21,6 +21,7 @@ import { sound } from '../../lib/sound';
 import { LcCardBack, LcCardFace } from './LcCard';
 import './lastcard.css';
 import { MarkedLog } from '../LogText';
+import { RuleText, type RuleTerm } from '../RuleText';
 
 interface Props {
   room: RoomState;
@@ -88,6 +89,15 @@ function flyIn(card: HTMLElement | null, from: Element | null) {
 
 type Banner = { key: number; text: string; tone: 'skip' | 'reverse' | 'penalty' | 'win' | 'color' };
 type Reveal = { key: number; who: string; color: LcColor; cards: number[] };
+
+/** Colours and action cards in the rule sheet (RuleText). */
+const LC_HEX = { 红: '#d64535', 黄: '#b7801a', 绿: '#2f9e6e', 蓝: '#3a6fd0' } as const;
+const LC_TERMS: readonly RuleTerm[] = [
+  ...(Object.keys(LC_HEX) as Array<keyof typeof LC_HEX>).map((c): RuleTerm => ({ match: new RegExp(`${c}(?=[红黄绿蓝]|色|四色)`), bg: LC_HEX[c], fg: '#fff' })),
+  { match: /「?(?:变色加四|变色|跳过|反转|加二)」?/, bg: '#2c241d', fg: '#fff', label: (w) => w.replace(/[「」]/g, '') },
+  { match: ['万能牌', '功能牌', '数字牌'], bg: '#efe6d3', fg: '#5a4526' },
+];
+const LcText = ({ text }: { text: string }) => <RuleText text={text} terms={LC_TERMS} />;
 
 export function LastcardGameView({ room, view, mySeatIndex, onAction, onEmote }: Props) {
   const v = view;
@@ -561,13 +571,11 @@ function RulesButton({ stack, callRule }: { stack: boolean; callRule: boolean })
           <div className="lc-picker lc-rules" role="dialog" aria-label="喊一张规则" onClick={(e) => e.stopPropagation()}>
             <h3>喊一张 · 规则</h3>
             <ul>
-              <li>108 张牌：红黄绿蓝四色，每色 0–9 数字牌和「跳过」「反转」「加二」；另有 4 张变色、4 张变色加四。每人 7 张。</li>
-              <li>轮到你时，接一张和牌堆顶颜色相同、或数字/符号相同的牌；万能牌随时能出，并指定下一种颜色。</li>
-              <li>接不上就摸一张。摸到能接的可以马上出，也可以留着。</li>
-              <li>跳过：下家这回合不能出。反转：出牌顺序倒过来（两人局等于跳过）。加二 / 变色加四：下家摸 2 / 4 张并跳过。</li>
-              <li>
-                变色加四只能在手里没有当前颜色的牌时出（数字或符号相同的别色牌不算）。可以虚张声势硬出，但下家可以质疑：对方确实有这个颜色，就改由对方摸 4 张，质疑的人照常出牌；对方没有，质疑的人摸 6 张并跳过。质疑的人能看到对方的手牌。
-              </li>
+              <li><LcText text="108 张牌：红黄绿蓝四色，每色 0–9 数字牌和「跳过」「反转」「加二」；另有 4 张变色、4 张变色加四。每人 7 张。" /></li>
+              <li><LcText text="轮到你时，接一张和牌堆顶颜色相同、或数字/符号相同的牌；万能牌随时能出，并指定下一种颜色。" /></li>
+              <li><LcText text="接不上就摸一张。摸到能接的可以马上出，也可以留着。" /></li>
+              <li><LcText text="跳过：下家这回合不能出。反转：出牌顺序倒过来（两人局等于跳过）。加二 / 变色加四：下家摸 2 / 4 张并跳过。" /></li>
+              <li><LcText text="变色加四只能在手里没有当前颜色的牌时出（数字或符号相同的别色牌不算）。可以虚张声势硬出，但下家可以质疑：对方确实有这个颜色，就改由对方摸 4 张，质疑的人照常出牌；对方没有，质疑的人摸 6 张并跳过。质疑的人能看到对方的手牌。" /></li>
               <li>
                 {stack
                   ? '本房开了「叠加」：被加牌时可以叠一张加二（只能叠在加二上）或变色加四传给下家，张数累加，接不住的人全摸。'
@@ -578,7 +586,7 @@ function RulesButton({ stack, callRule }: { stack: boolean; callRule: boolean })
                   ? '出倒数第二张时要先点「喊一张！」，忘了喊会罚摸 2 张。'
                   : '本房不用喊「喊一张」，剩一张也不罚。'}
               </li>
-              <li>先出完手牌的人获胜；其余人按剩牌分数排名（数字按面值，功能牌 20，万能牌 50，越少越好）。</li>
+              <li><LcText text="先出完手牌的人获胜；其余人按剩牌分数排名（数字按面值，功能牌 20，万能牌 50，越少越好）。" /></li>
             </ul>
             <button type="button" className="lc-primary mt-2 w-full" onClick={() => setOpen(false)}>
               知道了

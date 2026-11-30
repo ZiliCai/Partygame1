@@ -28,7 +28,7 @@ import { sound } from '../../lib/sound';
 import { IsleBoard, type BoardTargets } from './IsleBoard';
 import { DevCard, DevReveal, DevSheet, DiscardSheet, OfferPanel, StealSheet, TradeSheet } from './IsleDialogs';
 import { IsleFeed } from './IsleFeed';
-import { devArt, HandChips, isleColor, isleEdge, PieceGlyph, ResIcon, resIcon } from './IslePieces';
+import { devArt, HandChips, isleColor, isleEdge, IsleText, PieceGlyph, ResIcon, resIcon } from './IslePieces';
 import './isle.css';
 
 interface Props {
@@ -559,12 +559,10 @@ function RulesButton() {
           <div className="isle-sheet isle-rules" role="dialog" aria-label="丰饶岛规则" onClick={(e) => e.stopPropagation()}>
             <h3>丰饶岛 · 规则</h3>
             <ul>
-              <li>开局按顺序每人建 1 座村庄、修 1 条路，再倒序来一轮。第二座村庄立刻拿到周围地块各 1 张资源。</li>
-              <li>每回合先掷两颗骰子：点数对应的地块给相邻的村庄 1 张、城镇 2 张资源（山贼所在地块不产）。</li>
-              <li>
-                掷出 7：手牌超过 7 张的人弃掉一半；掷骰的人把山贼挪到另一块地，并从那里的一位玩家手里抽 1 张。
-              </li>
-              <li>然后可以按任意顺序建造、交易。和其他玩家交易随意谈；和银行 4 换 1，有港口按港口比例。</li>
+              <li><IsleText text="开局按顺序每人建 1 座村庄、修 1 条路，再倒序来一轮。第二座村庄立刻拿到周围地块各 1 张资源。" /></li>
+              <li><IsleText text="每回合先掷两颗骰子：点数对应的地块给相邻的村庄 1 张、城镇 2 张资源（山贼所在地块不产）。" /></li>
+              <li><IsleText text="掷出 7：手牌超过 7 张的人弃掉一半；掷骰的人把山贼挪到另一块地，并从那里的一位玩家手里抽 1 张。" /></li>
+              <li><IsleText text="然后可以按任意顺序建造、交易。和其他玩家交易随意谈；和银行 4 换 1，有港口按港口比例。" /></li>
               <li className="isle-rules-costs">
                 <span>
                   <PieceGlyph kind="road" seat={0} /> 道路 <HandChips hand={ISLE_COST.road} size={14} />
@@ -579,9 +577,9 @@ function RulesButton() {
                   <Sparkles className="inline h-3.5 w-3.5" /> 锦囊 <HandChips hand={ISLE_COST.dev} size={14} />
                 </span>
               </li>
-              <li>村庄要建在自己的路上，且相邻路口都不能有建筑。城镇由自己的村庄升级。</li>
-              <li>锦囊买下的当回合不能用，每回合最多打一张（牌坊不用打出，直接计分）。护卫可以在掷骰前打。</li>
-              <li>连续道路至少 5 段且最长的人得「最长道路」2 分；打出至少 3 张护卫且最多的人得「最强护卫队」2 分。</li>
+              <li><IsleText text="村庄要建在自己的路上，且相邻路口都不能有建筑。城镇由自己的村庄升级。" /></li>
+              <li><IsleText text="锦囊买下的当回合不能用，每回合最多打一张（牌坊不用打出，直接计分）。护卫可以在掷骰前打。" /></li>
+              <li><IsleText text="连续道路至少 5 段且最长的人得「最长道路」2 分；打出至少 3 张护卫且最多的人得「最强护卫队」2 分。" /></li>
               <li>在自己的回合拿到 {ISLE_TARGET} 分即获胜。</li>
             </ul>
             <button type="button" className="isle-primary mt-2 w-full" onClick={() => setOpen(false)}>

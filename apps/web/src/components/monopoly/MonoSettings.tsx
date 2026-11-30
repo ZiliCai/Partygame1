@@ -3,6 +3,7 @@ import { Minus, Plus } from 'lucide-react';
 import { MONO_MAPS, MONO_STARTING_CASH, monoGetMap, monoMapSelectable, type MonoConfig, type MonoMapDef } from '@partygame/shared';
 import { MapRoads } from './MapRoads';
 import { monoFeatureRules } from './MonoFeatures';
+import { MonoText } from './MonoPieces';
 
 interface Props {
   config: MonoConfig;
@@ -157,7 +158,7 @@ function MapFeatureLine({ map }: { map: MonoMapDef }) {
   if (!rules.length) return <p className="border-t border-[#E7DCC7] px-3 py-1.5 text-[11.5px] text-[#786B5D]">原版规则，没有地图特色机制</p>;
   return <details className="border-t border-[#E7DCC7] px-3 py-1.5 text-[11.5px] text-[#5C4A38]">
     <summary className="cursor-pointer font-semibold text-[#8A3B1E]">特色：{rules.map(r => r.title).join(' · ')}</summary>
-    <ul className="mt-1 space-y-1 leading-relaxed">{rules.map(r => <li key={r.title}><b>{r.title}</b>　{r.text}</li>)}</ul>
+    <ul className="mt-1 space-y-1 leading-relaxed">{rules.map(r => <li key={r.title}><b>{r.title}</b>　<MonoText text={r.text} /></li>)}</ul>
   </details>;
 }
 

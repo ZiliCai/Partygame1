@@ -38,6 +38,7 @@ import {
   CitCrownIcon,
   CitDistrictChip,
   CitHandCard,
+  CitText,
 } from './CitPieces';
 import './citadels.css';
 
@@ -337,7 +338,7 @@ export function CitadelsGameView({
         {peek !== null && (
           <button type="button" className="cit-peek" onClick={() => setPeek(null)}>
             <b>{charName(peek)}</b>
-            {faceUp.has(peek) ? '（本轮明置，没人拿）' : ''}：{CIT_CHARACTERS[peek].shortDesc}
+            {faceUp.has(peek) ? '（本轮明置，没人拿）' : ''}：<CitText text={CIT_CHARACTERS[peek].shortDesc} />
             {(() => {
               const h = v.players.find((p) => p.revealedChars.includes(peek));
               return h ? ` · 本轮是${nameOf(h.seatIndex)}` : '';
@@ -395,7 +396,7 @@ export function CitadelsGameView({
                 <div className="min-w-0 flex-1">
                   <p className="cit-stage-kicker">{charName(t.charId)}现身</p>
                   <p className="cit-stage-title">{t.seat === my ? '轮到你' : `${nameOf(t.seat)}正在行动`}</p>
-                  <p className="cit-stage-sub">{CIT_CHARACTERS[t.charId].shortDesc}</p>
+                  <p className="cit-stage-sub"><CitText text={CIT_CHARACTERS[t.charId].shortDesc} /></p>
                 </div>
               </div>
             ) : (

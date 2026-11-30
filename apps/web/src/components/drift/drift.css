@@ -461,41 +461,6 @@
   background: #fff;
 }
 
-/* Score */
-.drift-score-wrap {
-  overflow-x: auto;
-}
-.drift-score {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-.drift-score th,
-.drift-score td {
-  padding: 6px 6px;
-  border-bottom: 1px solid var(--drift-border);
-  text-align: left;
-  vertical-align: top;
-}
-.drift-score th {
-  font-size: 11px;
-  color: var(--drift-muted);
-}
-.drift-score-name {
-  display: block;
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-.drift-score-char {
-  font-size: 11px;
-  color: var(--drift-muted);
-}
-.drift-score-total {
-  font-weight: 900;
-  font-size: 15px;
-  color: var(--drift-accent);
-}
-
 /* Log */
 .drift-log {
   display: flex;
@@ -625,13 +590,14 @@
   object-fit: cover;
 }
 
-/* Stage: one fixed-size panel that shows whatever the boat is doing, so nothing below it moves. */
+/* Stage: one panel that shows whatever the boat is doing. It keeps a steady minimum height so
+   the usual phases don't shift the page, and grows when a long sea card or name needs room
+   instead of cutting the text off. */
 .drift-stage {
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  height: 132px;
-  overflow: hidden;
+  min-height: 132px;
   background: linear-gradient(150deg, #fdf8ee 0%, #f1e6d0 100%);
 }
 .drift-stage-art {
@@ -712,10 +678,15 @@
   padding: 5px 10px;
 }
 @container (max-width: 420px) {
-  .drift-stage { height: 150px; }
-  .drift-stage-art { width: 112px; height: 84px; }
+  .drift-stage { min-height: 150px; gap: 10px; }
+  .drift-stage-art { width: 104px; height: 78px; }
   .drift-stage-icon { width: 46px; height: 46px; }
 }
+@container (max-width: 340px) {
+  .drift-stage-art { width: 84px; height: 64px; }
+}
+/* the sea card's rule is the whole point of the dusk panel: never clamp it */
+.drift-stage-text[data-full] { display: block; -webkit-line-clamp: unset; overflow: visible; }
 
 /* Mine panel keeps its height while the hand grows and shrinks. */
 .drift-mine .drift-cards {
@@ -1052,3 +1023,184 @@ button.drift-mini-chip {
   align-items: center;
   gap: 4px;
 }
+
+/* ---------- whose turn ---------- */
+.drift-seat { position: relative; }
+.drift-seat[data-actor] {
+  border-color: #e0a73a;
+  background: linear-gradient(180deg, #fff8e8 0%, #fff 70%);
+  box-shadow: 0 0 0 2px #e0a73a, 0 6px 18px -6px rgb(224 167 58 / 0.7);
+  animation: drift-turn-glow 1.8s ease-in-out infinite;
+}
+@keyframes drift-turn-glow {
+  50% { box-shadow: 0 0 0 3px #f0c066, 0 8px 22px -4px rgb(224 167 58 / 0.85); }
+}
+.drift-seat-turn {
+  position: absolute;
+  top: -9px;
+  right: 8px;
+  z-index: 1;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e0a73a;
+  color: #3b2606;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 15px;
+  box-shadow: 0 2px 6px -2px rgb(0 0 0 / 0.35);
+}
+.drift-seat-turn[data-me] { background: var(--drift-deep); color: #fbe7b5; }
+.drift-seats { padding-top: 6px; }
+.drift-stage[data-myturn] {
+  box-shadow: 0 0 0 2px #e0a73a, 0 6px 18px -8px rgb(224 167 58 / 0.8);
+}
+.drift-who {
+  display: inline-block;
+  vertical-align: baseline;
+  padding: 1px 7px 1px 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--drift-char, #1e5a7a) 16%, #fff);
+  color: var(--drift-char, var(--drift-deep));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--drift-char, #1e5a7a) 35%, transparent);
+  font-weight: 900;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.drift-who-img {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  margin-right: 3px;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: -0.25em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drift-seat[data-actor] { animation: none; }
+}
+
+/* ---------- final scores: one card per passenger, bonds as word chips ---------- */
+.drift-final {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+@container (min-width: 560px) {
+  .drift-final { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.drift-final-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--drift-border);
+  border-left: 4px solid var(--drift-char, var(--drift-accent));
+}
+.drift-final-card[data-rank='1'] {
+  background: linear-gradient(180deg, #fff6df 0%, #fff 75%);
+  border-color: #e0a73a;
+  border-left-color: var(--drift-char, var(--drift-accent));
+}
+.drift-final-card[data-me] { box-shadow: 0 0 0 2px var(--drift-deep); }
+.drift-final-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.drift-final-rank {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 900;
+  background: #e8edf0;
+  color: var(--drift-deep);
+}
+.drift-final-card[data-rank='1'] .drift-final-rank { background: #e0a73a; color: #3b2606; }
+.drift-final-card[data-rank='2'] .drift-final-rank { background: #cfd6dc; }
+.drift-final-card[data-rank='3'] .drift-final-rank { background: #e4c3a3; color: #5a3416; }
+.drift-final-portrait {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.drift-final-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.drift-final-nick {
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+.drift-final-char {
+  font-size: 11px;
+  color: var(--drift-muted);
+}
+.drift-final-total {
+  flex: none;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--drift-muted);
+}
+.drift-final-total b {
+  font-family: var(--drift-serif);
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--drift-accent);
+  margin-right: 1px;
+}
+.drift-final-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.drift-sc-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 8px 4px 5px;
+  border-radius: 10px;
+  font-size: 12px;
+  background: #eef2f4;
+  color: var(--drift-deep);
+}
+.drift-sc-chip b { flex: none; font-weight: 900; }
+.drift-sc-chip em {
+  margin-left: auto;
+  flex: none;
+  font-style: normal;
+  font-weight: 900;
+}
+.drift-sc-who {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.drift-sc-img { width: 16px; height: 16px; object-fit: contain; flex: none; }
+.drift-sc-chip[data-tone='survive'] { background: #e3f1e6; color: #1f6b3a; }
+.drift-sc-chip[data-tone='love'] { background: #fbe3ea; color: var(--drift-love); }
+.drift-sc-chip[data-tone='hate'] { background: #ece3f5; color: var(--drift-hate); }
+.drift-sc-chip[data-tone='treasure'] { background: #fbf0d6; color: #7a5208; }
+.drift-sc-chip[data-miss] { background: #f1f0ed; color: #8a8f93; }
+.drift-sc-chip[data-miss] em { font-size: 11px; font-weight: 800; }
+.drift-sc-chip[data-miss] .drift-stat-icon,
+.drift-sc-chip[data-miss] .drift-sc-img { filter: grayscale(1); opacity: 0.6; }
+/* 生还 + 珍宝 share the first row; each bond gets a full row so names stay on one line */
+.drift-final { grid-auto-rows: 1fr; }
+.drift-sc-chip[data-tone='treasure'] { order: 1; }
+.drift-sc-chip[data-tone='love'] { order: 2; grid-column: 1 / -1; }
+.drift-sc-chip[data-tone='hate'] { order: 3; grid-column: 1 / -1; }
+.drift-sc-who::before { content: '·'; margin: 0 4px 0 1px; opacity: 0.6; }
+/* a very long nickname may wrap inside its chip rather than push past the panel */
+.drift-who { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

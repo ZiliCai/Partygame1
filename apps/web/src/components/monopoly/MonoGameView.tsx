@@ -26,7 +26,7 @@ import { sound } from '../../lib/sound';
 import { TileDetails } from './TileDetails';
 import { mapPainted } from './NanjingTile';
 import { MonoBoard } from './MonoBoard';
-import { BanknoteIcon, HotelIcon, HouseIcon, MONO_SEAT_META, PawnToken } from './MonoPieces';
+import { BanknoteIcon, HotelIcon, HouseIcon, MONO_SEAT_META, MonoText, PawnToken } from './MonoPieces';
 import { MonoTradeModal } from './MonoTradeModal';
 import { FeatureChips, MetroPanel, monoFeatureRules } from './MonoFeatures';
 import { MonoLogCard } from './MonoFeed';
@@ -275,7 +275,7 @@ export function MonoGameView({ room, view, mySeatIndex, onAction, onEmote }: Pro
 
           {map.shape === 'network' && view.lastCard && <article key={view.lastCard.id} className="mono-card-reveal rounded-xl border border-[#DFD2BC] bg-[#FFF7E8] p-3 text-xs">
               <strong>{view.lastCard.deck === 'chance' ? '机会' : '命运'} · {view.lastCard.title}</strong>
-              <p>{view.lastCard.text}</p>
+              <p><MonoText text={view.lastCard.text} /></p>
             </article>}
           {/* My Properties Quick Jumper */}
           {me && (
@@ -359,7 +359,7 @@ export function MonoGameView({ room, view, mySeatIndex, onAction, onEmote }: Pro
               <p><strong className="text-[#2C241D]">5. 抵押与债务清偿：</strong>未盖房街区可按 50% 售价抵押（需 55% 赎回）；若遇高额租金或税单现金不足，先拆房折现（50%）或抵押筹款再点偿清债务。</p>
               {monoFeatureRules(map).length > 0 && <div className="space-y-1 rounded-xl bg-[#FBF3E2] p-2.5">
                 <p><strong className="text-[#2C241D]">{map.name.split(' · ')[0]}特色规则</strong></p>
-                {monoFeatureRules(map).map(r => <p key={r.title}><strong className="text-[#2C241D]">{r.title}：</strong>{r.text}</p>)}
+                {monoFeatureRules(map).map(r => <p key={r.title}><strong className="text-[#2C241D]">{r.title}：</strong><MonoText text={r.text} /></p>)}
               </div>}
               <p><strong className="text-[#2C241D]">6. 暂留区脱困：</strong>可通过掷出对子、出示免拘通行证或缴纳 {map.currency}{MONO_BAIL_COST} 保释金离开；满 3 次未掷出对子会强制结算离开。</p>
             </div>

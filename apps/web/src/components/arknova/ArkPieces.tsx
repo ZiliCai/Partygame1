@@ -41,6 +41,7 @@ import {
 } from 'lucide-react';
 import { useArkZoom } from './arkZoom';
 import { arkEffectText, arkGroupIcons, arkIconName, arkProjectSlotShort, arkRequirementChip } from './arkText';
+import { ArkRichText } from './ArkRichText';
 
 export const ARK_ACTION_ART: Record<ArkActionId, string> = {
   cards: '/assets/arknova/action-cards.webp',
@@ -614,7 +615,11 @@ export function ArkCardFace({
           </div>
         )}
 
-        {summary && <p className="ark-card-text">{summary}</p>}
+        {summary && (
+          <p className="ark-card-text">
+            <ArkRichText text={summary} />
+          </p>
+        )}
       </div>
     </>
   );
