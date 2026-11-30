@@ -326,6 +326,20 @@ export const ACTION_SCHEMAS: Record<GameType, GameSchema> = {
     steer: NONE,
     resolve: { target: opt(seat), give: opt(list(seat, 2)) },
   },
+  gomoku: {
+    place: { idx: int(0, 224) },
+    request: { kind: oneOf('undo', 'draw') },
+    respond: { accept: bool },
+    cancel_request: NONE,
+    resign: NONE,
+  },
+  xiangqi: {
+    move: { from: int(0, 89), to: int(0, 89) },
+    request: { kind: oneOf('undo', 'draw') },
+    respond: { accept: bool },
+    cancel_request: NONE,
+    resign: NONE,
+  },
 };
 
 /** A clean copy holding only the known fields, or null when the action does not have the right shape. */

@@ -27,6 +27,8 @@ const COVERS: Record<GameType, { src: string; alt: string; position?: string }> 
   duel: { src: '/assets/duel/cover.jpg', alt: '双城对弈封面：暖阳木桌上的双城浮雕、军势铜轨与彩绘建筑牌阵' },
   drift: { src: '/assets/drift/cover.jpg', alt: '雾海孤舟封面：月光下的雾海上，五位乘客挤在小木艇里，有人划桨有人回望，远处灯塔的光照进海雾' },
   foundry: { src: '/assets/foundry/cover.jpg', alt: '煤铁纪元封面：夕阳映照下的维多利亚红砖工业城、运河煤驳与蒸汽铁桥' },
+  gomoku: { src: '/assets/gomoku/cover.svg', alt: '五子棋封面：木纹棋盘上黑白棋子交错，一条五连闪着金光' },
+  xiangqi: { src: '/assets/xiangqi/cover.svg', alt: '中国象棋封面：木纹棋盘上红帅黑将隔着楚河汉界对峙' },
 };
 
 /** Source and alt text of a game's cover, for layouts that draw it themselves. */

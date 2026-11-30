@@ -832,6 +832,8 @@ export class AppDatabase {
       duel: emptyGameEntry('duel'),
       foundry: emptyGameEntry('foundry'),
       drift: emptyGameEntry('drift'),
+      gomoku: emptyGameEntry('gomoku'),
+      xiangqi: emptyGameEntry('xiangqi'),
     };
 
     let totalMatches = 0;

@@ -44,6 +44,8 @@ import {
   duelEngine,
   foundryEngine,
   driftEngine,
+  gomokuEngine,
+  xiangqiEngine,
   normalizeRoomCode,
   QUICK_EMOTES,
   GAME_CATALOG,
@@ -146,6 +148,8 @@ const ENGINES: Partial<Record<GameType, GameEngine<any, any, any, any>>> = {
   duel: duelEngine,
   foundry: foundryEngine,
   drift: driftEngine,
+  gomoku: gomokuEngine,
+  xiangqi: xiangqiEngine,
 };
 
 /** Seat range for a game, from the catalog. */
@@ -653,6 +657,12 @@ export class RoomManager {
       if (phase === 'bonus_develop' || phase === 'debt') return Math.round(k * 800);
       if (last === 'era_start' || last === 'era_score' || last === 'round_end') return Math.round(k * 1500);
       return Math.round(k * 1050);
+    }
+    if (room.gameType === 'gomoku' || room.gameType === 'xiangqi') {
+      // 五子棋 / 中国象棋: a short think before each move; answers to undo or draw requests come quickly.
+      const st = room.rawGameState as { request: unknown };
+      const k = this.botDelayMs / 650;
+      return Math.round(k * (st.request ? 700 : 900));
     }
     if (room.gameType === 'railway') return Math.round(this.botDelayMs * (phase === 'second' ? 0.7 : 1.3));
     if (room.gameType === 'luckybox') {

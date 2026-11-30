@@ -50,7 +50,9 @@ export function SettlementModal({
     setPosterUrl(generateSettlementPoster(roomCode, result));
   }, [roomCode, result]);
 
-  const winner = result.participants[0];
+  // Both first with nobody else behind: a draw (五子棋、象棋 和棋).
+  const isDraw = result.participants.length > 1 && result.participants.every((p) => p.rank === 1);
+  const winner = isDraw ? undefined : result.participants[0];
   const { user, refreshQuota } = useAuth();
   const mine = user ? result.participants.find((p) => !p.isBot && p.userId === user.id) : undefined;
 
@@ -76,7 +78,7 @@ export function SettlementModal({
             />
           )}
           <h2 className="text-xl font-bold text-[#2C241D]">
-            {winner ? `${winner.nickname} 获胜！` : '对局结束'}
+            {winner ? `${winner.nickname} 获胜！` : isDraw ? '平局！' : '对局结束'}
           </h2>
           <p className="text-xs text-[#786B5D] mt-0.5">
             房间 {roomCode} · 用时 {Math.floor(result.durationSec / 60)}分{result.durationSec % 60}秒
@@ -95,7 +97,7 @@ export function SettlementModal({
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="text-lg font-bold w-6 text-center">
-                  {idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '4'}
+                  {isDraw ? '🤝' : idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '4'}
                 </span>
                 <AvatarBadge avatarId={p.avatarId} size="sm" />
                 <div className="min-w-0">
@@ -108,7 +110,7 @@ export function SettlementModal({
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-[#9A5B13] shrink-0">第 {p.rank} 名</span>
+              <span className="text-xs font-bold text-[#9A5B13] shrink-0">{isDraw ? '平局' : `第 ${p.rank} 名`}</span>
             </div>
           ))}
         </div>

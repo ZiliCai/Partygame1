@@ -38,6 +38,8 @@ import {
   DUEL_BOT_DESCRIPTIONS, type DuelConfig, type DuelView,
   FOUNDRY_BOT_DESCRIPTIONS, type FoundryConfig, type FoundryView,
   DRIFT_BOT_DESCRIPTIONS, type DriftConfig, type DriftView,
+  GOMOKU_BOT_DESCRIPTIONS, type GomokuConfig, type GomokuView,
+  XQ_BOT_DESCRIPTIONS, type XqConfig, type XqView,
   ISLE_BOT_DESCRIPTIONS, type IsleView,
   AV_BOT_DESCRIPTIONS, AV_FACTION_COUNTS, formatAvRoleLineup, resolveAvRoles, type AvConfig, type AvView,
   LB_BOT_LEVEL_DESCRIPTIONS,
@@ -89,6 +91,8 @@ import { ShieldIcon as DuelShieldIcon, VpIcon as DuelVpIcon, WonderCrownIcon } f
 import { FoundrySettings } from '../components/foundry/FoundrySettings';
 import { BeerBarrel, CoalCube, IronCube } from '../components/foundry/FoundryPieces';
 import { LcCardFace } from '../components/lastcard/LcCard';
+import { StoneIcon } from '../components/gomoku/GomokuBoard';
+import { XqPieceIcon } from '../components/xiangqi/XiangqiBoard';
 import { CitCoinIcon, CitCrownIcon } from '../components/citadels/CitPieces';
 import { ResIcon } from '../components/isle/IslePieces';
 import { TokenCrown, TokenFail, TokenLady, TokenSuccess } from '../components/avalon/AvPieces';
@@ -116,6 +120,8 @@ const MosaicGameView = lazyPage(() => import('../components/mosaic/MosaicGameVie
 const DuelGameView = lazyPage(() => import('../components/duel/DuelGameView'), 'DuelGameView');
 const FoundryGameView = lazyPage(() => import('../components/foundry/FoundryGameView'), 'FoundryGameView');
 const DriftGameView = lazyPage(() => import('../components/drift/DriftGameView'), 'DriftGameView');
+const GomokuGameView = lazyPage(() => import('../components/gomoku/GomokuGameView'), 'GomokuGameView');
+const XiangqiGameView = lazyPage(() => import('../components/xiangqi/XiangqiGameView'), 'XiangqiGameView');
 const IsleGameView = lazyPage(() => import('../components/isle/IsleGameView'), 'IsleGameView');
 const AvalonGameView = lazyPage(() => import('../components/avalon/AvalonGameView'), 'AvalonGameView');
 const LuckyboxGameView = lazyPage(() => import('../components/luckybox/LuckyboxGameView'), 'LuckyboxGameView');
@@ -453,6 +459,9 @@ export function RoomPage() {
   const foundryConfig = room.config as FoundryConfig;
   const isDrift = room.gameType === 'drift';
   const driftConfig = room.config as DriftConfig;
+  const isGomoku = room.gameType === 'gomoku';
+  const isXiangqi = room.gameType === 'xiangqi';
+  const classicConfig = room.config as GomokuConfig | XqConfig;
   const isHost = Boolean(mySeat?.isHost);
   const humanCount = room.seats.filter((s) => !s.isBot).length;
   const sharedThemeName =
@@ -550,11 +559,11 @@ export function RoomPage() {
           {/* Invite Card */}
           <div
             className={`relative overflow-hidden rounded-3xl bg-gradient-to-br text-white p-4 shadow-sm ${
-              isArknova ? 'from-[#173628] via-[#26563B] to-[#AD8237]' : isDrift ? 'from-[#12324A] via-[#1E5A7A] to-[#C9A46A]' : isFoundry ? 'from-[#451A03] via-[#7C2D12] to-[#0F766E]' : isDuel ? 'from-[#7C2D12] via-[#9A3412] to-[#1E3A8A]' : isMosaic ? 'from-[#164E63] via-[#0E7490] to-[#B45309]' : isMonopoly ? 'from-[#7C2D12] via-[#B45309] to-[#0F766E]' : isCodenames ? 'from-[#1E293B] via-[#312E81] to-[#991B1B]' : isGreed ? 'from-[#451A03] via-[#92400E] to-[#0F766E]' : isCitadels ? 'from-[#5B3516] via-[#8B5A2B] to-[#C89128]' : isLastcard ? 'from-[#123F33] to-[#1F7A5A]' : isAvalon ? 'from-[#1E355C] via-[#2B4C7E] to-[#7A2021]' : isIsle ? 'from-[#17544D] to-[#C7772B]' : isSixth ? 'from-[#5B2A17] to-[#C2553D]' : isRailway ? 'from-[#123F3C] to-[#1D7363]' : isGems ? 'from-[#0F5C47] to-[#1FA37A]' : isValley ? 'from-[#3E6B33] to-[#7FA53A]' : isTalisman ? 'from-[#8A3A1C] to-[#C2410C]' : isFengsheng ? 'from-[#2A1A14] to-[#7F1D1D]' : isLuckybox ? 'from-[#9A3412] to-[#F59E0B]' : 'from-[#EA580C] to-[#D97706]'
+              isGomoku ? 'from-[#1F2937] via-[#4B3A26] to-[#C99A5B]' : isXiangqi ? 'from-[#7F1D1D] via-[#9A3412] to-[#C99A5B]' : isArknova ? 'from-[#173628] via-[#26563B] to-[#AD8237]' : isDrift ? 'from-[#12324A] via-[#1E5A7A] to-[#C9A46A]' : isFoundry ? 'from-[#451A03] via-[#7C2D12] to-[#0F766E]' : isDuel ? 'from-[#7C2D12] via-[#9A3412] to-[#1E3A8A]' : isMosaic ? 'from-[#164E63] via-[#0E7490] to-[#B45309]' : isMonopoly ? 'from-[#7C2D12] via-[#B45309] to-[#0F766E]' : isCodenames ? 'from-[#1E293B] via-[#312E81] to-[#991B1B]' : isGreed ? 'from-[#451A03] via-[#92400E] to-[#0F766E]' : isCitadels ? 'from-[#5B3516] via-[#8B5A2B] to-[#C89128]' : isLastcard ? 'from-[#123F33] to-[#1F7A5A]' : isAvalon ? 'from-[#1E355C] via-[#2B4C7E] to-[#7A2021]' : isIsle ? 'from-[#17544D] to-[#C7772B]' : isSixth ? 'from-[#5B2A17] to-[#C2553D]' : isRailway ? 'from-[#123F3C] to-[#1D7363]' : isGems ? 'from-[#0F5C47] to-[#1FA37A]' : isValley ? 'from-[#3E6B33] to-[#7FA53A]' : isTalisman ? 'from-[#8A3A1C] to-[#C2410C]' : isFengsheng ? 'from-[#2A1A14] to-[#7F1D1D]' : isLuckybox ? 'from-[#9A3412] to-[#F59E0B]' : 'from-[#EA580C] to-[#D97706]'
             }`}
           >
             <img
-              src={isArknova ? '/assets/arknova/cover.jpg' : isDrift ? '/assets/drift/cover.jpg' : isFoundry ? '/assets/foundry/cover.jpg' : isDuel ? '/assets/duel/cover.jpg' : isMosaic ? '/assets/mosaic/cover.jpg' : isMonopoly ? '/assets/cover-estate.jpg' : isCodenames ? '/assets/codenames/cover.jpg' : isGreed ? '/assets/greed/cover.jpg' : isCitadels ? '/assets/citadels/cover.jpg' : isLastcard ? '/assets/lastcard/cover.jpg' : isAvalon ? '/assets/avalon/cover.jpg' : isIsle ? '/assets/isle/cover.jpg' : isSixth ? '/assets/sixth/cover.jpg' : isRailway ? '/assets/railway/cover.jpg' : isGems ? '/assets/gems/cover-gems.jpg' : isValley ? '/assets/valley/cover.jpg' : isTalisman ? '/assets/talisman/cover.jpg' : isFengsheng ? '/assets/fengsheng/cover.jpg' : isLuckybox ? '/assets/luckybox/cover.jpg' : '/assets/art-airport.jpg'}
+              src={isGomoku ? '/assets/gomoku/cover.svg' : isXiangqi ? '/assets/xiangqi/cover.svg' : isArknova ? '/assets/arknova/cover.jpg' : isDrift ? '/assets/drift/cover.jpg' : isFoundry ? '/assets/foundry/cover.jpg' : isDuel ? '/assets/duel/cover.jpg' : isMosaic ? '/assets/mosaic/cover.jpg' : isMonopoly ? '/assets/cover-estate.jpg' : isCodenames ? '/assets/codenames/cover.jpg' : isGreed ? '/assets/greed/cover.jpg' : isCitadels ? '/assets/citadels/cover.jpg' : isLastcard ? '/assets/lastcard/cover.jpg' : isAvalon ? '/assets/avalon/cover.jpg' : isIsle ? '/assets/isle/cover.jpg' : isSixth ? '/assets/sixth/cover.jpg' : isRailway ? '/assets/railway/cover.jpg' : isGems ? '/assets/gems/cover-gems.jpg' : isValley ? '/assets/valley/cover.jpg' : isTalisman ? '/assets/talisman/cover.jpg' : isFengsheng ? '/assets/fengsheng/cover.jpg' : isLuckybox ? '/assets/luckybox/cover.jpg' : '/assets/art-airport.jpg'}
               alt=""
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
@@ -571,6 +580,19 @@ export function RoomPage() {
                         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#8F6518]"><Coins size={14} /></span>
                         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#2E5B88]"><Zap size={14} /></span>
                         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#2E6F40]"><Leaf size={14} /></span>
+                      </>
+                    )
+                    : isGomoku ? (
+                      <>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90"><StoneIcon color={0} size={16} /></span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90"><StoneIcon color={1} size={16} /></span>
+                      </>
+                    )
+                    : isXiangqi ? (
+                      <>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90"><XqPieceIcon cell={1} size={20} /></span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90"><XqPieceIcon cell={-1} size={20} /></span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90"><XqPieceIcon cell={5} size={20} /></span>
                       </>
                     )
                     : isDrift ? (
@@ -1235,6 +1257,52 @@ export function RoomPage() {
                   <p>开局每人抽到一名乘客，并暗中拿到两张心事：一位要护着的「牵挂」，一位盼着沉海的「宿怨」。</p>
                   <p>每天清晨分捞漂流物，白天轮流划桨、用牌、抢夺或夺舵，黄昏掌舵者应对海况，入夜每人吃一份口粮，没有就掉体力。</p>
                   <p>活着上岸 +5，牵挂的人生还 +4，宿怨的人遇难 +4，活着的人再加珍宝面值。支持 3–6 人。</p>
+                </div>
+              </div>
+            ) : isGomoku || isXiangqi ? (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <p className="font-semibold text-[#2C241D] flex items-center gap-1">
+                      {isGomoku ? <StoneIcon color={0} size={14} /> : <XqPieceIcon cell={1} size={16} />}
+                      {isGomoku ? '谁执黑先行' : '谁执红先走'}
+                    </p>
+                    <p className="text-[11px] text-[#786B5D]">按座位顺序：左上是 1 号位</p>
+                  </div>
+                  <div className="flex shrink-0 gap-1 bg-[#F3EDE2] p-1 rounded-xl">
+                    {(['random', 'seat0', 'seat1'] as const).map((first) => (
+                      <button
+                        key={first}
+                        type="button"
+                        disabled={!isHost}
+                        onClick={() =>
+                          void sendRoomCommand(() =>
+                            emitAck((cb) =>
+                              getSocket().emit('room:update_config', { code: room.code, config: { ...classicConfig, first } }, cb),
+                            ),
+                          )
+                        }
+                        className={`px-2.5 py-1.5 rounded-lg font-semibold whitespace-nowrap transition ${
+                          classicConfig.first === first ? 'bg-white text-[#2C241D] shadow-xs' : 'text-[#8C7E6F]'
+                        }`}
+                      >
+                        {first === 'random' ? '随机' : first === 'seat0' ? '1 号位' : '2 号位'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-[#F6EEDF] px-3 py-2 text-xs leading-relaxed text-[#5A3A1A] space-y-1">
+                  {isGomoku ? (
+                    <>
+                      <p>15×15 棋盘，黑棋先行，横竖斜先连成五子者胜（无禁手）。</p>
+                      <p>可以找好友对弈，也可以加入门 / 普通 / 高手 AI 练棋。悔棋需对方同意，也能求和或认输。</p>
+                    </>
+                  ) : (
+                    <>
+                      <p>完整象棋规则：蹩马腿、塞象眼、炮隔子吃、将帅不照面、不能送将；将死和困毙都判负，长将判负。</p>
+                      <p>可以找好友对弈，也可以加入门 / 普通 / 高手 AI 练棋。悔棋、求和需对方同意，随时可以认输。</p>
+                    </>
+                  )}
                 </div>
               </div>
             ) : isFoundry ? (
@@ -1968,6 +2036,34 @@ export function RoomPage() {
         />
       )}
 
+      {room.status !== 'waiting' && room.game != null && isGomoku && (
+        <GomokuGameView
+          room={room}
+          view={room.game as GomokuView}
+          mySeatIndex={mySeat?.seatIndex ?? null}
+          onAction={(action) => sendGameAction(action)}
+          onEmote={(emoteId) =>
+            void sendRoomCommand(() =>
+              emitAck((cb) => getSocket().emit('room:emote', { code: room.code, emoteId }, cb)),
+            )
+          }
+        />
+      )}
+
+      {room.status !== 'waiting' && room.game != null && isXiangqi && (
+        <XiangqiGameView
+          room={room}
+          view={room.game as XqView}
+          mySeatIndex={mySeat?.seatIndex ?? null}
+          onAction={(action) => sendGameAction(action)}
+          onEmote={(emoteId) =>
+            void sendRoomCommand(() =>
+              emitAck((cb) => getSocket().emit('room:emote', { code: room.code, emoteId }, cb)),
+            )
+          }
+        />
+      )}
+
       {room.status !== 'waiting' && room.game != null && isFoundry && (
         <FoundryGameView
           room={room}
@@ -2080,7 +2176,7 @@ export function RoomPage() {
         />
       )}
 
-      {room.status !== 'waiting' && ludoState && !isGems && !isValley && !isTalisman && !isFengsheng && !isLuckybox && !isRailway && !isSixth && !isIsle && !isAvalon && !isLastcard && !isCitadels && !isArknova && !isGreed && !isCodenames && !isMonopoly && !isMosaic && !isDuel && !isFoundry && !isDrift && (
+      {room.status !== 'waiting' && ludoState && !isGems && !isValley && !isTalisman && !isFengsheng && !isLuckybox && !isRailway && !isSixth && !isIsle && !isAvalon && !isLastcard && !isCitadels && !isArknova && !isGreed && !isCodenames && !isMonopoly && !isMosaic && !isDuel && !isFoundry && !isDrift && !isGomoku && !isXiangqi && (
         <LudoGameView
           room={room}
           state={ludoState}
@@ -2100,7 +2196,7 @@ export function RoomPage() {
       {levelSeat !== null && room.status === 'waiting' && room.seats.find((s) => s.seatIndex === levelSeat)?.isBot && (
         <BotLevelSheet
           title={`调整 ${room.seats.find((s) => s.seatIndex === levelSeat)!.nickname} 的水平`}
-          descriptions={isArknova ? ARK_BOT_DESCRIPTIONS : isDrift ? DRIFT_BOT_DESCRIPTIONS : isFoundry ? FOUNDRY_BOT_DESCRIPTIONS : isDuel ? DUEL_BOT_DESCRIPTIONS : isMosaic ? MOSAIC_BOT_DESCRIPTIONS : isMonopoly ? MONO_BOT_DESCRIPTIONS : isCodenames ? CN_BOT_DESCRIPTIONS : isGreed ? GREED_BOT_DESCRIPTIONS : isCitadels ? CIT_BOT_DESCRIPTIONS : isLastcard ? LC_BOT_DESCRIPTIONS : isAvalon ? AV_BOT_DESCRIPTIONS : isIsle ? ISLE_BOT_DESCRIPTIONS : isSixth ? SIX_BOT_DESCRIPTIONS : isRailway ? RAIL_BOT_DESCRIPTIONS : isValley ? VALLEY_BOT_LEVEL_DESCRIPTIONS : isTalisman ? TALISMAN_BOT_LEVEL_DESCRIPTIONS : isFengsheng ? FS_BOT_LEVEL_DESCRIPTIONS : isLuckybox ? LB_BOT_LEVEL_DESCRIPTIONS : undefined}
+          descriptions={isGomoku ? GOMOKU_BOT_DESCRIPTIONS : isXiangqi ? XQ_BOT_DESCRIPTIONS : isArknova ? ARK_BOT_DESCRIPTIONS : isDrift ? DRIFT_BOT_DESCRIPTIONS : isFoundry ? FOUNDRY_BOT_DESCRIPTIONS : isDuel ? DUEL_BOT_DESCRIPTIONS : isMosaic ? MOSAIC_BOT_DESCRIPTIONS : isMonopoly ? MONO_BOT_DESCRIPTIONS : isCodenames ? CN_BOT_DESCRIPTIONS : isGreed ? GREED_BOT_DESCRIPTIONS : isCitadels ? CIT_BOT_DESCRIPTIONS : isLastcard ? LC_BOT_DESCRIPTIONS : isAvalon ? AV_BOT_DESCRIPTIONS : isIsle ? ISLE_BOT_DESCRIPTIONS : isSixth ? SIX_BOT_DESCRIPTIONS : isRailway ? RAIL_BOT_DESCRIPTIONS : isValley ? VALLEY_BOT_LEVEL_DESCRIPTIONS : isTalisman ? TALISMAN_BOT_LEVEL_DESCRIPTIONS : isFengsheng ? FS_BOT_LEVEL_DESCRIPTIONS : isLuckybox ? LB_BOT_LEVEL_DESCRIPTIONS : undefined}
           current={room.seats.find((s) => s.seatIndex === levelSeat)!.botLevel ?? 'normal'}
           hardLocked={hardBotMembersOnly && !isSupporter(user)}
           onRequireMember={() => {

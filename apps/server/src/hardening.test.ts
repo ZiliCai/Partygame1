@@ -6,7 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, describe, expect, it } from 'vitest';
 import { io as ioClient, type Socket } from 'socket.io-client';
 import {
-  GAME_CATALOG, gameSupportsBotLevels, arknovaEngine, avalonEngine, citadelsEngine, codenamesEngine, duelEngine, fengshengEngine, foundryEngine, driftEngine, gemsEngine, greedEngine, isleEngine,
+  GAME_CATALOG, gameSupportsBotLevels, arknovaEngine, avalonEngine, citadelsEngine, codenamesEngine, duelEngine, fengshengEngine, foundryEngine, driftEngine, gomokuEngine, xiangqiEngine, gemsEngine, greedEngine, isleEngine,
   lastcardEngine, luckyboxEngine, ludoEngine, monopolyEngine, mosaicEngine, railwayEngine, sixthEngine, talismanEngine, valleyEngine,
   type GameEngine, type RoomSeat, type RoomState,
 } from '@partygame/shared';
@@ -24,7 +24,7 @@ const ENGINES: Record<string, GameEngine<any, any, any, any>> = {
   arknova: arknovaEngine, avalon: avalonEngine, citadels: citadelsEngine, codenames: codenamesEngine, duel: duelEngine,
   drift: driftEngine, fengsheng: fengshengEngine, foundry: foundryEngine, gems: gemsEngine, greed: greedEngine, isle: isleEngine, lastcard: lastcardEngine,
   luckybox: luckyboxEngine, ludo: ludoEngine, monopoly: monopolyEngine, mosaic: mosaicEngine, railway: railwayEngine, sixth: sixthEngine,
-  talisman: talismanEngine, valley: valleyEngine,
+  talisman: talismanEngine, valley: valleyEngine, gomoku: gomokuEngine, xiangqi: xiangqiEngine,
 };
 
 const cleanups: Array<() => unknown> = [];
@@ -794,6 +794,8 @@ describe('engines against hostile actions', () => {
       ['duel', { type: 'build', slot: 99 }], ['duel', { type: 'draft_wonder', wonderId: '' }], ['duel', { type: 'choose_starter', seat: 2 }],
       ['foundry', { type: 'build', cardIndices: [0], cityId: 'birmingham', slotIdx: 9, industry: 'coal' }], ['foundry', { type: 'scout', cardIndices: [0, 0, 1] }], ['foundry', { type: 'bonus_develop', industry: 'oil' }],
       ['drift', { type: 'grab', target: -1 }], ['drift', { type: 'grab', target: 1, want: 'gold' }], ['drift', { type: 'resolve', give: [0, 1, 2] }], ['drift', { type: 'skill', which: 'all' }],
+      ['gomoku', { type: 'place', idx: 225 }], ['gomoku', { type: 'place', idx: -1 }], ['gomoku', { type: 'respond', accept: 'yes' }], ['gomoku', { type: 'request', kind: 'win' }],
+      ['xiangqi', { type: 'move', from: 0, to: 90 }], ['xiangqi', { type: 'move', from: '0', to: 9 }], ['xiangqi', { type: 'respond', accept: 1 }],
     ];
     for (const [game, action] of cheats) expect(parseAction(game as any, action), JSON.stringify(action)).toBeNull();
     expect(parseAction('ludo', { type: 'roll', extra: 1, value: 6 })).toEqual({ type: 'roll' });
