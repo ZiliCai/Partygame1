@@ -82,13 +82,13 @@ export function DuelPyramid({
   const rows = [...rowsMap.entries()].sort((a, b) => a[0] - b[0]);
 
   return (
-    <div className="rounded-3xl border border-[#E5DAC5] bg-[#FBF6EB]/95 p-3 sm:p-4 shadow-xs space-y-2 overflow-hidden">
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-bold text-[#2C241D]">
+    <div className="duel-pyramid rounded-3xl border border-[#E5DAC5] bg-[#FBF6EB]/95 p-3 shadow-xs space-y-2 overflow-hidden">
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="shrink-0 font-bold text-[#2C241D]">
           第 {view.age === 1 ? 'I' : view.age === 2 ? 'II' : 'III'} 纪元金字塔牌阵
         </span>
-        <span className="text-[11px] text-[#786B5D]">
-          {interactive ? '点选底层无遮挡卡牌以建造 / 弃置 / 筑奇观' : '仅最前方无压叠的卡牌可选'}
+        <span className="text-right text-[11px] text-[#786B5D]">
+          {interactive ? '没被压住的牌可以拿' : '只有没被压住的牌能拿'}
         </span>
       </div>
 
@@ -154,7 +154,7 @@ export function DuelPyramid({
                     </div>
 
                     {/* Minimalist Card Illustration */}
-                    <div className="w-full h-[22px] sm:h-[40px] rounded-md overflow-hidden border border-black/10 bg-white/50 shrink-0 my-0.5">
+                    <div className="duel-card-art w-full rounded-md overflow-hidden border border-black/10 bg-white/50 shrink-0 my-0.5">
                       <img
                         src={`/assets/duel/card-${def.color}.webp`}
                         alt=""

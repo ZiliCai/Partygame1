@@ -1958,6 +1958,29 @@ function getBarrierLegalActions(state: ArkState, seat: number): ArkAction[] {
   return [];
 }
 
+/** The chosen action's first step is waiting, untouched, and no card was revealed in the meantime. */
+function actionStillUntouched(next: ArkState, before: ArkState, seat: number): boolean {
+  if (next.phase !== 'playing' || next.currentSeat !== seat) return false;
+  if (next.deck.length !== before.deck.length || next.discard.length !== before.discard.length) return false;
+  if (next.display.some((c, i) => c !== before.display[i])) return false;
+  const top = next.stack.at(-1);
+  if (!top || !('seat' in top) || top.seat !== seat) return false;
+  switch (top.kind) {
+    case 'act_cards':
+      return top.drawn === 0;
+    case 'act_build':
+      return top.built.length === 0 && !top.engineerUsed;
+    case 'act_animals':
+      return top.played === 0 && top.phase === 'play';
+    case 'act_association':
+      return top.remaining === top.strength && top.used.length === 0 && !top.donated;
+    case 'act_sponsors':
+      return top.played === 0;
+    default:
+      return false;
+  }
+}
+
 function startActionExecution(
   state: ArkState,
   seat: number,
@@ -2240,7 +2263,21 @@ export const arknovaEngine: GameEngine<ArkState, ArkAction, ArkConfig, ArkView> 
     action: ArkAction,
     rng: () => number = Math.random,
   ) {
+    // Take back the action just chosen: only while none of it has happened and nothing hidden was revealed.
+    if (action.type === 'cancel_action') {
+      const snap = state.actionUndo;
+      if (!snap || state.phase !== 'playing' || state.currentSeat !== seatIndex) throw new Error('现在不能撤回行动');
+      const back = cloneState(snap);
+      back.actionUndo = null;
+      back.events = [...state.events];
+      const name = state.turn ? ARK_ACTION_NAMES[state.turn.action] : '行动';
+      addEvent(back, 'action', `${pName(back, seatIndex)} 撤回了「${name}」，重新选择行动`, seatIndex);
+      return { state: back, finished: false };
+    }
+
     const next = cloneState(state);
+    next.actionUndo = null;
+    let undoSnap: ArkState | null = null;
     const isOver = (): boolean => next.phase === 'finished';
     const p = next.players[seatIndex];
     if (!p) throw new Error('无效座位号');
@@ -2353,6 +2390,7 @@ export const arknovaEngine: GameEngine<ArkState, ArkAction, ArkConfig, ArkView> 
         if (!getActionFeasibility(next, seatIndex, action.action, strength)) {
           throw new Error(`当前强度 ${strength} 下无法执行「${ARK_ACTION_NAMES[action.action]}」`);
         }
+        undoSnap = cloneState({ ...state, actionUndo: null });
         p.xtokens -= x;
         p.lastAction = action.action;
         next.turn = { action: action.action, xtoken: false, strength, after: [] };
@@ -3276,6 +3314,7 @@ export const arknovaEngine: GameEngine<ArkState, ArkAction, ArkConfig, ArkView> 
 
     settleState(next, rng);
     advanceTurnContext(next, 'cards');
+    if (undoSnap && actionStillUntouched(next, undoSnap, seatIndex)) next.actionUndo = undoSnap;
     return { state: next, finished: isOver() };
   },
 
@@ -3390,6 +3429,7 @@ export const arknovaEngine: GameEngine<ArkState, ArkAction, ArkConfig, ArkView> 
             borrowedOwner: state.turn.borrowed?.owner ?? null,
           }
         : null,
+      canCancelAction: Boolean(state.actionUndo) && viewerSeatIndex === state.currentSeat && state.phase === 'playing',
       events: state.events,
     };
   },

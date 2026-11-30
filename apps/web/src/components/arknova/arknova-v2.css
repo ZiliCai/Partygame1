@@ -1,0 +1,860 @@
+/*
+ * 自然方舟 layout pass (2026-11-30): progress at the top, frosted guide, cancel, compact choices,
+ * shape-coded partner zoos / universities, clearer I vs II action cards, bigger map labels.
+ * Loaded after arknova.css, so these rules win.
+ */
+
+/* ---------- header: kicker + who, progress blocks, tools ---------- */
+.ark-game .ark-stage {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'main right'
+    'stats stats';
+  gap: 7px 8px;
+  padding: 8px 10px 9px;
+}
+.ark-game .ark-stage-main {
+  grid-area: main;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ark-stage-who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fffcf3;
+}
+.ark-stage-who[data-mine] {
+  color: #fde68a;
+}
+.ark-stage-btn[data-on] {
+  background: #fde68a;
+}
+
+.ark-game .ark-stage-stats.ark-prog {
+  display: grid;
+  grid-area: stats;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.ark-prog-blk {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-width: 0;
+  padding: 5px 8px 5px;
+  border-radius: 11px;
+  background: rgba(255, 250, 240, 0.12);
+  border: 1px solid rgba(255, 250, 240, 0.16);
+  color: #fffcf3;
+  text-align: left;
+  font: inherit;
+}
+button.ark-prog-blk {
+  cursor: pointer;
+}
+button.ark-prog-blk:hover {
+  background: rgba(255, 250, 240, 0.2);
+}
+.ark-prog-blk[data-wide] {
+  display: none;
+}
+.ark-prog-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ark-prog-top b {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ark-prog-top b i {
+  font-style: normal;
+  font-size: 11px;
+  opacity: 0.7;
+}
+.ark-prog-blk > small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgba(255, 252, 243, 0.78);
+}
+.ark-prog-blk > small[data-diff='neg'] {
+  color: #fca5a5;
+}
+.ark-prog-blk > small[data-diff='pos'] {
+  color: #86efac;
+}
+.ark-prog-bar {
+  position: relative;
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.2);
+  overflow: visible;
+}
+.ark-prog-bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: #fbbf24;
+}
+.ark-prog-blk[data-k='cp'] .ark-prog-bar > i {
+  background: #4ade80;
+}
+.ark-prog-blk[data-k='rep'] .ark-prog-bar > i {
+  background: #93c5fd;
+}
+.ark-prog-bar[data-diff='pos'] > i {
+  background: #4ade80;
+}
+.ark-prog-bar > em {
+  position: absolute;
+  top: -2px;
+  width: 3px;
+  height: 9px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: rgba(255, 250, 240, 0.55);
+}
+.ark-prog-bar > em[data-hit] {
+  background: #fde68a;
+}
+
+@container (min-width: 760px) {
+  .ark-game .ark-stage {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'main stats right';
+  }
+  .ark-game .ark-stage-stats.ark-prog {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .ark-prog-blk[data-wide] {
+    display: flex;
+  }
+}
+
+/* ---------- frosted guide (floats; takes no row) ---------- */
+.ark-guide {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  z-index: 55;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(92vw, 560px);
+  padding: 10px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 253, 245, 0.62);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 12px 30px rgba(20, 42, 28, 0.22);
+  color: var(--ark-forest);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: left;
+  animation: ark-guide-in 0.28s ease-out;
+}
+.ark-guide[data-mine] {
+  color: #7c2d12;
+  border-color: rgba(251, 191, 36, 0.7);
+}
+@keyframes ark-guide-in {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ark-guide { animation: none; }
+}
+
+/* ---------- action cards: I plain and cool, II dark and gilded ---------- */
+.ark-game .ark-slot-card {
+  border: 2px solid #9db8d8;
+  background: #f4f8fc;
+}
+.ark-game .ark-slot-card .ark-slot-lvl {
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #475569;
+  font-size: 10px;
+  text-align: center;
+}
+.ark-game .ark-slot-card[data-up] {
+  border: 2px solid #c48823;
+  background: linear-gradient(180deg, #3a2a12, #1f1a10);
+  box-shadow: 0 0 0 1px #fde68a inset, 0 3px 10px rgba(196, 136, 35, 0.35);
+}
+.ark-game .ark-slot-card[data-up] .ark-slot-name {
+  color: #fde68a;
+}
+.ark-game .ark-slot-card[data-up] .ark-slot-lvl {
+  background: linear-gradient(135deg, #fde68a, #c48823);
+  color: #3b2508;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.ark-game .ark-slot-card[data-up] .ark-slot-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px rgba(253, 230, 138, 0.55);
+}
+.ark-game .ark-slot-card[data-selected] {
+  box-shadow: 0 0 0 3px #f59e0b, 0 6px 14px rgba(180, 83, 9, 0.3);
+}
+
+/* ---------- cancel ---------- */
+.ark-sheet-actions {
+  display: flex;
+  gap: 8px;
+}
+.ark-cancel-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ---------- compact choice lists (all decision sheets) ---------- */
+.ark-game .ark-choice-btn,
+.ark-modal .ark-choice-btn {
+  padding: 8px 10px;
+  gap: 2px;
+}
+.ark-modal .ark-choice-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.ark-modal .ark-choice-row > div {
+  min-width: 0;
+}
+.ark-modal .ark-choice-thumb {
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* ---------- association picker ---------- */
+.ark-ap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ark-ap-quick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.ark-ap-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background: #f4f1e6;
+  border: 1px solid #e3dcc6;
+}
+.ark-ap-group[data-off] {
+  opacity: 0.62;
+}
+.ark-ap-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ark-ap-head b {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ark-forest);
+}
+.ark-ap-head small {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ark-sub);
+}
+.ark-ap-head .ark-ap-off {
+  color: var(--ark-red);
+}
+.ark-ap-need {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--ark-forest);
+  color: #fde68a;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+.ark-ap-workers {
+  display: inline-flex;
+  gap: 1px;
+}
+.ark-ap-row {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr));
+  gap: 6px;
+}
+.ark-ap-row[data-n='5'] { --n: 5; }
+.ark-ap-row[data-n='3'] { --n: 3; }
+
+.ark-ap-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 3px 5px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(30, 41, 35, 0.12);
+  font-size: 11.5px;
+  font-weight: 900;
+  color: var(--ark-ink);
+  transition: transform 0.12s, border-color 0.12s;
+}
+.ark-ap-tile > small {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ark-faint);
+}
+.ark-ap-tile:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+.ark-ap-tile[data-selected] {
+  border-color: #d97706;
+  background: #fff7e6;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22);
+}
+.ark-ap-tile:disabled {
+  opacity: 0.42;
+  filter: grayscale(0.7);
+  cursor: not-allowed;
+}
+.ark-ap-tile[data-owned]::after {
+  content: '已有';
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--ark-leaf);
+  color: #fff;
+  font-size: 9px;
+}
+/* shape decides the silhouette; no square frame around the art */
+.ark-ap-tile[data-shape='continent'],
+.ark-ap-tile[data-shape='crest'] {
+  background: transparent;
+  box-shadow: none;
+}
+.ark-ap-tile[data-shape='continent'][data-selected],
+.ark-ap-tile[data-shape='crest'][data-selected] {
+  background: #fff7e6;
+}
+.ark-ap-shape {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(40, 30, 10, 0.25));
+}
+.ark-ap-tile[data-shape='medal'] {
+  border-radius: 999px / 40%;
+}
+.ark-ap-donate {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+}
+.ark-ap-done-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--ark-leaf);
+  color: #fff;
+  font-size: 15px;
+}
+.ark-ap-toks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ark-sub);
+}
+.ark-ap-toks .ark-tok-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px 2px 3px;
+}
+.ark-ap-toks .ark-tok-chip > b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.1);
+  font-size: 10px;
+}
+.ark-ap-toks .ark-tok-chip i {
+  font-style: normal;
+  opacity: 0.7;
+}
+.ark-ap-projs {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ark-ap-proj {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 5px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: #fff;
+  text-align: left;
+}
+.ark-ap-proj[data-selected] {
+  border-color: #d97706;
+  background: #fff7e6;
+}
+.ark-ap-proj-thumb {
+  flex-shrink: 0;
+  width: 52px;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.ark-ap-proj-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ark-ap-proj-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ark-ap-proj-main b {
+  font-size: 12px;
+  font-weight: 900;
+}
+.ark-ap-proj-main small {
+  font-size: 10.5px;
+  color: var(--ark-sub);
+  line-height: 1.35;
+}
+
+.ark-uni-rw {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+/* ---------- public board: projects | association tasks, then zoos / universities ---------- */
+.ark-pa-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.ark-pa-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.ark-pa-col .ark-sec-head {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.ark-proj-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ark-proj-stack .ark-proj-pill {
+  display: flex;
+  width: 100%;
+  padding: 3px 5px 3px 3px;
+}
+.ark-proj-stack .ark-proj-thumb {
+  width: 40px;
+}
+.ark-proj-stack .ark-proj-pill b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+}
+.ark-pa-col .ark-assoc-tasks {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.ark-pa-col .ark-assoc-task {
+  flex-direction: row;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-height: 44px;
+  padding: 5px 5px 4px 12px;
+}
+.ark-pa-col .ark-assoc-task-head {
+  flex-direction: row;
+  gap: 4px;
+}
+.ark-pa-col .ark-assoc-task-head b {
+  font-size: 11px;
+}
+.ark-pa-col .ark-assoc-cubes {
+  min-height: 0;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.ark-pa-col .ark-assoc-val {
+  top: -5px;
+  left: -5px;
+  width: 19px;
+  height: 19px;
+  font-size: 11px;
+}
+.ark-assoc-task-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+.ark-inst-board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.ark-inst-line {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+.ark-inst-line .ark-assoc-lbl {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: var(--ark-forest);
+}
+.ark-inst-tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr));
+  gap: 5px;
+}
+.ark-inst-tiles[data-n='5'] { --n: 5; }
+.ark-inst-tiles[data-n='4'] { --n: 4; }
+.ark-inst-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 3px 2px;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: var(--ark-ink);
+}
+.ark-inst-tile[data-taken] {
+  opacity: 0.32;
+  filter: grayscale(0.85);
+}
+.ark-inst-shape {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(40, 30, 10, 0.25));
+}
+.ark-inst-tile[data-shape='crest'],
+.ark-inst-tile[data-shape='medal'] {
+  border-radius: 12px;
+  background: #eef6fb;
+}
+.ark-inst-tile[data-shape='medal'] {
+  background: #ecfdf5;
+}
+.ark-inst-medal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #fff, #d1fae5);
+  border: 2px solid #34d399;
+}
+
+/* zoo info row: owned zoos / universities show their shape */
+.ark-inst-chip .ark-inst-chip-shape {
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  object-fit: contain;
+}
+.ark-inst-slot-empty[data-kind='uni'] {
+  border-radius: 5px 5px 50% 50% / 5px 5px 60% 60%;
+}
+
+/* continent tags on cards: silhouette, not a square landscape */
+.ark-icon-thumb.ark-shape-thumb {
+  border-radius: 0;
+  object-fit: contain;
+  background: transparent;
+}
+
+/* ---------- tracks popup ---------- */
+.ark-glass-backdrop {
+  background: rgba(15, 25, 19, 0.3);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.ark-tracks-modal {
+  position: relative;
+  max-width: 680px;
+  padding: 44px 10px 10px;
+  background: rgba(251, 250, 244, 0.9);
+}
+.ark-tracks-modal .ark-tracks {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.ark-tracks-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--ark-line);
+}
+
+/* ---------- map: bigger labels, rotate ---------- */
+.ark-game .ark-hex-lbl {
+  font-size: 16px;
+  font-weight: 900;
+}
+.ark-game .ark-hex-sub {
+  font-size: 13px;
+}
+.ark-game .ark-hex-bonus {
+  font-size: 17px;
+  fill: #3b2a12;
+}
+.ark-game .ark-hex-bonus-pill {
+  font-size: 12.5px;
+}
+.ark-game .ark-bld-lbl {
+  font-size: 13px;
+}
+.ark-game .ark-bld-ani {
+  font-size: 11px;
+}
+.ark-hex-pivot {
+  font-size: 17px;
+  font-weight: 900;
+  fill: #fff;
+}
+.ark-game .ark-tool-rotate {
+  font-size: 13px;
+  font-weight: 900;
+  padding-inline: 12px;
+}
+
+/* ---------- round 2: bigger map text, bigger zoo row, association tasks fixed ---------- */
+.ark-game .ark-hex-lbl {
+  font-size: 20px;
+}
+.ark-game .ark-hex-sub {
+  font-size: 15px;
+}
+.ark-game .ark-hex-bonus {
+  font-size: 21px;
+}
+.ark-game .ark-hex-bonus-pill {
+  font-size: 14.5px;
+}
+.ark-game .ark-bld-lbl {
+  font-size: 15px;
+}
+.ark-game .ark-bld-ani {
+  font-size: 12.5px;
+}
+
+/* row under the map: research, workers, project tokens, legend; then partner zoos / universities */
+.ark-game .ark-zoo-info {
+  gap: 8px;
+}
+.ark-game .ark-zoo-badges {
+  gap: 6px;
+}
+.ark-game .ark-meta-chip {
+  height: 32px;
+  gap: 3px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+.ark-game .ark-help {
+  padding: 5px 11px;
+  font-size: 13.5px;
+}
+.ark-game .ark-inst-group {
+  gap: 5px;
+}
+.ark-game .ark-inst-head {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--ark-forest);
+}
+.ark-game .ark-inst-chip {
+  height: 34px;
+  gap: 5px;
+  padding: 0 10px 0 4px;
+  font-size: 13.5px;
+  border-width: 2px;
+}
+.ark-game .ark-inst-chip .ark-inst-chip-shape {
+  width: 30px;
+  height: 28px;
+}
+.ark-game .ark-inst-slot-empty {
+  width: 30px;
+  height: 30px;
+  border-width: 2px;
+}
+
+/* association task spaces: icon, name, workers stacked, all the same height */
+.ark-pa-col .ark-assoc-task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 18px;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 72px;
+  padding: 7px 3px 4px;
+  overflow: hidden;
+}
+.ark-pa-col .ark-assoc-task-head {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.ark-pa-col .ark-assoc-task-head b {
+  font-size: 11.5px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.ark-pa-col .ark-assoc-cubes {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+  min-height: 0;
+}
+.ark-pa-col .ark-assoc-val {
+  top: 3px;
+  left: 3px;
+}
+
+/* ---------- progress popup: nothing may overlap ---------- */
+/* reputation snake: keep the last column clear of the U-turn, let rewards fit a narrow column */
+.ark-tracks-modal .ark-snake {
+  padding-right: 42px;
+}
+.ark-tracks-modal .ark-snake::after {
+  right: 2px;
+}
+.ark-snake-row .ark-cell-rw {
+  min-width: 0;
+  padding: 1px 0;
+  gap: 0;
+  overflow: hidden;
+}
+.ark-snake-row .ark-band {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* project tokens: three to a row on a phone; the "repeats" mark sits inside the box, in its own corner */
+.ark-tracks-modal .ark-tokens {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 6px;
+}
+.ark-tracks-modal .ark-tokens li {
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px 18px 4px 28px;
+}
+.ark-tracks-modal .ark-token-no {
+  left: 5px;
+}
+.ark-tracks-modal .ark-token-rw {
+  min-width: 0;
+  gap: 2px;
+  font-size: 11px;
+}
+.ark-tracks-modal .ark-token-rep {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  margin: 0;
+  line-height: 0;
+}
+.ark-tracks-modal .ark-token-rep svg {
+  width: 11px;
+  height: 11px;
+}

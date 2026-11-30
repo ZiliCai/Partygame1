@@ -189,3 +189,46 @@ void arkActionNameCheck;
 function arkActionNameCheck(): ArkAction['type'] {
   return 'play_action';
 }
+
+describe('撤回刚发动的行动', () => {
+  function toFirstTurn(seed: number) {
+    const rng = makeRng(seed);
+    let state = arknovaEngine.createInitialState(makeSeats(['normal', 'normal']), { mapPreset: 'map0', peacefulMode: false }, rng);
+    for (const p of state.players) {
+      state = arknovaEngine.applyAction(state, p.seatIndex, { type: 'keep_opening', cards: p.hand.slice(0, 4) }, rng).state;
+    }
+    return { state, rng };
+  }
+
+  it('发动协会后未做任何事可以撤回，回到选行动前的状态', () => {
+    const { state, rng } = toFirstTurn(7);
+    const seat = state.currentSeat;
+    const after = arknovaEngine.applyAction(state, seat, { type: 'play_action', action: 'association', xTokens: 0 }, rng).state;
+    expect(after.stack.at(-1)?.kind).toBe('act_association');
+    expect(arknovaEngine.projectStateForViewer(after, seat).canCancelAction).toBe(true);
+    expect(arknovaEngine.projectStateForViewer(after, 1 - seat).canCancelAction).toBe(false);
+    expect(JSON.stringify(arknovaEngine.projectStateForViewer(after, 1 - seat))).not.toContain('actionUndo');
+
+    const back = arknovaEngine.applyAction(after, seat, { type: 'cancel_action' }, rng).state;
+    expect(back.stack.at(-1)?.kind).toBe('turn');
+    expect(back.players[seat].slots).toEqual(state.players[seat].slots);
+    expect(back.players[seat].money).toBe(state.players[seat].money);
+    expect(back.events.at(-1)?.text).toContain('撤回');
+    expect(() => arknovaEngine.applyAction(back, seat, { type: 'cancel_action' }, rng)).toThrow();
+  });
+
+  it('做了一步之后不能再撤回；抽牌摸过牌也不能撤回', () => {
+    const { state, rng } = toFirstTurn(11);
+    const seat = state.currentSeat;
+    const after = arknovaEngine.applyAction(state, seat, { type: 'play_action', action: 'association', xTokens: 0 }, rng).state;
+    const did = arknovaEngine.applyAction(after, seat, { type: 'assoc_reputation' }, rng).state;
+    expect(did.actionUndo ?? null).toBeNull();
+    expect(() => arknovaEngine.applyAction(did, seat, { type: 'cancel_action' }, rng)).toThrow();
+
+    const cards = arknovaEngine.applyAction(state, seat, { type: 'play_action', action: 'cards', xTokens: 0 }, rng).state;
+    if (cards.stack.at(-1)?.kind === 'act_cards') {
+      const drawn = arknovaEngine.applyAction(cards, seat, { type: 'cards_draw_deck' }, rng).state;
+      expect(() => arknovaEngine.applyAction(drawn, seat, { type: 'cancel_action' }, rng)).toThrow();
+    }
+  });
+});

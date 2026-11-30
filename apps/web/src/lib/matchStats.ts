@@ -12,9 +12,14 @@ export function matchStatLine(gameType: GameType, stats: Record<string, number |
   if (gameType === 'arknova') return `${n('score')} 分 · 魅力 ${n('appeal')} · 保护 ${n('cp')} · 动物 ${n('animals')} 只`;
   if (gameType === 'greed') return `${n('gems')} 宝石 · 圣物 ${n('relics')} 件 · 塌方 ${n('busts')} 次`;
   if (gameType === 'codenames') return `${n('won') ? '获胜' : '落败'} · ${n('isSpymaster') ? `出题 ${n('clues')} 次` : `猜中 ${n('hits')} 词`}`;
-  if (gameType === 'monopoly') return `净资产 $${n('worth')} · 地产 ${n('props')} 块 · 收租 $${n('rentCollected')}`;
+  if (gameType === 'monopoly') {
+    const currency = ['¥', '€'].find(c => 'rent' + c in stats) ?? '$';
+    return `净资产 ${currency}${n('worth')} · 地产 ${n('props')} 块 · 收租 ${currency}${n('rentCollected')}`;
+  }
   if (gameType === 'mosaic') return `${n('score')} 分 · 贴砖 ${n('tilesPlaced')} 块 · 整列 ${n('colsDone')} / 五色 ${n('setsDone')}`;
   if (gameType === 'duel') return `${n('vp')} 分 · 建筑 ${n('cardsBuilt')} 座 · 奇观 ${n('wondersBuilt')} 座 · 科研 ${n('scienceSymbols')} 种`;
+  if (gameType === 'drift') return `${n('score')} 分 · ${n('survived') ? '活着上岸' : '葬身雾海'} · 牵挂${n('love') ? '生还' : '未保住'} · 宿怨${n('hate') ? '沉海' : '尚在'} · 珍宝 ${n('treasure')}`;
+  if (gameType === 'foundry') return `${n('vp')} 分 · 收入 ${n('income') >= 0 ? `+${n('income')}` : n('income')} · 建厂 ${n('built')} 座 · 售出 ${n('sold')} 座`;
   if (gameType === 'sixth') return `罚 ${n('penalty')} 点 · 收牌 ${n('takes')} 次 · 第六张 ${n('sixths')} 次`;
   if (gameType === 'railway') return `${n('score')} 分 · 完成 ${n('completed')} 张车票 · 最长 ${n('longest')} 节`;
   if (gameType === 'luckybox') {
@@ -47,9 +52,16 @@ export function highlightLine(gameType: GameType, h: Record<string, number>): st
   if (gameType === 'arknova') return `累计放养动物 ${n('animals')} 只 · 支持项目 ${n('projects')} 项 · 总得分 ${n('score')}`;
   if (gameType === 'greed') return `累计带回 ${n('gems')} 宝石 · 圣物 ${n('relics')} 件 · 塌方 ${n('busts')} 次`;
   if (gameType === 'codenames') return `累计获胜 ${n('won')} 局 · 猜中 ${n('hits')} 词 · 出题 ${n('clues')} 次`;
-  if (gameType === 'monopoly') return `累计收租 $${n('rentCollected')} · 盖房 ${n('housesBuilt')} 栋 · 购地 ${n('props')} 块`;
+  if (gameType === 'monopoly') {
+    const rents = ['¥', '€'].filter(c => 'rent' + c in h).map(c => c + n('rent' + c));
+    const dollars = n('rentCollected') - n('rent¥') - n('rent€');
+    if (dollars || !rents.length || 'rent$' in h) rents.push('$' + dollars);
+    return `累计收租 ${rents.join(' / ')} · 盖房 ${n('housesBuilt')} 栋 · 购地 ${n('props')} 块`;
+  }
   if (gameType === 'mosaic') return `累计得分 ${n('score')} · 上墙 ${n('tilesPlaced')} 块 · 整列 ${n('colsDone')} / 五色 ${n('setsDone')}`;
   if (gameType === 'duel') return `累计文明分 ${n('vp')} · 建成 ${n('cardsBuilt')} 建筑 · ${n('wondersBuilt')} 奇观`;
+  if (gameType === 'drift') return `累计生还 ${n('survived')} 次 · 护住牵挂 ${n('love')} 次 · 了结宿怨 ${n('hate')} 次 · 划桨 ${n('rowed')} 海里`;
+  if (gameType === 'foundry') return `累计工业分 ${n('vp')} · 建厂 ${n('built')} 座 · 售货 ${n('sold')} 座 · 铺线 ${n('links')} 条`;
   if (gameType === 'sixth') return `累计收牌 ${n('takes')} 次 · 收走 ${n('cards')} 张`;
   if (gameType === 'railway') return `累计完成 ${n('completed')} 张车票 · 线路得分 ${n('routePoints')}`;
   if (gameType === 'luckybox') {

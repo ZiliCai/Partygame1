@@ -1,18 +1,14 @@
+import { monoGetMap, monoReach } from './maps/index.js';
+import { forwardPath, monoPassTolls } from './maps/routes.js';
 import type { GameEngine } from '../../engine/types.js';
 import type { BotLevel, RoomSeat } from '../../types/common.js';
 import {
   MONO_BAIL_COST,
-  MONO_BOARD_SIZE,
+  MONO_BID_STEPS,
   MONO_BOT_DESCRIPTIONS,
-  MONO_CARD_BY_ID,
-  MONO_CHANCE_CARDS,
   MONO_CLASSIC_MAX_ROUNDS,
   MONO_EVENTS_MAX,
-  MONO_FAST_ROUNDS,
-  MONO_FATE_CARDS,
-  MONO_GO_SALARY,
   MONO_LOG_MAX,
-  MONO_TILES,
 } from './board.js';
 import {
   monoCalcRent,
@@ -27,7 +23,9 @@ import {
   monoNetWorth,
   monoUnmortgageCost,
 } from './rules.js';
+import { MONO_STARTING_CASH } from './types.js';
 import { monoBot } from './bot.js';
+import { monoCongestionFee, monoFestivalMultiplier, monoFogHidesRoutes, monoMetroTargets, monoPortCharge, monoRollFeatures, monoRollRoutes } from './features.js';
 import type {
   MonoAction,
   MonoConfig,
@@ -48,7 +46,11 @@ function shuffle<T>(items: T[], rng: () => number): T[] {
 function cloneState(s: MonoState): MonoState {
   return {
     ...s,
-    config: { ...s.config },
+    mapId: s.mapId ?? 'quick28',
+    pot: s.pot ?? 0,
+    auction: s.auction ? { ...s.auction, eligible: [...s.auction.eligible] } : null,
+    bank: s.bank ? { ...s.bank } : null,
+    config: normalizeMonoConfig({ ...s.config, mapId: s.mapId ?? 'quick28' }),
     lastDice: s.lastDice ? [s.lastDice[0], s.lastDice[1]] : null,
     lastCard: s.lastCard ? { ...s.lastCard } : null,
     tiles: s.tiles.map((t) => ({ ...t })),
@@ -63,13 +65,31 @@ function cloneState(s: MonoState): MonoState {
         }
       : null,
     winners: [...s.winners],
-    events: s.events.slice(-MONO_EVENTS_MAX).map((e) => ({ ...e })),
+    events: s.events.slice(-MONO_EVENTS_MAX),
     log: s.log.slice(-MONO_LOG_MAX),
     players: s.players.map((p) => ({
       ...p,
+      trail: [...(p.trail ?? [])],
       stats: { ...p.stats },
     })),
+    feat: s.feat ? {
+      ...s.feat,
+      festival: s.feat.festival ? { ...s.feat.festival } : null,
+      metro: s.feat.metro ? { ...s.feat.metro } : null,
+    } : undefined,
   };
+}
+
+/** Rolls this round's feature values once; also fills them in for games saved before features existed. */
+function syncFeatures(s: MonoState, rng: () => number): void {
+  const map = monoGetMap(s.mapId ?? 'quick28');
+  if (!map.features || s.phase === 'finished') return;
+  const { feat, notes } = monoRollFeatures(map, s.feat, s.round, rng);
+  s.feat = feat;
+  for (const note of notes) {
+    pushLog(s, note.text);
+    pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'note', feature: note.feature, text: note.text });
+  }
 }
 
 function pushEvent(s: MonoState, ev: MonoEvent): void {
@@ -91,9 +111,13 @@ function playerBySeat(s: MonoState, seat: number): MonoPlayerState | undefined {
 
 export function normalizeMonoConfig(raw: unknown): MonoConfig {
   const obj = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const map = monoGetMap(obj.mapId);
   return {
+    mapId: map.id,
+    freeParkingPot: obj.freeParkingPot === true,
+    fastRounds: typeof obj.fastRounds === 'number' && Number.isInteger(obj.fastRounds) && obj.fastRounds >= 1 && obj.fastRounds <= 120 ? obj.fastRounds : map.defaultFastRounds,
     mode: obj.mode === 'classic' ? 'classic' : 'fast30',
-    startingCash: obj.startingCash === 2000 ? 2000 : 1500,
+    startingCash: MONO_STARTING_CASH.find(amount => amount === obj.startingCash) ?? 1500,
   };
 }
 
@@ -106,7 +130,8 @@ export function createMonopoly(
     throw new Error('地产强手支持 2–4 人');
   }
   const config = normalizeMonoConfig(rawConfig);
-  const maxRounds = config.mode === 'fast30' ? MONO_FAST_ROUNDS : MONO_CLASSIC_MAX_ROUNDS;
+  const map = monoGetMap(config.mapId);
+  const maxRounds = config.mode === 'fast30' ? config.fastRounds : MONO_CLASSIC_MAX_ROUNDS;
 
   const players: MonoPlayerState[] = seats.map((seat) => ({
     seatIndex: seat.seatIndex,
@@ -115,7 +140,8 @@ export function createMonopoly(
     avatarId: seat.avatarId,
     isBot: seat.isBot,
     cash: config.startingCash,
-    pos: 0,
+    pos: map.start,
+    trail: [],
     inJail: false,
     jailTries: 0,
     bailCards: 0,
@@ -131,8 +157,12 @@ export function createMonopoly(
     },
   }));
 
-  return {
+  const state: MonoState = {
     phase: 'roll',
+    mapId: map.id,
+    pot: 0,
+    auction: null,
+    bank: map.houseSupply ? { ...map.houseSupply } : null,
     config,
     round: 1,
     maxRounds,
@@ -145,18 +175,20 @@ export function createMonopoly(
     tradesThisTurn: 0,
     lastDice: null,
     lastCard: null,
-    tiles: MONO_TILES.map(() => ({ owner: null, houses: 0, mortgaged: false })),
-    chanceDeck: shuffle(MONO_CHANCE_CARDS.map((c) => c.id), rng),
-    fateDeck: shuffle(MONO_FATE_CARDS.map((c) => c.id), rng),
+    tiles: map.nodes.map(() => ({ owner: null, houses: 0, mortgaged: false })),
+    chanceDeck: shuffle(map.chance.map((c) => c.id), rng),
+    fateDeck: shuffle(map.fate.map((c) => c.id), rng),
     debt: null,
     trade: null,
     winners: [],
     events: [],
     log: [
-      `开局！每人资金 $${config.startingCash}，${config.mode === 'fast30' ? '30 回合快局' : '经典淘汰赛'}开始`,
+      `开局！每人资金 ${map.currency}${config.startingCash}，${config.mode === 'fast30' ? `速战 · ${maxRounds} 回合` : '经典淘汰赛'}开始`,
     ],
     players,
   };
+  syncFeatures(state, rng);
+  return state;
 }
 
 function activePlayers(s: MonoState): MonoPlayerState[] {
@@ -164,11 +196,12 @@ function activePlayers(s: MonoState): MonoPlayerState[] {
 }
 
 function rankByWorth(s: MonoState): MonoPlayerState[] {
+  const map = monoGetMap(s.mapId ?? 'quick28');
   return [...s.players].sort((a, b) => {
     if (a.bankrupt !== b.bankrupt) return a.bankrupt ? 1 : -1;
     if (a.bankrupt && b.bankrupt) return b.bankruptOrder - a.bankruptOrder;
-    const wa = monoNetWorth(a, s.tiles);
-    const wb = monoNetWorth(b, s.tiles);
+    const wa = monoNetWorth(map, a, s.tiles);
+    const wb = monoNetWorth(map, b, s.tiles);
     if (wb !== wa) return wb - wa;
     if (b.cash !== a.cash) return b.cash - a.cash;
     return b.stats.rentCollected - a.stats.rentCollected;
@@ -180,11 +213,12 @@ function finishGame(s: MonoState, reasonLog: string): void {
   s.debt = null;
   s.trade = null;
   s.extraRollPending = false;
+  const map = monoGetMap(s.mapId ?? 'quick28');
   const sorted = rankByWorth(s);
   const top = sorted[0];
-  const topWorth = top.bankrupt ? -1 : monoNetWorth(top, s.tiles);
+  const topWorth = top.bankrupt ? -1 : monoNetWorth(map, top, s.tiles);
   s.winners = sorted
-    .filter((p) => !p.bankrupt && monoNetWorth(p, s.tiles) === topWorth)
+    .filter((p) => !p.bankrupt && monoNetWorth(map, p, s.tiles) === topWorth)
     .map((p) => p.seatIndex);
   if (s.winners.length === 0) s.winners = [top.seatIndex];
 
@@ -193,7 +227,9 @@ function finishGame(s: MonoState, reasonLog: string): void {
 }
 
 function sendToJail(s: MonoState, actor: MonoPlayerState): void {
-  actor.pos = 7;
+  const map = monoGetMap(s.mapId ?? 'quick28');
+  actor.pos = map.jail;
+  actor.trail = [];
   actor.inJail = true;
   actor.jailTries = 0;
   actor.stats.jailVisits += 1;
@@ -211,7 +247,9 @@ function chargeOrDebt(
   amount: number,
   reason: string,
   tileForRentEvent?: number,
+  toPot = false,
 ): void {
+  const map = monoGetMap(s.mapId);
   if (amount <= 0) {
     s.phase = 'manage';
     return;
@@ -234,10 +272,11 @@ function chargeOrDebt(
           amount,
         });
       }
-      pushLog(s, `${debtor.nickname} 向 ${creditor.nickname} 支付 ${reason} $${amount}`);
+      pushLog(s, `${debtor.nickname} 向 ${creditor.nickname} 支付 ${reason} ${map.currency}${amount}`);
     } else {
+      if (toPot && s.config.freeParkingPot) s.pot += amount;
       pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'tax', seat: debtor.seatIndex, amount });
-      pushLog(s, `${debtor.nickname} 缴纳 ${reason} $${amount}`);
+      pushLog(s, `${debtor.nickname} 缴纳 ${reason} ${map.currency}${amount}`);
     }
     s.phase = 'manage';
     return;
@@ -246,40 +285,109 @@ function chargeOrDebt(
   s.debt = {
     debtor: debtor.seatIndex,
     creditor: creditorSeat,
+    toPot: toPot && s.config.freeParkingPot,
     amount,
     reason,
   };
   s.phase = 'debt';
   pushLog(
     s,
-    `${debtor.nickname} 需支付 ${reason} $${amount}，现金仅 $${debtor.cash}，须变卖房屋或抵押地产筹款`,
+    `${debtor.nickname} 需支付 ${reason} ${map.currency}${amount}，现金仅 ${map.currency}${debtor.cash}，须变卖房屋或抵押地产筹款`,
   );
 }
 
+function settleCardTransfers(s: MonoState, transfers: { from: number; to: number }[], amount: number, reason: string) {
+  const map = monoGetMap(s.mapId);
+  for (const [i, { from, to }] of transfers.entries()) {
+    const payer = playerBySeat(s, from)!;
+    const recipient = playerBySeat(s, to)!;
+    if (payer.cash < amount) {
+      s.debt = { debtor: from, creditor: to, amount, reason, remainingTransfers: transfers.slice(i + 1), cardPayment: true };
+      s.phase = 'debt';
+      return;
+    }
+    payer.cash -= amount;
+    recipient.cash += amount;
+    pushLog(s, `${payer.nickname} 向 ${recipient.nickname} 支付 ${map.currency}${amount}`);
+  }
+  s.phase = 'manage';
+}
+
 function drawDeckCard(s: MonoState, deck: 'chance' | 'fate', rng: () => number) {
+  const map = monoGetMap(s.mapId ?? 'quick28');
   const arr = deck === 'chance' ? s.chanceDeck : s.fateDeck;
   if (arr.length === 0) {
-    const fresh = (deck === 'chance' ? MONO_CHANCE_CARDS : MONO_FATE_CARDS).map((c) => c.id);
+    const fresh = (deck === 'chance' ? map.chance : map.fate).map((c) => c.id);
     arr.push(...shuffle(fresh, rng));
   }
   const id = arr.pop()!;
-  return MONO_CARD_BY_ID.get(id)!;
+  return map[deck].find(card => card.id === id)!;
 }
 
-function moveRelativeOrTarget(
-  s: MonoState,
-  actor: MonoPlayerState,
-  targetPos: number,
-  collectGo: boolean,
-  rng: () => number,
-): void {
-  const passedGo = collectGo && (targetPos <= actor.pos || targetPos === 0);
-  actor.pos = targetPos;
-  if (passedGo) {
-    actor.cash += MONO_GO_SALARY;
-    pushLog(s, `${actor.nickname} 经过或停在起点，领取工薪 $${MONO_GO_SALARY}`);
+function walk(s: MonoState, actor: MonoPlayerState, path: number[], collectSalary = true) {
+  const map = monoGetMap(s.mapId);
+  const from = actor.pos;
+  const to = path[path.length - 1] ?? from;
+  actor.trail = [...actor.trail, from, ...path.slice(0, -1)].slice(-16);
+  actor.pos = to;
+  const passedGo = collectSalary && path.some(i => map.banks.includes(i));
+  if (passedGo) actor.cash += map.salary;
+  return { from, to, path, passedGo };
+}
+
+function resolveRoll(s: MonoState, actor: MonoPlayerState, rng: () => number, destination?: number) {
+  const map = monoGetMap(s.mapId);
+  const [d1, d2] = s.lastDice!;
+  const routes = monoRollRoutes(map, s.feat, s.round, actor.pos, d1 + d2);
+  if (destination === undefined && routes.length > 1 && monoFogHidesRoutes(map, s.feat)) {
+    // Fog: the player cannot see the fork, so the seeded rng picks the road.
+    destination = routes[Math.floor(rng() * routes.length)].to;
+    pushLog(s, `${actor.nickname} 在雾里看不清岔路，随缘走了一条`);
   }
-  resolveTileLanding(s, actor, rng, 1);
+  if (destination === undefined && routes.length > 1) {
+    s.phase = 'route';
+    pushLog(s, `${actor.nickname} 掷出 ${d1}+${d2}，请选择落点`);
+    return;
+  }
+  const route = destination === undefined ? routes[0] : routes.find(r => r.to === destination);
+  if (!route) throw new Error('请选择本次掷骰可达的落点');
+  const step = walk(s, actor, route.path);
+  pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'roll', seat: actor.seatIndex, d1, d2, ...step });
+  pushLog(s, `${actor.nickname} 掷出 ${d1}+${d2}${'breeze' in route && route.breeze ? '，顺风多行 1 格' : ''}，来到「${map.nodes[route.to].name}」${step.passedGo ? `（领工薪 ${map.currency}${map.salary}）` : ''}`);
+  settlePath(s, actor, route.path, rng, 1, undefined, step.from);
+}
+
+/** `rollFrom` marks a dice move, the only kind that pays ship fares. */
+function settlePath(s: MonoState, actor: MonoPlayerState, path: number[], rng: () => number,
+  depth: number, rent?: 'double_station' | 'utility_10', rollFrom?: number) {
+  const map = monoGetMap(s.mapId);
+  const tolls = monoPassTolls(map, path);
+  if (tolls) {
+    chargeOrDebt(s, actor, null, tolls, '过江费', undefined, true);
+    if (s.debt) {
+      s.debt.pendingLanding = { depth, rent };
+      return;
+    }
+  }
+  const congestion = rollFrom === undefined ? 0 : monoCongestionFee(map, rollFrom, path);
+  if (congestion) {
+    chargeOrDebt(s, actor, null, congestion, map.features!.congestion!.name, undefined, true);
+    if (s.debt) {
+      s.debt.pendingLanding = { depth, rent };
+      return;
+    }
+  }
+  const fare = rollFrom === undefined ? null : monoPortCharge(map, s.tiles, actor.seatIndex, rollFrom, path);
+  if (fare) {
+    const paid = actor.cash >= fare.amount;
+    chargeOrDebt(s, actor, fare.owner, fare.amount, `船费（${map.nodes[fare.tile].name}）`);
+    if (paid) pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'port_fee', from: actor.seatIndex, to: fare.owner, tile: fare.tile, amount: fare.amount });
+    if (s.debt) {
+      s.debt.pendingLanding = { depth, rent };
+      return;
+    }
+  }
+  resolveTileLanding(s, actor, rng, depth, rent);
 }
 
 function resolveTileLanding(
@@ -287,10 +395,35 @@ function resolveTileLanding(
   actor: MonoPlayerState,
   rng: () => number,
   cardDepth: number,
+  specialRent?: 'double_station' | 'utility_10',
+  rodeMetro = false,
 ): void {
-  const def = MONO_TILES[actor.pos];
+  const map = monoGetMap(s.mapId ?? 'quick28');
+  const def = map.nodes[actor.pos];
   const tileState = s.tiles[actor.pos];
 
+  // Offer the metro before settling the station, so riding replaces this landing.
+  if (!rodeMetro && s.feat && map.features?.metro && monoMetroTargets(map, actor.pos).length &&
+      actor.cash >= map.features.metro.fare) {
+    s.feat.metro = { depth: cardDepth, rent: specialRent };
+    s.phase = 'metro';
+    pushLog(s, `${actor.nickname} 到达「${def.name}」，可以付 ${map.currency}${map.features.metro.fare} 换乘地铁`);
+    return;
+  }
+
+  if (def.kind === 'sight') {
+    const bonus = map.sightBonus ?? 50;
+    actor.cash += bonus;
+    pushLog(s, `${actor.nickname} 游览「${def.name}」，领取游览补贴 ${map.currency}${bonus}`);
+    s.phase = 'manage';
+    return;
+  }
+
+  if (def.kind === 'free' && s.config.freeParkingPot && s.pot > 0) {
+    actor.cash += s.pot;
+    pushLog(s, `${actor.nickname} 在${def.name}领取奖池 ${map.currency}${s.pot}`);
+    s.pot = 0;
+  }
   if (def.kind === 'go' || def.kind === 'jail' || def.kind === 'free') {
     s.phase = 'manage';
     return;
@@ -302,11 +435,11 @@ function resolveTileLanding(
   }
 
   if (def.kind === 'tax') {
-    chargeOrDebt(s, actor, null, def.taxAmount ?? 120, def.name);
+    chargeOrDebt(s, actor, null, def.taxAmount!, def.name, undefined, true);
     return;
   }
 
-  if (def.kind === 'property' || def.kind === 'station') {
+  if (def.price) {
     if (tileState.owner === null) {
       s.phase = 'buy';
       return;
@@ -315,7 +448,10 @@ function resolveTileLanding(
       s.phase = 'manage';
       return;
     }
-    const rent = monoCalcRent(s.tiles, actor.pos);
+    const dice = s.lastDice ? s.lastDice[0] + s.lastDice[1] : 0;
+    const rent = specialRent === 'utility_10' ? dice * 10 :
+      Math.round(monoCalcRent(map, s.tiles, actor.pos, dice) * monoFestivalMultiplier(map, s.feat, actor.pos)) *
+      (specialRent === 'double_station' ? 2 : 1);
     chargeOrDebt(s, actor, tileState.owner, rent, `地租（${def.name}）`, actor.pos);
     return;
   }
@@ -333,7 +469,7 @@ function resolveTileLanding(
         actor.cash += eff.delta;
         s.phase = 'manage';
       } else {
-        chargeOrDebt(s, actor, null, -eff.delta, card.title);
+        chargeOrDebt(s, actor, null, -eff.delta, card.title, undefined, true);
       }
       return;
     }
@@ -347,28 +483,30 @@ function resolveTileLanding(
       return;
     }
     if (eff.type === 'move') {
-      moveRelativeOrTarget(s, actor, eff.target, eff.collectGo, rng);
+      const { path } = walk(s, actor, forwardPath(map, actor.pos, n => n.index === eff.target), eff.collectGo);
+      settlePath(s, actor, path, rng, cardDepth + 1);
       return;
     }
     if (eff.type === 'move_rel') {
+      const path = [];
       if (eff.steps > 0) {
-        const raw = actor.pos + eff.steps;
-        const nextPos = raw % MONO_BOARD_SIZE;
-        if (raw >= MONO_BOARD_SIZE) {
-          actor.cash += MONO_GO_SALARY;
-          pushLog(s, `${actor.nickname} 经过起点领取工薪 $${MONO_GO_SALARY}`);
-        }
-        actor.pos = nextPos;
+        path.push(...walk(s, actor, monoReach(map, actor.pos, eff.steps)[0].path).path);
       } else {
-        actor.pos = (actor.pos + eff.steps + MONO_BOARD_SIZE) % MONO_BOARD_SIZE;
+        for (let n = 0; n < -eff.steps; n++) {
+          const previous = actor.trail.pop() ?? (map.shape === 'loop' ? map.nodes.find(node => node.next.includes(actor.pos))?.index : undefined);
+          if (previous === undefined) break;
+          actor.pos = previous;
+          path.push(previous);
+        }
       }
-      resolveTileLanding(s, actor, rng, cardDepth + 1);
+      settlePath(s, actor, path, rng, cardDepth + 1);
       return;
     }
-    if (eff.type === 'nearest_station') {
-      const stations = [3, 10, 17, 24];
-      const nextStation = stations.find((idx) => idx > actor.pos) ?? stations[0];
-      moveRelativeOrTarget(s, actor, nextStation, true, rng);
+    if (eff.type === 'nearest_station' || eff.type === 'nearest_utility') {
+      const kind = eff.type === 'nearest_station' ? 'station' : 'utility';
+      const { path } = walk(s, actor, forwardPath(map, actor.pos, n => n.kind === kind));
+      const special = eff.type === 'nearest_utility' ? 'utility_10' : eff.double ? 'double_station' : undefined;
+      settlePath(s, actor, path, rng, cardDepth + 1, special);
       return;
     }
     if (eff.type === 'repairs') {
@@ -383,6 +521,13 @@ function resolveTileLanding(
       } else {
         s.phase = 'manage';
       }
+      return;
+    }
+    if (eff.type === 'pay_each' || (eff.type === 'collect_each' && eff.inFull)) {
+      const transfers = activePlayers(s).filter(p => p !== actor).map(other => eff.type === 'pay_each'
+        ? { from: actor.seatIndex, to: other.seatIndex }
+        : { from: other.seatIndex, to: actor.seatIndex });
+      settleCardTransfers(s, transfers, eff.amount, card.title);
       return;
     }
     if (eff.type === 'collect_each') {
@@ -429,19 +574,76 @@ function advanceNextSeat(s: MonoState): void {
   s.phase = 'roll';
 }
 
+function advanceAuction(s: MonoState, after: number) {
+  const auction = s.auction!;
+  auction.eligible = auction.eligible.filter(seat => seat === auction.leader ||
+    playerBySeat(s, seat)!.cash >= auction.amount + MONO_BID_STEPS[0]);
+  const contenders = auction.eligible.filter(seat => seat !== auction.leader);
+  if (contenders.length) {
+    auction.bidder = contenders.find(seat => seat > after) ?? contenders[0];
+    s.phase = 'auction';
+    return;
+  }
+
+  const map = monoGetMap(s.mapId);
+  const name = map.nodes[auction.tile].name;
+  if (auction.leader === null) {
+    pushLog(s, `「${name}」流拍，地产留在银行`);
+  } else {
+    const winner = playerBySeat(s, auction.leader)!;
+    winner.cash -= auction.amount;
+    winner.stats.propertiesBought++;
+    s.tiles[auction.tile].owner = winner.seatIndex;
+    pushLog(s, `${winner.nickname} 以 ${map.currency}${auction.amount} 拍下「${name}」`);
+  }
+  pushEvent(s, { kind: 'auction', seq: nextSeq(s), round: s.round, tile: auction.tile, winner: auction.leader, amount: auction.amount });
+  s.auction = null;
+  s.phase = 'manage';
+}
+
 export function applyMonopoly(
   state: MonoState,
   seat: number,
   action: MonoAction,
   rng: () => number = Math.random,
 ): MonoState {
+  const s = applyMonopolyAction(state, seat, action, rng);
+  // A new round may have started during this action; roll its feature values before anyone sees it.
+  syncFeatures(s, rng);
+  return s;
+}
+
+function applyMonopolyAction(
+  state: MonoState,
+  seat: number,
+  action: MonoAction,
+  rng: () => number,
+): MonoState {
   if (state.phase === 'finished') {
     throw new Error('本局地产强手已经结束');
   }
   const s = cloneState(state);
+  syncFeatures(s, rng);
+  const map = monoGetMap(s.mapId ?? 'quick28');
   const actor = playerBySeat(s, seat);
   if (!actor) throw new Error('你不在这局里');
   if (actor.bankrupt) throw new Error('你已在本局宣告破产');
+
+  if (s.phase === 'auction' && s.auction) {
+    const auction = s.auction;
+    if (seat !== auction.bidder) throw new Error('请等待轮到你出价');
+    if (action?.type === 'bid') {
+      if (!MONO_BID_STEPS.some(step => auction.amount + step === action.amount)) throw new Error(`每次可加价 ${map.currency}10、${map.currency}50 或 ${map.currency}100`);
+      if (action.amount > actor.cash) throw new Error('现金不够');
+      auction.amount = action.amount;
+      auction.leader = seat;
+      pushLog(s, `${actor.nickname} 为「${map.nodes[auction.tile].name}」出价 ${map.currency}${action.amount}`);
+    } else if (action?.type === 'pass_bid') {
+      auction.eligible = auction.eligible.filter(s => s !== seat);
+    } else throw new Error('请先出价或放弃本轮拍卖');
+    advanceAuction(s, seat);
+    return s;
+  }
 
   // Pending trade approval/cancellation can involve the recipient seat.
   if (s.phase === 'trade') {
@@ -493,18 +695,44 @@ export function applyMonopoly(
     throw new Error('请先回应当前交易报价');
   }
 
-  if (seat !== s.currentSeat) {
-    throw new Error(`现在轮到 ${playerBySeat(s, s.currentSeat)?.nickname ?? ''} 行动`);
+  const active = s.debt?.debtor ?? s.currentSeat;
+  if (seat !== active) {
+    throw new Error(`现在轮到 ${playerBySeat(s, active)?.nickname ?? ''} 行动`);
+  }
+
+  if (action?.type === 'choose_route') {
+    if (s.phase !== 'route' || !Number.isInteger(action.to)) throw new Error('当前无法选择这个落点');
+    resolveRoll(s, actor, rng, action.to);
+    return s;
+  }
+
+  if (action?.type === 'ride_metro' || action?.type === 'skip_metro') {
+    const pending = s.feat?.metro;
+    if (s.phase !== 'metro' || !pending || seat !== s.currentSeat) throw new Error('现在不能换乘地铁');
+    if (action.type === 'ride_metro') {
+      const metro = map.features!.metro!;
+      if (!monoMetroTargets(map, actor.pos).includes(action.to)) throw new Error('只能换乘到其他地铁站');
+      if (actor.cash < metro.fare) throw new Error('现金不够买地铁票');
+      const from = actor.pos;
+      actor.cash -= metro.fare;
+      actor.trail = [];
+      actor.pos = action.to;
+      pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'metro', seat, from, to: action.to, fare: metro.fare });
+      pushLog(s, `${actor.nickname} 付 ${map.currency}${metro.fare} 坐地铁，从「${map.nodes[from].name}」到「${map.nodes[action.to].name}」`);
+    }
+    s.feat!.metro = null;
+    resolveTileLanding(s, actor, rng, pending.depth, pending.rent, true);
+    return s;
   }
 
   if (action?.type === 'pay_bail') {
     if (s.phase !== 'roll' || !actor.inJail) throw new Error('当前不需要缴纳保释金');
-    if (actor.cash < MONO_BAIL_COST) throw new Error(`现金不足 $${MONO_BAIL_COST}，无法保释`);
+    if (actor.cash < MONO_BAIL_COST) throw new Error(`现金不足 ${map.currency}${MONO_BAIL_COST}，无法保释`);
     actor.cash -= MONO_BAIL_COST;
     actor.inJail = false;
     actor.jailTries = 0;
     pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'jail', seat, action: 'escape' });
-    pushLog(s, `${actor.nickname} 缴纳 $${MONO_BAIL_COST} 离开暂留区，现在可以掷骰前进`);
+    pushLog(s, `${actor.nickname} 缴纳 ${map.currency}${MONO_BAIL_COST} 离开暂留区，现在可以掷骰前进`);
     return s;
   }
 
@@ -523,7 +751,6 @@ export function applyMonopoly(
     if (s.phase !== 'roll') throw new Error('本回合已经掷过骰子了');
     const d1 = Math.floor(rng() * 6) + 1;
     const d2 = Math.floor(rng() * 6) + 1;
-    const sum = d1 + d2;
     const isDouble = d1 === d2;
     s.lastDice = [d1, d2];
 
@@ -533,16 +760,9 @@ export function applyMonopoly(
         actor.jailTries = 0;
         s.doublesStreak = 0;
         s.extraRollPending = false;
-        const from = actor.pos;
-        const raw = from + sum;
-        const to = raw % MONO_BOARD_SIZE;
-        const passedGo = raw >= MONO_BOARD_SIZE;
-        actor.pos = to;
-        if (passedGo) actor.cash += MONO_GO_SALARY;
         pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'jail', seat, action: 'escape' });
-        pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'roll', seat, d1, d2, from, to, passedGo });
-        pushLog(s, `${actor.nickname} 掷出对子 ${d1}+${d2} 脱离暂留区，前进至「${MONO_TILES[to].name}」`);
-        resolveTileLanding(s, actor, rng, 1);
+        pushLog(s, `${actor.nickname} 掷出对子，离开暂留区`);
+        resolveRoll(s, actor, rng);
         return s;
       }
       actor.jailTries += 1;
@@ -552,22 +772,15 @@ export function applyMonopoly(
         s.extraRollPending = false;
         if (actor.cash >= MONO_BAIL_COST) {
           actor.cash -= MONO_BAIL_COST;
-          const from = actor.pos;
-          const raw = from + sum;
-          const to = raw % MONO_BOARD_SIZE;
-          const passedGo = raw >= MONO_BOARD_SIZE;
-          actor.pos = to;
-          if (passedGo) actor.cash += MONO_GO_SALARY;
           pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'jail', seat, action: 'escape' });
-          pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'roll', seat, d1, d2, from, to, passedGo });
-          pushLog(s, `${actor.nickname} 滞留第 3 回合缴金 $${MONO_BAIL_COST} 离开，掷出 ${d1}+${d2} 前进至「${MONO_TILES[to].name}」`);
-          resolveTileLanding(s, actor, rng, 1);
+          pushLog(s, `${actor.nickname} 缴纳 ${map.currency}${MONO_BAIL_COST} 保释金离开暂留区`);
+          resolveRoll(s, actor, rng);
           return s;
         }
         s.pendingJailReleaseMove = true;
         s.debt = { debtor: seat, creditor: null, amount: MONO_BAIL_COST, reason: '暂留期满保释金' };
         s.phase = 'debt';
-        pushLog(s, `${actor.nickname} 滞留第 3 回合须缴纳 $${MONO_BAIL_COST} 保释金，现金不足请先筹款`);
+        pushLog(s, `${actor.nickname} 滞留第 3 回合须缴纳 ${map.currency}${MONO_BAIL_COST} 保释金，现金不足请先筹款`);
         return s;
       }
       pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'jail', seat, action: 'stay' });
@@ -590,54 +803,48 @@ export function applyMonopoly(
       s.extraRollPending = false;
     }
 
-    const from = actor.pos;
-    const raw = from + sum;
-    const to = raw % MONO_BOARD_SIZE;
-    const passedGo = raw >= MONO_BOARD_SIZE;
-    actor.pos = to;
-    if (passedGo) {
-      actor.cash += MONO_GO_SALARY;
-    }
-    pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'roll', seat, d1, d2, from, to, passedGo });
-    pushLog(
-      s,
-      `${actor.nickname} 掷出 ${d1}+${d2}${isDouble ? '（对子！）' : ''}，来到「${MONO_TILES[to].name}」${passedGo ? `（领工薪 $${MONO_GO_SALARY}）` : ''}`,
-    );
-    resolveTileLanding(s, actor, rng, 1);
+    resolveRoll(s, actor, rng);
     return s;
   }
 
   if (action?.type === 'buy') {
     if (s.phase !== 'buy') throw new Error('现在不在购地选择阶段');
-    const def = MONO_TILES[actor.pos];
+    const def = map.nodes[actor.pos];
     const st = s.tiles[actor.pos];
     if (!def.price || st.owner !== null) throw new Error('这块地产无法购买');
-    if (actor.cash < def.price) throw new Error(`现金不足，购入需要 $${def.price}`);
+    if (actor.cash < def.price) throw new Error(`现金不足，购入需要 ${map.currency}${def.price}`);
     actor.cash -= def.price;
     st.owner = seat;
     actor.stats.propertiesBought += 1;
     pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'buy', seat, tile: def.index, price: def.price });
-    pushLog(s, `${actor.nickname} 花费 $${def.price} 买下「${def.name}」`);
+    pushLog(s, `${actor.nickname} 花费 ${map.currency}${def.price} 买下「${def.name}」`);
     s.phase = 'manage';
     return s;
   }
 
   if (action?.type === 'decline_buy') {
     if (s.phase !== 'buy') throw new Error('现在不在购地选择阶段');
-    pushLog(s, `${actor.nickname} 放弃购入「${MONO_TILES[actor.pos].name}」`);
-    s.phase = 'manage';
+    pushLog(s, `${actor.nickname} 放弃原价购入，开始拍卖「${map.nodes[actor.pos].name}」`);
+    s.auction = { tile: actor.pos, leader: null, amount: 0, bidder: seat, eligible: activePlayers(s).map(p => p.seatIndex).sort((a, b) => a - b) };
+    advanceAuction(s, seat);
     return s;
   }
 
   if (action?.type === 'build') {
     if (s.phase !== 'roll' && s.phase !== 'manage') throw new Error('当前阶段不能盖房');
-    if (!Number.isInteger(action.tile) || action.tile < 0 || action.tile >= MONO_BOARD_SIZE) {
+    if (!Number.isInteger(action.tile) || action.tile < 0 || action.tile >= map.nodes.length) {
       throw new Error('地块编号不对');
     }
-    const err = monoCanBuild(s.tiles, actor.cash, seat, action.tile);
+    const err = monoCanBuild(map, s.tiles, actor.cash, seat, action.tile, s.bank);
     if (err) throw new Error(err);
-    const def = MONO_TILES[action.tile];
+    const def = map.nodes[action.tile];
     actor.cash -= def.buildCost!;
+    if (s.bank) {
+      if (s.tiles[action.tile].houses === 4) {
+        s.bank.hotels--;
+        s.bank.houses += 4;
+      } else s.bank.houses--;
+    }
     s.tiles[action.tile].houses += 1;
     actor.stats.housesBuilt += 1;
     const h = s.tiles[action.tile].houses;
@@ -650,16 +857,25 @@ export function applyMonopoly(
     if (s.phase !== 'roll' && s.phase !== 'manage' && s.phase !== 'debt') {
       throw new Error('当前阶段不能拆房变现');
     }
-    if (!Number.isInteger(action.tile) || action.tile < 0 || action.tile >= MONO_BOARD_SIZE) {
+    if (!Number.isInteger(action.tile) || action.tile < 0 || action.tile >= map.nodes.length) {
       throw new Error('地块编号不对');
     }
-    const err = monoCanSellHouse(s.tiles, seat, action.tile);
+    const err = monoCanSellHouse(map, s.tiles, seat, action.tile);
     if (err) throw new Error(err);
-    const refund = monoHouseSellRefund(action.tile);
+    const before = s.tiles[action.tile].houses;
+    let after = before - 1;
+    if (s.bank) {
+      if (before === 5) {
+        after = Math.min(4, s.bank.houses);
+        s.bank.houses -= after;
+        s.bank.hotels++;
+      } else s.bank.houses++;
+    }
+    const refund = (before - after) * monoHouseSellRefund(map, action.tile);
     actor.cash += refund;
-    s.tiles[action.tile].houses -= 1;
+    s.tiles[action.tile].houses = after;
     pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'build', seat, tile: action.tile, houses: s.tiles[action.tile].houses, sold: true });
-    pushLog(s, `${actor.nickname} 拆除「${MONO_TILES[action.tile].name}」一处房屋，收回 $${refund}`);
+    pushLog(s, `${actor.nickname} 拆除「${map.nodes[action.tile].name}」一处房屋，收回 ${map.currency}${refund}`);
     return s;
   }
 
@@ -667,16 +883,16 @@ export function applyMonopoly(
     if (s.phase !== 'roll' && s.phase !== 'manage' && s.phase !== 'debt') {
       throw new Error('当前阶段不能抵押地产');
     }
-    if (!Number.isInteger(action.tile) || action.tile < 0 || action.tile >= MONO_BOARD_SIZE) {
+    if (!Number.isInteger(action.tile) || action.tile < 0 || action.tile >= map.nodes.length) {
       throw new Error('地块编号不对');
     }
-    const err = monoCanMortgage(s.tiles, seat, action.tile);
+    const err = monoCanMortgage(map, s.tiles, seat, action.tile);
     if (err) throw new Error(err);
-    const gain = monoMortgageValue(action.tile);
+    const gain = monoMortgageValue(map, action.tile);
     s.tiles[action.tile].mortgaged = true;
     actor.cash += gain;
     pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'mortgage', seat, tile: action.tile, mortgaged: true });
-    pushLog(s, `${actor.nickname} 抵押「${MONO_TILES[action.tile].name}」获得 $${gain}`);
+    pushLog(s, `${actor.nickname} 抵押「${map.nodes[action.tile].name}」获得 ${map.currency}${gain}`);
     return s;
   }
 
@@ -684,46 +900,51 @@ export function applyMonopoly(
     if (s.phase !== 'roll' && s.phase !== 'manage') {
       throw new Error('当前阶段不能赎回地产');
     }
-    if (!Number.isInteger(action.tile) || action.tile < 0 || action.tile >= MONO_BOARD_SIZE) {
+    if (!Number.isInteger(action.tile) || action.tile < 0 || action.tile >= map.nodes.length) {
       throw new Error('地块编号不对');
     }
-    const err = monoCanUnmortgage(s.tiles, actor.cash, seat, action.tile);
+    const err = monoCanUnmortgage(map, s.tiles, actor.cash, seat, action.tile);
     if (err) throw new Error(err);
-    const cost = monoUnmortgageCost(action.tile);
+    const cost = monoUnmortgageCost(map, action.tile);
     actor.cash -= cost;
     s.tiles[action.tile].mortgaged = false;
     pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'mortgage', seat, tile: action.tile, mortgaged: false });
-    pushLog(s, `${actor.nickname} 花费 $${cost} 赎回「${MONO_TILES[action.tile].name}」`);
+    pushLog(s, `${actor.nickname} 花费 ${map.currency}${cost} 赎回「${map.nodes[action.tile].name}」`);
     return s;
   }
 
   if (action?.type === 'pay_debt') {
     if (s.phase !== 'debt' || !s.debt) throw new Error('当前没有待偿欠款');
     if (actor.cash < s.debt.amount) {
-      throw new Error(`现金 $${actor.cash} 仍不够偿还 $${s.debt.amount}，请先抵押或拆房，或宣告破产`);
+      throw new Error(`现金 ${map.currency}${actor.cash} 仍不够偿还 ${map.currency}${s.debt.amount}，请先抵押或拆房，或宣告破产`);
     }
-    const { creditor, amount, reason } = s.debt;
+    if (s.debt.toPot) s.pot += s.debt.amount;
+    const { creditor, amount, reason, remainingTransfers, cardPayment, pendingLanding } = s.debt;
     actor.cash -= amount;
     if (creditor !== null) {
       const target = playerBySeat(s, creditor);
       if (target) {
         target.cash += amount;
-        actor.stats.rentPaid += amount;
-        target.stats.rentCollected += amount;
+        if (!cardPayment) {
+          actor.stats.rentPaid += amount;
+          target.stats.rentCollected += amount;
+        }
       }
     }
     s.debt = null;
-    pushLog(s, `${actor.nickname} 凑齐资金还清 ${reason} $${amount}`);
+    pushLog(s, `${actor.nickname} 凑齐资金还清 ${reason} ${map.currency}${amount}`);
 
+    if (remainingTransfers) {
+      settleCardTransfers(s, remainingTransfers, amount, reason);
+      return s;
+    }
+    if (pendingLanding) {
+      resolveTileLanding(s, actor, rng, pendingLanding.depth, pendingLanding.rent);
+      return s;
+    }
     if (s.pendingJailReleaseMove && s.lastDice) {
       s.pendingJailReleaseMove = false;
-      const sum = s.lastDice[0] + s.lastDice[1];
-      const raw = actor.pos + sum;
-      const to = raw % MONO_BOARD_SIZE;
-      const passedGo = raw >= MONO_BOARD_SIZE;
-      actor.pos = to;
-      if (passedGo) actor.cash += MONO_GO_SALARY;
-      resolveTileLanding(s, actor, rng, 1);
+      resolveRoll(s, actor, rng);
       return s;
     }
 
@@ -733,6 +954,7 @@ export function applyMonopoly(
 
   if (action?.type === 'bankrupt') {
     if (s.phase !== 'debt' || !s.debt) throw new Error('仅在资不抵债或无法偿款时可宣告破产');
+    const { remainingTransfers, amount, reason } = s.debt;
     const creditorSeat = s.debt.creditor;
     const creditor = creditorSeat !== null ? playerBySeat(s, creditorSeat) ?? null : null;
 
@@ -741,7 +963,11 @@ export function applyMonopoly(
       const st = s.tiles[i];
       if (st.owner !== seat) continue;
       if (st.houses > 0) {
-        actor.cash += st.houses * monoHouseSellRefund(i);
+        actor.cash += st.houses * monoHouseSellRefund(map, i);
+        if (s.bank) {
+          if (st.houses === 5) s.bank.hotels++;
+          else s.bank.houses += st.houses;
+        }
         st.houses = 0;
       }
       if (creditor) {
@@ -754,8 +980,9 @@ export function applyMonopoly(
 
     if (creditor && actor.cash > 0) {
       creditor.cash += actor.cash;
-      creditor.stats.rentCollected += actor.cash;
+      if (!s.debt.cardPayment) creditor.stats.rentCollected += actor.cash;
     }
+    if (s.debt.toPot) s.pot += Math.min(actor.cash, s.debt.amount);
     actor.cash = 0;
     actor.bailCards = 0;
     actor.bankrupt = true;
@@ -766,7 +993,11 @@ export function applyMonopoly(
     pushEvent(s, { seq: nextSeq(s), round: s.round, kind: 'bankrupt', seat, creditor: creditorSeat });
     pushLog(s, `${actor.nickname} 无力清偿，宣告破产退场！`);
 
-    advanceNextSeat(s);
+    if (seat !== s.currentSeat && remainingTransfers && activePlayers(s).length > 1) {
+      settleCardTransfers(s, remainingTransfers, amount, reason);
+    } else {
+      advanceNextSeat(s);
+    }
     return s;
   }
 
@@ -787,20 +1018,20 @@ export function applyMonopoly(
       throw new Error('交易内容不能为空');
     }
     for (const tid of giveTiles) {
-      const def = MONO_TILES[tid];
+      const def = map.nodes[tid];
       const st = s.tiles[tid];
-      if (!def || !st || st.owner !== seat) throw new Error('你并没有全部所选的出让地产');
+      if (!def?.price || !st || st.owner !== seat) throw new Error('你并没有全部所选的出让地产');
       if (st.mortgaged) throw new Error('抵押中的地产需先赎回才能交易');
-      if (def.group && monoGroupHasHouses(s.tiles, def.group)) {
+      if (def.group && monoGroupHasHouses(map, s.tiles, def.group)) {
         throw new Error('带房屋的同色街区需先拆房才能交易');
       }
     }
     for (const tid of wantTiles) {
-      const def = MONO_TILES[tid];
+      const def = map.nodes[tid];
       const st = s.tiles[tid];
-      if (!def || !st || st.owner !== to.seatIndex) throw new Error('对方并没有全部所选的求购地产');
+      if (!def?.price || !st || st.owner !== to.seatIndex) throw new Error('对方并没有全部所选的求购地产');
       if (st.mortgaged) throw new Error('不能交易对方已抵押的地产');
-      if (def.group && monoGroupHasHouses(s.tiles, def.group)) {
+      if (def.group && monoGroupHasHouses(map, s.tiles, def.group)) {
         throw new Error('对方同色街区带有房屋，无法直接交易');
       }
     }
@@ -837,7 +1068,11 @@ export function applyMonopoly(
 export function projectMonopoly(s: MonoState, viewer: number | null): MonoView {
   return {
     phase: s.phase,
-    config: { ...s.config },
+    mapId: s.mapId ?? 'quick28',
+    pot: s.pot ?? 0,
+    auction: s.auction ? { ...s.auction, eligible: [...s.auction.eligible] } : null,
+    bank: s.bank ? { ...s.bank } : null,
+    config: normalizeMonoConfig({ ...s.config, mapId: s.mapId ?? 'quick28' }),
     round: s.round,
     maxRounds: s.maxRounds,
     turnCount: s.turnCount,
@@ -864,28 +1099,50 @@ export function projectMonopoly(s: MonoState, viewer: number | null): MonoView {
     log: [...s.log],
     players: s.players.map((p) => ({
       ...p,
+      trail: [...(p.trail ?? [])],
       stats: { ...p.stats },
     })),
     viewer,
+    feat: s.feat ? {
+      ...s.feat,
+      festival: s.feat.festival ? { ...s.feat.festival } : null,
+      metro: s.feat.metro ? { ...s.feat.metro } : null,
+    } : null,
   };
 }
 
 export function monoActiveSeats(s: MonoState): number[] {
   if (s.phase === 'finished') return [];
+  if (s.phase === 'auction' && s.auction) return [s.auction.bidder];
   if (s.phase === 'trade' && s.trade) return [s.trade.toSeat];
-  return [s.currentSeat];
+  return [s.debt?.debtor ?? s.currentSeat];
 }
 
 export function monoLegalActions(s: MonoState, seat: number): MonoAction[] {
   if (s.phase === 'finished') return [];
+  if (s.phase === 'auction' && s.auction) {
+    const auction = s.auction;
+    if (seat !== auction.bidder) return [];
+    const cash = playerBySeat(s, seat)!.cash;
+    const bids = MONO_BID_STEPS.map(step => auction.amount + step).filter(amount => amount <= cash);
+    return [{ type: 'pass_bid' }, ...bids.map(amount => ({ type: 'bid' as const, amount }))];
+  }
   if (s.phase === 'trade' && s.trade) {
     if (seat === s.trade.toSeat) return [{ type: 'accept_trade' }, { type: 'reject_trade' }];
     if (seat === s.trade.fromSeat) return [{ type: 'cancel_trade' }];
     return [];
   }
-  if (seat !== s.currentSeat) return [];
+  if (seat !== (s.debt?.debtor ?? s.currentSeat)) return [];
+  const map = monoGetMap(s.mapId ?? 'quick28');
   const actor = playerBySeat(s, seat);
   if (!actor || actor.bankrupt) return [];
+
+  if (s.phase === 'route' && s.lastDice) {
+    return monoRollRoutes(map, s.feat, s.round, actor.pos, s.lastDice[0] + s.lastDice[1]).map(({ to }) => ({ type: 'choose_route', to }));
+  }
+  if (s.phase === 'metro') {
+    return [{ type: 'skip_metro' }, ...monoMetroTargets(map, actor.pos).map(to => ({ type: 'ride_metro' as const, to }))];
+  }
 
   if (s.phase === 'roll') {
     const out: MonoAction[] = [{ type: 'roll' }];
@@ -897,7 +1154,7 @@ export function monoLegalActions(s: MonoState, seat: number): MonoAction[] {
   }
 
   if (s.phase === 'buy') {
-    const def = MONO_TILES[actor.pos];
+    const def = map.nodes[actor.pos];
     const out: MonoAction[] = [{ type: 'decline_buy' }];
     if (def.price && actor.cash >= def.price) out.unshift({ type: 'buy' });
     return out;
@@ -906,11 +1163,11 @@ export function monoLegalActions(s: MonoState, seat: number): MonoAction[] {
   if (s.phase === 'debt' && s.debt) {
     if (actor.cash >= s.debt.amount) return [{ type: 'pay_debt' }];
     const out: MonoAction[] = [];
-    for (let i = 0; i < MONO_BOARD_SIZE; i++) {
-      if (monoCanSellHouse(s.tiles, seat, i) === null) out.push({ type: 'sell_house', tile: i });
-      else if (monoCanMortgage(s.tiles, seat, i) === null) out.push({ type: 'mortgage', tile: i });
+    for (let i = 0; i < map.nodes.length; i++) {
+      if (monoCanSellHouse(map, s.tiles, seat, i) === null) out.push({ type: 'sell_house', tile: i });
+      else if (monoCanMortgage(map, s.tiles, seat, i) === null) out.push({ type: 'mortgage', tile: i });
     }
-    if (out.length === 0 || monoLiquidationCapacity(actor, s.tiles) < s.debt.amount) {
+    if (out.length === 0 || monoLiquidationCapacity(map, actor, s.tiles) < s.debt.amount) {
       out.push({ type: 'bankrupt' });
     }
     return out;
@@ -918,8 +1175,8 @@ export function monoLegalActions(s: MonoState, seat: number): MonoAction[] {
 
   if (s.phase === 'manage') {
     const out: MonoAction[] = [{ type: 'end_turn' }];
-    for (let i = 0; i < MONO_BOARD_SIZE; i++) {
-      if (monoCanBuild(s.tiles, actor.cash, seat, i) === null) out.push({ type: 'build', tile: i });
+    for (let i = 0; i < map.nodes.length; i++) {
+      if (monoCanBuild(map, s.tiles, actor.cash, seat, i, s.bank) === null) out.push({ type: 'build', tile: i });
     }
     return out;
   }
@@ -930,7 +1187,7 @@ export function monoLegalActions(s: MonoState, seat: number): MonoAction[] {
 export const monopolyEngine: GameEngine<MonoState, MonoAction, MonoConfig, MonoView> = {
   gameType: 'monopoly',
   supportsBotLevels: true,
-  getDefaultConfig: () => ({ mode: 'fast30', startingCash: 1500 }),
+  getDefaultConfig: () => normalizeMonoConfig(null),
   normalizeConfig: normalizeMonoConfig,
   createInitialState: (seats, config, rng) => createMonopoly(seats, config, rng),
   projectStateForViewer: projectMonopoly,
@@ -946,13 +1203,14 @@ export const monopolyEngine: GameEngine<MonoState, MonoAction, MonoConfig, MonoV
       ? monoBot(projectMonopoly(s, seat), level ?? 'normal', rng ?? Math.random)
       : null,
   extractMatchResult(s) {
+    const map = monoGetMap(s.mapId ?? 'quick28');
     const sorted = rankByWorth(s);
     let rank = 1;
     const participants = sorted.map((p, idx) => {
-      const worth = p.bankrupt ? 0 : monoNetWorth(p, s.tiles);
+      const worth = p.bankrupt ? 0 : monoNetWorth(map, p, s.tiles);
       if (idx > 0) {
         const prev = sorted[idx - 1];
-        const prevWorth = prev.bankrupt ? -1 : monoNetWorth(prev, s.tiles);
+        const prevWorth = prev.bankrupt ? -1 : monoNetWorth(map, prev, s.tiles);
         const curWorth = p.bankrupt ? -1 : worth;
         if (
           prev.bankrupt !== p.bankrupt ||
@@ -972,6 +1230,7 @@ export const monopolyEngine: GameEngine<MonoState, MonoAction, MonoConfig, MonoV
         rank,
         score: worth,
         stats: {
+          ['rent' + map.currency]: p.stats.rentCollected,
           worth,
           cash: p.cash,
           props,

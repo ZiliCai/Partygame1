@@ -1,3 +1,4 @@
+import { testSocketTransport } from './test/socketTransport.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -5,7 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, describe, expect, it } from 'vitest';
 import { io as ioClient, type Socket } from 'socket.io-client';
 import {
-  GAME_CATALOG, gameSupportsBotLevels, arknovaEngine, avalonEngine, citadelsEngine, codenamesEngine, duelEngine, fengshengEngine, gemsEngine, greedEngine, isleEngine,
+  GAME_CATALOG, gameSupportsBotLevels, arknovaEngine, avalonEngine, citadelsEngine, codenamesEngine, duelEngine, fengshengEngine, foundryEngine, driftEngine, gemsEngine, greedEngine, isleEngine,
   lastcardEngine, luckyboxEngine, ludoEngine, monopolyEngine, mosaicEngine, railwayEngine, sixthEngine, talismanEngine, valleyEngine,
   type GameEngine, type RoomSeat, type RoomState,
 } from '@partygame/shared';
@@ -21,7 +22,7 @@ type Ack<T = any> = { ok: boolean; data?: T; error?: string; code?: string };
 
 const ENGINES: Record<string, GameEngine<any, any, any, any>> = {
   arknova: arknovaEngine, avalon: avalonEngine, citadels: citadelsEngine, codenames: codenamesEngine, duel: duelEngine,
-  fengsheng: fengshengEngine, gems: gemsEngine, greed: greedEngine, isle: isleEngine, lastcard: lastcardEngine,
+  drift: driftEngine, fengsheng: fengshengEngine, foundry: foundryEngine, gems: gemsEngine, greed: greedEngine, isle: isleEngine, lastcard: lastcardEngine,
   luckybox: luckyboxEngine, ludo: ludoEngine, monopoly: monopolyEngine, mosaic: mosaicEngine, railway: railwayEngine, sixth: sixthEngine,
   talisman: talismanEngine, valley: valleyEngine,
 };
@@ -33,9 +34,9 @@ afterEach(async () => {
 
 async function start(options: CreateAppOptions = {}) {
   const app: App = await createApp({ dbPath: ':memory:', botDelayMs: 10, limitScale: 1000, ...options });
-  await app.fastify.listen({ port: 0, host: '127.0.0.1' });
-  const { port } = app.fastify.server.address() as { port: number };
+  const { baseUrl, agent } = await testSocketTransport(app.fastify);
   cleanups.push(() => app.fastify.close());
+  if (agent) cleanups.push(() => agent.destroy());
   const api = async (url: string, body?: unknown, token?: string, headers: Record<string, string> = {}, method = 'POST') => {
     const res = await app.fastify.inject({
       url, method: body === undefined ? 'GET' : (method as 'POST'),
@@ -46,7 +47,7 @@ async function start(options: CreateAppOptions = {}) {
   };
   const guest = async () => (await api('/api/auth/guest', {})).body as { token: string; user: { id: string; nickname: string } };
   const connect = async (token: string): Promise<Socket> => {
-    const s = ioClient(`http://127.0.0.1:${port}`, { auth: { token }, transports: ['websocket'], reconnection: false, forceNew: true });
+    const s = ioClient(baseUrl, { transportOptions: { websocket: { agent } }, auth: { token }, transports: ['websocket'], reconnection: false, forceNew: true });
     cleanups.push(() => s.close());
     await new Promise<void>((ok, no) => { s.once('connect', ok); s.once('connect_error', no); });
     return s;
@@ -56,7 +57,7 @@ async function start(options: CreateAppOptions = {}) {
       const t = setTimeout(() => no(new Error(`no answer to ${event}`)), 3000);
       s.emit(event, payload, (a: Ack<T>) => { clearTimeout(t); ok(a); });
     });
-  return { app, api, guest, connect, call, port };
+  return { app, api, guest, connect, call };
 }
 
 const EVENTS = ['room:create', 'room:join', 'room:sync', 'room:leave', 'room:ready', 'room:update_config', 'room:add_bot',
@@ -788,12 +789,23 @@ describe('engines against hostile actions', () => {
       ['luckybox', { type: 'bonus', pending: 'length', box: 0, cell: 0 }], ['ludo', { type: 'move', pieceId: '0' }], ['ludo', { type: 'hasOwnProperty' }], ['ludo', null],
       ['greed', { type: 'decide', go: 'yes' }],
       ['codenames', { type: 'clue', word: '', count: 2 }], ['codenames', { type: 'clue', word: '海洋', count: 99 }], ['codenames', { type: 'guess', index: 25 }],
-      ['monopoly', { type: 'build', tile: 99 }], ['monopoly', { type: 'offer_trade', toSeat: 1, giveCash: -100, wantCash: 0, giveTiles: [], wantTiles: [] }],
+      ['monopoly', { type: 'build', tile: 100 }], ['monopoly', { type: 'offer_trade', toSeat: 1, giveCash: -100, wantCash: 0, giveTiles: [], wantTiles: [] }],
       ['mosaic', { type: 'pick', source: 'center', color: 'gold', targetRow: 0 }], ['mosaic', { type: 'pick', source: 9, color: 'cobalt', targetRow: 5 }],
       ['duel', { type: 'build', slot: 99 }], ['duel', { type: 'draft_wonder', wonderId: '' }], ['duel', { type: 'choose_starter', seat: 2 }],
+      ['foundry', { type: 'build', cardIndices: [0], cityId: 'birmingham', slotIdx: 9, industry: 'coal' }], ['foundry', { type: 'scout', cardIndices: [0, 0, 1] }], ['foundry', { type: 'bonus_develop', industry: 'oil' }],
+      ['drift', { type: 'grab', target: -1 }], ['drift', { type: 'grab', target: 1, want: 'gold' }], ['drift', { type: 'resolve', give: [0, 1, 2] }], ['drift', { type: 'skill', which: 'all' }],
     ];
     for (const [game, action] of cheats) expect(parseAction(game as any, action), JSON.stringify(action)).toBeNull();
     expect(parseAction('ludo', { type: 'roll', extra: 1, value: 6 })).toEqual({ type: 'roll' });
+  });
+
+  it('accepts map-relative Monopoly tile IDs and bounded integer bids on the wire', () => {
+    for (const tile of [0, 28, 39, 99]) {
+      expect(parseAction('monopoly', { type: 'mortgage', tile })).toEqual({ type: 'mortgage', tile });
+    }
+    for (const amount of [9, 10.5, 1_000_001]) expect(parseAction('monopoly', { type: 'bid', amount })).toBeNull();
+    expect(parseAction('monopoly', { type: 'bid', amount: 110 })).toEqual({ type: 'bid', amount: 110 });
+    expect(parseAction('monopoly', { type: 'pass_bid' })).toEqual({ type: 'pass_bid' });
   });
 
   it('the catalog flag for bot levels matches the engines', () => {

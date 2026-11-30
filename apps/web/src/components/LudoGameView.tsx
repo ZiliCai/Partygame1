@@ -14,6 +14,7 @@ import { sound } from '../lib/sound';
 import { EmoteButton } from './EmoteBar';
 import { isOnButton, isTypingTarget, useFinePointer, useGameLayout } from '../lib/gameLayout';
 import { LudoBoard } from './LudoBoard';
+import { MarkedLog } from './LogText';
 
 interface LudoGameViewProps {
   room: RoomState;
@@ -293,7 +294,7 @@ export function LudoGameView({ room, state, mySeatIndex, onRoll, onMove, onEmote
           {latestLog && (
             <div key={latestLog.id} className="animate-log-in flex items-center gap-1.5 text-xs leading-5">
               <LogDot log={latestLog} />
-              <span className="truncate font-semibold text-[#2C241D]">{latestLog.text}</span>
+              <span className="truncate font-semibold text-[#2C241D]"><MarkedLog text={latestLog.text} names={shown.players.map((p) => ({ name: p.nickname, color: LUDO_COLOR_META[p.color].hex }))} terms={Object.values(LUDO_COLOR_META).map((m) => m.name)} /></span>
             </div>
           )}
           <div className="flex items-center gap-1.5 text-[11px] leading-4 text-[#8C7E6F] mt-0.5 whitespace-nowrap">
@@ -374,7 +375,9 @@ export function LudoGameView({ room, state, mySeatIndex, onRoll, onMove, onEmote
                 {[...shown.logs].reverse().slice(0, 8).map((log) => (
                   <li key={log.id} className="flex items-center gap-1.5 text-[12px] leading-[17px] text-[#574C41]">
                     <LogDot log={log} />
-                    <span className="min-w-0 truncate">{log.text}</span>
+                    <span className="min-w-0 break-words">
+                      <MarkedLog text={log.text} names={shown.players.map((p) => ({ name: p.nickname, color: LUDO_COLOR_META[p.color].hex }))} terms={Object.values(LUDO_COLOR_META).map((m) => m.name)} />
+                    </span>
                   </li>
                 ))}
               </ol>

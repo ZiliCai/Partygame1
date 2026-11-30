@@ -895,3 +895,25 @@ button.press-soft:not(:disabled):active {
 @media (prefers-reduced-motion: reduce) {
   .animate-lb-flip, .animate-lb-cross path { animation: none; }
 }
+
+/* Game logs, everywhere: player names and game items share one look. */
+.pg-log-name {
+  --pg-name: #1f4f7a;
+  font-weight: 800;
+  color: var(--pg-name);
+  background: color-mix(in srgb, var(--pg-name) 11%, transparent);
+  border-radius: 4px;
+  padding: 0 3px;
+  margin: 0 1px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pg-log-item {
+  font-weight: 700;
+  color: #0f5e5a;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  margin: 0 1px;
+}

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Pin, Send, Trophy } from 'lucide-react';
+import { BookOpen, Check, Pin, Send, Trophy } from 'lucide-react';
 import {
   cnValidateClueWord,
   type CnAction,
   type CnCardRole,
   type CnCardView,
+  type CnClueRecord,
   type CnTeam,
   type CnView,
   type RoomState,
@@ -153,6 +154,8 @@ export function CnGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
     );
   };
 
+  // Records already present on mount are not flashed as new.
+  const mountClueIdRef = useRef<number>(v.clueHistory.length);
   const historyReversed = useMemo(
     () => [...v.clueHistory].reverse(),
     [v.clueHistory],
@@ -311,6 +314,13 @@ export function CnGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
                   }
                 }}
               >
+                <div className="cn-prompt-row">
+                  <p className="cn-prompt">轮到你出暗号：给 1 个关联词，再选它对应几张词卡</p>
+                  <div className="cn-util-row">
+                    <RulesButton />
+                    {me && <EmoteButton onSend={onEmote} />}
+                  </div>
+                </div>
                 <div className="cn-clue-input-row">
                   <input
                     type="text"
@@ -330,8 +340,6 @@ export function CnGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
                     <Send className="h-3.5 w-3.5" />
                     发出暗号
                   </button>
-                  <RulesButton />
-                  {me && <EmoteButton onSend={onEmote} />}
                 </div>
                 <div className="cn-count-pills">
                   <span className="text-[11px] font-bold text-[#6B5B4A] mr-1">关联词数：</span>
@@ -355,11 +363,17 @@ export function CnGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
               </form>
             ) : myOperativeTurn ? (
               <>
-                <p className="text-xs font-semibold text-[#3E3429]">
-                  {selectedCard
-                    ? `已选中「${selectedCard.word}」：点击确认翻开，或先做标记与队友沟通`
-                    : `点击上方未翻开的词卡选定「${v.currentClue?.word ?? ''}」对应的词`}
-                </p>
+                <div className="cn-prompt-row">
+                  <p className="cn-prompt">
+                    {selectedCard
+                      ? `已选中「${selectedCard.word}」：确认翻开，或先标记给队友看`
+                      : `轮到你猜：点一张和「${v.currentClue?.word ?? ''}」有关的词卡`}
+                  </p>
+                  <div className="cn-util-row">
+                    <RulesButton />
+                    {me && <EmoteButton onSend={onEmote} />}
+                  </div>
+                </div>
                 <div className="cn-action-row">
                   <button
                     type="button"
@@ -370,7 +384,7 @@ export function CnGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
                       selectedCard && void send({ type: 'guess', index: selectedCard.index })
                     }
                   >
-                    {selectedCard ? `确认翻开「${selectedCard.word}」` : '请先点选词卡'}
+                    {selectedCard ? `翻开「${selectedCard.word}」` : '先点一张词卡'}
                   </button>
                   <button
                     type="button"
@@ -391,20 +405,18 @@ export function CnGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
                   >
                     {(v.currentClue?.guessesMade ?? 0) < 1 ? '先猜 1 张' : '结束本轮'}
                   </button>
-                  <RulesButton />
-                  {me && <EmoteButton onSend={onEmote} />}
                 </div>
               </>
             ) : (
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-[#4B5563]">
+              <div className="cn-prompt-row">
+                <p className="cn-prompt">
                   {finished
                     ? '本局已公开全部词板底图，可点击结算弹窗查看或再来一局。'
                     : v.phase === 'clue'
                       ? `等 ${turnTeamName}情报官发出暗号…`
                       : `等 ${turnTeamName}外勤根据「${v.currentClue?.word ?? ''}」猜词…`}
                 </p>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="cn-util-row">
                   <RulesButton />
                   {me && <EmoteButton onSend={onEmote} />}
                 </div>
@@ -421,41 +433,27 @@ export function CnGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
           </div>
 
           <div className="cn-panel cn-history">
-            <h3 className="font-bold text-sm text-[#1E2430]">线索记录</h3>
+            <div className="cn-history-head">
+              <h3>线索记录</h3>
+              {v.clueHistory.length > 0 && (
+                <span className="cn-history-count">
+                  <span data-team="red">红 {v.clueHistory.filter((r) => r.team === 'red').length}</span>
+                  <span data-team="blue">蓝 {v.clueHistory.filter((r) => r.team === 'blue').length}</span>
+                </span>
+              )}
+            </div>
             {historyReversed.length === 0 ? (
-              <p className="text-xs text-[#6B7280]">暂未发出暗号</p>
+              <p className="cn-history-empty">情报官发出的暗号和猜词结果会记在这里</p>
             ) : (
               <div className="cn-history-list">
-                {historyReversed.map((rec) => (
-                  <div key={rec.id} className="cn-history-item">
-                    <div className="flex items-center justify-between gap-2 font-bold">
-                      <span
-                        className={
-                          rec.team === 'red' ? 'text-[#B91C1C]' : 'text-[#1D4ED8]'
-                        }
-                      >
-                        {rec.team === 'red' ? '红' : '蓝'} · 「{rec.word} ·{' '}
-                        {rec.count === -1 ? '∞' : rec.count}」
-                      </span>
-                      <span className="text-[10.5px] text-[#6B7280]">第 {rec.turn} 轮</span>
-                    </div>
-                    {rec.guesses.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {rec.guesses.map((g, idx) => (
-                          <span
-                            key={idx}
-                            className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold border border-[#E5DDD0]"
-                          >
-                            <span
-                              className="h-2 w-2 rounded-full"
-                              style={{ background: ROLE_BG[g.role] }}
-                            />
-                            {g.word}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                {historyReversed.map((rec, i) => (
+                  <ClueRecordCard
+                    key={rec.id}
+                    rec={rec}
+                    live={i === 0 && !finished && v.phase === 'guess' && v.turnTeam === rec.team}
+                    fresh={rec.id > mountClueIdRef.current}
+                    giverName={v.players.find((p) => p.seatIndex === rec.seat)?.nickname ?? '情报官'}
+                  />
                 ))}
               </div>
             )}
@@ -504,5 +502,81 @@ function RulesButton() {
         </div>
       )}
     </>
+  );
+}
+
+const GUESS_LABEL: Record<CnCardRole, string> = {
+  red: '红队',
+  blue: '蓝队',
+  neutral: '路人',
+  assassin: '黑牌',
+};
+
+function ClueRecordCard({
+  rec,
+  live,
+  fresh,
+  giverName,
+}: {
+  rec: CnClueRecord;
+  live: boolean;
+  fresh: boolean;
+  giverName: string;
+}) {
+  const hits = rec.guesses.filter((g) => g.role === rec.team).length;
+  const target = rec.count > 0 ? String(rec.count) : '∞';
+  const last = rec.guesses[rec.guesses.length - 1];
+  let ending: { text: string; tone: 'ok' | 'bad' | 'muted' } | null = null;
+  if (!live) {
+    if (!last) ending = { text: '没有猜词', tone: 'muted' };
+    else if (last.role === 'assassin') ending = { text: '翻到黑牌，本局落败', tone: 'bad' };
+    else if (last.role === 'neutral') ending = { text: '翻到路人，回合结束', tone: 'muted' };
+    else if (last.role !== rec.team) ending = { text: '翻到对方的词，回合结束', tone: 'bad' };
+    else if (rec.count > 0 && rec.guesses.length >= rec.count + 1) ending = { text: '猜满次数', tone: 'ok' };
+    else ending = { text: '见好就收，主动结束', tone: 'ok' };
+  }
+  return (
+    <article className="cn-clue-card" data-team={rec.team} data-live={live || undefined} data-fresh={fresh || undefined}>
+      <div className="cn-clue-card-top">
+        <span className="cn-clue-giver [overflow-wrap:anywhere]">
+          {rec.team === 'red' ? <RedSealIcon size={13} /> : <BlueSealIcon size={13} />}
+          <span className="pg-log-name">{giverName}</span>
+          <span className="cn-clue-turn">第 {rec.turn} 轮</span>
+        </span>
+        {live ? (
+          <span className="cn-clue-status" data-live="true">猜词中</span>
+        ) : (
+          <span className="cn-clue-status" data-good={hits > 0 || undefined}>
+            猜中 {hits}/{target}
+          </span>
+        )}
+      </div>
+      <div className="cn-clue-card-word">
+        <span className="cn-clue-card-text">{rec.word}</span>
+        <span className="cn-clue-card-num">{target}</span>
+      </div>
+      {rec.guesses.length > 0 && (
+        <div className="cn-guess-chips">
+          {rec.guesses.map((g, idx) => {
+            const hit = g.role === rec.team;
+            return (
+              <span key={idx} className="cn-guess-chip" data-role={g.role} data-hit={hit || undefined}>
+                {g.word}
+                {hit ? (
+                  <Check className="h-3 w-3" strokeWidth={3} />
+                ) : (
+                  <span className="cn-guess-tag">{GUESS_LABEL[g.role]}</span>
+                )}
+              </span>
+            );
+          })}
+        </div>
+      )}
+      {ending && (
+        <p className="cn-clue-ending" data-tone={ending.tone}>
+          {ending.text}
+        </p>
+      )}
+    </article>
   );
 }

@@ -15,17 +15,30 @@ import {
   type ArkPublicPlayer,
   type ArkView,
 } from '@partygame/shared';
-import { CircleHelp, Minus, Plus, RotateCcw } from 'lucide-react';
+import { CircleHelp, RotateCcw } from 'lucide-react';
 
 const UNI_SHORT = { hand: '手牌大学', science2: '双科研', science_rep: '科研声望' } as const;
+
+/** Map bonuses drawn as icon + short number instead of a line of tiny text. */
+const BONUS_ICON: Record<string, { ico?: ArkIcoName; text: string }> = {
+  money2: { ico: 'money', text: '2' },
+  money5: { ico: 'money', text: '5' },
+  money10: { ico: 'money', text: '10' },
+  xtoken: { ico: 'xtoken', text: '+1' },
+  rep1: { ico: 'reputation', text: '+1' },
+  rep2: { ico: 'reputation', text: '+2' },
+  card: { ico: 'card', text: '+1' },
+  worker1: { ico: 'worker', text: '+1' },
+  multiplier: { text: '×2 倍增' },
+  clever: { text: '机灵' },
+  sponsor_for_money: { text: '付费赞助' },
+};
 import { ARK_HEX_BONUS_LABEL } from './arkText';
 import { useArkZoom } from './arkZoom';
-import { ArkCube, ArkIco } from './ArkPieces';
+import { ArkArtImg, ArkCube, ArkIco, ARK_ICO, ARK_PARTNER_ZOO_SHAPE, ARK_UNIVERSITY_CREST, type ArkIcoName } from './ArkPieces';
 import {
-  ARK_CONTINENT_ART,
   ARK_HEX_TERRAIN_ART,
   ARK_RESEARCH_ART,
-  ARK_UNIVERSITY_ART,
   ArkCardBack,
   ArkIconTag,
   arkBuildingLabel,
@@ -203,6 +216,10 @@ export interface BuildPreviewState {
   placements: string[][];
   selectedPlacementIdx: number;
   onSelectPlacement: (idx: number) => void;
+  /** When given, a tap on a candidate hex is handed over (move there / rotate when tapped again). */
+  onTapCell?: (cellKey: string) => void;
+  /** The hex the building turns around, marked on the map. */
+  pivot?: string | null;
 }
 
 export function ArkZooMap({
@@ -250,7 +267,7 @@ export function ArkZooMap({
     };
   }, [mapDef]);
 
-  const { cam, svgRef, handlers, zoomIn, zoomOut, reset } = useCamera(coords.box);
+  const { cam, svgRef, handlers, reset } = useCamera(coords.box);
   const vw = coords.box.w / cam.s;
   const vh = coords.box.h / cam.s;
 
@@ -296,6 +313,10 @@ export function ArkZooMap({
     if (!buildPreview || shownSeat !== view.mySeatIndex) return;
     const indices = anchorCandidates.get(ck);
     if (!indices || indices.length === 0) return;
+    if (buildPreview.onTapCell) {
+      buildPreview.onTapCell(ck);
+      return;
+    }
     const cur = buildPreview.selectedPlacementIdx;
     const pos = indices.indexOf(cur);
     if (pos !== -1) {
@@ -441,9 +462,9 @@ export function ArkZooMap({
 
             const bonusImg =
               c.bonus === 'university'
-                ? ARK_UNIVERSITY_ART.science2
+                ? ARK_UNIVERSITY_CREST.science2[0]
                 : c.bonus === 'partner_zoo'
-                  ? ARK_CONTINENT_ART.africa
+                  ? ARK_PARTNER_ZOO_SHAPE.africa[0]
                   : c.bonus === 'kiosk'
                     ? arkBuildingTileArt('kiosk', true)
                     : null;
@@ -486,49 +507,57 @@ export function ArkZooMap({
                     strokeWidth="2"
                   />
                 )}
-                {!b && c.terrain === 'water' && (
+                {inPreview && buildPreview?.pivot === c.key && (
                   <g pointerEvents="none">
-                    <rect x={c.x - 19} y={c.y - 10} width={38} height={19} rx={6} fill="rgba(11, 85, 119, 0.72)" />
-                    <text x={c.x} y={c.y + 4} textAnchor="middle" className="ark-hex-lbl" fill="#FFFFFF">
-                      水域
-                    </text>
+                    <circle cx={c.x} cy={c.y - 26} r={13} fill="#B45309" stroke="#FFF" strokeWidth="2" />
+                    <text x={c.x} y={c.y - 20.5} textAnchor="middle" className="ark-hex-pivot">↻</text>
                   </g>
                 )}
-                {!b && c.terrain === 'rock' && (
-                  <g pointerEvents="none">
-                    <rect x={c.x - 19} y={c.y - 10} width={38} height={19} rx={6} fill="rgba(41, 37, 36, 0.72)" />
-                    <text x={c.x} y={c.y + 4} textAnchor="middle" className="ark-hex-lbl" fill="#FFFFFF">
-                      岩石
+                {!b && (c.terrain === 'water' || c.terrain === 'rock') && (
+                  <g pointerEvents="none" className="ark-hex-chip">
+                    <rect
+                      x={c.x - 42}
+                      y={c.y - 19}
+                      width={84}
+                      height={38}
+                      rx={19}
+                      fill={c.terrain === 'water' ? 'rgba(8, 72, 104, 0.82)' : 'rgba(38, 33, 30, 0.8)'}
+                      stroke="rgba(255,255,255,0.75)"
+                      strokeWidth="1.5"
+                    />
+                    <image href={ARK_ICO[c.terrain]} x={c.x - 38} y={c.y - 14} width={28} height={28} />
+                    <text x={c.x + 12} y={c.y + 7.5} textAnchor="middle" className="ark-hex-lbl" fill="#FFFFFF">
+                      {c.terrain === 'water' ? '水域' : '岩石'}
                     </text>
                   </g>
                 )}
                 {!b && c.terrain === 'plain' && c.build2Only && (
                   <g pointerEvents="none">
-                    <rect x={c.x - 25} y={c.y - 33} width={50} height={15} rx={5} fill="rgba(154, 91, 19, 0.9)" />
-                    <text x={c.x} y={c.y - 22.5} textAnchor="middle" className="ark-hex-sub" fill="#FFFBEB">
+                    <rect x={c.x - 42} y={c.y - 41} width={84} height={28} rx={14} fill="rgba(154, 91, 19, 0.94)" stroke="#FFFBEB" strokeWidth="1.4" />
+                    <text x={c.x} y={c.y - 21.5} textAnchor="middle" className="ark-hex-sub" fill="#FFFBEB">
                       需建造 II
                     </text>
                   </g>
                 )}
                 {!b && c.bonus && bonusImg && (
                   <g pointerEvents="none">
-                    <circle cx={c.x} cy={c.y - 3} r={15.5} fill="#FFFDF5" stroke="#B79D72" strokeWidth="1.6" />
+                    <circle cx={c.x} cy={c.y - 6} r={21} fill="#FFFDF5" stroke="#B79D72" strokeWidth="1.8" />
                     <image
                       href={bonusImg}
-                      x={c.x - 14}
-                      y={c.y - 17}
-                      width={28}
-                      height={28}
+                      x={c.x - 18}
+                      y={c.y - 24}
+                      width={36}
+                      height={36}
                       clipPath={`url(#ark-bm-${player.seatIndex}-${c.q}-${c.r})`}
                       preserveAspectRatio="xMidYMid slice"
                     />
                     {(() => {
                       const t = ARK_HEX_BONUS_LABEL[c.bonus] ?? c.bonus;
-                      const w = labelW(t, 9.6) + 10;
+                      const w = labelW(t, 15) + 16;
                       return (
                         <>
-                          <rect x={c.x - w / 2} y={c.y + 9} width={w} height={14} rx={5} fill="rgba(28, 22, 16, 0.86)" />
-                          <text x={c.x} y={c.y + 19.5} textAnchor="middle" className="ark-hex-bonus-pill">
+                          <rect x={c.x - w / 2} y={c.y + 13} width={w} height={23} rx={11.5} fill="rgba(28, 22, 16, 0.9)" />
+                          <text x={c.x} y={c.y + 29.5} textAnchor="middle" className="ark-hex-bonus-pill">
                             {t}
                           </text>
                         </>
@@ -539,12 +568,16 @@ export function ArkZooMap({
                 {!b && c.bonus && !bonusImg && (
                   <g pointerEvents="none">
                     {(() => {
-                      const t = ARK_HEX_BONUS_LABEL[c.bonus] ?? c.bonus;
-                      const w = Math.max(34, labelW(t, 11) + 12);
+                      const meta = BONUS_ICON[c.bonus];
+                      const t = meta?.text ?? ARK_HEX_BONUS_LABEL[c.bonus] ?? c.bonus;
+                      const icoW = meta?.ico ? 33 : 0;
+                      const w = Math.min(88, Math.max(48, labelW(t, 21) + icoW + 20));
+                      const left = c.x - w / 2;
                       return (
                         <>
-                          <rect x={c.x - w / 2} y={c.y - 9} width={w} height={21} rx={10} fill="rgba(255, 253, 245, 0.95)" stroke="#9A7D4E" strokeWidth="1.5" />
-                          <text x={c.x} y={c.y + 5.5} textAnchor="middle" className="ark-hex-bonus">
+                          <rect x={left} y={c.y - 20} width={w} height={40} rx={20} fill="rgba(255, 253, 245, 0.97)" stroke="#9A7D4E" strokeWidth="1.8" />
+                          {meta?.ico && <image href={ARK_ICO[meta.ico]} x={left + 7} y={c.y - 15} width={30} height={30} />}
+                          <text x={left + icoW + (w - icoW) / 2} y={c.y + 7.5} textAnchor="middle" className="ark-hex-bonus">
                             {t}
                           </text>
                         </>
@@ -688,13 +721,11 @@ export function ArkZooMap({
           })}
         </svg>
 
-        <div className="ark-zoom-bar">
-          <button type="button" onClick={zoomIn} aria-label="放大地图"><Plus className="w-3.5 h-3.5" /></button>
-          <button type="button" onClick={zoomOut} aria-label="缩小地图"><Minus className="w-3.5 h-3.5" /></button>
-          {cam.s > 1.05 && (
+        {cam.s > 1.05 && (
+          <div className="ark-zoom-bar">
             <button type="button" onClick={reset} aria-label="重置视图"><RotateCcw className="w-3.5 h-3.5" /></button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Selected Player's Zoo Info: map rules + research + workers + partner zoos + universities */}
@@ -711,7 +742,7 @@ export function ArkZooMap({
           <div className="ark-zoo-info" aria-label="园区机构与友好园">
             <div className="ark-zoo-badges">
               <span className="ark-meta-chip" data-kind="research" data-active={instituteActive || undefined} title={instituteActive ? '科研图标（研究所已启用）' : '科研图标'}>
-                <ArkIco name="science" size={19} />×{scienceTotal}
+                <ArkIco name="science" size={24} />×{scienceTotal}
                 {player.mapId === 'plan6' && !instituteActive && <small>研究所未连</small>}
               </span>
               {(() => {
@@ -719,13 +750,13 @@ export function ArkZooMap({
                 return (
                   <span className="ark-meta-chip" title={`协会事务员：空闲 ${player.workers - out} / 共 ${player.workers}`}>
                     {Array.from({ length: player.workers }, (_, i) => (
-                      <ArkIco key={i} name="worker" size={16} dim={i >= player.workers - out} />
+                      <ArkIco key={i} name="worker" size={22} dim={i >= player.workers - out} />
                     ))}
                   </span>
                 );
               })()}
               <span className="ark-meta-chip" title="项目标记：已支持的保护项目 / 7">
-                <ArkIco name="projectToken" size={19} />
+                <ArkIco name="projectToken" size={24} />
                 {player.leftTokens.filter((on) => !on).length}/7
               </span>
               {onHelp && (
@@ -740,7 +771,7 @@ export function ArkZooMap({
                 <span className="ark-inst-head">友好园</span>
                 {player.partnerZoos.map((pz) => (
                   <span key={pz} className="ark-inst-chip" data-kind="pz">
-                    <img src={ARK_CONTINENT_ART[pz]} alt="" draggable={false} />
+                    <ArkArtImg srcs={ARK_PARTNER_ZOO_SHAPE[pz]} alt="" className="ark-inst-chip-shape" lazy={false} />
                     <span>{ARK_CONTINENT_NAMES[pz]}</span>
                   </span>
                 ))}
@@ -752,7 +783,7 @@ export function ArkZooMap({
                 <span className="ark-inst-head">大学</span>
                 {player.universities.map((u) => (
                   <span key={u} className="ark-inst-chip" data-kind="uni" title={ARK_UNIVERSITY_INFO[u].desc}>
-                    <img src={ARK_UNIVERSITY_ART[u]} alt="" draggable={false} />
+                    <ArkArtImg srcs={ARK_UNIVERSITY_CREST[u]} alt="" className="ark-inst-chip-shape" lazy={false} />
                     <span>{UNI_SHORT[u]}</span>
                   </span>
                 ))}
@@ -790,10 +821,6 @@ export function ArkZooMap({
         </div>
       )}
 
-      <p className="ark-zoo-rule">
-        <b>{mapDef.name}</b>
-        <span>{mapDef.ruleDesc}</span>
-      </p>
     </section>
   );
 }

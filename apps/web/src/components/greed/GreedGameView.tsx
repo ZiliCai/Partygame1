@@ -9,6 +9,7 @@ import {
   greedSeenHazardCounts,
   greedUnclaimedRelics,
   type GreedAction,
+  type GreedEvent,
   type GreedHazardKind,
   type GreedPathCard,
   type GreedStepReveal,
@@ -18,7 +19,7 @@ import {
 import { AvatarBadge } from '../AvatarBadge';
 import { EmoteButton } from '../EmoteBar';
 import { sound } from '../../lib/sound';
-import { CampIcon, ChestIcon, GemIcon, HazardIcon, RelicIcon, TorchIcon } from './GreedPieces';
+import { CampIcon, ChestIcon, GemIcon, HazardIcon, RelicIcon } from './GreedPieces';
 import './greed.css';
 
 interface Props {
@@ -160,9 +161,9 @@ export function GreedGameView({ room, view, mySeatIndex, onAction, onEmote }: Pr
     } else {
       const shareIfEveryoneExits =
         activeExplorers.length > 0 ? Math.floor(pathGems / activeExplorers.length) : 0;
-      prompt = `你手头有 ${me.pocket} 颗宝石；若此刻独自撤退可带走 ${me.pocket + pathGems}${
-        totalUnclaimedRelicValue > 0 ? `（含圣物 +${totalUnclaimedRelicValue}）` : ''
-      }，众人同撤则至少分得 ${me.pocket + shareIfEveryoneExits}`;
+      prompt = `轮到你暗选：深入还是撤退？手头 ${me.pocket} 颗，独自撤退带走 ${me.pocket + pathGems}${
+        totalUnclaimedRelicValue > 0 ? `（另吞圣物 +${totalUnclaimedRelicValue}）` : ''
+      }，全员同撤至少 ${me.pocket + shareIfEveryoneExits}`;
     }
   }
 
@@ -194,7 +195,7 @@ export function GreedGameView({ room, view, mySeatIndex, onAction, onEmote }: Pr
             data-win={winner || undefined}
           >
             <div className="greed-player-head">
-              <AvatarBadge avatarId={p.avatarId} size="md" className="shrink-0" />
+              <AvatarBadge avatarId={p.avatarId} size="sm" className="shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="greed-player-name [overflow-wrap:anywhere]">
                   {winner && <Trophy className="mr-1 inline h-3.5 w-3.5 text-[#D97706]" />}
@@ -240,10 +241,12 @@ export function GreedGameView({ room, view, mySeatIndex, onAction, onEmote }: Pr
     </div>
   );
 
-  const visibleLogs = useMemo(() => {
-    const list = [...v.log].reverse();
-    return list.slice(0, 18);
-  }, [v.log]);
+  // Rows already on screen when the view mounted are not highlighted as new.
+  const mountSeqRef = useRef<number>(v.seq);
+  const feedGroups = useMemo(
+    () => buildFeed(v.events, activeReveal?.seq ?? null),
+    [v.events, activeReveal],
+  );
 
   const sortedFinal = useMemo(() => {
     if (!finished) return [];
@@ -289,28 +292,38 @@ export function GreedGameView({ room, view, mySeatIndex, onAction, onEmote }: Pr
                 const meta = GREED_HAZARD_META[kind];
                 const seen = seenHazards[kind] ?? 0;
                 const removed = v.removedHazards[kind] ?? 0;
-                const left = Math.max(0, GREED_COPIES_PER_HAZARD - removed);
+                // Copies still face down in the deck: not removed by a past collapse and not on this round's path.
+                const inDeck = Math.max(0, GREED_COPIES_PER_HAZARD - removed - seen);
                 const busted =
                   showingRoundEndReplay && activeReveal?.bustHazard === kind;
+                // Only a trap already on this round's path with copies left in the deck can collapse the passage.
+                const danger = seen >= 1 && inDeck > 0 && !busted;
                 return (
                   <div
                     key={kind}
                     className="greed-hazard-chip"
-                    data-warn={seen === 1 && !busted ? 'true' : undefined}
+                    data-warn={danger || undefined}
                     data-bust={busted || undefined}
-                    title={`${meta.name}：本轮已出 ${seen} 次，牌库共余 ${left} 张`}
+                    title={
+                      danger
+                        ? `${meta.name}：本轮已翻出 1 张，牌库里还有 ${inDeck} 张，再翻到 1 张就塌方`
+                        : seen >= 1
+                          ? `${meta.name}：本轮已翻出 1 张，但牌库里已经没有了，这一轮不会再塌方`
+                          : `${meta.name}：本轮还没翻到，牌库里有 ${inDeck} 张；同一种翻出第 2 张才会塌方`
+                    }
                   >
+                    {danger && <span className="greed-hazard-danger">危险</span>}
                     <span className="greed-hazard-label">
-                      <HazardIcon kind={kind} size={13} className="shrink-0" />
+                      <HazardIcon kind={kind} size={22} className="shrink-0" />
                       {meta.name.slice(0, 2)}
                     </span>
-                    <span className="text-[10.5px] opacity-90">
-                      {seen > 0 ? `${seen}/2` : `余${left}`}
-                    </span>
+                    <span className="greed-hazard-count">本轮 {seen} 张</span>
+                    <span className="greed-hazard-count" data-dim>牌库 {inDeck} 张</span>
                   </div>
                 );
               })}
             </div>
+            <p className="greed-hazard-hint">同一种陷阱一轮内翻出第 2 张就塌方，标「危险」的再翻到 1 张就塌</p>
           </div>
 
           {/* Expedition Trail */}
@@ -318,129 +331,164 @@ export function GreedGameView({ room, view, mySeatIndex, onAction, onEmote }: Pr
             className="greed-panel greed-stage"
             data-bust={Boolean(activeReveal?.bustHazard) || undefined}
           >
-            <div className="greed-loot-bar">
-              <span className="inline-flex items-center gap-1.5">
-                <GemIcon size={15} />
-                通道余宝：{pathGems} 颗
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-[#92400E]">
-                <RelicIcon size={15} />
-                通道圣物：{unclaimedRelics.length} 件
-                {unclaimedRelics.length > 0 ? `（独退可吞 +${totalUnclaimedRelicValue}）` : ''}
-              </span>
+            <div className="greed-loot">
+              <div className="greed-loot-item" data-kind="gem">
+                <GemIcon size={34} className="shrink-0" />
+                <div className="min-w-0">
+                  <div className="greed-loot-label">通道余宝</div>
+                  <div className="greed-loot-num">
+                    {pathGems}
+                    <small>颗</small>
+                  </div>
+                </div>
+                <div className="greed-loot-sub">撤退的人平分</div>
+              </div>
+              <div className="greed-loot-item" data-kind="relic" data-empty={unclaimedRelics.length === 0 || undefined}>
+                <RelicIcon size={34} className="shrink-0" />
+                <div className="min-w-0">
+                  <div className="greed-loot-label">通道圣物</div>
+                  <div className="greed-loot-num">
+                    {unclaimedRelics.length}
+                    <small>件</small>
+                  </div>
+                </div>
+                <div className="greed-loot-sub">
+                  {unclaimedRelics.length > 0 ? `独自撤退 +${totalUnclaimedRelicValue}` : '暂无'}
+                </div>
+              </div>
             </div>
 
-            {activeReveal && (
-              <div
-                className="greed-banner"
-                data-kind={
-                  activeReveal.bustHazard
-                    ? 'bust'
-                    : activeReveal.retreaters.length > 0
-                      ? 'safe'
-                      : 'flip'
-                }
-                role="status"
-              >
-                {activeReveal.retreaters.length > 0 && (
-                  <p className="font-bold">
-                    {activeReveal.retreaters
-                      .map((r) => {
-                        const haul = r.pocket + r.pathShare + r.relicGems;
-                        const rel =
-                          r.relicsClaimed.length > 0
-                            ? `（独吞 ${r.relicsClaimed.join('、')}！）`
-                            : '';
-                        return `${nameOf(r.seat)} 撤退 +${haul}${rel}`;
-                      })
-                      .join(' · ')}
-                  </p>
-                )}
-                {activeReveal.bustHazard ? (
-                  <p className="font-bold">
-                    二次触发「{GREED_HAZARD_META[activeReveal.bustHazard].name}」，通道塌方！
-                    {activeReveal.bustedSeats.length > 0
-                      ? ` ${activeReveal.bustedSeats
-                          .map((b) => `${nameOf(b.seat)} 损失 ${b.lost}`)
-                          .join('、')}`
-                      : ''}
-                  </p>
-                ) : activeReveal.flipped ? (
-                  <p>
-                    翻开第 {activeReveal.flipped.step} 步：
-                    {activeReveal.flipped.card.kind === 'treasure'
-                      ? `${activeReveal.flipped.card.value} 宝石（每人 +${activeReveal.explorerShare}，路留 ${activeReveal.explorerRemainder}）`
-                      : activeReveal.flipped.card.kind === 'relic'
-                        ? `圣物「${activeReveal.flipped.card.name}」`
-                        : `${GREED_HAZARD_META[activeReveal.flipped.card.hazard].name}（安全警告 1/2）`}
-                  </p>
-                ) : null}
-              </div>
-            )}
-
-            <div className="greed-trail">
-              {shownPath.map((item, idx) => {
-                const isLatest = idx === shownPath.length - 1;
-                const isBust = Boolean(item.bust);
-                const isClaimed = item.claimedBy !== null;
-                let titleText = '';
-                let subTag: { text: string; tone: 'path' | 'relic' | 'warn' | 'bust' } | null = null;
-
-                if (item.card.kind === 'treasure') {
-                  titleText = `${item.card.value}`;
-                  subTag =
-                    item.gemsLeft > 0
-                      ? { text: `留路 ${item.gemsLeft}`, tone: 'path' }
-                      : null;
-                } else if (item.card.kind === 'relic') {
-                  titleText = item.card.name;
-                  subTag =
-                    item.claimedBy !== null
-                      ? { text: `归 ${nameOf(item.claimedBy)}`, tone: 'relic' }
-                      : { text: '待独吞', tone: 'relic' };
-                } else {
-                  titleText = GREED_HAZARD_META[item.card.hazard].name;
-                  subTag = isBust
-                    ? { text: '塌方！', tone: 'bust' }
-                    : { text: '警告 1/2', tone: 'warn' };
-                }
-
-                return (
-                  <div
-                    key={`${item.card.id}-${item.step}`}
-                    className="greed-card"
-                    data-latest={isLatest || undefined}
-                    data-bust={isBust || undefined}
-                    data-claimed={isClaimed || undefined}
-                    style={{ background: cardFallbackBg(item) }}
-                  >
-                    <img
-                      src={cardArtSrc(item)}
-                      alt={titleText}
-                      className="greed-card-img"
-                      draggable={false}
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none';
-                      }}
-                    />
-                    <span className="greed-card-step">#{item.step}</span>
-                    <div className="greed-card-value">
-                      {item.card.kind === 'treasure' ? (
-                        <span className="greed-card-num">+{titleText}</span>
-                      ) : (
-                        <span className="text-[11px] font-extrabold leading-tight [overflow-wrap:anywhere]">
-                          {titleText}
-                        </span>
-                      )}
-                      {subTag && (
-                        <span className="greed-card-tag" data-tone={subTag.tone}>
-                          {subTag.text}
-                        </span>
-                      )}
-                    </div>
+            {/* The step result floats over the trail so the page does not jump while it shows. */}
+            <div className="greed-trail-wrap">
+              {activeReveal && (
+                <div
+                  className="greed-banner"
+                  data-kind={
+                    activeReveal.bustHazard
+                      ? 'bust'
+                      : activeReveal.retreaters.length > 0
+                        ? 'safe'
+                        : 'flip'
+                  }
+                  role="status"
+                >
+                  <span className="greed-banner-art" aria-hidden="true">
+                    {activeReveal.bustHazard ? (
+                      <HazardIcon kind={activeReveal.bustHazard} size={44} />
+                    ) : activeReveal.flipped ? (
+                      <img
+                        src={cardArtSrc(activeReveal.flipped)}
+                        alt=""
+                        className="greed-banner-card"
+                        style={{ background: cardFallbackBg(activeReveal.flipped) }}
+                        draggable={false}
+                      />
+                    ) : (
+                      <CampIcon size={42} />
+                    )}
+                  </span>
+                  <div className="greed-banner-text">
+                    {activeReveal.retreaters.length > 0 && (
+                      <p className="font-bold">
+                        {activeReveal.retreaters
+                          .map((r) => {
+                            const haul = r.pocket + r.pathShare + r.relicGems;
+                            const rel =
+                              r.relicsClaimed.length > 0
+                                ? `（独吞 ${r.relicsClaimed.join('、')}！）`
+                                : '';
+                            return `${nameOf(r.seat)} 撤退 +${haul}${rel}`;
+                          })
+                          .join(' · ')}
+                      </p>
+                    )}
+                    {activeReveal.bustHazard ? (
+                      <p className="font-bold">
+                        二次触发「{GREED_HAZARD_META[activeReveal.bustHazard].name}」，通道塌方！
+                        {activeReveal.bustedSeats.length > 0
+                          ? ` ${activeReveal.bustedSeats
+                              .map((b) => `${nameOf(b.seat)} 损失 ${b.lost}`)
+                              .join('、')}`
+                          : ''}
+                      </p>
+                    ) : activeReveal.flipped ? (
+                      <p>
+                        翻开第 {activeReveal.flipped.step} 步：
+                        {activeReveal.flipped.card.kind === 'treasure'
+                          ? `${activeReveal.flipped.card.value} 宝石（每人 +${activeReveal.explorerShare}，路留 ${activeReveal.explorerRemainder}）`
+                          : activeReveal.flipped.card.kind === 'relic'
+                            ? `圣物「${activeReveal.flipped.card.name}」`
+                            : `${GREED_HAZARD_META[activeReveal.flipped.card.hazard].name}，本轮再出 1 张就塌方`}
+                      </p>
+                    ) : null}
                   </div>
-                );
-              })}
+                </div>
+              )}
+
+              <div className="greed-trail">
+                {shownPath.map((item, idx) => {
+                  const isLatest = idx === shownPath.length - 1;
+                  const isBust = Boolean(item.bust);
+                  const isClaimed = item.claimedBy !== null;
+                  let titleText = '';
+                  let subTag: { text: string; tone: 'path' | 'relic' | 'warn' | 'bust' } | null = null;
+
+                  if (item.card.kind === 'treasure') {
+                    titleText = `${item.card.value}`;
+                    subTag =
+                      item.gemsLeft > 0
+                        ? { text: `留路 ${item.gemsLeft}`, tone: 'path' }
+                        : null;
+                  } else if (item.card.kind === 'relic') {
+                    titleText = item.card.name;
+                    subTag =
+                      item.claimedBy !== null
+                        ? { text: `归 ${nameOf(item.claimedBy)}`, tone: 'relic' }
+                        : { text: '待独吞', tone: 'relic' };
+                  } else {
+                    titleText = GREED_HAZARD_META[item.card.hazard].name;
+                    subTag = isBust
+                      ? { text: '塌方！', tone: 'bust' }
+                      : { text: '再出即塌', tone: 'warn' };
+                  }
+
+                  return (
+                    <div
+                      key={`${item.card.id}-${item.step}`}
+                      className="greed-card"
+                      data-latest={isLatest || undefined}
+                      data-bust={isBust || undefined}
+                      data-claimed={isClaimed || undefined}
+                      style={{ background: cardFallbackBg(item) }}
+                    >
+                      <img
+                        src={cardArtSrc(item)}
+                        alt={titleText}
+                        className="greed-card-img"
+                        draggable={false}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                      <span className="greed-card-step">#{item.step}</span>
+                      <div className="greed-card-value">
+                        {item.card.kind === 'treasure' ? (
+                          <span className="greed-card-num">+{titleText}</span>
+                        ) : (
+                          <span className="text-[11px] font-extrabold leading-tight [overflow-wrap:anywhere]">
+                            {titleText}
+                          </span>
+                        )}
+                        {subTag && (
+                          <span className="greed-card-tag" data-tone={subTag.tone}>
+                            {subTag.text}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -489,7 +537,13 @@ export function GreedGameView({ room, view, mySeatIndex, onAction, onEmote }: Pr
 
           {/* Mobile/Sticky Action Dock */}
           <div className="greed-dock-wrap">
-            <p className="greed-prompt">{prompt}</p>
+            <div className="greed-prompt-row">
+              <p className="greed-prompt">{prompt}</p>
+              <div className="greed-util-row">
+                <RulesButton />
+                {me && <EmoteButton onSend={onEmote} />}
+              </div>
+            </div>
             <div className="greed-actions">
               <button
                 type="button"
@@ -499,9 +553,8 @@ export function GreedGameView({ room, view, mySeatIndex, onAction, onEmote }: Pr
                 disabled={!canDecide || busy}
                 onClick={() => void sendDecision(true)}
               >
-                <TorchIcon size={20} className="shrink-0" />
-                <span className="text-left leading-tight">
-                  <span className="block text-[14px]">继续深入</span>
+                <span className="greed-choice-text">
+                  <span className="greed-choice-title">继续深入</span>
                   <span className="greed-choice-sub">再翻一张秘境牌</span>
                 </span>
               </button>
@@ -513,31 +566,49 @@ export function GreedGameView({ room, view, mySeatIndex, onAction, onEmote }: Pr
                 disabled={!canDecide || busy}
                 onClick={() => void sendDecision(false)}
               >
-                <CampIcon size={20} className="shrink-0" />
-                <span className="text-left leading-tight">
-                  <span className="block text-[14px]">见好就收</span>
+                <span className="greed-choice-text">
+                  <span className="greed-choice-title">见好就收</span>
                   <span className="greed-choice-sub">{retreatButtonSub}</span>
                 </span>
               </button>
-              <div className="greed-util-row">
-                <RulesButton />
-                {me && <EmoteButton onSend={onEmote} />}
-              </div>
             </div>
           </div>
         </div>
 
-        {/* Side Log */}
+        {/* Side feed */}
         <aside className="greed-side">
           <div className="greed-panel greed-feed">
-            <div className="greed-feed-title">最近动态 · 第 {v.round} 轮</div>
-            <div className="greed-feed-list">
-              {visibleLogs.map((line, i) => (
-                <div key={i} className="greed-feed-item">
-                  {line}
-                </div>
-              ))}
+            <div className="greed-feed-title">
+              最近动态
+              <span className="greed-pill">第 {v.round} / {v.totalRounds} 座</span>
             </div>
+            {feedGroups.length === 0 ? (
+              <p className="text-xs text-[#8C7A65]">还没有动静</p>
+            ) : (
+              <div className="greed-feed-list">
+                {feedGroups.map((g) => (
+                  <section key={g.round} className="greed-feed-group">
+                    <div className="greed-feed-round">
+                      <span>第 {g.round} 座秘境</span>
+                      {g.end && (
+                        <span className="greed-feed-end" data-tone={g.end.tone}>
+                          {g.end.tone === 'bust' && g.end.hazard && <HazardIcon kind={g.end.hazard} size={14} />}
+                          {g.end.text}
+                        </span>
+                      )}
+                    </div>
+                    {g.rows.map((row) => (
+                      <FeedRow
+                        key={row.seq}
+                        row={row}
+                        nameOf={nameOf}
+                        fresh={row.seq > mountSeqRef.current}
+                      />
+                    ))}
+                  </section>
+                ))}
+              </div>
+            )}
           </div>
         </aside>
       </div>
@@ -584,5 +655,161 @@ function RulesButton() {
         </div>
       )}
     </>
+  );
+}
+
+type FeedEnd = { tone: 'bust' | 'safe' | 'done'; text: string; hazard: GreedHazardKind | null };
+
+interface FeedRowData {
+  seq: number;
+  step: number;
+  card: GreedPathCard | null;
+  share: number;
+  explorers: number;
+  retreaters: Array<{ seat: number; haul: number; relics: number }>;
+  bust: boolean;
+  winners: number[] | null;
+}
+
+interface FeedGroup {
+  round: number;
+  end: FeedEnd | null;
+  rows: FeedRowData[];
+}
+
+/** Newest round first, newest step first; the step still animating stays hidden until it lands. */
+function buildFeed(events: GreedEvent[], hideFromSeq: number | null): FeedGroup[] {
+  const groups = new Map<number, FeedGroup>();
+  const groupOf = (round: number) => {
+    let g = groups.get(round);
+    if (!g) {
+      g = { round, end: null, rows: [] };
+      groups.set(round, g);
+    }
+    return g;
+  };
+  for (const ev of events) {
+    if (hideFromSeq !== null && ev.seq >= hideFromSeq) continue;
+    const g = groupOf(ev.round);
+    if (ev.kind === 'round_start') {
+      g.rows.push({
+        seq: ev.seq,
+        step: ev.step,
+        card: ev.openingCard,
+        share: ev.share,
+        explorers: 0,
+        retreaters: [],
+        bust: false,
+        winners: null,
+      });
+    } else if (ev.kind === 'resolve') {
+      g.rows.push({
+        seq: ev.seq,
+        step: ev.step,
+        card: ev.flipped,
+        share: ev.explorerShare,
+        explorers: ev.exploringSeats.length,
+        retreaters: ev.retreaters,
+        bust: ev.bustHazard !== null,
+        winners: null,
+      });
+    } else if (ev.kind === 'round_end') {
+      g.end =
+        ev.endReason === 'bust'
+          ? { tone: 'bust', text: `${ev.bustHazard ? GREED_HAZARD_META[ev.bustHazard].name.slice(0, 2) : ''}塌方`, hazard: ev.bustHazard }
+          : ev.endReason === 'all_retreated'
+            ? { tone: 'safe', text: '全员撤回', hazard: null }
+            : { tone: 'done', text: '通道走到头', hazard: null };
+    } else {
+      g.rows.push({
+        seq: ev.seq,
+        step: ev.step,
+        card: null,
+        share: 0,
+        explorers: 0,
+        retreaters: [],
+        bust: false,
+        winners: ev.winners,
+      });
+    }
+  }
+  return [...groups.values()]
+    .sort((a, b) => b.round - a.round)
+    .map((g) => ({ ...g, rows: [...g.rows].sort((a, b) => b.seq - a.seq) }));
+}
+
+function FeedRow({
+  row,
+  nameOf,
+  fresh,
+}: {
+  row: FeedRowData;
+  nameOf: (seat: number) => string;
+  fresh: boolean;
+}) {
+  if (row.winners) {
+    return (
+      <div className="greed-feed-row" data-fresh={fresh || undefined} data-tone="win">
+        <Trophy className="h-4 w-4 shrink-0 text-[#D97706]" />
+        <span className="greed-feed-main [overflow-wrap:anywhere]">
+          {row.winners.map((w, i) => (
+            <span key={w}>{i > 0 && '、'}<span className="pg-log-name">{nameOf(w)}</span></span>
+          ))} 获胜
+        </span>
+      </div>
+    );
+  }
+  const c = row.card?.card ?? null;
+  return (
+    <div
+      className="greed-feed-row"
+      data-fresh={fresh || undefined}
+      data-tone={row.bust ? 'bust' : c?.kind === 'hazard' ? 'warn' : undefined}
+    >
+      <span className="greed-feed-step">#{row.step}</span>
+      <div className="greed-feed-body">
+        {c && (
+          <div className="greed-feed-main">
+            {c.kind === 'treasure' ? (
+              <>
+                <GemIcon size={16} className="shrink-0" />
+                <b>+{c.value}</b>
+                {row.share > 0 && (
+                  <span className="greed-feed-note">
+                    {row.explorers > 0 ? `${row.explorers} 人` : ''}各得 {row.share}
+                  </span>
+                )}
+              </>
+            ) : c.kind === 'relic' ? (
+              <>
+                <RelicIcon size={16} className="shrink-0" />
+                <b className="pg-log-item">{c.name}</b>
+                <span className="greed-feed-note">圣物</span>
+              </>
+            ) : (
+              <>
+                <HazardIcon kind={c.hazard} size={18} className="shrink-0" />
+                <b className="pg-log-item">{GREED_HAZARD_META[c.hazard].name}</b>
+                <span className="greed-feed-tag" data-tone={row.bust ? 'bust' : 'warn'}>
+                  {row.bust ? '塌方！手头清零' : '再出即塌'}
+                </span>
+              </>
+            )}
+          </div>
+        )}
+        {row.retreaters.length > 0 && (
+          <div className="greed-feed-retreats">
+            {row.retreaters.map((r) => (
+              <span key={r.seat} className="greed-feed-chip">
+                <CampIcon size={13} className="shrink-0" />
+                <span className="pg-log-name">{nameOf(r.seat)}</span>
+                <b>+{r.haul}</b>
+                {r.relics > 0 && <RelicIcon size={12} className="shrink-0" />}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

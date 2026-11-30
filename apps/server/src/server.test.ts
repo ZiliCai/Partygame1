@@ -1,9 +1,9 @@
 import { Agent } from 'node:http';
-import { duplexPair } from 'node:stream';
+import { testSocketTransport } from './test/socketTransport.js';
 import { setTimeout as delay } from 'node:timers/promises';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { io as ioClient, type Socket } from 'socket.io-client';
-import { duelBot, type DuelView, mosaicBot, type MosaicView, monoBot, type MonoView, cnBot, type CnView, greedBot, type GreedView, citBot, type CitView, type ArkView, avBot, type AvView, lcBot, type LcView, isleBot, type IsleView, railBot, type RailwayView, sixBot, type SixView, fengshengEngine, type FsState, luckyboxEngine, type LbState, gemsEngine, talismanEngine, valleyEngine, type TalismanState, type ValleyState, type BotLevel, type ClientToServerEvents, type GemsState, type RoomState, type ServerToClientEvents } from '@partygame/shared';
+import { chooseFoundryBotAction, duelBot, type DuelView, type FoundryView, mosaicBot, type MosaicView, monoBot, monoGetMap, type MonoView, cnBot, type CnView, greedBot, type GreedView, citBot, type CitView, type ArkView, avBot, type AvView, lcBot, type LcView, isleBot, type IsleView, railBot, type RailwayView, sixBot, type SixView, fengshengEngine, type FsState, luckyboxEngine, type LbState, gemsEngine, talismanEngine, valleyEngine, type TalismanState, type ValleyState, type BotLevel, type ClientToServerEvents, type GemsState, type RoomState, type ServerToClientEvents } from '@partygame/shared';
 import { createApp } from './index.js';
 import { RoomManager } from './rooms/roomManager.js';
 
@@ -42,21 +42,7 @@ describe('Server API & Socket.IO room lifecycle', () => {
   beforeAll(async () => {
     // Engine-roundtrip tests focus on AI gameplay; membership gates are verified with prod defaults in hardening.test.ts.
     appCtx = await createApp({ dbPath: ':memory:', botDelayMs: 10, limitScale: 1000, hardBotMembersOnly: false });
-    try {
-      await appCtx.fastify.listen({ port: 0, host: '127.0.0.1' });
-      const addr = appCtx.fastify.server.address();
-      if (!addr || typeof addr === 'string') throw new Error('Invalid address');
-      baseUrl = `http://127.0.0.1:${addr.port}`;
-    } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== 'EPERM') throw err;
-      // Keep the real HTTP upgrade and WebSocket protocol when the runner forbids bind().
-      agent = new Agent();
-      agent.createConnection = () => {
-        const [client, server] = duplexPair();
-        appCtx.fastify.server.emit('connection', server);
-        return client;
-      };
-    }
+    ({ baseUrl, agent } = await testSocketTransport(appCtx.fastify));
   });
 
   afterAll(async () => {
@@ -857,14 +843,36 @@ describe('Server API & Socket.IO room lifecycle', () => {
     }
   }, 30_000);
 
-  it('plays a whole 地产强手 fast30 match with bots, keeping card decks hidden', async () => {
+  it('restores an old waiting 地产强手 room with the 28-tile starting configuration', async () => {
+    const owner = await guest();
+    const host = await connect(owner.token);
+    try {
+      const { room } = await emitAsync<{ room: RoomState }>(cb => host.emit('room:create', { gameType: 'monopoly' }, cb));
+      expect(room.config).toMatchObject({ mapId: 'nanjing', fastRounds: 35 });
+      const record = appCtx.db.loadActiveRoomSnapshots().find(r => r.code === room.code)!.snapshot as RoomState;
+      record.config = { mode: 'fast30', startingCash: 2000 };
+      appCtx.db.saveRoomSnapshot(room.code, 'monopoly', 'waiting', record);
+      const restored = new RoomManager(appCtx.db, appCtx.io);
+      try {
+        expect(restored.getRoomSummary(room.code, owner.user.id)?.config).toMatchObject({
+          mapId: 'quick28', fastRounds: 30, freeParkingPot: false, startingCash: 2000,
+        });
+      } finally {
+        restored.dispose();
+      }
+    } finally {
+      host.disconnect();
+    }
+  });
+
+  it.each(['nanjing', 'classic40', 'quick28'])('plays a whole 地产强手 %s match with bots, keeping card decks hidden', async (mapId) => {
     const owner = await guest();
     const observer = await guest();
     const host = await connect(owner.token);
     const spectator = await connect(observer.token);
     try {
       const created = await emitAsync<{ room: RoomState }>((cb) =>
-        host.emit('room:create', { gameType: 'monopoly', config: { mode: 'fast30', startingCash: 1500 } }, cb),
+        host.emit('room:create', { gameType: 'monopoly', config: { mapId, mode: 'fast30', startingCash: 1500 } }, cb),
       );
       const { code } = created.room;
       await emitAsync((cb) => host.emit('room:add_bot', { code, level: 'easy' }, cb));
@@ -877,7 +885,13 @@ describe('Server API & Socket.IO room lifecycle', () => {
           .room as RoomState<MonoView>;
 
       let room = await sync(host);
+      expect(room.game?.mapId).toBe(mapId);
+      expect(room.game?.tiles).toHaveLength(monoGetMap(mapId).nodes.length);
+      const observed = await sync(spectator);
+      expect(observed.game?.viewer).toBeNull();
+      expect(observed.game).not.toHaveProperty('chanceDeck');
       let acts = 0;
+      let routeChoices = 0;
       while (room.status === 'playing') {
         const view = room.game!;
         expect(view.viewer).toBe(0);
@@ -888,12 +902,14 @@ describe('Server API & Socket.IO room lifecycle', () => {
         if (action) {
           await emitAsync((cb) => host.emit('game:action', { code, action }, cb));
           acts += 1;
+          if (action.type === 'choose_route') routeChoices++;
         } else {
           await delay(4);
         }
         room = await sync(host);
       }
 
+      if (mapId === 'nanjing') expect(routeChoices).toBeGreaterThan(0);
       expect(acts).toBeGreaterThanOrEqual(10);
       expect(room.status).toBe('finished');
       expect(room.result?.participants).toHaveLength(3);
@@ -993,6 +1009,63 @@ describe('Server API & Socket.IO room lifecycle', () => {
           acts += 1;
         } else {
           await delay(4);
+        }
+        room = await sync(host);
+      }
+
+      expect(acts).toBeGreaterThanOrEqual(8);
+      expect(room.status).toBe('finished');
+      expect(room.result?.participants).toHaveLength(2);
+    } finally {
+      host.disconnect();
+      spectator.disconnect();
+    }
+  }, 30_000);
+
+  it('plays a whole 煤铁纪元 quick match with a bot, keeping drawDeck and opponent hands hidden', async () => {
+    const owner = await guest();
+    const observer = await guest();
+    const host = await connect(owner.token);
+    const spectator = await connect(observer.token);
+    try {
+      const created = await emitAsync<{ room: RoomState }>((cb) =>
+        host.emit('room:create', { gameType: 'foundry', config: { mode: 'quick' } }, cb),
+      );
+      const { code } = created.room;
+      await emitAsync((cb) => host.emit('room:add_bot', { code, level: 'hard' }, cb));
+      await emitAsync((cb) => host.emit('room:start', { code }, cb));
+      await emitAsync((cb) => spectator.emit('room:join', { code }, cb));
+
+      const sync = async (socket: ClientSocket) =>
+        (await emitAsync<{ room: RoomState }>((cb) => socket.emit('room:sync', { code }, cb)))
+          .room as RoomState<FoundryView>;
+
+      let room = await sync(host);
+      let acts = 0;
+      while (room.status === 'playing') {
+        const view = room.game!;
+        expect('drawDeck' in view).toBe(false);
+        expect('hand' in view.players[1]).toBe(false);
+
+        const specView = (await sync(spectator)).game!;
+        expect('drawDeck' in specView).toBe(false);
+        expect(specView.myHand).toEqual([]);
+
+        if (view.currentSeat === 0) {
+          const fakeState = {
+            ...view,
+            drawDeck: [],
+            players: view.players.map((p, idx) => ({
+              ...p,
+              hand: idx === 0 ? view.myHand : [],
+              discards: idx === 0 ? view.myDiscards : [],
+            })),
+          } as unknown as Parameters<typeof chooseFoundryBotAction>[0];
+          const action = chooseFoundryBotAction(fakeState, 0, Math.random, 'normal') ?? { type: 'pass' as const, cardIndex: 0 };
+          await emitAsync((cb) => host.emit('game:action', { code, action }, cb));
+          acts += 1;
+        } else {
+          await delay(5);
         }
         room = await sync(host);
       }

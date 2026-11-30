@@ -20,6 +20,7 @@ import { EmoteButton } from '../EmoteBar';
 import { sound } from '../../lib/sound';
 import { LcCardBack, LcCardFace } from './LcCard';
 import './lastcard.css';
+import { MarkedLog } from '../LogText';
 
 interface Props {
   room: RoomState;
@@ -538,7 +539,7 @@ export function LastcardGameView({ room, view, mySeatIndex, onAction, onEmote }:
         <summary>最近动作</summary>
         <ol>
           {[...v.log].reverse().slice(0, 14).map((line, i) => (
-            <li key={v.log.length - i}>{line}</li>
+            <li key={v.log.length - i}><MarkedLog text={line} names={v.players.map((p) => ({ name: p.nickname }))} /></li>
           ))}
         </ol>
       </details>

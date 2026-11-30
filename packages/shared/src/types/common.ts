@@ -1,4 +1,4 @@
-export type GameType = 'ludo' | 'gems' | 'valley' | 'talisman' | 'fengsheng' | 'luckybox' | 'railway' | 'sixth' | 'isle' | 'avalon' | 'lastcard' | 'citadels' | 'arknova' | 'greed' | 'codenames' | 'monopoly' | 'mosaic' | 'duel';
+export type GameType = 'ludo' | 'gems' | 'valley' | 'talisman' | 'fengsheng' | 'luckybox' | 'railway' | 'sixth' | 'isle' | 'avalon' | 'lastcard' | 'citadels' | 'arknova' | 'greed' | 'codenames' | 'monopoly' | 'mosaic' | 'duel' | 'foundry' | 'drift';
 
 export type BotLevel = 'easy' | 'normal' | 'hard';
 

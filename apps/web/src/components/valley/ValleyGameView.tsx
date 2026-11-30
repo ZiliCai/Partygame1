@@ -34,6 +34,7 @@ import {
   TownChip,
   townGroups,
 } from './ValleyPieces';
+import { MarkedLog } from '../LogText';
 
 interface ValleyGameViewProps {
   room: RoomState;
@@ -787,7 +788,7 @@ export function ValleyGameView({ room, state, mySeatIndex, onAction, onEmote }: 
         <div className="flex-1 min-w-0">
           {latestLog && (
             <div key={latestLog.id} className="animate-log-in text-xs font-semibold text-[#2C241D] truncate leading-5">
-              {latestLog.text}
+              <MarkedLog text={latestLog.text} names={state.players.map((p) => ({ name: p.nickname }))} terms={[...BUILDINGS.map((b) => b.name), ...LANDMARKS.map((l) => l.name)]} />
             </div>
           )}
           <div className="text-[11px] leading-4 text-[#8C7E6F] whitespace-nowrap overflow-hidden text-ellipsis">
@@ -1345,7 +1346,7 @@ function ValleyExtras({
         <ol className="flex flex-col gap-1">
           {[...state.logs].reverse().slice(0, 12).map((log) => (
             <li key={log.id} className="text-[12px] leading-[17px] text-[#574C41] border-b border-dashed border-[#EDE5D8] pb-1 last:border-0">
-              {log.text}
+              <MarkedLog text={log.text} names={state.players.map((p) => ({ name: p.nickname }))} terms={[...BUILDINGS.map((b) => b.name), ...LANDMARKS.map((l) => l.name)]} />
             </li>
           ))}
         </ol>

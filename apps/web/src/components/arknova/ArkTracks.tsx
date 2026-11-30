@@ -168,7 +168,7 @@ export const ArkTracks = forwardRef<HTMLElement, { view: ArkView; seat: number; 
                         data-done={rep >= i || undefined}
                         title={`声望 ${i}`}
                       >
-                        {k === 'conservation' ? <ArkEffect k="conservation" n={1} size={17} /> : <ArkIco name={REP_ICO[k] ?? 'card'} size={19} />}
+                        {k === 'conservation' ? <ArkEffect k="conservation" n={1} size={15} /> : <ArkIco name={REP_ICO[k] ?? 'card'} size={18} />}
                       </span>
                     );
                   })}

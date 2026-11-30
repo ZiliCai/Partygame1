@@ -1,23 +1,83 @@
+.duel-game {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
 .duel-game svg {
   display: inline-block;
 }
 
+.duel-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.duel-board-col,
+.duel-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.duel-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  border-radius: 18px;
+  border: 1px solid #dfd2bc;
+  background: rgba(255, 253, 248, 0.97);
+  backdrop-filter: blur(8px);
+  padding: 9px 11px;
+  box-shadow: 0 -4px 16px rgba(44, 36, 29, 0.12);
+}
+
+@container (min-width: 900px) {
+  .duel-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.9fr);
+    align-items: start;
+    gap: 12px;
+  }
+}
+
+/* Cards scale with the pyramid panel so the widest row (6 cards) always fits. */
+.duel-pyramid {
+  container-type: inline-size;
+}
+
 .duel-pyramid-row {
+  --gap: 4px;
   display: flex;
   justify-content: center;
-  gap: 6px;
+  gap: var(--gap);
 }
 
 .duel-pyramid-row-overlap {
-  margin-top: -22px;
+  margin-top: calc(var(--card-h) * -0.26);
+}
+
+.duel-pyramid > div:last-child {
+  --card-w: min(80px, calc((100cqw - 5 * 4px) / 6));
+  --card-h: calc(var(--card-w) * 0.75 + 46px);
 }
 
 .duel-card {
   position: relative;
-  width: 102px;
-  min-height: 98px;
-  border-radius: 11px;
+  width: var(--card-w);
+  min-height: var(--card-h);
+  border-radius: 10px;
   transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.duel-card-art {
+  height: calc(var(--card-w) * 0.32);
 }
 
 .duel-card-exposed:hover {
@@ -40,17 +100,9 @@
   background-color: #f7efe0;
 }
 
-@media (max-width: 639px) {
-  .duel-pyramid-row {
-    gap: 3px;
-  }
-  .duel-pyramid-row-overlap {
-    margin-top: -12px;
-  }
+@container (max-width: 440px) {
   .duel-card {
-    width: 54px;
-    min-height: 70px;
-    border-radius: 8px;
+    border-radius: 7px;
   }
 }
 

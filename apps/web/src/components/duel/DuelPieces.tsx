@@ -117,3 +117,37 @@ export function WonderCrownIcon({ size = 15 }: { size?: number }) {
     </svg>
   );
 }
+
+/** Per-wonder painting; falls back to the shared backdrop until a wonder has its own art. */
+export function WonderArt({ id, className = '' }: { id: string; className?: string }) {
+  return (
+    <img
+      src={`/assets/duel/wonder-${id}.webp`}
+      alt=""
+      draggable={false}
+      className={`block w-full aspect-[2/1] object-cover select-none ${className}`}
+      onError={(e) => {
+        const img = e.currentTarget;
+        if (!img.src.endsWith('/wonder-bg.webp')) img.src = '/assets/duel/wonder-bg.webp';
+      }}
+    />
+  );
+}
+
+/** Round bronze medallion for a progress token. */
+export function TokenBadge({ id, size = 28, className = '' }: { id: string; size?: number; className?: string }) {
+  return (
+    <img
+      src={`/assets/duel/token-${id}.webp`}
+      alt=""
+      width={size}
+      height={size}
+      draggable={false}
+      className={`inline-block shrink-0 rounded-full object-contain select-none ${className}`}
+      style={{ width: size, height: size }}
+      onError={(e) => {
+        e.currentTarget.style.visibility = 'hidden';
+      }}
+    />
+  );
+}

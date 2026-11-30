@@ -1,5 +1,22 @@
-import { useState } from 'react';
-import { BookOpen, Eye, Home, RotateCcw, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  Archive,
+  BookOpen,
+  ChevronRight,
+  Coins,
+  Eye,
+  FlaskConical,
+  Hammer,
+  Home,
+  Layers,
+  RotateCcw,
+  ScrollText,
+  Shuffle,
+  Skull,
+  Swords,
+  Trophy,
+  X,
+} from 'lucide-react';
 import {
   CIT_CHAR_IDS,
   CIT_CHARACTERS,
@@ -17,6 +34,7 @@ import {
   type MatchResult,
 } from '@partygame/shared';
 import { AvatarBadge } from '../AvatarBadge';
+import { useLogMarker, type LogMarker } from '../LogText';
 import { CitCharNum, CitCharThumb, CitColorDots, CitCrownIcon, CitDistrictChip, CitHandCard } from './CitPieces';
 
 /* ------------------------------------------------------------------ */
@@ -257,20 +275,172 @@ export function citEventText(e: CitEvent, nameOf: (seat: number) => string): str
   }
 }
 
-export function CitFeed({ view, mySeatIndex }: { view: CitView; mySeatIndex: number | null }) {
+function eventIcon(e: CitEvent) {
+  const cls = 'w-3.5 h-3.5';
+  switch (e.kind) {
+    case 'round_start':
+    case 'crown':
+      return <CitCrownIcon size={15} />;
+    case 'call_char':
+      return <CitCharThumb charId={e.charId} size={20} className="cit-feed-thumb" />;
+    case 'income':
+      return e.mode === 'gold' ? <Coins className={cls} /> : <Layers className={cls} />;
+    case 'tax':
+      return <Coins className={cls} />;
+    case 'assassinate':
+      return <Skull className={cls} />;
+    case 'steal_declare':
+    case 'steal_trigger':
+      return <Eye className={cls} />;
+    case 'magician':
+      return <Shuffle className={cls} />;
+    case 'build':
+      return <Hammer className={cls} />;
+    case 'destroy':
+      return <Swords className={cls} />;
+    case 'graveyard':
+      return <Archive className={cls} />;
+    case 'lab':
+    case 'smithy':
+      return <FlaskConical className={cls} />;
+    case 'finish':
+      return <Trophy className={cls} />;
+  }
+}
+
+function eventSeats(e: CitEvent): number[] {
+  switch (e.kind) {
+    case 'round_start':
+      return [e.crownSeat];
+    case 'call_char':
+      return e.seat !== null ? [e.seat] : [];
+    case 'assassinate':
+    case 'steal_declare':
+      return [e.by];
+    case 'steal_trigger':
+      return [e.thief, e.victim];
+    case 'magician':
+      return e.targetSeat !== undefined ? [e.seat, e.targetSeat] : [e.seat];
+    case 'destroy':
+      return [e.by, e.targetSeat];
+    case 'finish':
+      return [e.winnerSeat];
+    default:
+      return [e.seat];
+  }
+}
+
+const eventTone = (e: CitEvent) =>
+  e.kind === 'assassinate' || e.kind === 'destroy' || e.kind === 'steal_trigger'
+    ? 'bad'
+    : e.kind === 'build' || e.kind === 'finish'
+      ? 'good'
+      : undefined;
+
+function FeedRow({ e, nameOf, mySeatIndex, mark }: { e: CitEvent; nameOf: (seat: number) => string; mySeatIndex: number | null; mark: LogMarker }) {
+  const mine = mySeatIndex !== null && eventSeats(e).includes(mySeatIndex);
+  return (
+    <li className="cit-feed-row" data-tone={eventTone(e)} data-mine={mine || undefined}>
+      <span className="cit-feed-icon">{eventIcon(e)}</span>
+      <span className="cit-feed-text">{mark(citEventText(e, nameOf))}</span>
+    </li>
+  );
+}
+
+/** Compact feed card: the latest two events; tapping opens the full log in a frosted-glass popup. */
+export function CitLogCard({ view, mySeatIndex }: { view: CitView; mySeatIndex: number | null }) {
+  const [open, setOpen] = useState(false);
   const nameOf = (seat: number) =>
     seat === mySeatIndex ? '你' : view.players.find((p) => p.seatIndex === seat)?.nickname ?? `玩家${seat + 1}`;
-  const items = [...view.events].reverse();
-  if (items.length === 0) return <p className="text-xs text-[#78654e] text-center py-3">对局即将开始…</p>;
+  const mark = useLogMarker(
+    [...view.players.filter((p) => p.seatIndex !== mySeatIndex).map((p) => ({ name: p.nickname })), ...(mySeatIndex !== null ? [{ name: '你', color: '#9A3412' }] : [])],
+    (Object.keys(CIT_CHARACTERS) as unknown as CitCharId[]).map((c) => charName(Number(c) as CitCharId)),
+  );
+  const latest = view.events.slice(-2).reverse();
   return (
-    <ol className="cit-feed">
-      {items.map((e) => (
-        <li key={e.seq} data-round-start={e.kind === 'round_start' || undefined}>
-          <span className="cit-feed-r">R{e.round}</span>
-          {citEventText(e, nameOf)}
-        </li>
-      ))}
-    </ol>
+    <>
+      <button type="button" className="cit-logcard" onClick={() => setOpen(true)}>
+        <span className="cit-logcard-head">
+          <ScrollText className="w-3.5 h-3.5" />
+          城邦动态
+          <span className="cit-logcard-round">第 {view.round} 轮</span>
+          <span className="cit-logcard-more">
+            全部
+            <ChevronRight className="w-3.5 h-3.5" />
+          </span>
+        </span>
+        {latest.length === 0 ? (
+          <span className="cit-logcard-empty">对局即将开始…</span>
+        ) : (
+          <ol className="cit-feed cit-feed-compact">
+            {latest.map((e) => (
+              <FeedRow key={e.seq} e={e} nameOf={nameOf} mySeatIndex={mySeatIndex} mark={mark} />
+            ))}
+          </ol>
+        )}
+      </button>
+      {open && <CitLogModal view={view} mySeatIndex={mySeatIndex} nameOf={nameOf} mark={mark} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function CitLogModal({
+  view,
+  mySeatIndex,
+  nameOf,
+  mark,
+  onClose,
+}: {
+  view: CitView;
+  mySeatIndex: number | null;
+  nameOf: (seat: number) => string;
+  mark: LogMarker;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => ev.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  // Newest round first; inside a round, newest event first.
+  const rounds = new Map<number, CitEvent[]>();
+  for (const e of view.events) {
+    const list = rounds.get(e.round) ?? [];
+    list.push(e);
+    rounds.set(e.round, list);
+  }
+  const groups = [...rounds.entries()].sort((a, b) => b[0] - a[0]);
+
+  return (
+    <div className="cit-glass-backdrop" onClick={onClose}>
+      <div className="cit-glass" role="dialog" aria-label="城邦动态" onClick={(ev) => ev.stopPropagation()}>
+        <div className="cit-glass-head">
+          <ScrollText className="w-4 h-4" />
+          <h3>城邦动态</h3>
+          <span className="cit-glass-hint">点外面关闭</span>
+          <button type="button" className="cit-icon-btn" onClick={onClose} aria-label="关闭">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        {groups.length === 0 ? (
+          <p className="cit-logcard-empty">对局即将开始…</p>
+        ) : (
+          <div className="cit-glass-body">
+            {groups.map(([round, list]) => (
+              <section key={round} className="cit-glass-round">
+                <h4>第 {round} 轮</h4>
+                <ol className="cit-feed">
+                  {[...list].reverse().map((e) => (
+                    <FeedRow key={e.seq} e={e} nameOf={nameOf} mySeatIndex={mySeatIndex} mark={mark} />
+                  ))}
+                </ol>
+              </section>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 

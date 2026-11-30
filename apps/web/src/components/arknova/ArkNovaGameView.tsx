@@ -20,6 +20,8 @@ import {
   arkSponsor,
   arkTargetAppeal,
   arkAppealIncome,
+  axialToPixel,
+  parseCellKey,
   type ArkAction,
   type ArkActionId,
   type ArkBuildingKind,
@@ -37,7 +39,9 @@ import {
   Minus,
   Plus,
   RotateCw,
+  Lightbulb,
   ShieldCheck,
+  Undo2,
   Ticket,
   Trophy,
   X,
@@ -53,9 +57,10 @@ import {
   ArkIco,
   arkActionArtChain,
   ARK_ACTION_SHORT_DESC,
-  ARK_CONTINENT_ART,
   ARK_RESEARCH_ART,
-  ARK_UNIVERSITY_ART,
+  ARK_PARTNER_ZOO_SHAPE,
+  ARK_UNIVERSITY_CREST,
+  ArkUniReward,
   ArkCardFace,
   arkBuildingLabel,
   arkBuildingTileArt,
@@ -66,6 +71,8 @@ import { ArkTracks } from './ArkTracks';
 import { ArkZoomContext } from './arkZoom';
 import { ArkPromptSheet, ArkRulesModal, ArkSettlementModal, type ArkRulesTab } from './ArkPanels';
 import './arknova.css';
+import './arknova-v2.css';
+import { MarkedLog } from '../LogText';
 
 interface Props {
   room: RoomState;
@@ -147,6 +154,10 @@ export function ArkNovaGameView({
   const [promptHidden, setPromptHidden] = useState(false);
   const [rulesTab, setRulesTab] = useState<ArkRulesTab | null>(null);
   const [settlementOpen, setSettlementOpen] = useState(false);
+  const [tracksOpen, setTracksOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  // Hex the player last tapped while placing: the rotate button turns the building around it.
+  const [buildAnchor, setBuildAnchor] = useState<string | null>(null);
   const [banner, setBanner] = useState<{ seq: number; text: string } | null>(null);
   const gameRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -163,6 +174,7 @@ export function ArkNovaGameView({
     setPromptHidden(false);
     setBuildKindIdx(0);
     setBuildPlaceIdx(0);
+    setBuildAnchor(null);
   }, [v.phase, v.currentSeat, v.pending?.kind, v.turnCount]);
 
   // Open settlement modal shortly after finish
@@ -302,6 +314,63 @@ export function ArkNovaGameView({
   const activeBuildCand = buildCandidates[Math.min(buildKindIdx, Math.max(0, buildCandidates.length - 1))] ?? null;
   const activeBuildCells = activeBuildCand?.placements[Math.min(buildPlaceIdx, Math.max(0, activeBuildCand.placements.length - 1))] ?? null;
 
+  /**
+   * Turn the building around the pivot hex (the one last tapped, else the footprint's first hex):
+   * the next placement that still covers the pivot, ordered clockwise by where its body points.
+   */
+  const rotateBuild = () => {
+    if (!activeBuildCand || !activeBuildCells) return;
+    const pivot = buildAnchor && activeBuildCells.includes(buildAnchor) ? buildAnchor : activeBuildCells[0];
+    const [pq, pr] = parseCellKey(pivot);
+    const pp = axialToPixel(pq, pr);
+    const angleOf = (cells: string[]) => {
+      let x = 0;
+      let y = 0;
+      for (const ck of cells) {
+        const [q, r] = parseCellKey(ck);
+        const c = axialToPixel(q, r);
+        x += c.x - pp.x;
+        y += c.y - pp.y;
+      }
+      return Math.atan2(y, x);
+    };
+    const around = activeBuildCand.placements
+      .map((cells, idx) => ({ idx, cells }))
+      .filter((o) => o.cells.includes(pivot))
+      .map((o) => ({ ...o, a: angleOf(o.cells) }))
+      .sort((a, b) => a.a - b.a || a.idx - b.idx);
+    if (around.length < 2) {
+      setBuildPlaceIdx((i) => (i + 1) % activeBuildCand.placements.length);
+      return;
+    }
+    const at = around.findIndex((o) => o.idx === buildPlaceIdx);
+    setBuildAnchor(pivot);
+    setBuildPlaceIdx(around[(at + 1) % around.length].idx);
+  };
+  /** Tap a hex: move the building there keeping its turn; tap the same hex again to rotate. */
+  const shapeSig = (cells: string[]) => {
+    const pts = cells.map(parseCellKey).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    return pts.map(([q, r]) => `${q - pts[0][0]},${r - pts[0][1]}`).join('|');
+  };
+  const tapBuildCell = (ck: string) => {
+    if (!activeBuildCand) return;
+    if (ck === buildAnchor && activeBuildCells?.includes(ck)) {
+      rotateBuild();
+      return;
+    }
+    const covering = activeBuildCand.placements.map((cells, idx) => ({ cells, idx })).filter((o) => o.cells.includes(ck));
+    if (covering.length === 0) return;
+    const want = activeBuildCells ? shapeSig(activeBuildCells) : '';
+    const same = covering.find((o) => shapeSig(o.cells) === want);
+    setBuildAnchor(ck);
+    setBuildPlaceIdx((same ?? covering[0]).idx);
+  };
+  const rotateCount = (() => {
+    if (!activeBuildCand || !activeBuildCells) return 0;
+    const pivot = buildAnchor && activeBuildCells.includes(buildAnchor) ? buildAnchor : activeBuildCells[0];
+    return activeBuildCand.placements.filter((cells) => cells.includes(pivot)).length;
+  })();
+
   // Animal plays available during act_animals
   const playableAnimals = useMemo(() => {
     if (!me || pending?.kind !== 'act_animals' || pending.phase === 'take') return [];
@@ -344,7 +413,7 @@ export function ArkNovaGameView({
     ? `${v.players[v.winnerSeatIndex ?? 0]?.nickname} 获胜`
     : isMyActiveTurn
       ? pending?.kind === 'act_build'
-        ? '请在地图点选绿色/高光格子放置围栏，下方切换建筑类型或旋转朝向'
+        ? '点地图上的格子选位置，下方「旋转」换朝向，再确认建造'
         : pending?.kind === 'free_build' || pending?.kind === 'sponsor_building'
           ? '请在自己园区地图选择合法格子放置免费/独特建筑'
           : pending?.kind === 'act_animals'
@@ -352,19 +421,40 @@ export function ArkNovaGameView({
               ? '点选展示区声望范围内的小型动物加入手牌'
               : `请从手牌${me?.upgraded.includes('animals') && pending.phase === 'play' ? '或声望范围内展示区' : ''}挑选动物入园（还可放养 ${pending.remaining} 只）`
             : pending?.kind === 'turn'
-              ? '你的回合：先点选 1 张行动牌（或牌库手牌），下方确认发动'
-              : '请处理当前效果抉择（可点弹窗右上「看牌桌」先观察局势）'
+              ? '你的回合：点 1 张行动牌，再在下方确认发动'
+              : '看完牌桌后，点下方「继续选择」回到选项'
       : `等待 ${currentActorName} 行动…`;
 
   const latestEventText = v.events.at(-1)?.text ?? '对局开始';
 
+  const cancelBtn =
+    v.canCancelAction && isMyActiveTurn ? (
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => void act({ type: 'cancel_action' })}
+        className="ark-btn ark-btn-ghost ark-cancel-act"
+        title="撤回这次行动，回到选行动牌"
+      >
+        <Undo2 className="w-4 h-4" />
+        <span>撤回</span>
+      </button>
+    ) : null;
+
   const myTarget = me ? arkTargetAppeal(me.conservation) : 0;
   const myDiff = me ? me.appeal - myTarget : 0;
   const myRange = me ? arkDisplayFoldersInRange(v, me) : [];
-  const openTracks = () => {
-    if (my !== null) setShownZooSeat(my);
-    glideTo(tracksRef.current);
-  };
+  const openTracks = () => setTracksOpen(true);
+  void tracksRef;
+
+  // The instruction pops up as a frosted hint whenever it changes, then gets out of the way.
+  const guideKey = `${stageHeadline}|${v.turnCount}`;
+  useEffect(() => {
+    if (finished) return;
+    setGuideOpen(true);
+    const t = window.setTimeout(() => setGuideOpen(false), 4200);
+    return () => window.clearTimeout(t);
+  }, [guideKey, finished]);
 
   return (
     <ArkZoomContext.Provider value={setDetailCardId}>
@@ -378,48 +468,63 @@ export function ArkNovaGameView({
               : `第 ${v.round} 阶段 · 回合 ${v.turnCount}`}
             {v.endBy !== null && ' · 终局倒计时'}
           </span>
-          <h2 className="ark-stage-title" data-mine={isMyActiveTurn || undefined}>
-            {stageHeadline}
-          </h2>
+          <span className="ark-stage-who" data-mine={isMyActiveTurn || undefined}>
+            {finished ? stageHeadline : isMyActiveTurn ? '轮到你' : `${currentActorName} 行动中`}
+          </span>
         </div>
 
-        {/* Live Appeal / Conservation Quick Strip */}
+        {/* Progress at a glance: tap any block for the full tracks and rewards */}
         {me && (
-          <div className="ark-stage-stats">
-            <span className="ark-stat" data-k="money">
-              <b><ArkIco name="money" size={18} />{me.money}</b>
-              <small>金币</small>
-            </span>
-            <span className="ark-stat" data-k="x">
-              <b><ArkIco name="xtoken" size={18} />{me.xtokens}<i>/{ARK_MAX_XTOKENS}</i></b>
-              <small>X 标记</small>
-            </span>
-            <button type="button" className="ark-stat" data-k="rep" onClick={openTracks} title="查看声望轨和奖励">
-              <b><ArkIco name="reputation" size={18} />{me.reputation}</b>
-              <small>声望</small>
+          <div className="ark-stage-stats ark-prog">
+            <button type="button" className="ark-prog-blk" data-k="cp" onClick={openTracks} title="保护轨与奖励">
+              <span className="ark-prog-top">
+                <ArkIco name="conservation" size={18} />
+                <b>{me.conservation}</b>
+              </span>
+              <span className="ark-prog-bar" aria-hidden="true">
+                <i style={{ width: `${Math.min(100, me.conservation * 10)}%` }} />
+                {[2, 5, 8].map((m) => (
+                  <em key={m} style={{ left: `${m * 10}%` }} data-hit={me.conservation >= m || undefined} />
+                ))}
+              </span>
+              <small>
+                {me.conservation < 2 ? '2 点升级' : me.conservation < 5 ? '5 点拿板块' : me.conservation < 8 ? '8 点拿板块' : me.conservation < 10 ? '10 点弃终局牌' : '奖励已拿齐'}
+              </small>
             </button>
-            <button type="button" className="ark-stat" data-k="appeal" onClick={openTracks} title={`每次中场休息拿 ${arkAppealIncome(me.appeal)} 金`}>
-              <b><ArkIco name="appeal" size={18} />{me.appeal}</b>
-              <small>魅力<em> · 休息拿 {arkAppealIncome(me.appeal)} 金</em></small>
+            <button type="button" className="ark-prog-blk" data-k="rep" onClick={openTracks} title="声望轨与奖励">
+              <span className="ark-prog-top">
+                <ArkIco name="reputation" size={18} />
+                <b>{me.reputation}</b>
+              </span>
+              <span className="ark-prog-bar" aria-hidden="true">
+                <i style={{ width: `${Math.min(100, (me.reputation / 15) * 100)}%` }} />
+              </span>
+              <small>展示区 1–{myRange.length > 0 ? Math.max(...myRange) + 1 : 1} 号</small>
             </button>
-            <button type="button" className="ark-stat" data-k="cp" onClick={openTracks} title="查看保护轨和奖励">
-              <b><ArkIco name="conservation" size={18} />{me.conservation}</b>
-              <small>保护<em> · 终局线 {myTarget}</em></small>
-            </button>
-            <button
-              type="button"
-              className="ark-stat"
-              data-k="diff"
-              data-diff={myDiff >= 0 ? 'pos' : 'neg'}
-              onClick={openTracks}
-              title={`魅力 ${me.appeal} 减去终局线 ${myTarget}；变成 0 或正数就触发终局`}
-            >
-              <b>{myDiff >= 0 ? `+${myDiff}` : myDiff}</b>
-              <small>离终局线</small>
-              <span className="ark-cross" aria-hidden="true">
+            <button type="button" className="ark-prog-blk" data-k="appeal" onClick={openTracks} title={`魅力 ${me.appeal}，终局线 ${myTarget}；每次休息拿 ${arkAppealIncome(me.appeal)} 金`}>
+              <span className="ark-prog-top">
+                <ArkIco name="appeal" size={18} />
+                <b>{me.appeal}</b>
+              </span>
+              <span className="ark-prog-bar" data-diff={myDiff >= 0 ? 'pos' : 'neg'} aria-hidden="true">
                 <i style={{ width: `${Math.max(0, Math.min(100, (me.appeal / Math.max(1, myTarget)) * 100))}%` }} />
               </span>
+              <small data-diff={myDiff >= 0 ? 'pos' : 'neg'}>离终局线 {myDiff >= 0 ? `+${myDiff}` : myDiff}</small>
             </button>
+            <span className="ark-prog-blk" data-k="money" data-wide>
+              <span className="ark-prog-top">
+                <ArkIco name="money" size={18} />
+                <b>{me.money}</b>
+              </span>
+              <small>休息 +{arkAppealIncome(me.appeal)}</small>
+            </span>
+            <span className="ark-prog-blk" data-k="x" data-wide>
+              <span className="ark-prog-top">
+                <ArkIco name="xtoken" size={18} />
+                <b>{me.xtokens}<i>/{ARK_MAX_XTOKENS}</i></b>
+              </span>
+              <small>X 标记</small>
+            </span>
           </div>
         )}
 
@@ -427,11 +532,16 @@ export function ArkNovaGameView({
           {v.playerCount > 1 && (
             <div className="ark-break-pill" title={`中场休息进度 ${v.breakPos}/${v.breakLimit}`}>
               <Coffee className="w-3.5 h-3.5" />
-              <span>休息 {v.breakPos}/{v.breakLimit}</span>
+              <span>{v.breakPos}/{v.breakLimit}</span>
               <span className="ark-break-meter" aria-hidden="true">
                 <i style={{ width: `${Math.min(100, (v.breakPos / Math.max(1, v.breakLimit)) * 100)}%` }} />
               </span>
             </div>
+          )}
+          {!finished && (
+            <button type="button" onClick={() => setGuideOpen((o) => !o)} className="ark-stage-btn" data-on={guideOpen || undefined} aria-label="显示操作提示">
+              <Lightbulb className="w-3.5 h-3.5" />
+            </button>
           )}
           <button type="button" onClick={() => setRulesTab('flow')} className="ark-stage-btn">
             <BookOpen className="w-3.5 h-3.5" />
@@ -445,6 +555,14 @@ export function ArkNovaGameView({
           </div>
         )}
       </header>
+
+      {/* What to do now, as a frosted hint that floats over the page instead of taking a row */}
+      {!finished && guideOpen && !(hasBlockingSheet && !promptHidden) && (
+        <button type="button" className="ark-guide" data-mine={isMyActiveTurn || undefined} onClick={() => setGuideOpen(false)}>
+          <Lightbulb className="w-4 h-4 shrink-0" />
+          <span>{stageHeadline}</span>
+        </button>
+      )}
 
       {/* Main Responsive Split Container */}
       <div className="ark-main">
@@ -461,6 +579,8 @@ export function ArkNovaGameView({
                     placements: activeBuildCand.placements,
                     selectedPlacementIdx: Math.min(buildPlaceIdx, Math.max(0, activeBuildCand.placements.length - 1)),
                     onSelectPlacement: (idx) => setBuildPlaceIdx(idx),
+                    onTapCell: tapBuildCell,
+                    pivot: buildAnchor,
                   }
                 : null
             }
@@ -515,15 +635,23 @@ export function ArkNovaGameView({
                       <span>{c.label}</span>
                     </button>
                   ))}
+                  {activeBuildCand && rotateCount > 1 && (
+                    <button type="button" className="ark-tool ark-tool-rotate" data-tone="gold" onClick={rotateBuild}>
+                      <RotateCw className="w-3.5 h-3.5" />
+                      <span>旋转</span>
+                    </button>
+                  )}
                   {activeBuildCand && activeBuildCand.placements.length > 1 && (
                     <button
                       type="button"
                       className="ark-tool"
-                      data-tone="gold"
-                      onClick={() => setBuildPlaceIdx((i) => (i + 1) % activeBuildCand.placements.length)}
+                      onClick={() => {
+                        setBuildAnchor(null);
+                        setBuildPlaceIdx((i) => (i + 1) % activeBuildCand.placements.length);
+                      }}
                     >
-                      <RotateCw className="w-3 h-3" />
-                      <span>换朝向/位置 ({buildPlaceIdx + 1}/{activeBuildCand.placements.length})</span>
+                      <ChevronRight className="w-3 h-3" />
+                      <span>下一个位置 ({buildPlaceIdx + 1}/{activeBuildCand.placements.length})</span>
                     </button>
                   )}
                 </div>
@@ -745,6 +873,7 @@ export function ArkNovaGameView({
                       完成建造
                     </button>
                   )}
+                  {cancelBtn}
                 </>
               ) : (pending?.kind === 'free_build' || pending?.kind === 'sponsor_building') && isMyActiveTurn ? (
                 <>
@@ -778,6 +907,11 @@ export function ArkNovaGameView({
                 <button type="button" disabled={busy} onClick={() => void act({ type: 'animals_done' })} className="ark-btn ark-btn-ghost flex-1">
                   完成本次动物行动
                 </button>
+              ) : cancelBtn && pending?.kind === 'act_animals' ? (
+                <>
+                  <div className="ark-bar-wait">点一张能放养的动物牌</div>
+                  {cancelBtn}
+                </>
               ) : (
                 <div className="ark-bar-wait">
                   {isMyActiveTurn ? '上方点选卡牌与行动后在此确认' : `等待 ${currentActorName} 行动…`}
@@ -905,140 +1039,131 @@ export function ArkNovaGameView({
               })}
             </div>
 
-            {/* Conservation Projects */}
-            <div className="ark-sec-head">
-              <b>保护项目</b>
-              <span>5 保板块：{(v.bonusTiles[5] ?? []).length} 枚 · 8 保板块：{(v.bonusTiles[8] ?? []).length} 枚</span>
-            </div>
-            <div className="ark-proj-grid">
-              {[...v.baseProjects, ...v.projects].map((pid) => {
-                const p = arkCard(pid);
-                const taken = v.projectTokens[pid] ?? {};
-                return (
-                  <button
-                    key={pid}
-                    type="button"
-                    className="ark-proj-pill"
-                    data-base={v.baseProjects.includes(pid) || undefined}
-                    onClick={() => setDetailCardId(pid)}
-                  >
-                    <span className="ark-proj-thumb">
-                      <ArkArtImg srcs={arkCardArtChain(pid)} alt="" />
-                    </span>
-                    <b>{p.name}</b>
-                    <div className="ark-proj-pips">
-                      {([1, 2, 3] as const).map((pos) => {
-                        const holder = taken[pos];
-                        return (
-                          <span
-                            key={pos}
-                            className="ark-proj-pip"
-                            data-state={holder === 'blocked' ? 'blocked' : holder !== undefined ? 'taken' : 'open'}
-                          >
-                            {holder === 'blocked' ? (
-                              '×'
-                            ) : holder !== undefined ? (
-                              <ArkCube seat={Number(holder)} size={18} title={`${v.players.find((x) => x.seatIndex === Number(holder))?.nickname ?? ''} 占了第 ${pos} 档`} />
-                            ) : (
-                              pos
-                            )}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+            {/* Conservation projects stacked on the left, association task spaces on the right */}
+            <div className="ark-pa-split">
+              <div className="ark-pa-col">
+                <div className="ark-sec-head">
+                  <b>保护项目</b>
+                  <span>板块 5 保 {(v.bonusTiles[5] ?? []).length} · 8 保 {(v.bonusTiles[8] ?? []).length}</span>
+                </div>
+                <div className="ark-proj-stack">
+                  {[...v.baseProjects, ...v.projects].map((pid) => {
+                    const p = arkCard(pid);
+                    const taken = v.projectTokens[pid] ?? {};
+                    return (
+                      <button
+                        key={pid}
+                        type="button"
+                        className="ark-proj-pill"
+                        data-base={v.baseProjects.includes(pid) || undefined}
+                        onClick={() => setDetailCardId(pid)}
+                      >
+                        <span className="ark-proj-thumb">
+                          <ArkArtImg srcs={arkCardArtChain(pid)} alt="" />
+                        </span>
+                        <b>{p.name}</b>
+                        <span className="ark-proj-pips">
+                          {([1, 2, 3] as const).map((pos) => {
+                            const holder = taken[pos];
+                            return (
+                              <span
+                                key={pos}
+                                className="ark-proj-pip"
+                                data-state={holder === 'blocked' ? 'blocked' : holder !== undefined ? 'taken' : 'open'}
+                              >
+                                {holder === 'blocked' ? (
+                                  '×'
+                                ) : holder !== undefined ? (
+                                  <ArkCube seat={Number(holder)} size={16} title={`${v.players.find((x) => x.seatIndex === Number(holder))?.nickname ?? ''} 占了第 ${pos} 档`} />
+                                ) : (
+                                  pos
+                                )}
+                              </span>
+                            );
+                          })}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-            {/* Public Association Board: 4 task spaces with placed workers, then partner zoos, universities, donation */}
-            <div className="ark-sec-head">
-              <b>协会公共区</b>
-              <span>事务员放在任务格上，中场休息时收回</span>
-            </div>
-            <div className="ark-assoc-tasks">
-              {(
-                [
-                  ['reputation', 2, '声望 +2', <ArkIco key="i" name="reputation" size={22} />],
-                  ['partner_zoo', 3, '友好园', <img key="i" src={ARK_CONTINENT_ART.asia} alt="" className="ark-assoc-task-img" draggable={false} />],
-                  ['university', 4, '大学', <img key="i" src={ARK_UNIVERSITY_ART.science2} alt="" className="ark-assoc-task-img" draggable={false} />],
-                  ['project', 5, '保护项目', <ArkIco key="i" name="projectToken" size={22} />],
-                ] as const
-              ).map(([k, val, name, ico]) => {
-                const cubes = v.players.flatMap((pl) =>
-                  Array.from({ length: pl.workersOut[k] ?? 0 }, (_, i) => ({ seat: pl.seatIndex, i, nick: pl.nickname })),
-                );
-                return (
-                  <div key={k} className="ark-assoc-task">
-                    <span className="ark-assoc-val" title={`协会行动强度 ${val}`}>{val}</span>
-                    <span className="ark-assoc-task-head">
-                      {ico}
-                      <b>{name}</b>
-                    </span>
-                    <span className="ark-assoc-cubes">
-                      {cubes.length > 0 ? (
-                        cubes.map((c) => <ArkCube key={`${c.seat}-${c.i}`} seat={c.seat} size={20} title={`${c.nick} 的事务员`} />)
-                      ) : (
-                        <i>空</i>
-                      )}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="ark-assoc-row">
-              <span className="ark-assoc-lbl">友好园</span>
-              <div className="ark-assoc-grid" data-n="5">
-                {ARK_CONTINENTS.map((c) => {
-                  const avail = v.partnerZoosAvailable.includes(c);
-                  return (
-                    <div key={c} className="ark-assoc-tile" data-kind="pz" data-taken={!avail || undefined}>
-                      <img src={ARK_CONTINENT_ART[c]} alt="" draggable={false} />
-                      <span>{ARK_CONTINENT_NAMES[c]}</span>
-                    </div>
-                  );
-                })}
+              <div className="ark-pa-col">
+                <div className="ark-sec-head">
+                  <b>协会任务</b>
+                  <span>休息时收回事务员</span>
+                </div>
+                <div className="ark-assoc-tasks">
+                  {(
+                    [
+                      ['reputation', 2, '声望 +2', <ArkIco key="i" name="reputation" size={24} />],
+                      ['partner_zoo', 3, '友好园', <ArkArtImg key="i" srcs={ARK_PARTNER_ZOO_SHAPE.africa} alt="" className="ark-assoc-task-img" data-shape="continent" lazy={false} />],
+                      ['university', 4, '大学', <ArkArtImg key="i" srcs={ARK_UNIVERSITY_CREST.science2} alt="" className="ark-assoc-task-img" data-shape="crest" lazy={false} />],
+                      ['project', 5, '保护项目', <ArkIco key="i" name="projectToken" size={24} />],
+                    ] as const
+                  ).map(([k, val, name, ico]) => {
+                    const cubes = v.players.flatMap((pl) =>
+                      Array.from({ length: pl.workersOut[k] ?? 0 }, (_, i) => ({ seat: pl.seatIndex, i, nick: pl.nickname })),
+                    );
+                    return (
+                      <div key={k} className="ark-assoc-task" title={`${name}：协会强度 ${val}`}>
+                        <span className="ark-assoc-val">{val}</span>
+                        <span className="ark-assoc-task-head">
+                          {ico}
+                          <b>{name}</b>
+                        </span>
+                        <span className="ark-assoc-cubes">
+                          {cubes.map((c) => (
+                            <ArkCube key={`${c.seat}-${c.i}`} seat={c.seat} size={14} title={`${c.nick} 的事务员`} />
+                          ))}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-            <div className="ark-assoc-row">
-              <span className="ark-assoc-lbl">大学</span>
-              <div className="ark-assoc-grid" data-n="4">
-                {ARK_UNIVERSITIES.map((u) => {
-                  const avail = v.universitiesAvailable.includes(u);
-                  return (
-                    <div key={u} className="ark-assoc-tile" data-kind="uni" data-taken={!avail || undefined} title={ARK_UNIVERSITY_INFO[u].desc}>
-                      <img src={ARK_UNIVERSITY_ART[u]} alt="" draggable={false} />
-                      <span className="ark-assoc-rw">
-                        {u === 'hand' ? (
-                          <>
-                            <ArkIco name="card" size={17} label="手牌上限" />5 <ArkEffect k="reputation" n={1} size={17} />
-                          </>
-                        ) : u === 'science2' ? (
-                          <>
-                            <ArkIco name="science" size={18} />
-                            <ArkIco name="science" size={18} />
-                          </>
-                        ) : (
-                          <>
-                            <ArkIco name="science" size={18} />
-                            <ArkEffect k="reputation" n={2} size={17} />
-                          </>
-                        )}
-                      </span>
-                    </div>
-                  );
-                })}
-                <div className="ark-assoc-tile" data-kind="donate" title={`研究捐款：付 ${v.nextDonationCost} 金，保护 +1（已捐 ${v.donations} 次）`}>
-                  <img src={ARK_RESEARCH_ART.icon} alt="" draggable={false} />
-                  <span className="ark-assoc-rw">
-                    <ArkEffect k="money" n={v.nextDonationCost} size={17} />→<ArkEffect k="conservation" n={1} size={17} />
-                  </span>
+
+            {/* Partner zoos are continent shapes, universities are crests, the donation is a round medal */}
+            <div className="ark-inst-board">
+              <div className="ark-inst-line" aria-label="友好动物园">
+                <span className="ark-assoc-lbl">友好园</span>
+                <div className="ark-inst-tiles" data-n="5">
+                  {ARK_CONTINENTS.map((c) => {
+                    const avail = v.partnerZoosAvailable.includes(c);
+                    return (
+                      <div key={c} className="ark-inst-tile" data-shape="continent" data-taken={!avail || undefined} title={avail ? `${ARK_CONTINENT_NAMES[c]}友好园：该洲动物便宜 3 金` : `${ARK_CONTINENT_NAMES[c]}友好园已被拿走`}>
+                        <ArkArtImg srcs={ARK_PARTNER_ZOO_SHAPE[c]} alt="" className="ark-inst-shape" lazy={false} />
+                        <span>{ARK_CONTINENT_NAMES[c]}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="ark-inst-line" aria-label="合作大学与捐款">
+                <span className="ark-assoc-lbl">大学</span>
+                <div className="ark-inst-tiles" data-n="4">
+                  {ARK_UNIVERSITIES.map((u) => {
+                    const avail = v.universitiesAvailable.includes(u);
+                    return (
+                      <div key={u} className="ark-inst-tile" data-shape="crest" data-taken={!avail || undefined} title={ARK_UNIVERSITY_INFO[u].desc}>
+                        <ArkArtImg srcs={ARK_UNIVERSITY_CREST[u]} alt="" className="ark-inst-shape" lazy={false} />
+                        <ArkUniReward u={u} size={15} />
+                      </div>
+                    );
+                  })}
+                  <div className="ark-inst-tile" data-shape="medal" title={`研究捐款：付 ${v.nextDonationCost} 金，保护 +1（已捐 ${v.donations} 次）`}>
+                    <span className="ark-inst-medal">
+                      <ArkIco name="science" size={26} />
+                    </span>
+                    <span className="ark-uni-rw">
+                      <ArkEffect k="money" n={v.nextDonationCost} size={15} />→<ArkEffect k="conservation" n={1} size={15} />
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
           </section>
-          {/* Board progress: tracks and the rewards behind each token / slot */}
-          <ArkTracks ref={tracksRef} view={v} seat={shownZooSeat} onHelp={() => setRulesTab('icons')} />
 
           {/* Players overview (phone): full stats for everyone; tap a row to view that zoo */}
           <section className="ark-players" aria-label="玩家概况">
@@ -1091,13 +1216,13 @@ export function ArkNovaGameView({
           <details className="ark-log">
             <summary>
               <span>园区动态 ({v.events.length})</span>
-              <span className="ark-log-last">{latestEventText}</span>
+              <span className="ark-log-last"><MarkedLog text={latestEventText} names={v.players.map((p) => ({ name: p.nickname }))} /></span>
             </summary>
             <ul className="ark-feed">
               {[...v.events].reverse().map((ev) => (
                 <li key={ev.seq} data-highlight={ev.kind === 'break' || ev.kind === 'end_trigger' || undefined}>
                   <span className="ark-feed-r">R{ev.round}</span>
-                  <span>{ev.text}</span>
+                  <span><MarkedLog text={ev.text} names={v.players.map((p) => ({ name: p.nickname }))} /></span>
                 </li>
               ))}
             </ul>
@@ -1120,6 +1245,17 @@ export function ArkNovaGameView({
           onAction={act}
           onHide={() => setPromptHidden(true)}
         />
+      )}
+
+      {tracksOpen && (
+        <div className="ark-modal-backdrop ark-glass-backdrop" onClick={() => setTracksOpen(false)}>
+          <div className="ark-modal ark-tracks-modal" role="dialog" aria-label="进度与奖励" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="ark-tracks-close" onClick={() => setTracksOpen(false)} aria-label="关闭">
+              <X className="w-4 h-4" />
+            </button>
+            <ArkTracks ref={tracksRef} view={v} seat={shownZooSeat} onHelp={() => setRulesTab('icons')} />
+          </div>
+        </div>
       )}
 
       {rulesTab && <ArkRulesModal playerCount={v.playerCount} initialTab={rulesTab} onClose={() => setRulesTab(null)} />}

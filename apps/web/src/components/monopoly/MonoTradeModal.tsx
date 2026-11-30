@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeftRight, X } from 'lucide-react';
 import {
-  MONO_COLOR_META,
-  MONO_TILES,
+  monoGetMap,
   monoGroupHasHouses,
   type MonoAction,
   type MonoView,
@@ -18,6 +17,7 @@ interface Props {
 }
 
 export function MonoTradeModal({ view, mySeatIndex, onClose, onSubmit, busy }: Props) {
+  const map = monoGetMap(view.mapId);
   const opponents = useMemo(
     () => view.players.filter((p) => !p.bankrupt && p.seatIndex !== mySeatIndex),
     [view.players, mySeatIndex],
@@ -32,11 +32,11 @@ export function MonoTradeModal({ view, mySeatIndex, onClose, onSubmit, busy }: P
   const target = opponents.find((p) => p.seatIndex === toSeat) ?? opponents[0] ?? null;
 
   const tradableTilesFor = (seat: number) =>
-    MONO_TILES.filter((def, idx) => {
+    map.nodes.filter((def, idx) => {
       const st = view.tiles[idx];
       if (!st || st.owner !== seat) return false;
-      if (def.kind !== 'property' && def.kind !== 'station') return false;
-      if (def.group && monoGroupHasHouses(view.tiles, def.group)) return false;
+      if (!def.price || st.mortgaged) return false;
+      if (def.group && monoGroupHasHouses(map, view.tiles, def.group)) return false;
       return true;
     });
 
@@ -97,7 +97,7 @@ export function MonoTradeModal({ view, mySeatIndex, onClose, onSubmit, busy }: P
               >
                 <PawnToken seatIndex={opp.seatIndex} size={14} />
                 <span className="[overflow-wrap:anywhere]">{opp.nickname}</span>
-                <span className="text-[11px] opacity-75">(${opp.cash})</span>
+                <span className="text-[11px] opacity-75">({map.currency}{opp.cash})</span>
               </button>
             ))}
           </div>
@@ -108,10 +108,10 @@ export function MonoTradeModal({ view, mySeatIndex, onClose, onSubmit, busy }: P
           <div className="rounded-2xl border border-[#E5DAC5] bg-[#FAF6EE] p-3 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#2C241D]">我方出价</span>
-              <span className="text-[11px] text-[#786B5D]">余额 ${me.cash}</span>
+              <span className="text-[11px] text-[#786B5D]">余额 {map.currency}{me.cash}</span>
             </div>
             <label className="block text-[11px] text-[#5C4F42]">
-              现金筹码：$
+              现金筹码（{map.currency}）
               <input
                 type="number"
                 min={0}
@@ -130,7 +130,7 @@ export function MonoTradeModal({ view, mySeatIndex, onClose, onSubmit, busy }: P
                 <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
                   {myTiles.map((def) => {
                     const checked = giveTiles.includes(def.index);
-                    const gm = def.group ? MONO_COLOR_META[def.group] : null;
+                    const gm = def.group ? map.groups[def.group] : null;
                     return (
                       <button
                         key={def.index}
@@ -156,10 +156,10 @@ export function MonoTradeModal({ view, mySeatIndex, onClose, onSubmit, busy }: P
           <div className="rounded-2xl border border-[#E5DAC5] bg-[#FAF6EE] p-3 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#2C241D]">交换对方</span>
-              <span className="text-[11px] text-[#786B5D]">余额 ${target.cash}</span>
+              <span className="text-[11px] text-[#786B5D]">余额 {map.currency}{target.cash}</span>
             </div>
             <label className="block text-[11px] text-[#5C4F42]">
-              对方现金：$
+              对方现金（{map.currency}）
               <input
                 type="number"
                 min={0}
@@ -178,7 +178,7 @@ export function MonoTradeModal({ view, mySeatIndex, onClose, onSubmit, busy }: P
                 <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
                   {targetTiles.map((def) => {
                     const checked = wantTiles.includes(def.index);
-                    const gm = def.group ? MONO_COLOR_META[def.group] : null;
+                    const gm = def.group ? map.groups[def.group] : null;
                     return (
                       <button
                         key={def.index}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Coins, Hammer, Layers, ScrollText, Shuffle, Skull, Sparkles, Swords, Trophy, X } from 'lucide-react';
+import { BookOpen, Coins, Hammer, Layers, Shuffle, Skull, Sparkles, Swords, Trophy, X } from 'lucide-react';
 import {
   CIT_CHAR_IDS,
   CIT_CHARACTERS,
@@ -24,7 +24,7 @@ import { sound } from '../../lib/sound';
 import {
   CitDraftSheet,
   CitDrawOfferSheet,
-  CitFeed,
+  CitLogCard,
   CitRulesModal,
   CitSettlementModal,
   citEventText,
@@ -687,16 +687,9 @@ export function CitadelsGameView({
             </div>
           </div>
 
-          <details className="cit-log">
-            <summary>
-              <ScrollText className="w-3.5 h-3.5" />
-              城邦动态
-              <span className="cit-log-last">
-                {v.events.length > 0 ? citEventText(v.events[v.events.length - 1], (s) => nameOf(s)) : ''}
-              </span>
-            </summary>
-            <CitFeed view={v} mySeatIndex={my} />
-          </details>
+          <div className="cit-log">
+            <CitLogCard view={v} mySeatIndex={my} />
+          </div>
         </aside>
       </div>
 

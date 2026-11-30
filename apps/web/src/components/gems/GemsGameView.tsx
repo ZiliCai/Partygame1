@@ -615,7 +615,7 @@ export function GemsGameView({
               key={latestLog.id}
               className="animate-log-in text-xs font-semibold text-[#2C241D] truncate leading-5"
             >
-              <GemText text={latestLog.text} />
+              <GemText text={latestLog.text} names={state.players.map((p) => ({ name: p.nickname }))} />
             </div>
           )}
           <div className="text-[11px] leading-4 text-[#8C7E6F] whitespace-nowrap overflow-hidden text-ellipsis">

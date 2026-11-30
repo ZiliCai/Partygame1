@@ -1,6 +1,6 @@
 import { Award, Shield } from 'lucide-react';
 import { DUEL_TOKEN_BY_ID, duelMilitaryVP, type DuelView } from '@partygame/shared';
-import { CoinIcon, ShieldIcon } from './DuelPieces';
+import { CoinIcon, ShieldIcon, TokenBadge } from './DuelPieces';
 
 interface Props {
   view: DuelView;
@@ -13,16 +13,16 @@ export function DuelMilitaryTrack({ view }: Props) {
   const p1 = view.players[1];
 
   return (
-    <div className="rounded-2xl border border-[#E5DAC5] bg-white/95 p-3 space-y-2.5 shadow-xs">
-      <div className="flex items-center justify-between gap-2 text-xs flex-wrap">
-        <div className="flex items-center gap-1.5 font-bold text-[#2C241D]">
+    <div className="rounded-2xl border border-[#E5DAC5] bg-white/95 px-3 py-2 space-y-1.5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+        <div className="flex shrink-0 items-center gap-1.5 font-bold text-[#2C241D]">
           <ShieldIcon size={15} />
-          <span>军势平衡轨</span>
-          <span className="text-[11px] font-semibold text-[#786B5D]">
-            ({p0.nickname} → 右进 | {p1.nickname} ← 左进 · 抵底线 ±9 即胜)
-          </span>
+          <span>军势</span>
         </div>
-        <div className="flex items-center gap-2 text-[11px] font-bold">
+        <p className="order-3 basis-full text-[10.5px] text-[#786B5D] [overflow-wrap:anywhere] sm:order-none sm:basis-auto sm:flex-1 sm:min-w-0">
+          {p0.nickname} 往右推、{p1.nickname} 往左推，推到对方底线直接获胜
+        </p>
+        <div className="flex flex-wrap justify-end items-center gap-x-2 text-[11px] font-bold">
           <span className="text-[#1D4ED8]">
             {p0.nickname} 军分 {duelMilitaryVP(view.milPos, 0)}
           </span>
@@ -33,7 +33,7 @@ export function DuelMilitaryTrack({ view }: Props) {
       </div>
 
       {/* 19-Slot Track backed by painted military-track illustration */}
-      <div className="duel-military-banner px-1.5 sm:px-3 py-2 sm:py-2.5">
+      <div className="duel-military-banner px-1.5 sm:px-3 py-1.5">
         <img
           src="/assets/duel/military-track.webp"
           alt="军势平衡轨底板"
@@ -49,7 +49,7 @@ export function DuelMilitaryTrack({ view }: Props) {
               <div
                 key={pos}
                 title={`军势 ${pos}`}
-                className={`h-7 sm:h-8 rounded-md border flex flex-col items-center justify-center text-[9px] font-bold transition ${
+                className={`h-6 sm:h-7 rounded-md border flex flex-col items-center justify-center text-[9px] font-bold transition ${
                   active
                     ? 'border-[#B91C1C] bg-[#FEE2E2] text-[#991B1B] ring-2 ring-[#DC2626]/50 shadow-sm'
                     : isCapital
@@ -79,10 +79,10 @@ export function DuelMilitaryTrack({ view }: Props) {
       </div>
 
       {/* Public Progress Seals */}
-      <div className="pt-1 border-t border-[#F0E8DA] flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#15803D]">
+      <div className="pt-1.5 border-t border-[#F0E8DA] flex items-center gap-1.5 flex-wrap">
+        <div className="flex items-center gap-1 text-[11px] font-bold text-[#15803D]">
           <Award size={14} />
-          <span>公开发展印记：</span>
+          <span>发展印记</span>
         </div>
         <div className="flex flex-wrap gap-1.5 flex-1">
           {view.publicTokens.length === 0 ? (
@@ -94,8 +94,9 @@ export function DuelMilitaryTrack({ view }: Props) {
                 <span
                   key={id}
                   title={tok?.desc}
-                  className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-900"
+                  className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 py-0.5 pl-0.5 pr-2 text-[11px] font-bold text-emerald-900"
                 >
+                  <TokenBadge id={id} size={20} />
                   {tok?.name ?? id}
                 </span>
               );

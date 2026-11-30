@@ -10,6 +10,7 @@ import {
   type GemPatron,
   type TokenColor,
 } from '@partygame/shared';
+import { MarkedLog, type LogName } from '../LogText';
 
 /**
  * Flat, quiet visual language:
@@ -175,15 +176,17 @@ export function InlineGem({ color, size = 15 }: { color: TokenColor; size?: numb
 }
 
 /** Text in which `[gem:<color>]` markers are drawn as gem icons. */
-export function GemText({ text, size = 15 }: { text: string; size?: number }) {
+/** Text with gem tokens drawn as gems; player names are marked like every other game log when `names` is given. */
+export function GemText({ text, size = 15, names }: { text: string; size?: number; names?: readonly LogName[] }) {
+  const plain = (t: string, k: number) => (names ? <MarkedLog key={`t${k}`} text={t} names={names} /> : t);
   const parts: React.ReactNode[] = [];
   let last = 0;
   for (const match of text.matchAll(GEM_TOKEN_RE)) {
-    if (match.index! > last) parts.push(text.slice(last, match.index));
+    if (match.index! > last) parts.push(plain(text.slice(last, match.index), last));
     parts.push(<InlineGem key={match.index} color={match[1] as TokenColor} size={size} />);
     last = match.index! + match[0].length;
   }
-  if (last < text.length) parts.push(text.slice(last));
+  if (last < text.length) parts.push(plain(text.slice(last), last));
   return <>{parts}</>;
 }
 

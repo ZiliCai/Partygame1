@@ -6,9 +6,13 @@
   --cn-blue: #1d4ed8;
   --cn-accent: #4338ca;
   --cn-serif: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
   color: var(--cn-ink);
   font-size: 13px;
 }
@@ -23,10 +27,10 @@
   gap: 10px;
 }
 
-@media (min-width: 820px) {
+@container (min-width: 760px) {
   .cn-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 295px;
+    grid-template-columns: minmax(0, 1fr) 280px;
     align-items: start;
     gap: 14px;
   }
@@ -38,10 +42,13 @@
   .cn-side {
     position: sticky;
     top: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
   }
+}
+
+.cn-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .cn-panel {
@@ -143,19 +150,22 @@
   background: linear-gradient(180deg, #faf3e5 0%, #f1e6d2 100%);
 }
 
-@media (min-width: 640px) {
+@container (min-width: 640px) {
   .cn-board-wrap {
     padding: 12px;
   }
 }
 
+/* The grid is about 3/4 as tall as it is wide; cap the width so all 5 rows, the HUD and the dock fit one screen. */
 .cn-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 5px;
+  max-width: max(320px, calc((100svh - 330px) / 0.78));
+  margin: 0 auto;
 }
 
-@media (min-width: 640px) {
+@container (min-width: 640px) {
   .cn-grid {
     gap: 8px;
   }
@@ -167,8 +177,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 56px;
-  aspect-ratio: 4 / 3;
+  min-width: 0;
+  aspect-ratio: 5 / 4;
   border-radius: 10px;
   border: 1.5px solid #d5c4aa;
   background: #fffcf5;
@@ -180,9 +190,9 @@
   cursor: pointer;
 }
 
-@media (min-width: 640px) {
+@container (min-width: 640px) {
   .cn-card {
-    min-height: 70px;
+    aspect-ratio: 4 / 3;
     border-radius: 12px;
     padding: 6px;
   }
@@ -292,7 +302,7 @@
   position: sticky;
   bottom: 0;
   z-index: 20;
-  padding: 10px 12px;
+  padding: 8px 10px;
   background: rgba(255, 250, 240, 0.96);
   backdrop-filter: blur(8px);
   border: 1.5px solid var(--cn-border);
@@ -306,7 +316,29 @@
 .cn-clue-form {
   display: flex;
   flex-direction: column;
+  gap: 7px;
+}
+
+.cn-prompt-row {
+  display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.cn-prompt {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #3e3429;
+}
+
+.cn-util-row {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
 }
 
 .cn-clue-input-row {
@@ -354,14 +386,13 @@
 
 .cn-action-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
+  gap: 6px;
+  align-items: stretch;
 }
 
 .cn-primary-btn {
   flex: 1;
-  min-width: 120px;
+  min-width: 0;
   min-height: 44px;
   border-radius: 12px;
   padding: 8px 12px;
@@ -387,6 +418,8 @@
 }
 
 .cn-secondary-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
   min-height: 44px;
   border-radius: 12px;
   padding: 8px 11px;
@@ -407,8 +440,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 38px;
+  min-height: 38px;
   border-radius: 12px;
   border: 1px solid var(--cn-border);
   background: #ffffff;
@@ -422,7 +455,7 @@
   gap: 8px;
 }
 
-@media (min-width: 820px) {
+@container (min-width: 760px) {
   .cn-teams {
     grid-template-columns: 1fr;
   }
@@ -472,28 +505,256 @@
 }
 
 .cn-history {
-  padding: 10px 12px;
+  padding: 10px 12px 12px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+}
+
+.cn-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cn-history-head h3 {
+  font-family: var(--cn-serif);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--cn-ink);
+}
+
+.cn-history-count {
+  display: inline-flex;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.cn-history-count span {
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.cn-history-count [data-team='red'] {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.cn-history-count [data-team='blue'] {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.cn-history-empty {
+  font-size: 12px;
+  color: #8a7e6e;
 }
 
 .cn-history-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-height: 240px;
+  gap: 7px;
+  max-height: 340px;
   overflow-y: auto;
+  margin-right: -6px;
+  padding-right: 6px;
 }
 
-.cn-history-item {
-  padding: 6px 9px;
-  border-radius: 10px;
-  background: #f7f1e6;
-  font-size: 12px;
+@container (min-width: 760px) {
+  .cn-history-list {
+    max-height: calc(100svh - 330px);
+    min-height: 160px;
+  }
+}
+
+.cn-clue-card {
+  position: relative;
   display: flex;
   flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px 8px 13px;
+  border-radius: 13px;
+  background: #fffdf8;
+  border: 1px solid #eadfcd;
+  box-shadow: inset 4px 0 0 var(--team-c);
+}
+
+.cn-clue-card[data-team='red'] {
+  --team-c: #dc2626;
+  --team-ink: #991b1b;
+  --team-soft: #fef2f2;
+}
+
+.cn-clue-card[data-team='blue'] {
+  --team-c: #2563eb;
+  --team-ink: #1e40af;
+  --team-soft: #eff6ff;
+}
+
+.cn-clue-card[data-live] {
+  background: var(--team-soft);
+  border-color: var(--team-c);
+  box-shadow: inset 4px 0 0 var(--team-c), 0 0 0 2px rgba(251, 191, 36, 0.55);
+}
+
+.cn-clue-card[data-fresh] {
+  animation: cn-clue-in 1.4s ease;
+}
+
+.cn-clue-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cn-clue-giver {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 4px;
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--team-ink);
+}
+
+.cn-clue-turn {
+  font-weight: 600;
+  color: #8a7e6e;
+}
+
+.cn-clue-status {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f1ece3;
+  color: #6b5b4a;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.cn-clue-status[data-good] {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.cn-clue-status[data-live] {
+  background: #fbbf24;
+  color: #451a03;
+}
+
+.cn-clue-card-word {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cn-clue-card-text {
+  font-family: var(--cn-serif);
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--team-ink);
+  overflow-wrap: anywhere;
+}
+
+.cn-clue-card-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 7px;
+  background: var(--team-c);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.cn-guess-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cn-guess-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  font-family: var(--cn-serif);
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+
+.cn-guess-chip[data-role='red'] {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.cn-guess-chip[data-role='blue'] {
+  background: #dbeafe;
+  border-color: #93c5fd;
+  color: #1e40af;
+}
+
+.cn-guess-chip[data-role='neutral'] {
+  background: #f1ede4;
+  border-color: #d6cbb9;
+  color: #57534e;
+}
+
+.cn-guess-chip[data-role='assassin'] {
+  background: #27272a;
+  border-color: #09090b;
+  color: #fafafa;
+}
+
+.cn-guess-tag {
+  font-family: system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.cn-guess-chip[data-role='assassin'] .cn-guess-tag {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.cn-clue-ending {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8a7e6e;
+}
+
+.cn-clue-ending[data-tone='ok'] {
+  color: #166534;
+}
+
+.cn-clue-ending[data-tone='bad'] {
+  color: #b91c1c;
+}
+
+@keyframes cn-clue-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  15% {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .cn-rules-backdrop {
@@ -547,6 +808,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cn-clue-card[data-fresh],
   .cn-card[data-revealed='true'] {
     animation: none !important;
   }

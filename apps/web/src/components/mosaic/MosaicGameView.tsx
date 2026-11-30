@@ -17,6 +17,7 @@ import {
   type MosaicSelection,
 } from './MosaicPlayerBoard';
 import './mosaic.css';
+import { MarkedLog } from '../LogText';
 
 interface Props {
   room: RoomState;
@@ -114,7 +115,7 @@ export function MosaicGameView({ view, mySeatIndex, onAction, onEmote }: Props) 
   };
 
   return (
-    <div className="mosaic-game flex-1 flex flex-col gap-3 pb-20 sm:pb-6">
+    <div className="mosaic-game">
       {/* Top Status Strip */}
       <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#E5DAC5] bg-white/95 px-3 py-2 shadow-xs">
         <div className="flex items-center gap-2 flex-wrap min-w-0">
@@ -157,11 +158,11 @@ export function MosaicGameView({ view, mySeatIndex, onAction, onEmote }: Props) 
         ) : isMyTurn ? (
           selection ? (
             <div className="flex items-center gap-2 flex-wrap w-full justify-between">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <MosaicTile color={selection.color} size={22} selected />
                 <span className="font-bold text-[#0E7490]">
-                  已取 {selection.count} 枚{MOSAIC_COLOR_META[selection.color].name}砖
-                  {selection.tookFirst ? '（含先手牌 -1）' : ''}，请点击你展板左侧的亮起备砖槽或负分槽放置
+                  拿 {selection.count} 枚{MOSAIC_COLOR_META[selection.color].name}砖
+                  {selection.tookFirst ? '（连同先手标记，-1 分）' : ''}：点你展板上亮起的一行，或放进负分槽
                 </span>
               </div>
               <button
@@ -175,7 +176,7 @@ export function MosaicGameView({ view, mySeatIndex, onAction, onEmote }: Props) 
           ) : (
             <div className="flex items-center gap-1.5 font-semibold text-[#0E7490]">
               <Sparkles size={15} className="shrink-0" />
-              轮到你了！先点击下方任一工坊圆盘或中央余料区里想取走的颜色瓷砖。
+              轮到你了：在圆盘或中央池点一种颜色，拿走这一色的全部瓷砖
             </div>
           )
         ) : (
@@ -189,22 +190,22 @@ export function MosaicGameView({ view, mySeatIndex, onAction, onEmote }: Props) 
       </div>
 
       {/* Workspace Grid: Left Saucers + Center Pool | Right My Board */}
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-3 items-start">
+      <div className="mosaic-main">
         {/* Supply Zone: Saucers + Center */}
-        <div className="rounded-3xl border border-[#E5DAC5] bg-[#FAF4E8]/90 p-3 sm:p-4 space-y-3 shadow-xs">
+        <div className="rounded-3xl border border-[#E5DAC5] bg-[#FAF4E8]/90 p-3 space-y-2.5 shadow-xs">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-[#2C241D]">工坊圆盘（{view.factories.filter((f) => f.length > 0).length} / {view.factories.length} 盘尚存瓷砖）</span>
-            <span className="text-[11px] text-[#786B5D]">取同色全部，余砖滑入中央池</span>
+            <span className="font-bold text-[#2C241D]">工坊圆盘 · 还剩 {view.factories.filter((f) => f.length > 0).length} 盘</span>
+            <span className="text-[11px] text-[#786B5D]">同盘剩下的砖会滑进中央池</span>
           </div>
 
-          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="mosaic-factories">
             {view.factories.map((saucer, fIdx) => {
               const empty = saucer.length === 0;
               const isSelectedSaucer = selection?.source === fIdx;
               return (
                 <div
                   key={fIdx}
-                  className={`mosaic-saucer flex items-center justify-center p-2.5 sm:p-3 ${
+                  className={`mosaic-saucer flex items-center justify-center ${
                     isSelectedSaucer ? 'mosaic-saucer-selected' : ''
                   } ${empty ? 'opacity-45' : ''}`}
                 >
@@ -213,14 +214,11 @@ export function MosaicGameView({ view, mySeatIndex, onAction, onEmote }: Props) 
                     alt=""
                     className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
                   />
-                  <span className="absolute top-1.5 left-2 rounded-full bg-white/80 px-1.5 text-[9px] font-bold text-[#6E5F4E]">
-                    {fIdx + 1}
-                  </span>
 
                   {empty ? (
                     <span className="relative text-[10px] font-semibold text-[#8C7E6F]">已空</span>
                   ) : (
-                    <div className="relative grid grid-cols-2 gap-1 sm:gap-1.5">
+                    <div className="mosaic-factory-tiles relative grid grid-cols-2">
                       {saucer.map((clr, tIdx) => {
                         const cnt = saucer.filter((c) => c === clr).length;
                         const activeClr = selection?.source === fIdx && selection.color === clr;
@@ -246,20 +244,24 @@ export function MosaicGameView({ view, mySeatIndex, onAction, onEmote }: Props) 
           </div>
 
           {/* Center Pool */}
-          <div className="rounded-2xl border border-[#DFD2BC] bg-white/95 p-3 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-[#2C241D]">中央余料池</span>
-              <span className="text-[11px] text-[#786B5D]">
+          <div className="mosaic-pool">
+            <div className="mosaic-pool-head">
+              <span className="mosaic-pool-title">中央池</span>
+              <span className="mosaic-pool-note">
                 {view.firstPlayerTokenInCenter
-                  ? '首个从中央拿砖者兼得先手标记（计 -1 分）'
-                  : '先手标记已被人取走'}
+                  ? '第一个从这里拿砖的人，连先手标记一起拿走（-1 分）'
+                  : '先手标记已经被拿走了'}
               </span>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2 min-h-[38px]">
-              {view.firstPlayerTokenInCenter && <FirstPlayerSeal size={28} />}
+            <div className="mosaic-pool-tray">
+              {view.firstPlayerTokenInCenter && (
+                <span className="mosaic-pool-first" title="先手标记：下一轮先选砖，本轮扣 1 分">
+                  <FirstPlayerSeal size={30} />
+                  <span>先手 -1</span>
+                </span>
+              )}
               {centerGroups.length === 0 ? (
-                <span className="text-xs text-[#8C7E6F]">暂无余料</span>
+                <span className="mosaic-pool-empty">圆盘里剩下的砖会滑到这里</span>
               ) : (
                 centerGroups.map(({ color, count }) => {
                   const active = selection?.source === 'center' && selection.color === color;
@@ -269,14 +271,19 @@ export function MosaicGameView({ view, mySeatIndex, onAction, onEmote }: Props) 
                       type="button"
                       disabled={!isMyTurn || busy}
                       onClick={() => handleSelectPile('center', color, count)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl border px-2 py-1 text-xs font-bold transition ${
-                        active
-                          ? 'border-[#0E7490] bg-[#ECFEFF] text-[#0E7490] ring-2 ring-[#0E7490]/25'
-                          : 'border-[#DFD2BC] bg-[#FAF6EE] text-[#2C241D]'
-                      } ${isMyTurn ? 'cursor-pointer hover:bg-[#F3EDE2]' : 'cursor-default'}`}
+                      className="mosaic-pool-pile"
+                      data-active={active || undefined}
+                      data-clickable={isMyTurn || undefined}
+                      aria-label={`${MOSAIC_COLOR_META[color].name}砖 ${count} 枚`}
                     >
-                      <MosaicTile color={color} size={24} selected={active} />
-                      <span>×{count}</span>
+                      <span className="mosaic-pool-stack">
+                        {Array.from({ length: Math.min(count, 3) }).map((_, i) => (
+                          <span key={i} className="mosaic-pool-stack-tile" style={{ zIndex: 3 - i }}>
+                            <MosaicTile color={color} size={30} selected={active && i === 0} />
+                          </span>
+                        ))}
+                      </span>
+                      <span className="mosaic-pool-count">×{count}</span>
                     </button>
                   );
                 })
@@ -298,7 +305,7 @@ export function MosaicGameView({ view, mySeatIndex, onAction, onEmote }: Props) 
       </div>
 
       {/* Opponents Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+      <div className="mosaic-opponents">
         {opponents.map((opp) => (
           <CompactOpponentBoard
             key={opp.seatIndex}
@@ -329,38 +336,11 @@ export function MosaicGameView({ view, mySeatIndex, onAction, onEmote }: Props) 
         <div className="max-h-36 overflow-y-auto space-y-1 text-[11px] text-[#5C4F42]">
           {view.log.slice(-12).reverse().map((line, idx) => (
             <p key={idx} className="border-b border-[#F3EDE2] pb-1 last:border-b-0 leading-relaxed">
-              {line}
+              <MarkedLog text={line} names={view.players.map((p) => ({ name: p.nickname }))} terms={Object.values(MOSAIC_COLOR_META).map((m) => m.name)} />
             </p>
           ))}
         </div>
       </div>
-
-      {/* Mobile Sticky Quick Hint */}
-      {isMyTurn && (
-        <div className="sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[#DFD2BC] bg-[#FFFDF8]/96 backdrop-blur-md px-3 py-2.5 shadow-[0_-4px_16px_rgba(44,36,29,0.12)] flex items-center justify-between gap-2 text-xs">
-          {selection ? (
-            <>
-              <div className="flex items-center gap-1.5 min-w-0">
-                <MosaicTile color={selection.color} size={20} selected />
-                <span className="font-bold text-[#0E7490] truncate">
-                  点右侧第 1–5 备砖行或负分槽
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelection(null)}
-                className="px-2.5 py-1.5 rounded-xl border border-[#DFD2BC] bg-white font-bold text-[#5C4F42] shrink-0"
-              >
-                取消
-              </button>
-            </>
-          ) : (
-            <span className="font-bold text-[#0E7490]">
-              点击工坊圆盘或中央余料区的任一色琉璃砖
-            </span>
-          )}
-        </div>
-      )}
 
       {/* Rules Modal */}
       {showRules && (

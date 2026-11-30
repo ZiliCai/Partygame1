@@ -32,7 +32,7 @@ import {
   type ArkView,
   type MatchResult,
 } from '@partygame/shared';
-import { Crown, Eye, RotateCcw, Trophy, X } from 'lucide-react';
+import { Crown, Eye, RotateCcw, Trophy, Undo2, X } from 'lucide-react';
 import { AvatarBadge } from '../AvatarBadge';
 import {
   ArkIco,
@@ -45,7 +45,12 @@ import {
   ARK_HEX_TERRAIN_ART,
   ARK_RESEARCH_ART,
   ARK_UNIVERSITY_ART,
+  ARK_PARTNER_ZOO_SHAPE,
+  ARK_UNIVERSITY_CREST,
   ArkCardFace,
+  ArkEffect,
+  ArkUniReward,
+  arkCardArtChain,
 } from './ArkPieces';
 
 export function ArkPromptSheet({
@@ -63,6 +68,18 @@ export function ArkPromptSheet({
   onAction: (a: ArkAction) => Promise<void>;
   onHide: () => void;
 }) {
+  const cancelBtn = view.canCancelAction ? (
+    <button
+      type="button"
+      disabled={busy}
+      onClick={() => void onAction({ type: 'cancel_action' })}
+      className="ark-btn ark-btn-ghost ark-cancel-act"
+      title="撤回这次行动，回到选行动牌"
+    >
+      <Undo2 className="w-4 h-4" />
+      <span>撤回重选</span>
+    </button>
+  ) : null;
   const me = view.players.find((p) => p.seatIndex === mySeat)!;
   const [pickedCards, setPickedCards] = useState<string[]>([]);
   const [pickedAction, setPickedAction] = useState<ArkAction | null>(null);
@@ -289,148 +306,220 @@ export function ArkPromptSheet({
       case 'act_association': {
         const supports = arkLegalProjectSupports({ state: view, player: me, hand: view.myHand, side2: pending.side2 });
         const freeTokens = me.leftTokens.map((on, idx) => (on ? idx : -1)).filter((i) => i !== -1);
-        const canRep = !pending.used.includes('reputation') && arkTaskValue(me, 'reputation') <= pending.remaining && arkWorkersNeeded(me, 'reputation') !== null;
-        const canZoo = !pending.used.includes('partner_zoo') && arkTaskValue(me, 'partner_zoo') <= pending.remaining && arkWorkersNeeded(me, 'partner_zoo') !== null;
-        const canUni = !pending.used.includes('university') && arkTaskValue(me, 'university') <= pending.remaining && arkWorkersNeeded(me, 'university') !== null;
-        const canProj = !pending.used.includes('project') && arkTaskValue(me, 'project') <= pending.remaining && arkWorkersNeeded(me, 'project') !== null;
+        const taskState = (k: 'reputation' | 'partner_zoo' | 'university' | 'project') => {
+          const need = arkTaskValue(me, k);
+          const workers = arkWorkersNeeded(me, k);
+          const reason = pending.used.includes(k)
+            ? '本次已做过'
+            : need > pending.remaining
+              ? `强度不够（需 ${need}）`
+              : workers === null
+                ? '事务员不够'
+                : null;
+          return { need, workers, ok: reason === null, reason };
+        };
+        const rep = taskState('reputation');
+        const zoo = taskState('partner_zoo');
+        const uni = taskState('university');
+        const proj = taskState('project');
         const canDonate = pending.side2 && pending.used.length > 0 && !pending.donated && me.money >= view.nextDonationCost;
+        const sel = pickedAction;
+
+        const GroupHead = ({ title, t, hint }: { title: string; t: ReturnType<typeof taskState>; hint?: string }) => (
+          <div className="ark-ap-head">
+            <b>{title}</b>
+            <span className="ark-ap-need" title={`协会强度 ${t.need}`}>
+              强度 {t.need}
+            </span>
+            {t.workers !== null && t.workers > 0 && (
+              <span className="ark-ap-workers" title={`派出 ${t.workers} 名事务员`}>
+                {Array.from({ length: t.workers }, (_, i) => (
+                  <ArkIco key={i} name="worker" size={14} />
+                ))}
+              </span>
+            )}
+            {t.reason ? <small className="ark-ap-off">{t.reason}</small> : hint ? <small>{hint}</small> : null}
+          </div>
+        );
 
         return (
           <>
-            <Header kicker={`行动 · 协会${pending.side2 ? ' II' : ' I'}`} title={`剩余协会强度 ${pending.remaining}（请选择协会任务）`} />
-            <div className="ark-choice-list">
-              {canRep && (
+            <Header kicker={`行动 · 协会${pending.side2 ? ' II' : ' I'}`} title={`协会强度还剩 ${pending.remaining}，选一项任务`} />
+            <div className="ark-ap">
+              <div className="ark-ap-quick">
                 <button
                   type="button"
-                  className="ark-choice-btn"
-                  data-selected={pickedAction?.type === 'assoc_reputation' || undefined}
+                  className="ark-ap-tile"
+                  data-shape="medal"
+                  disabled={!rep.ok}
+                  data-selected={sel?.type === 'assoc_reputation' || undefined}
                   onClick={() => setPickedAction({ type: 'assoc_reputation' })}
+                  title={rep.reason ?? `声望任务：强度 ${rep.need}，派 ${rep.workers} 名事务员`}
                 >
-                  <b>声望任务（需强度 {arkTaskValue(me, 'reputation')} · {arkWorkersNeeded(me, 'reputation')} 事务员）</b>
-                  <small>立即提升 2 点声望</small>
+                  <ArkIco name="reputation" size={30} />
+                  <span>声望 +2</span>
+                  <small>强度 {rep.need}</small>
                 </button>
-              )}
-              {canZoo && ARK_CONTINENTS.filter((c) => arkCanTakePartnerZoo(view, me, c)).map((c: ArkContinent) => (
-                <button
-                  key={c}
-                  type="button"
-                  className="ark-choice-btn ark-choice-row"
-                  data-selected={(pickedAction?.type === 'assoc_partner_zoo' && pickedAction.continent === c) || undefined}
-                  onClick={() => setPickedAction({ type: 'assoc_partner_zoo', continent: c })}
-                >
-                  <img src={ARK_CONTINENT_ART[c]} alt="" className="ark-choice-thumb" draggable={false} />
-                  <div>
-                    <b>结交【{ARK_CONTINENT_NAMES[c]}友好动物园】（需强度 {arkTaskValue(me, 'partner_zoo')}）</b>
-                    <small>提供对应大洲图标并对该大洲动物 -3 金</small>
-                  </div>
-                </button>
-              ))}
-              {canUni && ARK_UNIVERSITIES.filter((u) => arkCanTakeUniversity(view, me, u)).map((u: ArkUniversityId) => (
-                <button
-                  key={u}
-                  type="button"
-                  className="ark-choice-btn ark-choice-row"
-                  data-selected={(pickedAction?.type === 'assoc_university' && pickedAction.university === u) || undefined}
-                  onClick={() => setPickedAction({ type: 'assoc_university', university: u })}
-                >
-                  <img src={ARK_UNIVERSITY_ART[u]} alt="" className="ark-choice-thumb" draggable={false} />
-                  <div>
-                    <b>结交【{ARK_UNIVERSITY_INFO[u].name}】（需强度 {arkTaskValue(me, 'university')}）</b>
-                    <small>{ARK_UNIVERSITY_INFO[u].desc}</small>
-                  </div>
-                </button>
-              ))}
-              {canProj && supports.length > 0 && (
-                <div className="ark-proj-pick-box">
-                  <div className="ark-proj-tok-row">
-                    <span>拿走哪一枚项目标记（露出的奖励立即获得）：</span>
-                    {freeTokens.map((tIdx) => {
-                      const effs = ARK_MAP_DEFS[me.mapId].tokens[tIdx]?.effects ?? [];
-                      const rep = ARK_MAP_DEFS[me.mapId].tokens[tIdx]?.repeats;
-                      const lbl = arkEffectsText(effs);
-                      return (
-                        <button
-                          key={tIdx}
-                          type="button"
-                          className="ark-tok-chip"
-                          data-on={assocTokenIdx === tIdx || undefined}
-                          onClick={() => setAssocTokenIdx(tIdx)}
-                        >
-                          第 {tIdx + 1} 枚：{lbl}{rep && effs.length > 0 ? '（之后每次休息再给）' : ''}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {supports.map((s, idx) => {
-                    const proj = arkCard(s.projectId);
-                    const slot = proj.type === 'project' ? proj.slots.find((sl) => sl.position === s.position) : null;
-                    const rwTxt = slot ? arkSlotRewardText(slot) : '';
-                    const rel = s.releaseOptions?.[0];
-                    const breed = s.breedingOptions?.[0];
-                    const isSel =
-                      pickedAction?.type === 'assoc_project' &&
-                      pickedAction.projectId === s.projectId &&
-                      pickedAction.position === s.position &&
-                      pickedAction.source === s.source;
+                {pending.side2 && (
+                  <button
+                    type="button"
+                    className="ark-ap-tile"
+                    data-shape="medal"
+                    disabled={!canDonate}
+                    data-selected={sel?.type === 'assoc_donate' || undefined}
+                    onClick={() => setPickedAction({ type: 'assoc_donate' })}
+                    title={pending.used.length === 0 ? '先做一项任务才能捐款' : `付 ${view.nextDonationCost} 金，保护 +1`}
+                  >
+                    <span className="ark-ap-donate">
+                      <ArkEffect k="money" n={view.nextDonationCost} size={18} />
+                      <span>→</span>
+                      <ArkEffect k="conservation" n={1} size={18} />
+                    </span>
+                    <span>捐款</span>
+                    <small>{pending.used.length === 0 ? '先做一项任务' : '每次限 1 次'}</small>
+                  </button>
+                )}
+                {pending.used.length > 0 && (
+                  <button
+                    type="button"
+                    className="ark-ap-tile"
+                    data-shape="done"
+                    data-selected={sel?.type === 'assoc_done' || undefined}
+                    onClick={() => setPickedAction({ type: 'assoc_done' })}
+                  >
+                    <span className="ark-ap-done-mark">✓</span>
+                    <span>结束协会</span>
+                    <small>余下强度作废</small>
+                  </button>
+                )}
+              </div>
+
+              <section className="ark-ap-group" data-off={!zoo.ok || undefined}>
+                <GroupHead title="友好动物园" t={zoo} hint="该洲动物 −3 金" />
+                <div className="ark-ap-row" data-n="5">
+                  {ARK_CONTINENTS.map((c: ArkContinent) => {
+                    const avail = zoo.ok && arkCanTakePartnerZoo(view, me, c);
+                    const owned = me.partnerZoos.includes(c);
                     return (
                       <button
-                        key={`${s.projectId}-${s.position}-${s.source}-${idx}`}
+                        key={c}
                         type="button"
-                        className="ark-choice-btn"
-                        data-tone="gold"
-                        data-selected={isSel || undefined}
-                        onClick={() =>
-                          setPickedAction({
-                            type: 'assoc_project',
-                            projectId: s.projectId,
-                            position: s.position,
-                            leftTokenIndex: freeTokens.includes(assocTokenIdx) ? assocTokenIdx : freeTokens[0],
-                            source: s.source,
-                            ...(s.displayIndex !== undefined ? { displayIndex: s.displayIndex } : {}),
-                            ...(rel ? { releaseAnimalId: rel } : {}),
-                            ...(breed ? { breedingCardId: breed } : {}),
-                          })
-                        }
+                        className="ark-ap-tile"
+                        data-shape="continent"
+                        disabled={!avail}
+                        data-owned={owned || undefined}
+                        data-selected={(sel?.type === 'assoc_partner_zoo' && sel.continent === c) || undefined}
+                        onClick={() => setPickedAction({ type: 'assoc_partner_zoo', continent: c })}
+                        title={owned ? `已有${ARK_CONTINENT_NAMES[c]}友好园` : !view.partnerZoosAvailable.includes(c) ? '已被拿走' : `${ARK_CONTINENT_NAMES[c]}友好园`}
                       >
-                        <b>
-                          支持【{proj.name}】第 {s.position} 档（{rwTxt}）
-                          {s.source === 'hand' ? ' · 从手牌打出' : s.source === 'display' ? ` · 展示区 ${(s.displayIndex ?? 0) + 1} 号` : ''}
-                        </b>
-                        <small>
-                          {rel ? `放归【${arkCard(rel).name}】 ` : ''}
-                          {breed ? `消耗【${arkCard(breed).name}】标记 ` : ''}
-                          条件：{slot && proj.type === 'project' ? arkProjectSlotCondition(proj, slot) : ''}
-                        </small>
+                        <ArkArtImg srcs={ARK_PARTNER_ZOO_SHAPE[c]} alt="" className="ark-ap-shape" lazy={false} />
+                        <span>{ARK_CONTINENT_NAMES[c]}</span>
                       </button>
                     );
                   })}
                 </div>
-              )}
-              {canDonate && (
-                <button
-                  type="button"
-                  className="ark-choice-btn ark-choice-row"
-                  data-selected={pickedAction?.type === 'assoc_donate' || undefined}
-                  onClick={() => setPickedAction({ type: 'assoc_donate' })}
-                >
-                  <img src={ARK_RESEARCH_ART.icon} alt="" className="ark-choice-thumb" draggable={false} />
-                  <div>
-                    <b>环保捐款（支付 {view.nextDonationCost} 金 → +1 保护点数）</b>
-                    <small>协会 II 每次行动限捐 1 次</small>
-                  </div>
-                </button>
-              )}
-              {pending.used.length > 0 && (
-                <button
-                  type="button"
-                  className="ark-choice-btn"
-                  data-selected={pickedAction?.type === 'assoc_done' || undefined}
-                  onClick={() => setPickedAction({ type: 'assoc_done' })}
-                >
-                  <b>完成本次协会行动</b>
-                  <small>结束余下强度分配</small>
-                </button>
-              )}
+              </section>
+
+              <section className="ark-ap-group" data-off={!uni.ok || undefined}>
+                <GroupHead title="合作大学" t={uni} />
+                <div className="ark-ap-row" data-n="3">
+                  {ARK_UNIVERSITIES.map((u: ArkUniversityId) => {
+                    const avail = uni.ok && arkCanTakeUniversity(view, me, u);
+                    return (
+                      <button
+                        key={u}
+                        type="button"
+                        className="ark-ap-tile"
+                        data-shape="crest"
+                        disabled={!avail}
+                        data-selected={(sel?.type === 'assoc_university' && sel.university === u) || undefined}
+                        onClick={() => setPickedAction({ type: 'assoc_university', university: u })}
+                        title={ARK_UNIVERSITY_INFO[u].desc}
+                      >
+                        <ArkArtImg srcs={ARK_UNIVERSITY_CREST[u]} alt="" className="ark-ap-shape" lazy={false} />
+                        <ArkUniReward u={u} size={15} />
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <section className="ark-ap-group" data-off={!proj.ok || supports.length === 0 || undefined}>
+                <GroupHead title="支持保护项目" t={proj.ok && supports.length === 0 ? { ...proj, reason: '没有能支持的项目' } : proj} />
+                {proj.ok && supports.length > 0 && (
+                  <>
+                    <div className="ark-ap-toks">
+                      <span>拿走第几枚项目标记</span>
+                      {freeTokens.map((tIdx) => {
+                        const effs = ARK_MAP_DEFS[me.mapId].tokens[tIdx]?.effects ?? [];
+                        const repeat = ARK_MAP_DEFS[me.mapId].tokens[tIdx]?.repeats;
+                        return (
+                          <button
+                            key={tIdx}
+                            type="button"
+                            className="ark-tok-chip"
+                            data-on={assocTokenIdx === tIdx || undefined}
+                            onClick={() => setAssocTokenIdx(tIdx)}
+                            title={`${arkEffectsText(effs)}${repeat && effs.length > 0 ? '（之后每次休息再给）' : ''}`}
+                          >
+                            <b>{tIdx + 1}</b>
+                            {effs.length > 0 ? effs.map(([k, n], i) => <ArkEffect key={i} k={k} n={n} size={14} />) : <i>无</i>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="ark-ap-projs">
+                      {supports.map((s, idx) => {
+                        const pj = arkCard(s.projectId);
+                        const slot = pj.type === 'project' ? pj.slots.find((sl) => sl.position === s.position) : null;
+                        const rel = s.releaseOptions?.[0];
+                        const breed = s.breedingOptions?.[0];
+                        const isSel =
+                          sel?.type === 'assoc_project' &&
+                          sel.projectId === s.projectId &&
+                          sel.position === s.position &&
+                          sel.source === s.source;
+                        return (
+                          <button
+                            key={`${s.projectId}-${s.position}-${s.source}-${idx}`}
+                            type="button"
+                            className="ark-ap-proj"
+                            data-selected={isSel || undefined}
+                            onClick={() =>
+                              setPickedAction({
+                                type: 'assoc_project',
+                                projectId: s.projectId,
+                                position: s.position,
+                                leftTokenIndex: freeTokens.includes(assocTokenIdx) ? assocTokenIdx : freeTokens[0],
+                                source: s.source,
+                                ...(s.displayIndex !== undefined ? { displayIndex: s.displayIndex } : {}),
+                                ...(rel ? { releaseAnimalId: rel } : {}),
+                                ...(breed ? { breedingCardId: breed } : {}),
+                              })
+                            }
+                          >
+                            <span className="ark-ap-proj-thumb">
+                              <ArkArtImg srcs={arkCardArtChain(s.projectId)} alt="" />
+                            </span>
+                            <span className="ark-ap-proj-main">
+                              <b>
+                                {pj.name} · 第 {s.position} 档
+                                {s.source === 'hand' ? ' · 手牌' : s.source === 'display' ? ` · 展示区 ${(s.displayIndex ?? 0) + 1} 号` : ''}
+                              </b>
+                              <small>
+                                {slot ? arkSlotRewardText(slot) : ''}
+                                {slot && pj.type === 'project' ? ` · 条件：${arkProjectSlotCondition(pj, slot)}` : ''}
+                                {rel ? ` · 放归【${arkCard(rel).name}】` : ''}
+                                {breed ? ` · 用【${arkCard(breed).name}】的标记` : ''}
+                              </small>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </section>
             </div>
           </>
         );
@@ -777,7 +866,7 @@ export function ArkPromptSheet({
                   data-selected={JSON.stringify(pickedAction) === JSON.stringify(opt.action) || undefined}
                   onClick={() => setPickedAction(opt.action)}
                 >
-                  {opt.thumb && <img src={opt.thumb} alt="" className="ark-choice-thumb" draggable={false} />}
+                  {opt.thumb && <ArkArtImg srcs={Array.isArray(opt.thumb) ? opt.thumb : [opt.thumb]} alt="" className="ark-choice-thumb" lazy={false} />}
                   <div>
                     <b>{opt.label}</b>
                     {opt.sub && <small>{opt.sub}</small>}
@@ -799,17 +888,17 @@ export function ArkPromptSheet({
       <div className="ark-modal ark-sheet" role="dialog" aria-label="行动决策">
         {renderPendingBody()}
         <div className="ark-sheet-foot">
-          <div className="ark-sheet-desc">
-            {pickedAction ? '已选中目标，点下方按钮确认执行。' : '点选上方一个选项，或点右上「看牌桌」查看园区。'}
+          <div className="ark-sheet-actions">
+            {cancelBtn}
+            <button
+              type="button"
+              disabled={busy || !pickedAction}
+              onClick={() => pickedAction && void onAction(pickedAction)}
+              className="ark-btn ark-btn-primary flex-1"
+            >
+              {pickedAction ? '确认执行' : '先点选一个选项'}
+            </button>
           </div>
-          <button
-            type="button"
-            disabled={busy || !pickedAction}
-            onClick={() => pickedAction && void onAction(pickedAction)}
-            className="ark-btn ark-btn-primary w-full"
-          >
-            {pickedAction ? '确认执行' : '先点选一个选项'}
-          </button>
         </div>
       </div>
     </div>
@@ -842,8 +931,8 @@ function buildQuickOptions(
   view: ArkView,
   me: ArkView['players'][number],
   step: ArkPendingStep,
-): Array<{ label: string; sub?: string; gold?: boolean; thumb?: string; action: ArkAction }> {
-  const out: Array<{ label: string; sub?: string; gold?: boolean; thumb?: string; action: ArkAction }> = [];
+): Array<{ label: string; sub?: string; gold?: boolean; thumb?: string | string[]; action: ArkAction }> {
+  const out: Array<{ label: string; sub?: string; gold?: boolean; thumb?: string | string[]; action: ArkAction }> = [];
   if (step.kind === 'clever') {
     for (const a of me.slots.slice(1)) {
       out.push({ label: `把「${ARK_ACTION_NAMES[a]}」移至 1 号位`, action: { type: 'clever_move', action: a } });
@@ -876,13 +965,13 @@ function buildQuickOptions(
   } else if (step.kind === 'gain_partner_zoo') {
     for (const c of ARK_CONTINENTS) {
       if (arkCanTakePartnerZoo(view, me, c)) {
-        out.push({ label: `${ARK_CONTINENT_NAMES[c]}友好动物园`, gold: true, thumb: ARK_CONTINENT_ART[c], action: { type: 'gain_partner_zoo', continent: c } });
+        out.push({ label: `${ARK_CONTINENT_NAMES[c]}友好动物园`, gold: true, thumb: ARK_PARTNER_ZOO_SHAPE[c], action: { type: 'gain_partner_zoo', continent: c } });
       }
     }
   } else if (step.kind === 'gain_university') {
     for (const u of ARK_UNIVERSITIES) {
       if (arkCanTakeUniversity(view, me, u)) {
-        out.push({ label: ARK_UNIVERSITY_INFO[u].name, sub: ARK_UNIVERSITY_INFO[u].desc, gold: true, thumb: ARK_UNIVERSITY_ART[u], action: { type: 'gain_university', university: u } });
+        out.push({ label: ARK_UNIVERSITY_INFO[u].name, sub: ARK_UNIVERSITY_INFO[u].desc, gold: true, thumb: ARK_UNIVERSITY_CREST[u], action: { type: 'gain_university', university: u } });
       }
     }
   } else if (step.kind === 'paid_sponsor') {

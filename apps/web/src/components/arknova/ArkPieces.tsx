@@ -54,6 +54,11 @@ export const ARK_ACTION_ART: Record<ArkActionId, string> = {
 export function arkActionArtChain(act: ArkActionId, upgraded: boolean, hi = false): string[] {
   const side = upgraded ? 2 : 1;
   const out: string[] = [];
+  // The II side has its own dark, gilded painting so it never looks like the I side.
+  if (upgraded) {
+    if (hi) out.push(`/assets/arknova/actions/lg/${act}-ii.webp`);
+    out.push(`/assets/arknova/actions/${act}-ii.webp`);
+  }
   if (hi) out.push(`/assets/arknova/actions/lg/${act}-${side}.webp`);
   out.push(`/assets/arknova/actions/${act}-${side}.webp`, ARK_ACTION_ART[act]);
   return out;
@@ -98,6 +103,21 @@ export const ARK_UNIVERSITY_ART: Record<ArkUniversityId, string> = {
   science_rep: '/assets/arknova/uni-science-rep.webp',
 };
 
+/** Partner zoos read as continent silhouettes; universities as shield crests (shape, not picture, tells them apart). */
+export const ARK_PARTNER_ZOO_SHAPE: Record<ArkContinent, string[]> = {
+  africa: ['/assets/arknova/pz-africa.webp', '/assets/arknova/continent-africa.webp'],
+  americas: ['/assets/arknova/pz-americas.webp', '/assets/arknova/continent-americas.webp'],
+  asia: ['/assets/arknova/pz-asia.webp', '/assets/arknova/continent-asia.webp'],
+  australia: ['/assets/arknova/pz-australia.webp', '/assets/arknova/continent-australia.webp'],
+  europe: ['/assets/arknova/pz-europe.webp', '/assets/arknova/continent-europe.webp'],
+};
+
+export const ARK_UNIVERSITY_CREST: Record<ArkUniversityId, string[]> = {
+  hand: ['/assets/arknova/uni-crest-hand.webp', '/assets/arknova/uni-hand.webp'],
+  science2: ['/assets/arknova/uni-crest-science2.webp', '/assets/arknova/uni-science2.webp'],
+  science_rep: ['/assets/arknova/uni-crest-science-rep.webp', '/assets/arknova/uni-science-rep.webp'],
+};
+
 export const ARK_RESEARCH_ART = {
   institute: '/assets/arknova/research-institute.webp',
   icon: '/assets/arknova/icon-research.webp',
@@ -109,7 +129,7 @@ export const ARK_ICON_THUMB_MAP: Record<string, string> = {
   asia: ARK_CONTINENT_ART.asia,
   australia: ARK_CONTINENT_ART.australia,
   europe: ARK_CONTINENT_ART.europe,
-  science: ARK_RESEARCH_ART.icon,
+  science: '/assets/arknova/ico-science.webp',
   rock: ARK_HEX_TERRAIN_ART.rock,
   water: ARK_HEX_TERRAIN_ART.water,
 };
@@ -169,7 +189,7 @@ export const ARK_ICO = {
   projectToken: '/assets/arknova/ico-project-token.webp',
   water: '/assets/arknova/ico-water.webp',
   rock: '/assets/arknova/ico-rock.webp',
-  science: ARK_RESEARCH_ART.icon,
+  science: '/assets/arknova/ico-science.webp',
   bird: '/assets/arknova/cat-bird.webp',
   herbivore: '/assets/arknova/cat-herbivore.webp',
   predator: '/assets/arknova/cat-predator.webp',
@@ -180,6 +200,11 @@ export const ARK_ICO = {
 } as const;
 
 export type ArkIcoName = keyof typeof ARK_ICO;
+
+/** Older pictures to show while a newer icon is missing. */
+const ARK_ICO_FALLBACK: Partial<Record<ArkIcoName, string>> = {
+  science: ARK_RESEARCH_ART.icon,
+};
 
 export const ARK_ICO_LABEL: Record<ArkIcoName, string> = {
   worker: '协会事务员',
@@ -218,8 +243,11 @@ export function ArkIco({
   dim?: boolean;
   className?: string;
 }) {
-  const [failed, setFailed] = useState(false);
+  // 0 = own icon, 1 = older fallback picture, 2 = lettered disc
+  const [stage, setStage] = useState(0);
   const text = label ?? ARK_ICO_LABEL[name];
+  const fallbackSrc = ARK_ICO_FALLBACK[name];
+  const failed = stage >= 2 || (stage === 1 && !fallbackSrc);
   if (failed) {
     const m = ICON_META[name];
     return (
@@ -235,13 +263,13 @@ export function ArkIco({
   }
   return (
     <img
-      src={ARK_ICO[name]}
+      src={stage === 1 && fallbackSrc ? fallbackSrc : ARK_ICO[name]}
       alt={text}
       title={text}
       width={size}
       height={size}
       draggable={false}
-      onError={() => setFailed(true)}
+      onError={() => setStage((n) => n + 1)}
       className={`ark-ico ${className}`}
       data-dim={dim || undefined}
       style={{ width: size, height: size }}
@@ -279,9 +307,14 @@ export function ArkIconTag({ icon, count = 1, label }: { icon: string; count?: n
   }
   const m = ICON_META[icon] ?? { label: name, bg: '#6B5E4E', fg: '#FFF', short: icon.slice(0, 1) };
   const thumb = ARK_ICON_THUMB_MAP[icon];
+  const shape = ARK_PARTNER_ZOO_SHAPE[icon as ArkContinent];
   return (
     <span className="ark-icon-pill" style={{ background: m.bg, color: m.fg }} title={count > 1 ? `${name} ×${count}` : name}>
-      {thumb && <img src={thumb} alt="" className="ark-icon-thumb" draggable={false} />}
+      {shape ? (
+        <ArkArtImg srcs={shape} alt="" className="ark-icon-thumb ark-shape-thumb" />
+      ) : (
+        thumb && <img src={thumb} alt="" className="ark-icon-thumb" draggable={false} />
+      )}
       <span>{label ?? m.label}</span>
       {count > 1 && <b className="ark-icon-count">×{count}</b>}
     </span>
@@ -660,5 +693,32 @@ export function ArkCube({ seat, size = 18, title }: { seat: number; size?: numbe
         strokeLinejoin="round"
       />
     </svg>
+  );
+}
+
+/** A university's reward as icons (shared by the board and the association picker). */
+export function ArkUniReward({ u, size = 17 }: { u: ArkUniversityId; size?: number }) {
+  if (u === 'hand') {
+    return (
+      <span className="ark-uni-rw">
+        <ArkIco name="card" size={size} label="手牌上限" />
+        <b>5</b>
+        <ArkEffect k="reputation" n={1} size={size} />
+      </span>
+    );
+  }
+  if (u === 'science2') {
+    return (
+      <span className="ark-uni-rw">
+        <ArkIco name="science" size={size + 1} />
+        <ArkIco name="science" size={size + 1} />
+      </span>
+    );
+  }
+  return (
+    <span className="ark-uni-rw">
+      <ArkIco name="science" size={size + 1} />
+      <ArkEffect k="reputation" n={2} size={size} />
+    </span>
   );
 }

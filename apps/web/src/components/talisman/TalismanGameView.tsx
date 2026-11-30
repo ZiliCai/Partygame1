@@ -18,6 +18,7 @@ import { isOnButton, isTypingTarget, useFinePointer, useGameLayout } from '../..
 import { AvatarBadge } from '../AvatarBadge';
 import { EmoteButton } from '../EmoteBar';
 import { CastButton, CopyLegend, EmptySlot, HpPips, SPELL_STYLE, SpellBack, SpellTile, preloadTalismanArt, type SpellCounts } from './TalismanPieces';
+import { MarkedLog } from '../LogText';
 
 interface TalismanGameViewProps {
   room: RoomState;
@@ -409,7 +410,7 @@ export function TalismanGameView({ room, state, mySeatIndex, onAction, onEmote }
           <div className="flex-1 min-w-0">
             {latestLog && (
               <div key={latestLog.id} className="animate-log-in truncate text-xs font-semibold leading-5 text-[#2C241D]">
-                {latestLog.text}
+                <MarkedLog text={latestLog.text} names={shown.players.map((p) => ({ name: p.nickname }))} terms={Object.values(SPELLS).map((x) => x.name)} />
               </div>
             )}
             <div className={`truncate text-[11px] leading-4 ${isMyTurn ? 'font-bold text-[#C2410C]' : 'text-[#8C7E6F]'}`}>{statusText}</div>
@@ -450,7 +451,7 @@ export function TalismanGameView({ room, state, mySeatIndex, onAction, onEmote }
       <ol className="flex flex-col gap-1">
         {[...shown.logs].reverse().slice(0, 12).map((log) => (
           <li key={log.id} className="border-b border-dashed border-[#EDE5D8] pb-1 text-[12px] leading-[17px] text-[#574C41] last:border-0">
-            {log.text}
+            <MarkedLog text={log.text} names={shown.players.map((p) => ({ name: p.nickname }))} terms={Object.values(SPELLS).map((x) => x.name)} />
           </li>
         ))}
       </ol>

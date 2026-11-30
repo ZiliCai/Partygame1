@@ -1,15 +1,138 @@
+.mono-game {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
 .mono-game svg {
   display: inline-block;
 }
 
-.mono-board-grid {
+/* Narrow: players, board, then the side panels; the side wrapper dissolves so the dock can stick to the screen bottom. */
+.mono-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mono-side {
+  display: contents;
+}
+
+.mono-players {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 6px;
+}
+
+.mono-player {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 9px;
+  border-radius: 14px;
+  border: 1px solid #e5dac5;
+  background: rgba(255, 255, 255, 0.95);
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.mono-player[data-bankrupt] {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.mono-player-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-size: 10.5px;
+  color: #786b5d;
+  font-variant-numeric: tabular-nums;
+}
+
+.mono-board-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mono-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  border-radius: 18px;
+  border: 1px solid #dfd2bc;
+  background: rgba(255, 253, 248, 0.97);
+  backdrop-filter: blur(8px);
+  padding: 9px 10px;
+  box-shadow: 0 -4px 16px rgba(44, 36, 29, 0.12);
+}
+
+@container (min-width: 900px) {
+  .mono-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'status status'
+      'board players'
+      'board side';
+    align-items: start;
+    gap: 12px;
+  }
+
+  .mono-status { grid-area: status; }
+  .mono-layout[data-network] {
+    grid-template-areas: 'board status' 'board players' 'board side';
+  }
+  .mono-players {
+    grid-area: players;
+  }
+
+  .mono-board-col {
+    grid-area: board;
+    position: sticky;
+    top: 8px;
+  }
+
+  .mono-side {
+    grid-area: side;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .mono-dock {
+    position: static;
+    padding: 12px;
+    box-shadow: 0 1px 2px rgba(44, 36, 29, 0.05);
+  }
+}
+
+@container (min-width: 1100px) {
+  .mono-layout {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+}
+
+.mono-board-grid {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
   gap: 3px;
   aspect-ratio: 1 / 1;
   width: 100%;
-  max-width: 720px;
   margin-inline: auto;
   padding: 5px;
   border-radius: 22px;
@@ -20,8 +143,8 @@
 }
 
 .mono-center-plaza {
-  grid-column: 2 / 8;
-  grid-row: 2 / 8;
+  grid-column: 2 / -2;
+  grid-row: 2 / -2;
   position: relative;
   border-radius: 16px;
   overflow: hidden;
@@ -119,7 +242,6 @@
 
 @media (max-width: 639px) {
   .mono-board-grid {
-    aspect-ratio: 1 / 1.16;
     gap: 2px;
     padding: 3px;
     border-radius: 14px;
@@ -139,3 +261,630 @@
     line-height: 1;
   }
 }
+
+.mono-map {
+  width: 100%;
+  max-width: max(320px, min(760px, calc(100svh - 240px)));
+  margin-inline: auto;
+}
+.mono-camera-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 4px;
+  color: #514435;
+  font-size: 12px;
+}
+.mono-camera-controls button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #dfd2bc;
+  border-radius: 10px;
+  background: #fffdf8;
+}
+.mono-camera-controls button:disabled { opacity: .5; }
+.mono-camera-controls label { margin-left: auto; padding: 8px; }
+.mono-viewport {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  touch-action: none;
+  user-select: none;
+}
+.mono-color-strip {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 12%;
+  min-height: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mono-tile[data-side="s"] .mono-color-strip { inset: auto 0 0; }
+.mono-tile[data-side="w"] .mono-color-strip,
+.mono-tile[data-side="e"] .mono-color-strip {
+  inset: 0 auto 0 0;
+  flex-direction: column;
+  width: 12%;
+  height: auto;
+}
+.mono-tile[data-side="e"] .mono-color-strip { inset: 0 0 0 auto; }
+.mono-map:not([data-painted]) .mono-tile {
+  container-type: size;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+}
+.mono-tile-label { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
+.mono-tile-sub { white-space: nowrap; }
+.mono-tile:has(.mono-color-strip) { padding-block-start: 3px; }
+.mono-tile[data-side="s"]:has(.mono-color-strip) { padding: 0 0 3px; }
+.mono-tile[data-side="e"]:has(.mono-color-strip) { padding: 0 2px 0 0; }
+.mono-tile[data-side="w"]:has(.mono-color-strip) { padding: 0 0 0 2px; }
+.mono-board-grid[data-compact] .mono-tile-name { display: none; }
+.mono-center-plaza > div { overflow-y: auto; }
+.mono-auction { max-height: 58svh; overflow-y: auto; }
+@container (max-width: 899px) {
+  .mono-map { max-width: 100%; }
+  .mono-layout[data-network] .mono-status { order: -3; }
+  .mono-layout[data-network] .mono-board-col { order: -2; }
+  .mono-layout[data-network] .mono-players { order: -1; }
+}
+.mono-auction-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+  border-radius: 18px 18px 0 0;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+.mono-game[data-auction-sheet] { padding-bottom: min(320px, 58svh); }
+
+.mono-board-grid[data-network] {
+  isolation: isolate;
+  padding: 0;
+  gap: 0;
+  background: #f6eddb;
+}
+.mono-map-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.mono-board-grid[data-network] .mono-tile { margin: 13%; }
+/* Route-network cells are only ~50px on a laptop: tighter type so place names stay inside the tile. */
+.mono-board-grid[data-network] .mono-tile-name { font-size: 9px; line-height: 1.05; letter-spacing: -0.02em; }
+.mono-board-grid[data-network] .mono-tile-sub { font-size: 8.5px; line-height: 1; }
+.mono-board-grid[data-network] .mono-tile { justify-content: center; gap: 1px; }
+.mono-tile[data-dimmed] { opacity: .45; }
+.mono-tile[data-candidate] {
+  outline: 2px dashed #92400e;
+  outline-offset: 1px;
+  background: #fff1be;
+}
+.mono-route-panel { max-height: 46svh; overflow-y: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .mono-tile[data-candidate] { animation: monoRoutePulse 1.2s ease-in-out infinite alternate; }
+}
+@keyframes monoRoutePulse {
+  from { box-shadow: 0 0 0 1px #fbbf24; }
+  to { box-shadow: 0 0 0 4px #fbbf24; }
+}
+
+.mono-map[data-painted] {
+  max-width: min(100%, max(340px, calc((100svh - 108px) * 1.1)));
+}
+.mono-map[data-painted] .mono-camera-controls button { min-height: 36px; }
+.mono-map[data-painted] .mono-viewport {
+  background: #efe5d0;
+  box-shadow: 0 0 0 1px #c7b897, 0 5px 15px #46362022;
+}
+.mono-map[data-painted] .mono-board-grid {
+  background: #f2e6cd var(--mono-base) center / 100% 100%;
+}
+.mono-map[data-painted] .mono-tile {
+  container-type: size;
+  padding: 0;
+  /* Same ink and paper as the painted base map, so the plaques read as part of the painting. */
+  border: 1px solid #8a6f4f;
+  border-radius: 13%;
+  background:
+    radial-gradient(ellipse at 22% 12%, #fbf3dfcc, transparent 60%),
+    repeating-linear-gradient(119deg, transparent 0 3px, #7a603f0a 3px 4px),
+    linear-gradient(170deg, #f1e4c6e0, #e2cfa8dc 70%, #cfb88ed8);
+  backdrop-filter: saturate(1.1) blur(1.5px);
+  -webkit-backdrop-filter: saturate(1.1) blur(1.5px);
+  /* North-west light, matching the base map: lit top-left edge, thickness and cast shadow to the south-east. */
+  box-shadow: inset 1px 1px #fff8e6b0, inset -1px -2px #b89b6f, 1px 2px 0 #8d7150, 3px 5px 6px -1px #4a381f40;
+}
+.mono-map[data-painted] .mono-tile-selected { outline: 2px solid #a65e24; outline-offset: -2px; }
+.mono-map[data-painted] .mono-tile[data-candidate] { outline: 2px dashed #8b4c06; background: #fff1bc; }
+.mono-map[data-painted] .mono-tile:focus-visible { outline: 3px solid #305f76; outline-offset: -3px; }
+.mono-map[data-painted] .mono-tile-mortgaged .mono-nj-model { filter: grayscale(.85); }
+.mono-nj-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 2% 2% 4%;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--mono-owner);
+  pointer-events: none;
+}
+.mono-nj-face::before {
+  content: '';
+  position: absolute;
+  inset: 5% auto auto 6%;
+  width: 15%;
+  height: 5%;
+  border-radius: 2px;
+  background: var(--mono-deed);
+}
+.mono-nj-scene { display: flex; flex: 1; min-height: 0; align-items: center; justify-content: center; }
+.mono-nj-model { width: 100%; height: 100%; min-width: 0; object-fit: contain; filter: drop-shadow(0 1px 1px #66553d47); transform: scale(1.14); transform-origin: center 70%; }
+/* Pawns stand on the tile as an overlay, so the landmark keeps its full size underneath. */
+/* The landmark art has a transparent margin; scale it up and clip so it fills the tile without spilling. */
+.mono-nj-scene { position: relative; overflow: clip; }
+.mono-nj-occupants {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 88%;
+  z-index: 2;
+}
+.mono-nj-pawn {
+  position: absolute;
+  bottom: 0;
+  /* A lone pawn stands to the right so the landmark stays readable. */
+  left: 74%;
+  width: 42%;
+  height: 100%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: end center;
+}
+.mono-nj-occupants[data-count='2'] .mono-nj-pawn { width: 36%; }
+.mono-nj-occupants[data-count='2'] .mono-nj-pawn:nth-child(1) { left: 62%; bottom: 10%; height: 92%; }
+.mono-nj-occupants[data-count='2'] .mono-nj-pawn:nth-child(2) { left: 84%; }
+/* Three or four share one square: a back row sits higher and smaller, the front row overlaps it. */
+.mono-nj-occupants:is([data-count='3'], [data-count='4']) .mono-nj-pawn { width: 34%; height: 84%; }
+.mono-nj-occupants:is([data-count='3'], [data-count='4']) .mono-nj-pawn:nth-child(-n + 2) { bottom: 16%; z-index: 0; }
+.mono-nj-occupants:is([data-count='3'], [data-count='4']) .mono-nj-pawn:nth-child(n + 3) { z-index: 1; }
+.mono-nj-occupants[data-count='3'] .mono-nj-pawn:nth-child(1) { left: 30%; }
+.mono-nj-occupants[data-count='3'] .mono-nj-pawn:nth-child(2) { left: 70%; }
+.mono-nj-occupants[data-count='3'] .mono-nj-pawn:nth-child(3) { left: 50%; }
+.mono-nj-occupants[data-count='4'] .mono-nj-pawn:nth-child(1) { left: 33%; }
+.mono-nj-occupants[data-count='4'] .mono-nj-pawn:nth-child(2) { left: 67%; }
+.mono-nj-occupants[data-count='4'] .mono-nj-pawn:nth-child(3) { left: 18%; }
+.mono-nj-occupants[data-count='4'] .mono-nj-pawn:nth-child(4) { left: 82%; }
+.mono-nj-pawn::before {
+  content: '';
+  position: absolute;
+  bottom: 1%;
+  width: 90%;
+  height: 16%;
+  border-radius: 50%;
+  background: #53443251;
+}
+.mono-nj-pawn[data-active]::before {
+  background: #fff2ac;
+  box-shadow: 0 0 0 1px #b97919, 0 0 3px 2px #ffcf53;
+}
+.mono-nj-pawn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 1px 1px #3d2f1f66); }
+.mono-nj-caption, .mono-nj-name {
+  position: relative;
+  color: #47392b;
+  font-weight: 700;
+  white-space: nowrap;
+  line-height: 1.05;
+}
+.mono-nj-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2%;
+  font-size: clamp(7px, 27cqmin, 12px);
+  font-variant-numeric: tabular-nums;
+}
+.mono-nj-caption:has(.mono-nj-buildings) { font-size: min(18cqmin, 11px); }
+.mono-nj-name { font-family: 'Songti SC', STSong, serif; font-size: min(14cqmin, 11px); }
+.mono-nj-buildings { display: inline-flex; align-items: center; color: #175946; }
+.mono-nj-buildings svg { width: 1em; height: 1em; }
+@media (prefers-reduced-motion: no-preference) {
+  .mono-nj-pawn img[data-hopping] { animation: monoNanjingHop 170ms ease-out; }
+}
+@keyframes monoNanjingHop {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-26%); }
+}
+
+.mono-kind-badge { display: grid; place-items: center; }
+.mono-board-grid:is([data-network], [data-compact]) .mono-kind-badge { padding: 0; }
+.mono-legacy-pawns > span { min-width: 0; }
+.mono-legacy-pawns { padding: 0; gap: 0; }
+.mono-legacy-pawns svg { max-width: 100%; width: min(12px, 24cqmin); height: min(12px, 24cqmin); }
+.mono-map:not([data-painted]) .mono-tile-name { font-size: min(10.5px, 19cqmin); line-height: 1.03; }
+.mono-map:not([data-painted]) .mono-tile-sub { font-size: min(10px, 24cqmin); line-height: 1; }
+.mono-map:not([data-painted]) .mono-kind-badge { padding: 0; }
+.mono-map:not([data-painted]) .mono-kind-badge svg { width: min(13px, 35cqmin); height: min(13px, 35cqmin); }
+@container (min-width: 900px) {
+  .mono-map[data-network]:not([data-painted]) { position: relative; max-width: min(100%, calc(100svh - 112px)); }
+  .mono-map[data-network]:not([data-painted]) .mono-tile { margin: 13%; }
+  .mono-game[data-painted] .mono-status { padding-block: 3px; }
+}
+
+.mono-details {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(440px, calc(100% - 32px));
+  max-height: min(80dvh, 680px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #fff9eccc;
+  border-radius: 22px;
+  background: rgb(251 245 230 / .87);
+  color: #392e23;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 18px 72px #2d271b54, inset 0 1px #fff9ed;
+}
+.mono-details[open] { display: flex; flex-direction: column; }
+.mono-details::backdrop { background: #312c244a; backdrop-filter: blur(5px); }
+.mono-details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #ad967b52;
+}
+.mono-details-header p { font-size: 12px; color: #685642; }
+.mono-details-header h2, .mono-deed-rents h3 { font-family: 'Songti SC', STSong, Georgia, serif; font-weight: 800; }
+.mono-details-header h2 { font-size: 23px; line-height: 1.25; }
+.mono-details-header button {
+  display: grid;
+  place-items: center;
+  border: 1px solid #b4a48a88;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+}
+.mono-details-body { padding: 14px 16px max(16px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; font-size: 14px; }
+.mono-details-body > * + * { margin-top: 10px; }
+.mono-deed-summary { display: grid; grid-template-columns: minmax(86px, 38%) 1fr; gap: 14px; align-items: center; }
+.mono-deed-art { display: grid; place-items: center; aspect-ratio: 1.22; border-radius: 12px; background: #e8deca; }
+.mono-deed-art img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+.mono-deed-art svg { width: 52%; height: 52%; }
+.mono-deed-facts dl > div, .mono-deed-rents dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+.mono-deed-facts dt { color: #685642; }
+.mono-deed-facts dd, .mono-deed-rents dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+.mono-group-name { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.mono-group-name i { width: 10px; height: 10px; border-radius: 2px; }
+.mono-deed-owner { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; border-block: 1px solid #ac96794d; padding-block: 7px; font-size: 13px; }
+.mono-deed-owner span { min-width: 0; overflow-wrap: anywhere; }
+.mono-deed-owner small { margin-inline-start: auto; font-size: 12px; color: #65543f; }
+.mono-deed-rents h3 { font-size: 16px; margin-bottom: 4px; }
+.mono-deed-rents dl > div { padding: 3px 8px; border-radius: 4px; }
+.mono-deed-rents dl > div:nth-child(odd) { background: #bda47c17; }
+.mono-deed-rents dl > div[data-current] { background: #dcebdc; color: #204c3b; font-weight: 700; }
+.mono-deed-rents small { font-size: 11px; margin-inline-start: 8px; }
+.mono-details-body button { min-height: 36px; }
+@media (max-width: 639px) {
+  .mono-details { inset: auto 0 0; margin: 0; width: 100%; max-width: 100%; border-radius: 20px 20px 0 0; }
+}
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+  .mono-details[open] { animation: monoSheetIn .2s ease-out; }
+  @keyframes monoSheetIn { from { transform: translateY(32%); opacity: .5; } }
+}
+
+/* ---------- map features ---------- */
+.mono-feat-badges {
+  position: absolute;
+  top: 3%;
+  right: 4%;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  pointer-events: none;
+}
+.mono-feat-badge {
+  display: grid;
+  place-items: center;
+  width: clamp(12px, 24cqmin, 20px);
+  height: clamp(12px, 24cqmin, 20px);
+  border-radius: 999px;
+  box-shadow: 0 1px 2px #3d2f1f55;
+}
+.mono-feat-badge svg { width: 72%; height: 72%; stroke-width: 2.2; }
+.mono-feat-metro { background: #b4322a; color: #fff6e6; }
+.mono-feat-port { background: #e6f2f3; color: #1e5866; }
+/* Three paper lanterns on a string: festival tiles read at a glance even at the smallest zoom. */
+.mono-lanterns {
+  display: flex;
+  gap: 1px;
+  padding-top: 1px;
+  border-top: 1px solid #6b3a1e;
+}
+.mono-lanterns i {
+  display: block;
+  width: clamp(4px, 9cqmin, 8px);
+  height: clamp(5px, 11cqmin, 10px);
+  border-radius: 40%;
+  background: radial-gradient(circle at 40% 35%, #ffd27a, #e0472b 60%, #9f2416);
+  box-shadow: 0 0 4px #ff9b4a99;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mono-lanterns i { animation: monoLantern 2.4s ease-in-out infinite; transform-origin: top center; }
+  .mono-lanterns i:nth-child(2) { animation-delay: -.8s; }
+  .mono-lanterns i:nth-child(3) { animation-delay: -1.6s; }
+}
+@keyframes monoLantern {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+.mono-tile[data-festival] { box-shadow: 0 0 0 2px #e9774588, 0 0 10px 1px #ffb15e66 !important; }
+.mono-map[data-painted] .mono-tile[data-festival] {
+  background:
+    radial-gradient(ellipse at 50% 0%, #ffd9a0b0, transparent 70%),
+    linear-gradient(170deg, #f6e2c0e6, #e8cb9ce0 70%, #d6b685dc);
+}
+.mono-deed-feature { margin-top: 4px; padding: 4px 7px; border-radius: 8px; background: #f8ecd6; color: #6b4a26; font-size: 12px; line-height: 1.5; }
+.mono-deed-festival { margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #fde2d3; color: #a1381b; font-size: 11px; font-weight: 700; }
+
+/* ---------- lots: the ground around each tile, holding built houses and standing pawns ---------- */
+/* Tiles take the middle 74% of their cell; the 13% margins on each side are where things stand. */
+.mono-lot { position: relative; pointer-events: none; container-type: size; }
+.mono-lot-build {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1%;
+}
+.mono-lot-build[data-side='top'] { left: 4%; right: 4%; top: -3%; height: 23%; }
+.mono-lot-build[data-side='bottom'] { left: 4%; right: 4%; bottom: -3%; height: 23%; }
+.mono-lot-build:is([data-side='left'], [data-side='right']) { top: 4%; bottom: 4%; width: 22%; flex-direction: column; align-items: center; }
+.mono-lot-build[data-side='left'] { left: -1%; }
+.mono-lot-build[data-side='right'] { right: -1%; }
+/* Owner colour as a strip of lawn the buildings stand on. */
+.mono-lot-build::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lot-owner) 55%, #6f9a4e);
+  opacity: .55;
+  filter: blur(1px);
+}
+.mono-lot-build:is([data-side='top'], [data-side='bottom'])::before { left: 14%; right: 14%; bottom: 2%; height: 26%; }
+.mono-lot-build:is([data-side='left'], [data-side='right'])::before { top: 10%; bottom: 10%; left: 26%; right: 26%; }
+.mono-lot-house, .mono-lot-hotel { display: grid; place-items: end center; color: #2f7a4d; }
+.mono-lot-house { width: 22cqmin; height: 22cqmin; }
+.mono-lot-hotel { width: 34cqmin; height: 34cqmin; color: #b4322a; }
+.mono-lot-build[data-side='top'] .mono-lot-hotel { margin-top: -10cqmin; }
+.mono-lot-house img, .mono-lot-hotel img, .mono-lot-house svg, .mono-lot-hotel svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 1px 1px #3d2f1f55);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A new building pops up from the ground. */
+  .mono-lot-house, .mono-lot-hotel { animation: monoBuildUp .35s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: bottom center; }
+}
+@keyframes monoBuildUp { from { transform: scale(.2, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.mono-lot-pawns { position: absolute; }
+.mono-lot-pawns:is([data-side='top'], [data-side='bottom']) { left: -2%; right: -2%; height: 36%; }
+.mono-lot-pawns[data-side='bottom'] { bottom: 0; }
+.mono-lot-pawns[data-side='top'] { top: -12%; }
+.mono-lot-pawns:is([data-side='left'], [data-side='right']) { top: 2%; bottom: 2%; width: 24%; }
+.mono-lot-pawns[data-side='left'] { left: -2%; }
+.mono-lot-pawns[data-side='right'] { right: -2%; }
+.mono-lot-pawn {
+  position: absolute;
+  display: grid;
+  place-items: end center;
+}
+/* Horizontal margins: pawns stand in a row; vertical margins: one above the other. */
+.mono-lot-pawns:is([data-side='top'], [data-side='bottom']) .mono-lot-pawn { bottom: 0; width: 24%; height: 100%; }
+/* Pawns gather at the two corners, leaving the price in the middle of the tile readable. */
+.mono-lot-pawns:is([data-side='top'], [data-side='bottom']) .mono-lot-pawn:nth-child(1) { left: 76%; }
+.mono-lot-pawns:is([data-side='top'], [data-side='bottom'])[data-count='2'] .mono-lot-pawn:nth-child(1) { left: 0; }
+.mono-lot-pawns:is([data-side='top'], [data-side='bottom'])[data-count='2'] .mono-lot-pawn:nth-child(2) { left: 76%; }
+.mono-lot-pawns:is([data-side='top'], [data-side='bottom'])[data-count='3'] .mono-lot-pawn:nth-child(1) { left: 0; }
+.mono-lot-pawns:is([data-side='top'], [data-side='bottom'])[data-count='3'] .mono-lot-pawn:nth-child(2) { left: 64%; }
+.mono-lot-pawns:is([data-side='top'], [data-side='bottom'])[data-count='3'] .mono-lot-pawn:nth-child(3) { left: 78%; }
+.mono-lot-pawns:is([data-side='top'], [data-side='bottom'])[data-count='4'] .mono-lot-pawn:nth-child(1) { left: 0; }
+.mono-lot-pawns:is([data-side='top'], [data-side='bottom'])[data-count='4'] .mono-lot-pawn:nth-child(2) { left: 14%; }
+.mono-lot-pawns:is([data-side='top'], [data-side='bottom'])[data-count='4'] .mono-lot-pawn:nth-child(3) { left: 62%; }
+.mono-lot-pawns:is([data-side='top'], [data-side='bottom'])[data-count='4'] .mono-lot-pawn:nth-child(4) { left: 76%; }
+.mono-lot-pawns:is([data-side='left'], [data-side='right']) .mono-lot-pawn { left: 0; width: 100%; height: 40%; }
+.mono-lot-pawns:is([data-side='left'], [data-side='right']) .mono-lot-pawn:nth-child(1) { top: 30%; }
+.mono-lot-pawns:is([data-side='left'], [data-side='right'])[data-count='2'] .mono-lot-pawn:nth-child(1) { top: 12%; }
+.mono-lot-pawns:is([data-side='left'], [data-side='right'])[data-count='2'] .mono-lot-pawn:nth-child(2) { top: 48%; }
+.mono-lot-pawns:is([data-side='left'], [data-side='right'])[data-count='3'] .mono-lot-pawn:nth-child(1) { top: 0; }
+.mono-lot-pawns:is([data-side='left'], [data-side='right'])[data-count='3'] .mono-lot-pawn:nth-child(2) { top: 30%; }
+.mono-lot-pawns:is([data-side='left'], [data-side='right'])[data-count='3'] .mono-lot-pawn:nth-child(3) { top: 60%; }
+.mono-lot-pawns:is([data-side='left'], [data-side='right'])[data-count='4'] .mono-lot-pawn:nth-child(1) { top: -6%; }
+.mono-lot-pawns:is([data-side='left'], [data-side='right'])[data-count='4'] .mono-lot-pawn:nth-child(2) { top: 18%; }
+.mono-lot-pawns:is([data-side='left'], [data-side='right'])[data-count='4'] .mono-lot-pawn:nth-child(3) { top: 42%; }
+.mono-lot-pawns:is([data-side='left'], [data-side='right'])[data-count='4'] .mono-lot-pawn:nth-child(4) { top: 66%; }
+.mono-lot-pawn img { position: relative; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 1px 1px #3d2f1f66); }
+.mono-lot-pawn::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 15%;
+  width: 70%;
+  height: 16%;
+  border-radius: 50%;
+  background: #53443255;
+}
+.mono-lot-pawn[data-active]::before { background: #fff2ac; box-shadow: 0 0 0 1px #b97919, 0 0 4px 2px #ffcf53; }
+@media (prefers-reduced-motion: no-preference) {
+  .mono-lot-pawn img[data-hopping] { animation: monoNanjingHop 170ms ease-out; }
+}
+
+/* ---------- region emblems ---------- */
+/* The emblem replaces the little deed-colour bar in the tile's top-left corner. */
+.mono-map[data-network] .mono-nj-face::before { display: none; }
+.mono-region-mark {
+  position: absolute;
+  top: 3%;
+  left: 3%;
+  z-index: 3;
+  width: clamp(12px, 26cqmin, 22px);
+  height: clamp(12px, 26cqmin, 22px);
+  border-radius: 999px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px #3d2f1f55);
+  pointer-events: none;
+}
+.mono-emblem-dot { display: inline-block; border-radius: 999px; box-shadow: inset 0 0 0 2px #fbf3e2; }
+span.mono-region-mark { width: clamp(8px, 14cqmin, 12px); height: clamp(8px, 14cqmin, 12px); }
+
+.mono-group-emblem, .mono-group-name .mono-emblem-dot { width: 34px; height: 34px; flex: none; }
+.mono-deed-buildings { display: inline-flex; align-items: flex-end; gap: 1px; margin-inline-end: 6px; vertical-align: middle; }
+.mono-deed-buildings > span { display: grid; place-items: end center; }
+.mono-deed-buildings > [data-kind='house'] { width: 18px; height: 18px; }
+.mono-deed-buildings > [data-kind='hotel'] { width: 24px; height: 24px; }
+.mono-deed-buildings img, .mono-deed-buildings svg { width: 100%; height: 100%; object-fit: contain; }
+.mono-deed-owner .mono-deed-buildings { margin-inline: 4px 0; }
+
+/* ---------- 城邦见闻: compact card + frosted-glass log (same pattern as 王冠城邦) ---------- */
+.mono-logcard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 9px 12px 10px;
+  border-radius: 16px;
+  text-align: left;
+  background: #fffdf8f2;
+  border: 1px solid #e5dac5;
+  box-shadow: 0 1px 2px #2c241d0d;
+  transition: border-color .15s, box-shadow .15s;
+  cursor: pointer;
+}
+.mono-logcard:hover { border-color: #e3be76; box-shadow: 0 4px 14px #2c241d1a; }
+.mono-logcard-head { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: #2c241d; }
+.mono-logcard-head > svg { width: 15px; height: 15px; color: #8a6a3b; }
+.mono-logcard-round { padding: 1px 7px; border-radius: 999px; background: #f3e6cd; font-size: 10.5px; font-weight: 800; color: #8a6a3b; }
+.mono-logcard-more { margin-left: auto; display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; color: #8c7e6f; }
+.mono-logcard-more svg { width: 14px; height: 14px; }
+.mono-logcard-empty { font-size: 12px; color: #78654e; overflow-wrap: anywhere; }
+
+.mono-feed { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; line-height: 1.45; color: #4f4133; }
+.mono-feed-row { display: flex; align-items: flex-start; gap: 8px; padding: 5px 8px; border-radius: 10px; }
+.mono-feed-row[data-mine] { background: #fdf0cfbf; }
+.mono-feed-row[data-note] .mono-feed-icon { background: #fde7d6; color: #a1381b; }
+.mono-feed-row[data-tone='bad'] .mono-feed-icon { background: #fde2df; color: #b4302a; }
+.mono-feed-row[data-tone='good'] .mono-feed-icon { background: #e3f1dc; color: #2f6b2a; }
+.mono-feed-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: -1px;
+  border-radius: 7px;
+  background: #f1e6d2;
+  color: #7a6040;
+  overflow: hidden;
+}
+.mono-feed-icon > svg { width: 14px; height: 14px; }
+.mono-feed-thumb, .mono-feed-building img, .mono-feed-building svg { width: 22px; height: 22px; object-fit: contain; }
+.mono-feed-building { display: grid; place-items: center; width: 20px; height: 20px; }
+.mono-feed-text { min-width: 0; overflow-wrap: anywhere; }
+.mono-feed-compact .mono-feed-row { padding: 3px 0; }
+.mono-feed-compact .mono-feed-row[data-mine] { padding-inline: 6px; margin-inline: -6px; }
+
+.mono-glass-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #1e160c38;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: monoFade .18s ease;
+}
+.mono-glass {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  max-height: min(78dvh, 640px);
+  border-radius: 24px;
+  background: #fffaf0a8;
+  backdrop-filter: blur(24px) saturate(1.35);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  border: 1px solid #ffffffa6;
+  box-shadow: 0 24px 60px #1e140a4d, inset 0 1px 0 #ffffffcc;
+  animation: monoGlassIn .22s cubic-bezier(.2, .85, .35, 1);
+  overflow: hidden;
+}
+.mono-glass-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px 16px; border-bottom: 1px solid #a0825a2e; color: #5f4d39; }
+.mono-glass-head > svg { width: 16px; height: 16px; }
+.mono-glass-head h3 { font-family: 'Songti SC', STSong, 'Noto Serif SC', serif; font-size: 16px; font-weight: 900; color: #2c241d; }
+.mono-glass-hint { margin-left: auto; font-size: 11px; color: #8c7e6f; }
+.mono-glass-head button { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px; border: 1px solid #dfd2bc; background: #fffdf8; }
+.mono-glass-head button svg { width: 16px; height: 16px; }
+.mono-glass-body { overflow-y: auto; padding: 6px 10px 14px; }
+.mono-glass-round + .mono-glass-round { margin-top: 6px; padding-top: 8px; border-top: 1px solid #a0825a2e; }
+.mono-glass-round h4 { padding: 4px 8px; font-size: 11.5px; font-weight: 900; color: #8a3b1e; }
+@keyframes monoFade { from { opacity: 0; } }
+@keyframes monoGlassIn { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .mono-glass-backdrop, .mono-glass { animation: none; } }
+
+/* Marked-up names in 城邦见闻: players as seat-colour tags, places in serif on their district colour. */
+.mono-feed-who {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--who) 14%, #fffaf0);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--who) 35%, transparent);
+  color: color-mix(in srgb, var(--who) 80%, #2c241d);
+  font-weight: 800;
+  line-height: 1.5;
+}
+.mono-feed-place {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--place) 16%, #fff8e8);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--place) 55%, transparent);
+  font-family: 'Songti SC', STSong, 'Noto Serif SC', serif;
+  font-weight: 700;
+  color: #3a2c1e;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.mono-feed-money { color: #8a5a12; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mono-feed-card { margin-inline: 1px; font-family: 'Songti SC', STSong, 'Noto Serif SC', serif; color: #6d3b8c; }
+.mono-feed-card::before { content: '「'; }
+.mono-feed-card::after { content: '」'; }
+
+.mono-feat-zone { background: #fde2df; color: #b4302a; }
+/* London fog: a soft drifting veil over the map, so the weather is visible without reading the status bar. */
+.mono-board-grid[data-fog]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 40% 30% at 30% 40%, #f4f1ea99, transparent 70%),
+    radial-gradient(ellipse 45% 35% at 70% 65%, #eeeae299, transparent 70%),
+    linear-gradient(#ece8df55, #ece8df55);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mono-board-grid[data-fog]::after { animation: monoFogDrift 14s ease-in-out infinite alternate; }
+}
+@keyframes monoFogDrift { from { background-position: -6% 0, 6% 0, 0 0; } to { background-position: 6% 2%, -6% -2%, 0 0; } }

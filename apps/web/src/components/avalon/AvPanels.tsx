@@ -163,7 +163,7 @@ export function AvFeed({ view, mySeatIndex }: { view: AvView; mySeatIndex: numbe
             <div key={ev.seq} className="av-feed-item">
               <span className="text-[10px] font-bold text-[#8c7a64] mr-1.5">第 {ev.mission + 1} 轮</span>
               <TokenCrown size={14} />{' '}
-              <b>{nameOf(ev.leader)}</b> 提名（第 {ev.attempt} 次）：
+              <b className="pg-log-name">{nameOf(ev.leader)}</b> 提名（第 {ev.attempt} 次）：
               <span className="font-semibold text-[#2b4c7e]">
                 {ev.team.map(nameOf).join('、')}
               </span>
@@ -196,7 +196,7 @@ export function AvFeed({ view, mySeatIndex }: { view: AvView; mySeatIndex: numbe
         if (ev.kind === 'lady') {
           return (
             <div key={ev.seq} className="av-feed-item">
-              <TokenLady size={15} /> <b>{nameOf(ev.by)}</b> 查验了 <b>{nameOf(ev.target)}</b>
+              <TokenLady size={15} /> <b className="pg-log-name">{nameOf(ev.by)}</b> 查验了 <b className="pg-log-name">{nameOf(ev.target)}</b>
               {ev.faction ? (
                 <span
                   className={`ml-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold ${
@@ -217,7 +217,7 @@ export function AvFeed({ view, mySeatIndex }: { view: AvView; mySeatIndex: numbe
           return (
             <div key={ev.seq} className="av-feed-item" data-tone="speech">
               <MessageSquare className="w-3 h-3 text-[#9a7235] mr-1" />
-              <b>{nameOf(ev.speech.seat)}</b>：「{ev.speech.text}」
+              <b className="pg-log-name">{nameOf(ev.speech.seat)}</b>：「{ev.speech.text}」
             </div>
           );
         }
@@ -225,7 +225,7 @@ export function AvFeed({ view, mySeatIndex }: { view: AvView; mySeatIndex: numbe
           return (
             <div key={ev.seq} className="av-feed-item" data-tone={ev.hit ? 'evil' : 'good'}>
               <Swords className="w-3.5 h-3.5 text-[#9e2a2b] mr-1" />
-              <b>{nameOf(ev.assassin)}</b> 刺杀了 <b>{nameOf(ev.target)}</b>（{AV_ROLES[ev.targetRole].name}）——{' '}
+              <b className="pg-log-name">{nameOf(ev.assassin)}</b> 刺杀了 <b className="pg-log-name">{nameOf(ev.target)}</b>（<span className="pg-log-item">{AV_ROLES[ev.targetRole].name}</span>）——{' '}
               <b>{ev.hit ? '命中梅林！' : '刺杀落空！'}</b>
             </div>
           );

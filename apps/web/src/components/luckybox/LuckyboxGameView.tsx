@@ -22,6 +22,7 @@ import { useGameLayout } from '../../lib/gameLayout';
 import { AvatarBadge } from '../AvatarBadge';
 import { EmoteButton } from '../EmoteBar';
 import { BonusIcon, KindIcon, LB_DIGIT_HEX } from './LuckyboxPieces';
+import { MarkedLog } from '../LogText';
 
 interface Props {
   room: RoomState;
@@ -524,7 +525,7 @@ export function LuckyboxGameView({ state, mySeatIndex, onAction, onEmote }: Prop
       <ol ref={logRef} className={`flex flex-col gap-0.5 overflow-y-auto ${wide ? 'max-h-none' : 'max-h-[110px]'}`}>
         {s.logs.slice(-40).map((l) => (
           <li key={l.id} className="text-[11px] leading-[16px]" style={{ color: toneColor[l.tone], fontWeight: l.tone === 'round' ? 800 : 400 }}>
-            {l.text}
+            <MarkedLog text={l.text} names={s.players.map((p) => ({ name: p.nickname }))} />
           </li>
         ))}
       </ol>

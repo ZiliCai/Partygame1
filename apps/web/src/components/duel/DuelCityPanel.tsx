@@ -13,7 +13,7 @@ import {
   type DuelView,
 } from '@partygame/shared';
 import { AvatarBadge } from '../AvatarBadge';
-import { CoinIcon, ResourceIcon, ScienceIcon, VpIcon, WonderCrownIcon } from './DuelPieces';
+import { CoinIcon, ResourceIcon, ScienceIcon, TokenBadge, VpIcon, WonderArt, WonderCrownIcon } from './DuelPieces';
 
 interface Props {
   view: DuelView;
@@ -108,9 +108,10 @@ export function DuelCityPanel({
               <span
                 key={tid}
                 title={tok?.desc}
-                className="rounded-md bg-emerald-700 text-white px-1.5 py-0.5 text-[10px] font-bold"
+                className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 py-0.5 pl-0.5 pr-2 text-[10px] font-bold text-emerald-900"
               >
-                印·{tok?.name ?? tid}
+                <TokenBadge id={tid} size={20} />
+                {tok?.name ?? tid}
               </span>
             );
           })}
@@ -156,7 +157,7 @@ export function DuelCityPanel({
             return (
               <div
                 key={wState.id}
-                className={`relative overflow-hidden rounded-xl border p-2 text-[10px] space-y-1 ${
+                className={`relative overflow-hidden rounded-xl border text-[10px] ${
                   wState.built
                     ? 'border-amber-500 bg-amber-50/90'
                     : wState.retired
@@ -164,17 +165,22 @@ export function DuelCityPanel({
                       : 'border-[#E5DAC5] bg-[#FAF7F0]'
                 }`}
               >
-                <img
-                  src="/assets/duel/wonder-bg.webp"
-                  alt=""
-                  className={`absolute inset-0 w-full h-full object-cover pointer-events-none select-none ${
-                    wState.retired ? 'opacity-10' : 'opacity-28'
-                  }`}
-                />
+                <div className="relative">
+                  <WonderArt
+                    id={wState.id}
+                    className={`!aspect-[5/2] ${wState.retired ? 'grayscale opacity-50' : wState.built ? '' : 'saturate-[0.85]'}`}
+                  />
+                  {wState.built && (
+                    <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-amber-500 px-1.5 py-px text-[9.5px] font-bold text-white shadow">
+                      <WonderCrownIcon size={10} /> 已建成
+                    </span>
+                  )}
+                </div>
+                <div className="space-y-1 p-1.5">
                 <div className="relative flex items-center justify-between gap-1 font-bold text-[#2C241D]">
-                  <span className="truncate">{wDef.name}</span>
+                  <span className="min-w-0 leading-tight">{wDef.name}</span>
                   {wState.built ? (
-                    <span className="text-amber-700 shrink-0">已成</span>
+                    <span className="text-amber-700 shrink-0">{wDef.vp ? `${wDef.vp} 分` : ''}</span>
                   ) : wState.retired ? (
                     <span className="text-slate-500 shrink-0">停工</span>
                   ) : (
@@ -192,6 +198,7 @@ export function DuelCityPanel({
                     筑造此奇观 (-${wCost.cost})
                   </button>
                 )}
+                </div>
               </div>
             );
           })}

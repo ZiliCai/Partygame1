@@ -705,6 +705,8 @@ export class AppDatabase {
       monopoly: emptyGameEntry('monopoly'),
       mosaic: emptyGameEntry('mosaic'),
       duel: emptyGameEntry('duel'),
+      foundry: emptyGameEntry('foundry'),
+      drift: emptyGameEntry('drift'),
     };
 
     let totalMatches = 0;

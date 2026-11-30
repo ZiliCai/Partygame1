@@ -416,6 +416,8 @@ export interface ArkState {
   harborUsedThisTurn: boolean;
   stack: ArkPendingStep[];
   events: ArkEvent[];
+  /** The state just before the current player chose an action; set only while nothing of it has happened yet. */
+  actionUndo?: ArkState | null;
 }
 
 export interface ArkView {
@@ -457,6 +459,8 @@ export interface ArkView {
   /** Current top pending prompt if this viewer or everyone acts on it. */
   pending: ArkPendingStep | null;
   turn: { action: ArkActionId; xtoken: boolean; strength: number; borrowedOwner: number | null } | null;
+  /** True when this viewer may take back the action they just chose (nothing of it has happened yet). */
+  canCancelAction: boolean;
   events: ArkEvent[];
 }
 
@@ -466,6 +470,7 @@ export type ArkAction =
   | { type: 'discard_hand'; cardId: string }
   | { type: 'harbor_discard'; cardId: string }
   | { type: 'play_action'; action: ArkActionId; xTokens: number; asXToken?: boolean }
+  | { type: 'cancel_action' }
   | { type: 'cards_draw_deck' }
   | { type: 'cards_take_display'; folderIndex: number; snap?: boolean }
   | { type: 'cards_skip' }

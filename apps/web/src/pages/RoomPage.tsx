@@ -20,6 +20,10 @@ import {
   VolumeX,
   X,
   Zap,
+  Sailboat,
+  Heart,
+  HeartCrack,
+  LifeBuoy,
 } from 'lucide-react';
 import {
   BOT_LEVEL_NAMES,
@@ -33,6 +37,8 @@ import {
   MONO_BOT_DESCRIPTIONS, type MonoConfig, type MonoView,
   MOSAIC_BOT_DESCRIPTIONS, type MosaicConfig, type MosaicView,
   DUEL_BOT_DESCRIPTIONS, type DuelConfig, type DuelView,
+  FOUNDRY_BOT_DESCRIPTIONS, type FoundryConfig, type FoundryView,
+  DRIFT_BOT_DESCRIPTIONS, type DriftConfig, type DriftView,
   ISLE_BOT_DESCRIPTIONS, type IsleView,
   AV_BOT_DESCRIPTIONS, AV_FACTION_COUNTS, formatAvRoleLineup, resolveAvRoles, type AvConfig, type AvView,
   LB_BOT_LEVEL_DESCRIPTIONS,
@@ -75,9 +81,12 @@ import { SpellTile } from '../components/talisman/TalismanPieces';
 import { Flame } from '../components/sixth/SixPieces';
 import { GemIcon, RelicIcon, TorchIcon } from '../components/greed/GreedPieces';
 import { BlueSealIcon, KeyEyeIcon, RedSealIcon } from '../components/codenames/CnPieces';
+import { MonoSettings } from '../components/monopoly/MonoSettings';
 import { BanknoteIcon, HotelIcon, HouseIcon } from '../components/monopoly/MonoPieces';
 import { MosaicTile } from '../components/mosaic/MosaicPieces';
 import { ShieldIcon as DuelShieldIcon, VpIcon as DuelVpIcon, WonderCrownIcon } from '../components/duel/DuelPieces';
+import { FoundrySettings } from '../components/foundry/FoundrySettings';
+import { BeerBarrel, CoalCube, IronCube } from '../components/foundry/FoundryPieces';
 import { LcCardFace } from '../components/lastcard/LcCard';
 import { CitCoinIcon, CitCrownIcon } from '../components/citadels/CitPieces';
 import { ResIcon } from '../components/isle/IslePieces';
@@ -102,6 +111,8 @@ const CnGameView = lazyPage(() => import('../components/codenames/CnGameView'), 
 const MonoGameView = lazyPage(() => import('../components/monopoly/MonoGameView'), 'MonoGameView');
 const MosaicGameView = lazyPage(() => import('../components/mosaic/MosaicGameView'), 'MosaicGameView');
 const DuelGameView = lazyPage(() => import('../components/duel/DuelGameView'), 'DuelGameView');
+const FoundryGameView = lazyPage(() => import('../components/foundry/FoundryGameView'), 'FoundryGameView');
+const DriftGameView = lazyPage(() => import('../components/drift/DriftGameView'), 'DriftGameView');
 const IsleGameView = lazyPage(() => import('../components/isle/IsleGameView'), 'IsleGameView');
 const AvalonGameView = lazyPage(() => import('../components/avalon/AvalonGameView'), 'AvalonGameView');
 const LuckyboxGameView = lazyPage(() => import('../components/luckybox/LuckyboxGameView'), 'LuckyboxGameView');
@@ -422,6 +433,10 @@ export function RoomPage() {
   const mosaicConfig = room.config as MosaicConfig;
   const isDuel = room.gameType === 'duel';
   const duelConfig = room.config as DuelConfig;
+  const isFoundry = room.gameType === 'foundry';
+  const foundryConfig = room.config as FoundryConfig;
+  const isDrift = room.gameType === 'drift';
+  const driftConfig = room.config as DriftConfig;
   const isHost = Boolean(mySeat?.isHost);
   const humanCount = room.seats.filter((s) => !s.isBot).length;
   const sharedThemeName =
@@ -518,11 +533,11 @@ export function RoomPage() {
           {/* Invite Card */}
           <div
             className={`relative overflow-hidden rounded-3xl bg-gradient-to-br text-white p-4 shadow-sm ${
-              isArknova ? 'from-[#173628] via-[#26563B] to-[#AD8237]' : isDuel ? 'from-[#7C2D12] via-[#9A3412] to-[#1E3A8A]' : isMosaic ? 'from-[#164E63] via-[#0E7490] to-[#B45309]' : isMonopoly ? 'from-[#7C2D12] via-[#B45309] to-[#0F766E]' : isCodenames ? 'from-[#1E293B] via-[#312E81] to-[#991B1B]' : isGreed ? 'from-[#451A03] via-[#92400E] to-[#0F766E]' : isCitadels ? 'from-[#5B3516] via-[#8B5A2B] to-[#C89128]' : isLastcard ? 'from-[#123F33] to-[#1F7A5A]' : isAvalon ? 'from-[#1E355C] via-[#2B4C7E] to-[#7A2021]' : isIsle ? 'from-[#17544D] to-[#C7772B]' : isSixth ? 'from-[#5B2A17] to-[#C2553D]' : isRailway ? 'from-[#123F3C] to-[#1D7363]' : isGems ? 'from-[#0F5C47] to-[#1FA37A]' : isValley ? 'from-[#3E6B33] to-[#7FA53A]' : isTalisman ? 'from-[#8A3A1C] to-[#C2410C]' : isFengsheng ? 'from-[#2A1A14] to-[#7F1D1D]' : isLuckybox ? 'from-[#9A3412] to-[#F59E0B]' : 'from-[#EA580C] to-[#D97706]'
+              isArknova ? 'from-[#173628] via-[#26563B] to-[#AD8237]' : isDrift ? 'from-[#12324A] via-[#1E5A7A] to-[#C9A46A]' : isFoundry ? 'from-[#451A03] via-[#7C2D12] to-[#0F766E]' : isDuel ? 'from-[#7C2D12] via-[#9A3412] to-[#1E3A8A]' : isMosaic ? 'from-[#164E63] via-[#0E7490] to-[#B45309]' : isMonopoly ? 'from-[#7C2D12] via-[#B45309] to-[#0F766E]' : isCodenames ? 'from-[#1E293B] via-[#312E81] to-[#991B1B]' : isGreed ? 'from-[#451A03] via-[#92400E] to-[#0F766E]' : isCitadels ? 'from-[#5B3516] via-[#8B5A2B] to-[#C89128]' : isLastcard ? 'from-[#123F33] to-[#1F7A5A]' : isAvalon ? 'from-[#1E355C] via-[#2B4C7E] to-[#7A2021]' : isIsle ? 'from-[#17544D] to-[#C7772B]' : isSixth ? 'from-[#5B2A17] to-[#C2553D]' : isRailway ? 'from-[#123F3C] to-[#1D7363]' : isGems ? 'from-[#0F5C47] to-[#1FA37A]' : isValley ? 'from-[#3E6B33] to-[#7FA53A]' : isTalisman ? 'from-[#8A3A1C] to-[#C2410C]' : isFengsheng ? 'from-[#2A1A14] to-[#7F1D1D]' : isLuckybox ? 'from-[#9A3412] to-[#F59E0B]' : 'from-[#EA580C] to-[#D97706]'
             }`}
           >
             <img
-              src={isArknova ? '/assets/arknova/cover.jpg' : isDuel ? '/assets/duel/cover.jpg' : isMosaic ? '/assets/mosaic/cover.jpg' : isMonopoly ? '/assets/cover-estate.jpg' : isCodenames ? '/assets/codenames/cover.jpg' : isGreed ? '/assets/greed/cover.jpg' : isCitadels ? '/assets/citadels/cover.jpg' : isLastcard ? '/assets/lastcard/cover.jpg' : isAvalon ? '/assets/avalon/cover.jpg' : isIsle ? '/assets/isle/cover.jpg' : isSixth ? '/assets/sixth/cover.jpg' : isRailway ? '/assets/railway/cover.jpg' : isGems ? '/assets/gems/cover-gems.jpg' : isValley ? '/assets/valley/cover.jpg' : isTalisman ? '/assets/talisman/cover.jpg' : isFengsheng ? '/assets/fengsheng/cover.jpg' : isLuckybox ? '/assets/luckybox/cover.jpg' : '/assets/art-airport.jpg'}
+              src={isArknova ? '/assets/arknova/cover.jpg' : isDrift ? '/assets/drift/cover.jpg' : isFoundry ? '/assets/foundry/cover.jpg' : isDuel ? '/assets/duel/cover.jpg' : isMosaic ? '/assets/mosaic/cover.jpg' : isMonopoly ? '/assets/cover-estate.jpg' : isCodenames ? '/assets/codenames/cover.jpg' : isGreed ? '/assets/greed/cover.jpg' : isCitadels ? '/assets/citadels/cover.jpg' : isLastcard ? '/assets/lastcard/cover.jpg' : isAvalon ? '/assets/avalon/cover.jpg' : isIsle ? '/assets/isle/cover.jpg' : isSixth ? '/assets/sixth/cover.jpg' : isRailway ? '/assets/railway/cover.jpg' : isGems ? '/assets/gems/cover-gems.jpg' : isValley ? '/assets/valley/cover.jpg' : isTalisman ? '/assets/talisman/cover.jpg' : isFengsheng ? '/assets/fengsheng/cover.jpg' : isLuckybox ? '/assets/luckybox/cover.jpg' : '/assets/art-airport.jpg'}
               alt=""
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
@@ -539,6 +554,21 @@ export function RoomPage() {
                         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#8F6518]"><Coins size={14} /></span>
                         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#2E5B88]"><Zap size={14} /></span>
                         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#2E6F40]"><Leaf size={14} /></span>
+                      </>
+                    )
+                    : isDrift ? (
+                      <>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#1E5A7A]"><Sailboat size={14} /></span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#C2416B]"><Heart size={14} /></span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#4B2C6B]"><HeartCrack size={14} /></span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#D0532F]"><LifeBuoy size={14} /></span>
+                      </>
+                    )
+                    : isFoundry ? (
+                      <>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90"><CoalCube size={14} /></span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90"><IronCube size={14} /></span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90"><BeerBarrel size={14} /></span>
                       </>
                     )
                     : isDuel ? (
@@ -1143,6 +1173,51 @@ export function RoomPage() {
                 <p>轮到你时掷两颗骰子，对应点数的地块给相邻村庄 1 张、城镇 2 张资源；掷出 7 要弃牌并挪动山贼。</p>
                 <p>用资源修路、建村庄、升城镇、买锦囊，和别人讨价还价或找银行与港口兑换。先到 10 分者胜。3–4 人，没有房规可调。</p>
               </div>
+            ) : isDrift ? (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <p className="font-semibold text-[#2C241D]">航程</p>
+                    <p className="text-[11px] text-[#786B5D]">标准航程离陆地「2 × 人数 + 4」海里，短途少 2 海里</p>
+                  </div>
+                  <div className="flex shrink-0 gap-1 bg-[#F3EDE2] p-1 rounded-xl">
+                    {(['standard', 'short'] as const).map((voyage) => (
+                      <button
+                        key={voyage}
+                        type="button"
+                        disabled={!isHost}
+                        onClick={() =>
+                          void sendRoomCommand(() =>
+                            emitAck((cb) =>
+                              getSocket().emit('room:update_config', { code: room.code, config: { ...driftConfig, voyage } }, cb),
+                            ),
+                          )
+                        }
+                        className={`px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap transition ${
+                          driftConfig.voyage === voyage ? 'bg-white text-[#2C241D] shadow-xs' : 'text-[#8C7E6F]'
+                        }`}
+                      >
+                        {voyage === 'standard' ? '标准' : '短途'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-[#E8F0F3] px-3 py-2 text-xs leading-relaxed text-[#12324A] space-y-1">
+                  <p>开局每人抽到一名乘客，并暗中拿到两张心事：一位要护着的「牵挂」，一位盼着沉海的「宿怨」。</p>
+                  <p>每天清晨分捞漂流物，白天轮流划桨、用牌、抢夺或夺舵，黄昏掌舵者应对海况，入夜每人吃一份口粮，没有就掉体力。</p>
+                  <p>活着上岸 +5，牵挂的人生还 +4，宿怨的人遇难 +4，活着的人再加珍宝面值。支持 3–6 人。</p>
+                </div>
+              </div>
+            ) : isFoundry ? (
+              <FoundrySettings
+                config={foundryConfig}
+                disabled={!isHost}
+                update={(config) =>
+                  void sendRoomCommand(() =>
+                    emitAck((cb) => getSocket().emit('room:update_config', { code: room.code, config }, cb)),
+                  )
+                }
+              />
             ) : isDuel ? (
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs gap-2">
@@ -1230,81 +1305,9 @@ export function RoomPage() {
                 </div>
               </div>
             ) : isMonopoly ? (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs gap-2">
-                  <div>
-                    <p className="font-semibold text-[#2C241D]">胜负节奏</p>
-                    <p className="text-[11px] text-[#786B5D]">速战模式第 30 回合按净资产决胜，经典模式淘汰至最后 1 人</p>
-                  </div>
-                  <div className="flex gap-1 bg-[#F3EDE2] p-1 rounded-xl shrink-0">
-                    {([
-                      { id: 'fast30', label: '30 回合速战' },
-                      { id: 'classic', label: '经典破产淘汰' },
-                    ] as const).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        disabled={!isHost}
-                        onClick={() =>
-                          void sendRoomCommand(() =>
-                            emitAck((cb) =>
-                              getSocket().emit(
-                                'room:update_config',
-                                { code: room.code, config: { ...monoConfig, mode: opt.id } },
-                                cb,
-                              ),
-                            ),
-                          )
-                        }
-                        className={`px-3 py-1.5 rounded-lg font-semibold transition ${
-                          monoConfig.mode === opt.id
-                            ? 'bg-white text-[#2C241D] shadow-xs'
-                            : 'text-[#8C7E6F]'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="flex items-center justify-between text-xs gap-2">
-                  <div>
-                    <p className="font-semibold text-[#2C241D]">起始资金</p>
-                    <p className="text-[11px] text-[#786B5D]">开局现金越高前期抢地节奏越快</p>
-                  </div>
-                  <div className="flex gap-1 bg-[#F3EDE2] p-1 rounded-xl shrink-0">
-                    {([1500, 2000] as const).map((cash) => (
-                      <button
-                        key={cash}
-                        type="button"
-                        disabled={!isHost}
-                        onClick={() =>
-                          void sendRoomCommand(() =>
-                            emitAck((cb) =>
-                              getSocket().emit(
-                                'room:update_config',
-                                { code: room.code, config: { ...monoConfig, startingCash: cash } },
-                                cb,
-                              ),
-                            ),
-                          )
-                        }
-                        className={`px-3 py-1.5 rounded-lg font-semibold transition ${
-                          monoConfig.startingCash === cash
-                            ? 'bg-white text-[#2C241D] shadow-xs'
-                            : 'text-[#8C7E6F]'
-                        }`}
-                      >
-                        ${cash}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="rounded-xl bg-[#FEF3C7]/70 px-3 py-2 text-xs leading-relaxed text-[#78350F] space-y-1">
-                  <p>28 格微型城邦环路，含 8 组双色街区、4 座交通枢纽、机会/命运事件与暂留区。每次经过或停留起点领取工薪 $200。</p>
-                  <p>集齐同色全部街区即享空地租金翻倍，并可均匀加盖小屋升至大酒店；支持玩家间自由报价换地筹资、空地半价抵押清偿债务。</p>
-                </div>
-              </div>
+              <MonoSettings config={monoConfig} disabled={!isHost} update={config =>
+                void sendRoomCommand(() => emitAck(cb => getSocket().emit('room:update_config', { code: room.code, config }, cb)))
+              } />
             ) : isCodenames ? (
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs">
@@ -1922,6 +1925,34 @@ export function RoomPage() {
         />
       )}
 
+      {room.status !== 'waiting' && room.game != null && isDrift && (
+        <DriftGameView
+          room={room}
+          view={room.game as DriftView}
+          mySeatIndex={mySeat?.seatIndex ?? null}
+          onAction={(action) => sendGameAction(action)}
+          onEmote={(emoteId) =>
+            void sendRoomCommand(() =>
+              emitAck((cb) => getSocket().emit('room:emote', { code: room.code, emoteId }, cb)),
+            )
+          }
+        />
+      )}
+
+      {room.status !== 'waiting' && room.game != null && isFoundry && (
+        <FoundryGameView
+          room={room}
+          view={room.game as FoundryView}
+          mySeatIndex={mySeat?.seatIndex ?? null}
+          onAction={(action) => sendGameAction(action)}
+          onEmote={(emoteId) =>
+            void sendRoomCommand(() =>
+              emitAck((cb) => getSocket().emit('room:emote', { code: room.code, emoteId }, cb)),
+            )
+          }
+        />
+      )}
+
       {room.status !== 'waiting' && room.game != null && isDuel && (
         <DuelGameView
           room={room}
@@ -2020,7 +2051,7 @@ export function RoomPage() {
         />
       )}
 
-      {room.status !== 'waiting' && ludoState && !isGems && !isValley && !isTalisman && !isFengsheng && !isLuckybox && !isRailway && !isSixth && !isIsle && !isAvalon && !isLastcard && !isCitadels && !isArknova && !isGreed && !isCodenames && !isMonopoly && !isMosaic && !isDuel && (
+      {room.status !== 'waiting' && ludoState && !isGems && !isValley && !isTalisman && !isFengsheng && !isLuckybox && !isRailway && !isSixth && !isIsle && !isAvalon && !isLastcard && !isCitadels && !isArknova && !isGreed && !isCodenames && !isMonopoly && !isMosaic && !isDuel && !isFoundry && !isDrift && (
         <LudoGameView
           room={room}
           state={ludoState}
@@ -2040,7 +2071,7 @@ export function RoomPage() {
       {levelSeat !== null && room.status === 'waiting' && room.seats.find((s) => s.seatIndex === levelSeat)?.isBot && (
         <BotLevelSheet
           title={`调整 ${room.seats.find((s) => s.seatIndex === levelSeat)!.nickname} 的水平`}
-          descriptions={isArknova ? ARK_BOT_DESCRIPTIONS : isDuel ? DUEL_BOT_DESCRIPTIONS : isMosaic ? MOSAIC_BOT_DESCRIPTIONS : isMonopoly ? MONO_BOT_DESCRIPTIONS : isCodenames ? CN_BOT_DESCRIPTIONS : isGreed ? GREED_BOT_DESCRIPTIONS : isCitadels ? CIT_BOT_DESCRIPTIONS : isLastcard ? LC_BOT_DESCRIPTIONS : isAvalon ? AV_BOT_DESCRIPTIONS : isIsle ? ISLE_BOT_DESCRIPTIONS : isSixth ? SIX_BOT_DESCRIPTIONS : isRailway ? RAIL_BOT_DESCRIPTIONS : isValley ? VALLEY_BOT_LEVEL_DESCRIPTIONS : isTalisman ? TALISMAN_BOT_LEVEL_DESCRIPTIONS : isFengsheng ? FS_BOT_LEVEL_DESCRIPTIONS : isLuckybox ? LB_BOT_LEVEL_DESCRIPTIONS : undefined}
+          descriptions={isArknova ? ARK_BOT_DESCRIPTIONS : isDrift ? DRIFT_BOT_DESCRIPTIONS : isFoundry ? FOUNDRY_BOT_DESCRIPTIONS : isDuel ? DUEL_BOT_DESCRIPTIONS : isMosaic ? MOSAIC_BOT_DESCRIPTIONS : isMonopoly ? MONO_BOT_DESCRIPTIONS : isCodenames ? CN_BOT_DESCRIPTIONS : isGreed ? GREED_BOT_DESCRIPTIONS : isCitadels ? CIT_BOT_DESCRIPTIONS : isLastcard ? LC_BOT_DESCRIPTIONS : isAvalon ? AV_BOT_DESCRIPTIONS : isIsle ? ISLE_BOT_DESCRIPTIONS : isSixth ? SIX_BOT_DESCRIPTIONS : isRailway ? RAIL_BOT_DESCRIPTIONS : isValley ? VALLEY_BOT_LEVEL_DESCRIPTIONS : isTalisman ? TALISMAN_BOT_LEVEL_DESCRIPTIONS : isFengsheng ? FS_BOT_LEVEL_DESCRIPTIONS : isLuckybox ? LB_BOT_LEVEL_DESCRIPTIONS : undefined}
           current={room.seats.find((s) => s.seatIndex === levelSeat)!.botLevel ?? 'normal'}
           hardLocked={hardBotMembersOnly && !isSupporter(user)}
           onRequireMember={() => {

@@ -11,6 +11,7 @@ import {
   type GameEngine,
   type GameType,
   type MatchResult,
+  type MonoConfig,
   type RoomSeat,
   type RoomSpectator,
   type RoomState,
@@ -40,6 +41,8 @@ import {
   monopolyEngine,
   mosaicEngine,
   duelEngine,
+  foundryEngine,
+  driftEngine,
   normalizeRoomCode,
   QUICK_EMOTES,
   GAME_CATALOG,
@@ -136,6 +139,8 @@ const ENGINES: Partial<Record<GameType, GameEngine<any, any, any, any>>> = {
   monopoly: monopolyEngine,
   mosaic: mosaicEngine,
   duel: duelEngine,
+  foundry: foundryEngine,
+  drift: driftEngine,
 };
 
 /** Seat range for a game, from the catalog. */
@@ -202,6 +207,14 @@ export class RoomManager {
       room.lastActionAt = now;
       try {
         // A snapshot an updated engine can no longer read must not take the server down on every start.
+        if (room.gameType === 'monopoly') {
+          // Waiting rooms predate map selection too, and may start their first game after a restart.
+          const config = room.config as Partial<MonoConfig> | null;
+          const game = room.rawGameState as { mapId?: string } | null;
+          room.config = monopolyEngine.normalizeConfig({
+            ...config, mapId: (game ? game.mapId : config?.mapId) ?? 'quick28',
+          });
+        }
         this.refreshRoomMembership(room);
         this.projectRoomForViewer(room, null);
         this.rooms.set(code, room);
@@ -602,6 +615,24 @@ export class RoomManager {
       if (phase === 'wonder_draft') return Math.round(k * 700);
       if (last === 'age_start' || last === 'wonder') return Math.round(k * 1350);
       return Math.round(k * 900);
+    }
+    if (room.gameType === 'drift') {
+      // 雾海孤舟: quick salvage picks, a readable beat for fights and the dusk sea card.
+      const st = room.rawGameState as { events: Array<{ kind: string }> };
+      const k = this.botDelayMs / 650;
+      const last = st.events[st.events.length - 1]?.kind;
+      if (phase === 'salvage') return Math.round(k * 800);
+      if (last === 'grab' || last === 'seize' || last === 'death' || last === 'sea') return Math.round(k * 1500);
+      return Math.round(k * 1050);
+    }
+    if (room.gameType === 'foundry') {
+      // 煤铁纪元: measured beat for industrial planning, pause slightly on era transitions or round ends.
+      const st = room.rawGameState as { events: Array<{ kind: string }> };
+      const k = this.botDelayMs / 650;
+      const last = st.events[st.events.length - 1]?.kind;
+      if (phase === 'bonus_develop' || phase === 'debt') return Math.round(k * 800);
+      if (last === 'era_start' || last === 'era_score' || last === 'round_end') return Math.round(k * 1500);
+      return Math.round(k * 1050);
     }
     if (room.gameType === 'railway') return Math.round(this.botDelayMs * (phase === 'second' ? 0.7 : 1.3));
     if (room.gameType === 'luckybox') {

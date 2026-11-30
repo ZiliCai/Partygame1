@@ -17,9 +17,10 @@ import { EmoteButton } from '../EmoteBar';
 import { sound } from '../../lib/sound';
 import { DuelCityPanel } from './DuelCityPanel';
 import { DuelMilitaryTrack } from './DuelMilitaryTrack';
-import { CoinIcon, ResourceIcon, ShieldIcon, VpIcon, WonderCrownIcon } from './DuelPieces';
+import { CoinIcon, ResourceIcon, ShieldIcon, TokenBadge, VpIcon, WonderArt, WonderCrownIcon } from './DuelPieces';
 import { DuelPyramid } from './DuelPyramid';
 import './duel.css';
+import { MarkedLog } from '../LogText';
 
 interface Props {
   room: RoomState;
@@ -91,7 +92,7 @@ export function DuelGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
   const discardGold = me ? duelDiscardGold(me) : 2;
 
   return (
-    <div className="duel-game flex-1 flex flex-col gap-3 pb-24 sm:pb-6">
+    <div className="duel-game">
       {/* Top Banner */}
       <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#E5DAC5] bg-white/95 px-3 py-2 shadow-xs">
         <div className="flex items-center gap-2 flex-wrap min-w-0">
@@ -150,8 +151,8 @@ export function DuelGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
                   onClick={() => void submit({ type: 'draft_wonder', wonderId: wid })}
                   className="rounded-2xl border border-[#E5DAC5] bg-white p-2.5 text-left space-y-1.5 shadow-xs hover:border-[#D97706] disabled:opacity-65 cursor-pointer transition overflow-hidden"
                 >
-                  <div className="w-full h-11 rounded-xl overflow-hidden border border-[#E5DAC5]/70">
-                    <img src="/assets/duel/wonder-bg.webp" alt="" className="w-full h-full object-cover block" />
+                  <div className="w-full rounded-xl overflow-hidden border border-[#E5DAC5]/70">
+                    <WonderArt id={wid} />
                   </div>
                   <div className="flex items-center justify-between gap-1">
                     <span className="font-bold text-xs text-[#2C241D]">{w.name}</span>
@@ -192,10 +193,13 @@ export function DuelGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
                   type="button"
                   disabled={!isMyTurn || busy}
                   onClick={() => void submit({ type: 'pick_token', tokenId: tid })}
-                  className="rounded-xl border border-emerald-300 bg-white px-3 py-2 text-left text-xs hover:border-emerald-600 disabled:opacity-60 cursor-pointer"
+                  className="flex items-center gap-2.5 rounded-xl border border-emerald-300 bg-white px-2.5 py-2 text-left text-xs hover:border-emerald-600 disabled:opacity-60 cursor-pointer"
                 >
-                  <div className="font-bold text-emerald-900">{tok?.name ?? tid}</div>
-                  <div className="text-[11px] text-[#5C4F42]">{tok?.desc}</div>
+                  <TokenBadge id={tid} size={40} />
+                  <span className="min-w-0">
+                    <span className="block font-bold text-emerald-900">{tok?.name ?? tid}</span>
+                    <span className="block text-[11px] text-[#5C4F42]">{tok?.desc}</span>
+                  </span>
                 </button>
               );
             })}
@@ -295,8 +299,8 @@ export function DuelGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
 
       {/* Main Board: Pyramid + Cities */}
       {view.phase !== 'wonder_draft' && (
-        <div className="grid lg:grid-cols-[minmax(0,1.25fr)_minmax(290px,0.9fr)] gap-3 items-start">
-          <div className="space-y-3">
+        <div className="duel-main">
+          <div className="duel-board-col">
             <DuelPyramid
               view={view}
               me={me}
@@ -306,8 +310,8 @@ export function DuelGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
               interactive={isMyTurn && view.phase === 'play'}
             />
 
-            {/* Desktop Action Dock for selected card */}
-            <div className="hidden sm:block rounded-2xl border border-[#E5DAC5] bg-white/95 p-3 shadow-xs">
+            {/* Action dock: sticks to the screen bottom on narrow screens */}
+            <div className="duel-dock">
               <DuelPlayActionBar
                 view={view}
                 isMyTurn={isMyTurn}
@@ -323,7 +327,7 @@ export function DuelGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="duel-side">
             {me && opp && (
               <DuelCityPanel
                 view={view}
@@ -357,7 +361,7 @@ export function DuelGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
               <div className="max-h-36 overflow-y-auto space-y-1 text-[11px] text-[#5C4F42]">
                 {view.log.slice(-12).reverse().map((line, i) => (
                   <p key={i} className="border-b border-[#F3EDE2] pb-1 last:border-b-0 leading-relaxed">
-                    {line}
+                    <MarkedLog text={line} names={view.players.map((p) => ({ name: p.nickname }))} />
                   </p>
                 ))}
               </div>
@@ -365,22 +369,6 @@ export function DuelGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
           </div>
         </div>
       )}
-
-      {/* Mobile Sticky Bottom Action Bar */}
-      <div className="sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[#DFD2BC] bg-[#FFFDF8]/96 backdrop-blur-md px-3 py-2.5 shadow-[0_-4px_16px_rgba(44,36,29,0.12)]">
-        <DuelPlayActionBar
-          view={view}
-          isMyTurn={isMyTurn}
-          activeNickname={activePlayer?.nickname ?? ''}
-          selectedCard={selectedCard}
-          selectedCost={selectedCost}
-          myCoins={me?.coins ?? 0}
-          discardGold={discardGold}
-          busy={busy}
-          onBuild={() => validSelected && void submit({ type: 'build', slot: validSelected.slot })}
-          onDiscard={() => validSelected && void submit({ type: 'discard', slot: validSelected.slot })}
-        />
-      </div>
 
       {/* Rules Modal */}
       {showRules && (
@@ -459,7 +447,7 @@ function DuelPlayActionBar({
     return (
       <div className="flex items-center gap-2 text-xs font-semibold text-[#9A3412]">
         <Swords size={15} className="shrink-0" />
-        <span>先点击牌阵前方一张未遮挡的卡牌，再选择建造、弃牌换金或筑造奇观。</span>
+        <span>轮到你：点一张没被压住的牌，再选建造、弃牌换金，或在我城里用它造奇观</span>
       </div>
     );
   }
@@ -483,7 +471,7 @@ function DuelPlayActionBar({
               ))}
           </div>
           <div className="text-[11px] text-[#786B5D]">
-            也可直接点击我城卡片下方的「筑造此奇观」按钮将此牌埋入奇观
+            想用它造奇观，就点我城里奇观上的「筑造此奇观」
           </div>
         </div>
       </div>
