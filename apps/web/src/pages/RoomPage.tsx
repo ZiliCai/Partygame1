@@ -63,6 +63,7 @@ import {
   GEM_META,
   normalizeRoomCode,
   type ConfettiBroadcast,
+  type PrankBroadcast,
   type EmoteBroadcast,
   type GemsConfig,
   type GemsState,
@@ -107,6 +108,7 @@ import { BonusIcon } from '../components/luckybox/LuckyboxPieces';
 import { CATEGORY_STYLE, CoinIcon } from '../components/valley/ValleyPieces';
 import { SettlementModal } from '../components/SettlementModal';
 import { ConfettiOverlay, TreatBar } from '../components/GrowthItems';
+import { ClosingButton, MarkIcons, PrankBackPill, PrankContext, PrankMarksBar, PrankOverlay, type PrankApi } from '../components/Pranks';
 import { AiLevelChip, AiMark } from '../components/AiMark';
 
 // Each game's screen is its own file, downloaded when a game of that kind starts.
@@ -171,6 +173,9 @@ export function RoomPage() {
   const [confetti, setConfetti] = useState<ConfettiBroadcast[]>([]);
   /** finishedAt of the match this player already threw confetti on. */
   const [confettiFor, setConfettiFor] = useState<number | null>(null);
+  const [pranks, setPranks] = useState<PrankBroadcast[]>([]);
+  /** Pranks aimed at this player that can still be thrown back. */
+  const [backPills, setBackPills] = useState<PrankBroadcast[]>([]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -225,6 +230,13 @@ export function RoomPage() {
       setTimeout(() => setConfetti((prev) => prev.filter((x) => x.id !== c.id)), 4000);
     };
 
+    const onPrank = (p: PrankBroadcast) => {
+      if (p.roomCode !== code) return;
+      setPranks((prev) => [...prev.slice(-1), p]);
+      setTimeout(() => setPranks((prev) => prev.filter((x) => x.id !== p.id)), p.item === 'pennant' ? 2800 : 2300);
+      if (p.backBy === user.id) setBackPills((prev) => [...prev.filter((x) => x.item !== p.item), p]);
+    };
+
     const onConnect = () => {
       setOffline(false);
       void syncRoom();
@@ -275,6 +287,7 @@ export function RoomPage() {
     socket.on('room:state', onRoomState);
     socket.on('room:emote', onEmote);
     socket.on('room:confetti', onConfetti);
+    socket.on('room:prank', onPrank);
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('room:closed', onClosed);
@@ -288,6 +301,7 @@ export function RoomPage() {
       socket.off('room:state', onRoomState);
       socket.off('room:emote', onEmote);
       socket.off('room:confetti', onConfetti);
+      socket.off('room:prank', onPrank);
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
       socket.off('room:closed', onClosed);
@@ -494,7 +508,34 @@ export function RoomPage() {
     void sendRoomCommand(() => emitAck((cb) => getSocket().emit('room:add_bot', { code: room.code, level }, cb)));
   };
 
+  const throwConfetti = async () => {
+    const at = room.result?.finishedAt ?? null;
+    await emitAck((cb) => getSocket().emit('room:confetti', { code: room.code }, cb));
+    setConfettiFor(at);
+    void refreshQuota();
+  };
+  const prankApi: PrankApi = {
+    room,
+    meId: user?.id ?? null,
+    items: user?.items ?? {},
+    prank: async (item, target, opts) => {
+      sound.unlock();
+      await emitAck((cb) => getSocket().emit('room:prank', { code: room.code, item, target, ...opts }, cb));
+      if (!opts?.free) void refreshQuota();
+    },
+    confetti:
+      room.status === 'finished' && room.result && confettiFor !== room.result.finishedAt && role === 'player'
+        ? throwConfetti
+        : undefined,
+    notify: showToast,
+  };
+  const throwBack = (p: PrankBroadcast) => {
+    setBackPills((prev) => prev.filter((x) => x.id !== p.id));
+    void sendRoomCommand(() => emitAck((cb) => getSocket().emit('room:prank_back', { code: room.code, id: p.id }, cb)));
+  };
+
   return (
+    <PrankContext.Provider value={prankApi}>
     <div
       className={`app-shell flex flex-col mx-auto px-2 pt-2.5 pb-4 ${
         // In a game, tablets and desktops get the full width; lobby pages stay phone-width.
@@ -503,6 +544,19 @@ export function RoomPage() {
     >
       <EmoteOverlay emotes={emotes} />
       <ConfettiOverlay bursts={confetti} />
+      <PrankOverlay pranks={pranks} mySeatIndex={mySeat?.seatIndex ?? null} />
+      {backPills.length > 0 && (
+        <div className="pointer-events-none fixed left-1/2 top-[168px] z-[57] flex -translate-x-1/2 flex-col items-center gap-1.5">
+          {backPills.map((p) => (
+            <PrankBackPill
+              key={p.id}
+              p={p}
+              onBack={() => throwBack(p)}
+              onClose={() => setBackPills((prev) => prev.filter((x) => x.id !== p.id))}
+            />
+          ))}
+        </div>
+      )}
 
       {toast && (
         <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#2C241D] text-white text-xs font-medium px-4 py-2 shadow-lg">
@@ -533,19 +587,24 @@ export function RoomPage() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            const next = !muted;
-            sound.setMuted(next);
-            setMuted(next);
-          }}
-          className="p-2 rounded-xl bg-[#FFFDF9] border border-[#E7DFD1] text-[#574C41]"
-          aria-label="音效开关"
-        >
-          {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-        </button>
+        <div className="flex items-center gap-1.5">
+          <ClosingButton variant="header" />
+          <button
+            type="button"
+            onClick={() => {
+              const next = !muted;
+              sound.setMuted(next);
+              setMuted(next);
+            }}
+            className="p-2 rounded-xl bg-[#FFFDF9] border border-[#E7DFD1] text-[#574C41]"
+            aria-label="音效开关"
+          >
+            {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+          </button>
+        </div>
       </header>
+
+      <PrankMarksBar room={room} />
 
       {offline && (
         <p role="status" className="mb-2 rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-semibold text-red-800">
@@ -838,6 +897,7 @@ export function RoomPage() {
                         {/* Full name: six characters per line, wrapping if longer. */}
                         <p className="text-xs font-bold leading-[15px] text-[#2C241D] [overflow-wrap:anywhere]">
                           {seat.nickname}
+                          <MarkIcons marks={room.marks?.[seat.userId]} size={15} className="ml-1 -mt-0.5" />
                         </p>
                         <div className="flex flex-wrap items-center gap-1 mt-1">
                           {!seat.isBot && <LevelTag level={seat.level} />}
@@ -2316,21 +2376,10 @@ export function RoomPage() {
             )
           }
           onLeave={() => void handleLeave()}
-          confettiSent={confettiFor === room.result.finishedAt}
-          onConfetti={
-            role === 'player'
-              ? () => {
-                  const at = room.result?.finishedAt ?? null;
-                  void sendRoomCommand(async () => {
-                    await emitAck((cb) => getSocket().emit('room:confetti', { code: room.code }, cb));
-                    setConfettiFor(at);
-                    void refreshQuota();
-                  });
-                }
-              : undefined
-          }
+          marks={room.marks}
         />
       )}
     </div>
+    </PrankContext.Provider>
   );
 }

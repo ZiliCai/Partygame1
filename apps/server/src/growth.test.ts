@@ -56,13 +56,19 @@ describe('growth rules', () => {
     expect(levelForXp(46159)).toBe(49);
   });
 
-  it('gives items from Lv.20, the kind held fewer of, and nothing when both are full', () => {
+  it('gives trial cards at Lv.5 and Lv.10, then from Lv.20 the kind held fewest of, in turn', () => {
+    expect(levelUpItem(4, {})).toBeNull();
+    expect(levelUpItem(5, {})).toBe('champagne');
+    expect(levelUpItem(10, {})).toBe('pot');
+    expect(levelUpItem(10, { pot: ITEM_MAX_HOLD })).toBeNull();
     expect(levelUpItem(19, {})).toBeNull();
-    expect(levelUpItem(21, {})).toBe('treat');
-    expect(levelUpItem(20, {})).toBe('confetti');
-    expect(levelUpItem(20, { treat: 0, confetti: 2 })).toBe('treat');
-    expect(levelUpItem(21, { treat: ITEM_MAX_HOLD })).toBe('confetti');
-    expect(levelUpItem(30, { treat: ITEM_MAX_HOLD, confetti: ITEM_MAX_HOLD })).toBeNull();
+    expect(levelUpItem(20, {})).toBe('treat');
+    expect(levelUpItem(21, {})).toBe('confetti');
+    expect(levelUpItem(22, {})).toBe('champagne');
+    expect(levelUpItem(20, { treat: 1 })).toBe('confetti');
+    expect(levelUpItem(25, { treat: 1, confetti: 1, champagne: 1, pot: 1, pennant: 1 })).toBe('tomato');
+    const full = { treat: 3, confetti: 3, champagne: 3, pot: 3, pennant: 3, tomato: 3 };
+    expect(levelUpItem(30, full)).toBeNull();
   });
 });
 
@@ -152,17 +158,35 @@ describe('awarding experience', () => {
     const after = levelForXp(db.getUser(a.id)!.xp!);
     expect(after).toBeGreaterThanOrEqual(20);
     expect(r.participants[0].itemsGained).toHaveLength(after - 19);
-    expect(db.getUser(a.id)!.items).toEqual({ confetti: 1 });
+    expect(db.getUser(a.id)!.items).toEqual({ treat: 1 });
 
-    // Eight more level-ups never hold more than the cap of each kind.
-    for (let k = 0; k < 8; k++) {
+    // Twenty more level-ups never hold more than the cap of each kind.
+    for (let k = 0; k < 20; k++) {
       setXp(db, a.id, xpForLevel(51 + k) - 1);
       db.saveMatchResult(`I${k}`, result('foundry', 90, [seat(a.id, 0, 1), seat(b.id, 1, 2)]));
     }
-    expect(db.getUser(a.id)!.items).toEqual({ treat: ITEM_MAX_HOLD, confetti: ITEM_MAX_HOLD });
+    expect(db.getUser(a.id)!.items).toEqual({
+      treat: ITEM_MAX_HOLD,
+      confetti: ITEM_MAX_HOLD,
+      champagne: ITEM_MAX_HOLD,
+      pot: ITEM_MAX_HOLD,
+      pennant: ITEM_MAX_HOLD,
+      tomato: ITEM_MAX_HOLD,
+    });
     expect(db.useItem(a.id, 'confetti')).toBe(true);
     expect(db.getUser(a.id)!.items!.confetti).toBe(ITEM_MAX_HOLD - 1);
-    expect(db.useItem(b.id, 'confetti')).toBe(false);
+    expect(db.useItem('nobody', 'confetti')).toBe(false);
+  });
+
+  it('gives the trial card on the way past Lv.5', async () => {
+    const db = freshDb();
+    const a = (await db.registerUser({ username: 'gift11', password: 'secret123' })).user;
+    const b = (await db.registerUser({ username: 'gift22', password: 'secret123' })).user;
+    const r = result('foundry', 90, [seat(a.id, 0, 1), seat(b.id, 1, 2)]);
+    db.saveMatchResult('G', r);
+    expect(levelForXp(db.getUser(a.id)!.xp!)).toBeGreaterThanOrEqual(5);
+    expect(r.participants[0].itemsGained).toEqual(['champagne']);
+    expect(db.getUser(a.id)!.items).toEqual({ champagne: 1 });
   });
 
   it('a treat card adds 20% for everyone, off the weekly board, and is kept on a practice match', async () => {

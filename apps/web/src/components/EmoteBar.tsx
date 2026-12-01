@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Smile } from 'lucide-react';
 import { QUICK_EMOTES, type EmoteBroadcast } from '@partygame/shared';
 import { AvatarBadge } from './AvatarBadge';
+import { PrankPicker, canPrank, usePranks } from './Pranks';
 
 interface EmoteBarProps {
   emotes: EmoteBroadcast[];
@@ -34,11 +35,17 @@ export function EmoteOverlay({ emotes }: { emotes: EmoteBroadcast[] }) {
 export function EmoteButton({
   onSend,
   toolClassName,
-  drop = 'up',
+  drop,
 }: Pick<EmoteBarProps, 'onSend'> & { toolClassName?: string; drop?: 'up' | 'down' }) {
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<'phrase' | 'prank'>('phrase');
+  const pranks = usePranks();
+  const prankable = canPrank(pranks) && pranks?.room.status === 'playing';
   // The menu opens toward the side with room: a button on the left half (waiting room) opens rightward.
   const [alignLeft, setAlignLeft] = useState(false);
+  // Without a fixed side, the menu opens toward whichever side of the button has more room.
+  const [autoDown, setAutoDown] = useState(false);
+  const down = drop ? drop === 'down' : autoDown;
   const ref = useRef<HTMLDivElement>(null);
 
   return (
@@ -47,7 +54,11 @@ export function EmoteButton({
         type="button"
         onClick={() => {
           const r = ref.current?.getBoundingClientRect();
-          if (r) setAlignLeft(r.left + r.width / 2 < window.innerWidth / 2);
+          if (r) {
+            setAlignLeft(r.left + r.width / 2 < window.innerWidth / 2);
+            setAutoDown(r.top < window.innerHeight - r.bottom);
+          }
+          setTab('phrase');
           setOpen((v) => !v);
         }}
         className={
@@ -63,10 +74,26 @@ export function EmoteButton({
       {open && (
         <>
           <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-          <div className={`absolute ${drop === 'down' ? 'top-full mt-2' : 'bottom-12'} ${alignLeft ? 'left-0' : 'right-0'} z-40 w-64 max-w-[calc(100vw-24px)] rounded-2xl border border-[#E7DFD1] bg-[#FFFDF9] p-2.5 shadow-xl`}>
-            <p className="px-1.5 pb-1.5 text-[11px] font-medium text-[#786B5D]">
-              快捷互动短语
-            </p>
+          <div className={`absolute ${down ? 'top-full mt-2' : 'bottom-12'} ${alignLeft ? 'left-0' : 'right-0'} z-40 w-[272px] max-w-[calc(100vw-24px)] rounded-2xl border border-[#E7DFD1] bg-[#FFFDF9] p-2.5 shadow-xl`}>
+            {prankable ? (
+              <div className="mb-2 grid grid-cols-2 gap-1 rounded-xl bg-[#F3EDE3] p-0.5 text-xs font-bold">
+                {(['phrase', 'prank'] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setTab(t)}
+                    className={`rounded-[10px] py-1.5 transition ${tab === t ? 'bg-white text-[#2C241D] shadow-xs' : 'text-[#786B5D]'}`}
+                  >
+                    {t === 'phrase' ? '短语' : '整活'}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="px-1.5 pb-1.5 text-[11px] font-medium text-[#786B5D]">快捷互动短语</p>
+            )}
+            {prankable && tab === 'prank' ? (
+              <PrankPicker onDone={() => setOpen(false)} />
+            ) : (
             <div className="grid grid-cols-2 gap-1.5">
               {QUICK_EMOTES.map((e) => (
                 <button
@@ -83,6 +110,7 @@ export function EmoteButton({
                 </button>
               ))}
             </div>
+            )}
           </div>
         </>
       )}

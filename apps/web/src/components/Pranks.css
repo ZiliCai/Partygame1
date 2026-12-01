@@ -1,0 +1,233 @@
+/* Prank flights: short scenes near the top of the screen. Everything here is pointer-events: none. */
+
+.prank-life {
+  animation: prank-life 2.1s ease-out forwards;
+}
+.prank-pennant.prank-life {
+  animation-duration: 2.6s;
+}
+
+@keyframes prank-life {
+  0% { opacity: 0; transform: translateY(-8px) scale(0.94); }
+  10% { opacity: 1; transform: translateY(0) scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+.prank-name {
+  position: relative;
+  z-index: 1;
+  max-width: 44%;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.14);
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fde68a;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* The thrown thing: a quick arc from the left name to the right one. */
+.prank-flyer {
+  position: absolute;
+  z-index: 2;
+  left: 14%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  animation: prank-fly 0.72s cubic-bezier(0.3, 0.6, 0.4, 1) 0.12s forwards;
+}
+
+@keyframes prank-fly {
+  0% { left: 14%; top: 50%; opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(0.7); }
+  12% { opacity: 1; }
+  50% { top: -40%; transform: translate(-50%, -50%) rotate(220deg) scale(1.15); }
+  92% { left: 84%; top: 50%; opacity: 1; transform: translate(-50%, -50%) rotate(420deg) scale(1); }
+  100% { left: 84%; top: 50%; opacity: 0; transform: translate(-50%, -50%) rotate(440deg) scale(0.6); }
+}
+
+/* The pot lands upside down on the name and stays a moment. */
+.prank-fly-pot {
+  animation-name: prank-fly-pot;
+  animation-duration: 1.05s;
+}
+
+@keyframes prank-fly-pot {
+  0% { left: 14%; top: 50%; opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(0.7); }
+  10% { opacity: 1; }
+  45% { top: -55%; transform: translate(-50%, -50%) rotate(-200deg) scale(1.2); }
+  66% { left: 84%; top: -8%; transform: translate(-50%, -50%) rotate(-180deg) scale(1.1); }
+  76% { top: -26%; transform: translate(-50%, -50%) rotate(-176deg) scale(1.05); }
+  86% { top: -8%; transform: translate(-50%, -50%) rotate(-180deg) scale(1.05); }
+  100% { left: 84%; top: -8%; opacity: 1; transform: translate(-50%, -50%) rotate(-180deg) scale(1); }
+}
+
+/* Champagne pops right above the name instead of flying. */
+.prank-fly-champagne {
+  left: 84%;
+  animation-name: prank-pop;
+  animation-duration: 1s;
+}
+
+@keyframes prank-pop {
+  0% { top: 50%; opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-20deg); }
+  25% { top: 10%; opacity: 1; transform: translate(-50%, -50%) scale(1.25) rotate(8deg); }
+  40% { transform: translate(-50%, -50%) scale(0.95) rotate(-4deg); }
+  55% { top: 0%; transform: translate(-50%, -50%) scale(1.05) rotate(0deg); }
+  100% { top: 0%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.prank-flyer.is-self,
+.prank-impact.is-self {
+  left: 50%;
+}
+
+/* Hit effects at the target name. */
+.prank-impact {
+  position: absolute;
+  z-index: 0;
+  left: 84%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  transform: translate(-50%, -50%) scale(0);
+  border-radius: 999px;
+  opacity: 0;
+}
+
+.prank-impact-tomato {
+  background:
+    radial-gradient(circle at 30% 35%, #ef4444 0 9px, transparent 10px),
+    radial-gradient(circle at 70% 30%, #dc2626 0 7px, transparent 8px),
+    radial-gradient(circle at 62% 72%, #f97316 0 8px, transparent 9px),
+    radial-gradient(circle at 25% 70%, #ef4444 0 6px, transparent 7px),
+    radial-gradient(circle at 50% 50%, #dc2626 0 14px, transparent 15px),
+    radial-gradient(circle at 85% 55%, #fbbf24 0 2px, transparent 3px),
+    radial-gradient(circle at 15% 50%, #fbbf24 0 2px, transparent 3px);
+  animation: prank-splat 0.9s ease-out 0.78s forwards;
+}
+
+@keyframes prank-splat {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(0deg); }
+  20% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.15) rotate(10deg); }
+  70% { opacity: 0.85; transform: translate(-50%, -50%) scale(1) rotate(12deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.05) rotate(12deg); }
+}
+
+.prank-impact-champagne {
+  background:
+    radial-gradient(circle at 20% 40%, #fffbeb 0 4px, transparent 5px),
+    radial-gradient(circle at 75% 25%, #fde68a 0 3px, transparent 4px),
+    radial-gradient(circle at 60% 80%, #fffbeb 0 5px, transparent 6px),
+    radial-gradient(circle at 35% 15%, #fbbf24 0 2px, transparent 3px),
+    radial-gradient(circle at 88% 60%, #fffbeb 0 3px, transparent 4px),
+    radial-gradient(circle at 12% 75%, #fde68a 0 3px, transparent 4px);
+  top: 20%;
+  animation: prank-fizz 1.1s ease-out 0.3s forwards;
+}
+
+@keyframes prank-fizz {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.3); }
+  25% { opacity: 1; transform: translate(-50%, -60%) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -110%) scale(1.3); }
+}
+
+.prank-impact-pot {
+  background: radial-gradient(circle, rgba(120, 113, 108, 0.55) 0 40%, transparent 70%);
+  animation: prank-dust 0.7s ease-out 0.82s forwards;
+}
+
+@keyframes prank-dust {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  30% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+}
+
+.prank-hit-tomato,
+.prank-hit-pot {
+  animation: prank-shake 0.4s ease-in-out 0.8s;
+}
+
+@keyframes prank-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px) rotate(-3deg); }
+  50% { transform: translateX(3px) rotate(2deg); }
+  75% { transform: translateX(-2px); }
+}
+
+/* The pennant: a red banner unrolls from the top with the line in gold. */
+.prank-pennant-cloth {
+  position: relative;
+  display: flex;
+  min-width: 150px;
+  max-width: 230px;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: 3px solid #f5c542;
+  border-top-width: 6px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #c81e1e, #991b1b);
+  padding: 8px 16px 12px;
+  color: #fde68a;
+  box-shadow: 0 10px 24px rgba(127, 29, 29, 0.35);
+  transform-origin: top center;
+  animation: prank-unroll 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.prank-pennant-to,
+.prank-pennant-from {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fef3c7;
+  text-align: center;
+}
+.prank-pennant-from {
+  align-self: flex-end;
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.prank-pennant-line {
+  padding: 2px 0;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  line-height: 1.15;
+  color: #fcd34d;
+  text-shadow: 0 2px 0 #7f1d1d;
+}
+
+.prank-pennant-tassels {
+  width: 150px;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, #f5c542 0 3px, transparent 3px 9px);
+  animation: prank-unroll 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.1s both;
+  transform-origin: top center;
+}
+
+@keyframes prank-unroll {
+  0% { transform: scaleY(0.05); opacity: 0; }
+  60% { transform: scaleY(1.06); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prank-flyer,
+  .prank-impact,
+  .prank-hit-tomato,
+  .prank-hit-pot,
+  .prank-pennant-cloth,
+  .prank-pennant-tassels {
+    animation: none !important;
+  }
+  .prank-flyer {
+    left: 84%;
+    opacity: 1;
+  }
+  .prank-flyer.is-self {
+    left: 50%;
+  }
+}

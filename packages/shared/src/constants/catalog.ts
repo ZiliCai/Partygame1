@@ -371,17 +371,17 @@ export interface QuickEmoteDefinition {
 }
 
 export const QUICK_EMOTES: QuickEmoteDefinition[] = [
-  { id: 'nice', emoji: '👏', text: '漂亮！' },
-  { id: 'gg', emoji: '🤝', text: '佩服佩服' },
-  { id: 'luck', emoji: '🍀', text: '借点好运！' },
+  { id: 'nice', emoji: '👏', text: '干得漂亮！' },
+  { id: 'sorry', emoji: '😅', text: '抱歉' },
+  { id: 'smirk', emoji: '🙃', text: '呵呵，不错哦' },
+  { id: 'boss', emoji: '🫡', text: '谢谢老板' },
+  { id: 'luck', emoji: '🍋', text: '运气真好啊' },
+  { id: 'onpurpose', emoji: '😇', text: '我是故意的' },
+  { id: 'thatsit', emoji: '🤨', text: '就这？' },
+  { id: 'hurry', emoji: '⏳', text: '快点吧' },
+  { id: 'thinking', emoji: '🤯', text: '别催，在想了' },
   { id: 'fire', emoji: '😎', text: '这把稳了！' },
-  { id: 'thinking', emoji: '🤔', text: '容我想想' },
-  { id: 'hurry', emoji: '⏳', text: '到你啦～' },
-  { id: 'oops', emoji: '🙈', text: '哎呀手滑了' },
-  { id: 'sorry', emoji: '😅', text: '不好意思呀' },
   { id: 'laugh', emoji: '😆', text: '哈哈哈' },
-  { id: 'cry', emoji: '🙏', text: '求放过～' },
-  { id: 'thanks', emoji: '😊', text: '谢啦！' },
   { id: 'again', emoji: '🔄', text: '再来一局！' },
 ];
 

@@ -1,11 +1,15 @@
 import { useState, type ReactNode } from 'react';
-import { Award, HandPlatter, PartyPopper, X, type LucideIcon } from 'lucide-react';
+import { Apple, Award, CookingPot, Flag, HandPlatter, PartyPopper, Wine, X, type LucideIcon } from 'lucide-react';
 import { BADGES, badgeArt, itemArt, type BadgeRarity, type GrowthItemId } from '@partygame/shared';
 
 /** Fallback icons while an item's painting is missing. */
 export const ITEM_ICON: Record<GrowthItemId, LucideIcon> = {
   treat: HandPlatter,
   confetti: PartyPopper,
+  champagne: Wine,
+  pot: CookingPot,
+  pennant: Flag,
+  tomato: Apple,
 };
 
 /** Centered details card over a dimmed page; tap outside or the cross to close. */
@@ -75,7 +79,7 @@ export function BadgeArt({ id, earned, size }: { id: string; earned: boolean; si
 }
 
 /** Small painted icon of an item, for buttons and bars. */
-export function ItemIcon({ id, size, className = '' }: { id: 'treat' | 'confetti'; size: number; className?: string }) {
+export function ItemIcon({ id, size, className = '' }: { id: GrowthItemId; size: number; className?: string }) {
   const Icon = ITEM_ICON[id];
   return (
     <ArtImg
@@ -88,7 +92,7 @@ export function ItemIcon({ id, size, className = '' }: { id: 'treat' | 'confetti
 }
 
 /** The item's card painting (3:4). */
-export function ItemCardArt({ id, width, dim = false }: { id: 'treat' | 'confetti'; width: number; dim?: boolean }) {
+export function ItemCardArt({ id, width, dim = false }: { id: GrowthItemId; width: number; dim?: boolean }) {
   const [failed, setFailed] = useState(false);
   const Icon = ITEM_ICON[id];
   const h = Math.round((width * 4) / 3);

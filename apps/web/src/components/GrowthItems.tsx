@@ -2,6 +2,8 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import {
   GROWTH_ITEMS,
   ITEM_FROM_LEVEL,
+  ITEM_GIFT_LEVELS,
+  getGrowthItem,
   ITEM_MAX_HOLD,
   TREAT_BONUS,
   type ConfettiBroadcast,
@@ -123,16 +125,19 @@ export function TreatBar({
   );
 }
 
-/** Profile: the item cards the player holds, how many, and how to get more. Tap a card for details. */
+/** Profile: the item cards the player holds, as compact rows. Tap a row for the painting and how to use it. */
 export function ItemsList({ items, level }: { items: Partial<Record<string, number>>; level: number }) {
   const [open, setOpen] = useState<GrowthItemDef | null>(null);
+  const gifts = Object.entries(ITEM_GIFT_LEVELS)
+    .map(([l, id]) => `Lv.${l} 送一张${getGrowthItem(id)?.name}`)
+    .join('、');
   return (
     <div>
-      <div className="flex items-center justify-between mb-2.5">
+      <div className="flex items-center justify-between mb-2">
         <h2 className="text-sm font-bold text-[#2C241D]">道具卡</h2>
         <span className="text-[11px] font-semibold text-[#786B5D]">每种最多 {ITEM_MAX_HOLD} 张</span>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-1.5">
         {GROWTH_ITEMS.map((it) => {
           const n = items[it.id] ?? 0;
           return (
@@ -140,12 +145,14 @@ export function ItemsList({ items, level }: { items: Partial<Record<string, numb
               key={it.id}
               type="button"
               onClick={() => setOpen(it)}
-              className="relative flex flex-col items-center gap-1.5 rounded-2xl border border-[#EFE7D8] bg-[#FAF6EE] p-2 active:scale-[0.98] transition"
+              className="flex min-h-11 items-center gap-2 rounded-xl border border-[#EFE7D8] bg-[#FAF6EE] px-2 py-1.5 text-left active:scale-[0.98] transition"
             >
-              <ItemCardArt id={it.id} width={120} dim={n === 0} />
-              <span className="text-xs font-bold text-[#2C241D]">{it.name}</span>
+              <ItemIcon id={it.id} size={28} className={n === 0 ? 'grayscale opacity-50' : ''} />
+              <span className={`flex-1 min-w-0 text-xs font-bold leading-tight ${n === 0 ? 'text-[#8C7E6F]' : 'text-[#2C241D]'}`}>
+                {it.name}
+              </span>
               <span
-                className={`absolute right-2.5 top-2.5 rounded-full px-1.5 text-[11px] font-extrabold tabular-nums leading-[18px] ${
+                className={`shrink-0 rounded-full px-1.5 text-[11px] font-extrabold tabular-nums leading-[18px] ${
                   n > 0 ? 'bg-[#2C241D] text-[#FDE68A]' : 'bg-[#E9E1D3] text-[#8C7E6F]'
                 }`}
               >
@@ -156,23 +163,22 @@ export function ItemsList({ items, level }: { items: Partial<Record<string, numb
         })}
       </div>
       <p className="mt-2 text-[10px] text-[#8C7E6F]">
-        {level < ITEM_FROM_LEVEL
-          ? `Lv.${ITEM_FROM_LEVEL} 起，每升一级发一张，等级不封顶。`
-          : '每升一级发一张，先补你手里少的那种；都满了就不发。'}
-        不能送人，也不能换别的东西。
+        {gifts}；Lv.{ITEM_FROM_LEVEL} 起每升一级发一张，先补你手里少的那种{level >= ITEM_FROM_LEVEL ? '，都满了就不发' : ''}。不能送人，也不能换别的东西。
       </p>
 
       {open && (
         <DetailSheet onClose={() => setOpen(null)}>
           <div className="flex justify-center">
-            <ItemCardArt id={open.id} width={210} dim={(items[open.id] ?? 0) === 0} />
+            <ItemCardArt id={open.id} width={200} />
           </div>
           <p className="mt-3 text-base font-extrabold text-[#2C241D]">{open.name}</p>
-          <p className="mt-0.5 text-xs font-semibold text-[#8A5A16] tabular-nums">
-            持有 {items[open.id] ?? 0} / {ITEM_MAX_HOLD}
+          <p className="mt-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold">
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[#8A5A16]">{open.when}</span>
+            <span className={`rounded-full px-2 py-0.5 tabular-nums ${(items[open.id] ?? 0) > 0 ? 'bg-[#2C241D] text-[#FDE68A]' : 'bg-[#E9E1D3] text-[#786B5D]'}`}>
+              {(items[open.id] ?? 0) > 0 ? `持有 ${items[open.id]} / ${ITEM_MAX_HOLD}` : '暂未持有'}
+            </span>
           </p>
-          <p className="mt-2 text-xs leading-relaxed text-[#574C41]">{open.hint}</p>
-          <p className="mt-2 text-[11px] text-[#8C7E6F]">Lv.{ITEM_FROM_LEVEL} 起每升一级发一张。</p>
+          <p className="mt-2.5 text-xs leading-relaxed text-[#574C41]">{open.hint}</p>
         </DetailSheet>
       )}
     </div>

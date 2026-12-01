@@ -10,6 +10,7 @@ import {
   WEEKLY_GOAL_XP,
   WEEKLY_LONG_MINUTES,
   BIG_TABLE_HUMANS,
+  GROWTH_ITEMS,
   ITEM_MAX_HOLD,
   MARATHON_MINUTES,
   gameMastery,
@@ -132,7 +133,7 @@ function parseItems(json: string | null | undefined): GrowthItems {
   try {
     const raw = JSON.parse(json) as Record<string, unknown>;
     const out: GrowthItems = {};
-    for (const id of ['treat', 'confetti'] as const) {
+    for (const { id } of GROWTH_ITEMS) {
       const n = Number(raw[id]);
       if (Number.isFinite(n) && n > 0) out[id] = Math.min(ITEM_MAX_HOLD, Math.floor(n));
     }
@@ -973,7 +974,7 @@ export class AppDatabase {
       const total = before + gained;
       if (gained > 0) this.db.prepare('UPDATE users SET xp = ? WHERE id = ?').run(total, p.userId);
 
-      // From Lv.20 each level reached gives one item, as long as there is room for it.
+      // Trial cards at Lv.5 and Lv.10, then one per level from Lv.20, as long as there is room for it.
       const itemsGained: GrowthItemId[] = [];
       const fromLevel = levelForXp(before);
       const toLevel = levelForXp(total);
@@ -1018,7 +1019,7 @@ export class AppDatabase {
     return true;
   }
 
-  /** Uses one item now (the confetti). False when the player has none left. */
+  /** Uses one item now (confetti or a prank card). False when the player has none left. */
   useItem(userId: string, id: GrowthItemId): boolean {
     return this.transaction(() => this.takeItemRaw(userId, id));
   }

@@ -61,7 +61,8 @@ async function start(options: CreateAppOptions = {}) {
 }
 
 const EVENTS = ['room:create', 'room:join', 'room:sync', 'room:leave', 'room:ready', 'room:update_config', 'room:add_bot',
-  'room:set_seats', 'room:set_bot_level', 'room:remove_bot', 'room:start', 'room:rematch', 'game:action', 'room:emote'];
+  'room:set_seats', 'room:set_bot_level', 'room:remove_bot', 'room:start', 'room:rematch', 'game:action', 'room:emote',
+  'room:treat', 'room:confetti', 'room:prank', 'room:prank_back'];
 
 describe('malformed messages', () => {
   it('survives every event with every kind of broken payload, with and without a callback', async () => {
@@ -340,6 +341,57 @@ describe('accounts', () => {
     // The name is free again, and the deleted owner's data is not inherited
     const again = (await api('/api/auth/register', { username: 'bob', password: 'longenough2' })).body;
     expect(app.db.getUserStats(again.user.id).totalMatches).toBe(0);
+  });
+
+  it('pranks: cards land as marks, the free tomato leaves none, the target can throw back once', async () => {
+    const { app, guest, connect, call } = await start();
+    const a = await guest();
+    const b = await guest();
+    const sa = await connect(a.token);
+    const sb = await connect(b.token);
+    const { data } = await call(sa, 'room:create', { gameType: 'gomoku' });
+    const code = data.room.code as string;
+    await call(sb, 'room:join', { code });
+    await call(sb, 'room:ready', { code, ready: true });
+    const raw = (app.db as unknown as { db: { prepare(sql: string): { run(...x: unknown[]): void } } }).db;
+    raw.prepare('UPDATE users SET items_json = ? WHERE id = ?').run(JSON.stringify({ pot: 1, champagne: 1 }), a.user.id);
+
+    // Not before the match.
+    expect((await call(sa, 'room:prank', { code, item: 'pot', target: 1 })).ok).toBe(false);
+    expect((await call(sa, 'room:start', { code })).ok).toBe(true);
+
+    const seen: any[] = [];
+    sb.on('room:prank', (p) => seen.push(p));
+    const state = () => app.roomManager.getRoomSummary(code, a.user.id)!;
+
+    expect((await call(sa, 'room:prank', { code, item: 'pot', target: 0 })).error).toContain('不能对自己');
+    expect((await call(sa, 'room:prank', { code, item: 'pennant', target: 1, line: 'check' })).ok).toBe(false);
+    expect((await call(sa, 'room:prank', { code, item: 'pot', target: 1 })).ok).toBe(true);
+    expect(state().marks![b.user.id]).toEqual([{ item: 'pot' }]);
+    expect(app.db.getUser(a.user.id)!.items).toEqual({ champagne: 1 });
+    // A second pot is refused: none left, and only one use per match anyway.
+    expect((await call(sa, 'room:prank', { code, item: 'pot', target: 1 })).ok).toBe(false);
+
+    await delay(30);
+    const hit = seen.find((p) => p.item === 'pot');
+    expect(hit).toMatchObject({ fromSeat: 0, toSeat: 1, backBy: b.user.id });
+    // Only the target can throw it back, once; the pot moves to the thrower.
+    expect((await call(sa, 'room:prank_back', { code, id: hit.id })).ok).toBe(false);
+    expect((await call(sb, 'room:prank_back', { code, id: hit.id })).ok).toBe(true);
+    expect((await call(sb, 'room:prank_back', { code, id: hit.id })).ok).toBe(false);
+    expect(state().marks![b.user.id]).toEqual([]);
+    expect(state().marks![a.user.id]).toEqual([{ item: 'pot' }]);
+
+    // The free tomato needs no card and leaves no mark; one per match.
+    expect((await call(sb, 'room:prank', { code, item: 'tomato', target: 0, free: true })).ok).toBe(true);
+    expect(state().freeTomatoBy).toEqual([b.user.id]);
+    expect(state().marks![a.user.id]).toEqual([{ item: 'pot' }]);
+    expect((await call(sb, 'room:prank', { code, item: 'tomato', target: 0, free: true })).error).toContain('免费番茄');
+    // A card tomato without a card is refused.
+    expect((await call(sb, 'room:prank', { code, item: 'tomato', target: 0 })).ok).toBe(false);
+    // Champagne on yourself is fine.
+    expect((await call(sa, 'room:prank', { code, item: 'champagne', target: 0 })).ok).toBe(true);
+    expect(state().marks![a.user.id]).toEqual([{ item: 'pot' }, { item: 'champagne' }]);
   });
 
   it('two people racing for a username: exactly one gets it', async () => {

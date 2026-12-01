@@ -3,9 +3,9 @@ import { Home, RotateCcw, Share2, Trophy } from 'lucide-react';
 import {
   GROWTH_FRAMES,
   GROWTH_TITLES,
-  ITEM_FROM_LEVEL,
   ITEM_MAX_HOLD,
   getGrowthItem,
+  itemLevelsBetween,
   levelTier,
   WEEKLY_GOALS,
   XP_MIN_SECONDS,
@@ -13,10 +13,11 @@ import {
   levelForXp,
   type MatchParticipantResult,
   type MatchResult,
+  type PrankMark,
 } from '@partygame/shared';
 import { useAuth } from '../context/AuthContext';
 import { LevelBadge, LevelBar } from './GrowthBits';
-import { ItemIcon } from './GrowthArt';
+import { ClosingButton, MarkIcons } from './Pranks';
 import { matchStatLine } from '../lib/matchStats';
 import { generateSettlementPoster } from '../lib/poster';
 import { AvatarBadge } from './AvatarBadge';
@@ -28,10 +29,8 @@ interface SettlementModalProps {
   isSpectator: boolean;
   onRematch: () => void;
   onLeave: () => void;
-  /** Throw confetti for the whole table; absent for spectators. */
-  onConfetti?: () => void;
-  /** This player already threw confetti on this match. */
-  confettiSent?: boolean;
+  /** Prank marks by userId, shown beside names. */
+  marks?: Record<string, PrankMark[]>;
 }
 
 export function SettlementModal({
@@ -40,8 +39,7 @@ export function SettlementModal({
   isSpectator,
   onRematch,
   onLeave,
-  onConfetti,
-  confettiSent = false,
+  marks,
 }: SettlementModalProps) {
   const [posterUrl, setPosterUrl] = useState<string>('');
   const [showPoster, setShowPoster] = useState(false);
@@ -105,6 +103,7 @@ export function SettlementModal({
                   <p className="text-sm font-semibold leading-snug text-[#2C241D] [overflow-wrap:anywhere]">
                     {p.nickname}
                     {p.isBot && <AiMark size={14} className="ml-1" />}
+                    <MarkIcons marks={marks?.[p.userId]} size={15} className="ml-1" />
                   </p>
                   <p className="text-[11px] text-[#786B5D]">
                     {matchStatLine(result.gameType, p.stats)}
@@ -118,16 +117,8 @@ export function SettlementModal({
 
         {mine && mine.xpTotal !== undefined && <GrowthLine me={mine} durationSec={result.durationSec} treatBy={result.treatBy} />}
 
-        {mine && onConfetti && (user?.items?.confetti ?? 0) > 0 && !confettiSent && (
-          <button
-            type="button"
-            onClick={onConfetti}
-            className="mb-3 w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#E0A100]/70 bg-[#FFF8E6] py-2.5 text-xs font-bold text-[#8A5A16] active:scale-95 transition"
-          >
-            <ItemIcon id="confetti" size={22} />
-            <span>给全桌放彩带（剩 {user?.items?.confetti}）</span>
-          </button>
-        )}
+        <ClosingButton variant="wide" />
+
 
         {showPoster && posterUrl && (
           <div className="mb-4 rounded-2xl border border-[#E7DFD1] bg-[#F7F3EC] p-3 text-center">
@@ -198,7 +189,7 @@ function GrowthLine({ me, durationSec, treatBy }: { me: MatchParticipantResult; 
     .sort((a, b) => a.level - b.level);
   const goals = (me.goalsDone ?? []).map((id) => WEEKLY_GOALS.find((g) => g.id === id)?.text).filter(Boolean);
   const items = (me.itemsGained ?? []).map((id) => getGrowthItem(id)?.name).filter(Boolean);
-  const itemsFull = after > before && after >= ITEM_FROM_LEVEL && items.length < after - Math.max(before, ITEM_FROM_LEVEL - 1);
+  const itemsFull = items.length < itemLevelsBetween(before, after);
   return (
     <div className="mb-4 rounded-2xl border border-[#F5C77A] bg-amber-50/70 px-3.5 py-3">
       <div className="flex items-center justify-between gap-2 mb-2">

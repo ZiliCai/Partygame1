@@ -8,6 +8,9 @@ import {
   type ClientAck,
   type ClientToServerEvents,
   type EmoteBroadcast,
+  type PrankBroadcast,
+  type PrankItemId,
+  type PrankMark,
   type GameEngine,
   type GameType,
   type MatchResult,
@@ -50,6 +53,9 @@ import {
   dengyanEngine,
   normalizeRoomCode,
   QUICK_EMOTES,
+  PENNANT_LINES,
+  getGrowthItem,
+  isPrankItem,
   GAME_CATALOG,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
@@ -69,6 +75,12 @@ const MAX_HOSTED_ROOMS = 4;
 const MAX_SPECTATORS = 30;
 
 const MIN = 60_000;
+/** How long the target of a prank can throw it back for free. */
+const PRANK_BACK_MS = 15_000;
+/** One player can't be hit again this soon, so a table can't pile on. */
+const PRANK_TARGET_GAP_MS = 4_000;
+/** Marks kept beside one name. */
+const PRANK_MARKS_KEPT = 6;
 /** How long a room survives without activity, by whether anyone still has it open. */
 const ROOM_TTL_MS = {
   waiting: { empty: 30 * MIN, open: 12 * 60 * MIN },
@@ -112,6 +124,14 @@ interface InternalRoom {
   treat?: { userId: string; nickname: string } | null;
   /** Who already threw confetti on this finished match. */
   confettiBy?: string[];
+  /** Prank marks beside names (key: seat userId); cleared when the next match starts. */
+  marks?: Record<string, PrankMark[]>;
+  /** Prank cards each user used this match ('free' = the free tomato). */
+  prankUsed?: Record<string, string[]>;
+  /** Pranks whose target may still throw them back. */
+  prankOpen?: Record<string, { item: PrankItemId; free: boolean; fromSeat: number; toSeat: number; backBy: string; until: number }>;
+  /** When a prank last landed on each user, so one player is not piled on. */
+  prankLanded?: Record<string, number>;
   startedAt: number | null;
   createdAt: number;
   updatedAt: number;
@@ -357,6 +377,10 @@ export class RoomManager {
       tableHasMember: room.tableHasMember ?? false,
       hostDailyFriendMatchesUsed: room.hostDailyFriendMatchesUsed ?? 0,
       treat: room.treat ?? null,
+      marks: room.marks ?? {},
+      freeTomatoBy: Object.entries(room.prankUsed ?? {})
+        .filter(([, used]) => used.includes('free'))
+        .map(([id]) => id),
       createdAt: room.createdAt,
       updatedAt: room.updatedAt,
     };
@@ -1355,6 +1379,10 @@ export class RoomManager {
       room.rawGameState = initialState;
       room.status = 'playing';
       room.result = null;
+      room.marks = {};
+      room.prankUsed = {};
+      room.prankOpen = {};
+      room.prankLanded = {};
       room.startedAt = Date.now();
       room.updatedAt = Date.now();
       room.lastActionAt = room.updatedAt;
@@ -1511,6 +1539,150 @@ export class RoomManager {
         userId: user.id,
         nickname: seat.nickname,
       });
+      cb({ ok: true });
+    });
+
+    on('room:prank', (payload, cb) => {
+      const code = normalizeRoomCode(payload.code);
+      const room = this.rooms.get(code);
+      if (!room) {
+        cb({ ok: false, error: '房间不存在' });
+        return;
+      }
+      const item = payload.item;
+      const free = payload.free === true;
+      if (!isPrankItem(item) || (free && item !== 'tomato')) {
+        cb({ ok: false, error: '没有这种道具' });
+        return;
+      }
+      const name = getGrowthItem(item)!.name;
+      const phaseOk =
+        item === 'champagne'
+          ? room.status === 'playing'
+          : item === 'pennant'
+            ? room.status === 'finished'
+            : room.status === 'playing' || room.status === 'finished';
+      if (!phaseOk) {
+        cb({ ok: false, error: item === 'champagne' ? '开香槟要在对局中' : item === 'pennant' ? '对局结束后才能送锦旗' : '开局以后才能整活' });
+        return;
+      }
+      const me = room.seats.find((s) => s.userId === user.id && !s.isBot);
+      if (!me) {
+        cb({ ok: false, error: '只有这局的玩家可以整活' });
+        return;
+      }
+      const target = typeof payload.target === 'number' ? room.seats.find((s) => s.seatIndex === payload.target) : undefined;
+      if (!target) {
+        cb({ ok: false, error: '先选一位玩家' });
+        return;
+      }
+      const self = target.seatIndex === me.seatIndex;
+      if (self && item !== 'champagne' && item !== 'pennant') {
+        cb({ ok: false, error: `${name}不能对自己用` });
+        return;
+      }
+      const line = item === 'pennant' ? PENNANT_LINES.find((l) => l.id === payload.line) : undefined;
+      if (item === 'pennant' && !line) {
+        cb({ ok: false, error: '先挑一句锦旗上的字' });
+        return;
+      }
+      room.marks ??= {};
+      room.prankUsed ??= {};
+      room.prankOpen ??= {};
+      room.prankLanded ??= {};
+      const marks = room.marks[target.userId] ?? [];
+      if (!free && item === 'pot' && marks.some((m) => m.item === 'pot')) {
+        cb({ ok: false, error: '对方头上已经有一口锅了' });
+        return;
+      }
+      const used = room.prankUsed[user.id] ?? [];
+      const key = free ? 'free' : item;
+      if (used.includes(key)) {
+        cb({ ok: false, error: free ? '这局的免费番茄已经扔过了' : `这局已经用过${name}了` });
+        return;
+      }
+      const now = Date.now();
+      if (!self && now - (room.prankLanded[target.userId] ?? 0) < PRANK_TARGET_GAP_MS) {
+        cb({ ok: false, error: '对方刚被整过，等几秒再来' });
+        return;
+      }
+      if (!free && !this.db.useItem(user.id, item)) {
+        cb({ ok: false, error: `没有${name}了，升级会发` });
+        return;
+      }
+      room.prankUsed[user.id] = [...used, key];
+      room.prankLanded[target.userId] = now;
+      if (!free) room.marks[target.userId] = [...marks, { item, ...(line ? { line: line.id } : {}) }].slice(-PRANK_MARKS_KEPT);
+
+      const id = `${now}-${Math.random().toString(36).slice(2, 6)}`;
+      for (const [k, o] of Object.entries(room.prankOpen)) if (o.until < now) delete room.prankOpen[k];
+      const canBack = !self && !target.isBot && item !== 'pennant';
+      if (canBack) {
+        room.prankOpen[id] = { item, free, fromSeat: me.seatIndex, toSeat: target.seatIndex, backBy: target.userId, until: now + PRANK_BACK_MS };
+      }
+      const broadcast: PrankBroadcast = {
+        id,
+        roomCode: code,
+        item,
+        fromSeat: me.seatIndex,
+        fromName: me.nickname,
+        toSeat: target.seatIndex,
+        toName: target.nickname,
+        ...(line ? { line: line.text } : {}),
+        ...(free ? { free: true } : {}),
+        ...(canBack ? { backBy: target.userId, backUntil: now + PRANK_BACK_MS } : {}),
+      };
+      room.updatedAt = now;
+      this.persistRoom(room);
+      this.broadcastRoom(room);
+      this.io.to(code).emit('room:prank', broadcast);
+      cb({ ok: true });
+    });
+
+    on('room:prank_back', (payload, cb) => {
+      const code = normalizeRoomCode(payload.code);
+      const room = this.rooms.get(code);
+      const open = room && typeof payload.id === 'string' ? room.prankOpen?.[payload.id] : undefined;
+      const now = Date.now();
+      if (!room || !open || open.backBy !== user.id || open.until < now) {
+        cb({ ok: false, error: '来不及了，下次手快点' });
+        return;
+      }
+      delete room.prankOpen![payload.id];
+      const me = room.seats.find((s) => s.seatIndex === open.toSeat && s.userId === user.id);
+      const thrower = room.seats.find((s) => s.seatIndex === open.fromSeat);
+      if (!me || !thrower) {
+        cb({ ok: false, error: '对方已经不在桌上了' });
+        return;
+      }
+      if (!open.free) {
+        room.marks ??= {};
+        const mine = room.marks[me.userId] ?? [];
+        const theirs = room.marks[thrower.userId] ?? [];
+        // A pot or a cork goes back where it came from; a tomato just gets thrown back, so both are hit.
+        if (open.item !== 'tomato') {
+          const at = mine.map((m) => m.item).lastIndexOf(open.item);
+          if (at >= 0) room.marks[me.userId] = mine.filter((_, i) => i !== at);
+        }
+        if (!(open.item === 'pot' && theirs.some((m) => m.item === 'pot'))) {
+          room.marks[thrower.userId] = [...theirs, { item: open.item }].slice(-PRANK_MARKS_KEPT);
+        }
+      }
+      const broadcast: PrankBroadcast = {
+        id: `${now}-${Math.random().toString(36).slice(2, 6)}`,
+        roomCode: code,
+        item: open.item,
+        fromSeat: me.seatIndex,
+        fromName: me.nickname,
+        toSeat: thrower.seatIndex,
+        toName: thrower.nickname,
+        back: true,
+        ...(open.free ? { free: true } : {}),
+      };
+      room.updatedAt = now;
+      this.persistRoom(room);
+      this.broadcastRoom(room);
+      this.io.to(code).emit('room:prank', broadcast);
       cb({ ok: true });
     });
 
