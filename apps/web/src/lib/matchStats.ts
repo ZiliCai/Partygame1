@@ -27,6 +27,16 @@ export function matchStatLine(gameType: GameType, stats: Record<string, number |
     const how = n('draw') ? '和棋' : n('won') ? `获胜${reason && reason !== '认输' ? `（${reason}）` : n('reason') === 3 ? '（对方认输）' : ''}` : '落败';
     return `${n('red') ? '执红' : '执黑'} · ${how} · ${n('moves')} 步 · 吃子 ${n('captures')}`;
   }
+  if (gameType === 'holdem') {
+    const profit = n('profit');
+    const pText = profit >= 0 ? `+${profit}` : String(profit);
+    return `剩余 ${n('chips')} 筹码（${pText}） · 赢 ${n('handsWon')} 手 · 最大池 ${n('biggestPot')}`;
+  }
+  if (gameType === 'dengyan') {
+    const sc = n('score');
+    const sText = sc >= 0 ? `+${sc}` : String(sc);
+    return `${sText} 分 · 赢 ${n('roundsWon')} 局 · 炸弹 ${n('bombs')} 次 · 关门 ${n('shutoutsGiven')} 人`;
+  }
   if (gameType === 'drift') return `${n('score')} 分 · ${n('survived') ? '活着上岸' : '葬身雾海'} · 牵挂${n('love') ? '生还' : '未保住'} · 宿怨${n('hate') ? '沉海' : '尚在'} · 珍宝 ${n('treasure')}`;
   if (gameType === 'foundry') return `${n('vp')} 分 · 收入 ${n('income') >= 0 ? `+${n('income')}` : n('income')} · 建厂 ${n('built')} 座 · 售出 ${n('sold')} 座`;
   if (gameType === 'sixth') return `罚 ${n('penalty')} 点 · 收牌 ${n('takes')} 次 · 第六张 ${n('sixths')} 次`;
@@ -71,6 +81,8 @@ export function highlightLine(gameType: GameType, h: Record<string, number>): st
   if (gameType === 'duel') return `累计文明分 ${n('vp')} · 建成 ${n('cardsBuilt')} 建筑 · ${n('wondersBuilt')} 奇观`;
   if (gameType === 'gomoku') return `累计获胜 ${n('won')} 局 · 和棋 ${n('draw')} 局 · 落子 ${n('stones')} 手`;
   if (gameType === 'xiangqi') return `累计获胜 ${n('won')} 局 · 和棋 ${n('draw')} 局 · 吃子 ${n('captures')} 个`;
+  if (gameType === 'holdem') return `累计赢下 ${n('handsWon')} 手 · 摊牌胜 ${n('showdownsWon')} 次 · 全下 ${n('allIns')} 次`;
+  if (gameType === 'dengyan') return `累计赢下 ${n('roundsWon')} 局 · 炸弹 ${n('bombs')} 次 · 关门对手 ${n('shutoutsGiven')} 人`;
   if (gameType === 'drift') return `累计生还 ${n('survived')} 次 · 护住牵挂 ${n('love')} 次 · 了结宿怨 ${n('hate')} 次 · 划桨 ${n('rowed')} 海里`;
   if (gameType === 'foundry') return `累计工业分 ${n('vp')} · 建厂 ${n('built')} 座 · 售货 ${n('sold')} 座 · 铺线 ${n('links')} 条`;
   if (gameType === 'sixth') return `累计收牌 ${n('takes')} 次 · 收走 ${n('cards')} 张`;

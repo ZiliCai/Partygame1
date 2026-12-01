@@ -834,6 +834,8 @@ export class AppDatabase {
       drift: emptyGameEntry('drift'),
       gomoku: emptyGameEntry('gomoku'),
       xiangqi: emptyGameEntry('xiangqi'),
+      holdem: emptyGameEntry('holdem'),
+      dengyan: emptyGameEntry('dengyan'),
     };
 
     let totalMatches = 0;

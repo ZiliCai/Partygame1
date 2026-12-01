@@ -340,6 +340,18 @@ export const ACTION_SCHEMAS: Record<GameType, GameSchema> = {
     cancel_request: NONE,
     resign: NONE,
   },
+  holdem: {
+    fold: NONE,
+    check: NONE,
+    call: NONE,
+    raise: { to: int(1, 200_000) },
+    next_hand: NONE,
+  },
+  dengyan: {
+    play: { cards: distinct(int(0, 53), 12), rank: opt(int(0, 13)) },
+    pass: NONE,
+    next_round: NONE,
+  },
 };
 
 /** A clean copy holding only the known fields, or null when the action does not have the right shape. */

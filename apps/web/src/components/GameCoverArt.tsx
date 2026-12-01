@@ -29,6 +29,8 @@ const COVERS: Record<GameType, { src: string; alt: string; position?: string }> 
   foundry: { src: '/assets/foundry/cover.jpg', alt: '煤铁纪元封面：夕阳映照下的维多利亚红砖工业城、运河煤驳与蒸汽铁桥' },
   gomoku: { src: '/assets/gomoku/cover.jpg', alt: '五子棋封面：午后窗光照在木棋盘上，五颗黑子斜着连成一线，几颗白子在旁围堵' },
   xiangqi: { src: '/assets/xiangqi/cover.jpg', alt: '中国象棋封面：茶桌上的木棋盘，红帅与黑将隔着河界对峙，旁边一杯青瓷茶' },
+  holdem: { src: '/assets/holdem/cover.jpg', alt: '德州扑克封面：暖灯照耀的深绿毛呢牌桌上，三叠红蓝金陶土筹码、象牙庄家钮与两张复古酒红扑克牌背交错摆放' },
+  dengyan: { src: '/assets/dengyan/cover.jpg', alt: '干瞪眼封面：暖灯照耀的靛青毛呢桌面上，一叠祥云金纹扑克摸牌堆、四张微翘牌背与青瓷茶杯相伴' },
 };
 
 /** Source and alt text of a game's cover, for layouts that draw it themselves. */

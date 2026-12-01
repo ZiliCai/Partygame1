@@ -1116,3 +1116,10 @@ button.press-soft:not(:disabled):active {
   background: #2c241d;
   color: #f2c14e;
 }
+
+/* Tool buttons in game top bars drop their word label on phones and keep only the icon. */
+@media (max-width: 520px) {
+  .tool-label {
+    display: none;
+  }
+}

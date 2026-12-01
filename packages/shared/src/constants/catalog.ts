@@ -278,6 +278,30 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     accentColor: '#B91C1C',
     isNew: true,
   },
+  {
+    id: 'holdem',
+    name: '德州扑克',
+    subtitle: '两张底牌 · 算池博弈',
+    description: '每人发两张暗牌，和桌面上陆续翻开的五张公共牌凑出最大五张牌型。过牌、跟注、加注还是全下，拼的是牌力也是心态。支持固定局数赛和升盲淘汰赛，2 到 8 人随时开桌。',
+    minPlayers: 2,
+    maxPlayers: 8,
+    estimatedMinutes: '15–30 分钟',
+    status: 'available',
+    accentColor: '#166534',
+    isNew: true,
+  },
+  {
+    id: 'dengyan',
+    name: '干瞪眼',
+    subtitle: '卡点压牌 · 癞子翻倍',
+    description: '单张对子顺子连对，都只能用正好大一点的牌或 2 来压，手里握着大牌也常常只能干瞪眼。大小王百搭凑炸弹，赢一轮摸一张，谁先出完就赢，整局没出过牌还会被关门翻倍！',
+    minPlayers: 2,
+    maxPlayers: 6,
+    estimatedMinutes: '5–15 分钟',
+    status: 'available',
+    accentColor: '#1D4ED8',
+    isNew: true,
+  },
 ];
 
 /**
