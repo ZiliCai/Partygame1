@@ -27,13 +27,13 @@ const COVERS: Record<GameType, { src: string; alt: string; position?: string }> 
   duel: { src: '/assets/duel/cover.jpg', alt: '双城对弈封面：暖阳木桌上的双城浮雕、军势铜轨与彩绘建筑牌阵' },
   drift: { src: '/assets/drift/cover.jpg', alt: '雾海孤舟封面：月光下的雾海上，五位乘客挤在小木艇里，有人划桨有人回望，远处灯塔的光照进海雾' },
   foundry: { src: '/assets/foundry/cover.jpg', alt: '煤铁纪元封面：夕阳映照下的维多利亚红砖工业城、运河煤驳与蒸汽铁桥' },
-  gomoku: { src: '/assets/gomoku/cover.jpg', alt: '五子棋封面：写着「五子棋」的海报，五颗黑子连成一线像流星一样冲出棋盘，一颗白子在后面慌张地追' },
-  xiangqi: { src: '/assets/xiangqi/cover.jpg', alt: '中国象棋封面：写着「中国象棋」的海报，长出小手小脚的红帅和黑将隔着楚河汉界叉腰对瞪' },
-  holdem: { src: '/assets/holdem/cover.jpg', alt: '德州扑克封面：写着「德州扑克」的海报，一个戴墨镜、面无表情的卡通人把一大堆筹码往前一推' },
-  dengyan: { src: '/assets/dengyan/cover.jpg', alt: '干瞪眼封面：写着「干瞪眼」的海报，大眼睛的卡通小人捏着一手牌干着急，旁边两张王牌在偷笑' },
-  doudizhu: { src: '/assets/doudizhu/cover.jpg', alt: '斗地主封面：写着「斗地主」的海报，戴瓜皮帽的胖地主捧着牌得意洋洋，两边两个农民互相使眼色' },
-  guandan: { src: '/assets/guandan/cover.jpg', alt: '掼蛋封面：写着「掼蛋」的海报，一颗印着红桃的大鸡蛋掼在桌上裂开飞出一张牌，两边两对搭档在击掌' },
-  draw: { src: '/assets/draw/cover.jpg', alt: '你画我猜封面：写着「你画我猜」的海报，戴贝雷帽的小画手举着一张歪歪扭扭的小猫画，旁边三个小朋友抢着举手猜' },
+  gomoku: { src: '/assets/gomoku/cover.jpg', alt: '五子棋封面：夏日早晨的竹席上，五颗黑子在棋盘中央连成一线，对面的小女孩举起双手欢呼' },
+  xiangqi: { src: '/assets/xiangqi/cover.jpg', alt: '中国象棋封面：秋天梧桐树下的街边，两位老人坐在石桌旁下象棋，邻居们围着看' },
+  holdem: { src: '/assets/holdem/cover.jpg', alt: '德州扑克封面：吊灯下的绿呢牌桌，戴墨镜的玩家面无表情地推出一大堆筹码，对面两人吓得往后仰' },
+  dengyan: { src: '/assets/dengyan/cover.jpg', alt: '干瞪眼封面：台灯下的客厅，捏着一手牌的玩家瞪大眼睛干着急，对面的人捂嘴偷笑，小猫从茶几边探头' },
+  doudizhu: { src: '/assets/doudizhu/cover.jpg', alt: '斗地主封面：夕阳下的胡同小院，戴瓜皮帽的地主捧着三张底牌得意地笑，两个农民互相使眼色' },
+  guandan: { src: '/assets/guandan/cover.jpg', alt: '掼蛋封面：公园凉亭的石桌边，一人把牌掼在桌上，同时和对面的搭档击掌' },
+  draw: { src: '/assets/draw/cover.jpg', alt: '你画我猜封面：客厅里有人在白板上画一只歪歪扭扭的小猫，沙发上的一家人抢着举手猜' },
 };
 
 /** Source and alt text of a game's cover, for layouts that draw it themselves. */

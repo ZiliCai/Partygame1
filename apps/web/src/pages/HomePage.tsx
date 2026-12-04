@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ChevronRight, Clock, Dices, Medal, Plus, Sparkles, Trophy, Users, X } from 'lucide-react';
+import { ArrowRight, ChevronRight, Clock, Dices, Medal, Plus, Search, Sparkles, Trophy, Users, X } from 'lucide-react';
 import { MemberMark } from '../components/MemberMark';
 import {
   GAME_CATALOG,
+  GAME_CATEGORIES,
+  GAME_CATEGORY,
   isSupporter,
+  type GameCategoryId,
   isValidRoomCode,
   normalizeRoomCode,
   type GameCatalogEntry,
@@ -20,6 +23,7 @@ import { AuthModal } from '../components/AuthModal';
 import { GameCoverArt } from '../components/GameCoverArt';
 import { GamePicker } from '../components/GamePicker';
 import { SITE_ICP, SITE_POLICE } from '../lib/site';
+import { recentGames } from '../lib/recentGames';
 
 export function HomePage() {
   const { user, loading, ensureAuth, disabledGames, friendQuota, freeDailyFriendMatches } = useAuth();
@@ -36,6 +40,18 @@ export function HomePage() {
   const [rejoinRoom, setRejoinRoom] = useState<RoomState | null>(null);
   const [picked, setPicked] = useState<GameCatalogEntry | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [shelf, setShelf] = useState<GameCategoryId | 'all'>('all');
+  const [players, setPlayers] = useState<number | null>(null);
+  const [recent] = useState(() => recentGames().filter((id) => visibleGames.some((g) => g.id === id)));
+  const q = query.trim();
+  const filtering = q !== '' || shelf !== 'all' || players !== null;
+  const shownGames = visibleGames.filter(
+    (g) =>
+      (shelf === 'all' || GAME_CATEGORY[g.id] === shelf) &&
+      (players === null || (players >= 5 ? g.maxPlayers >= 5 : g.minPlayers <= players && players <= g.maxPlayers)) &&
+      (q === '' || g.name.includes(q) || g.subtitle.includes(q) || GAME_CATEGORIES.find((c) => c.id === GAME_CATEGORY[g.id])!.name.includes(q)),
+  );
 
   useEffect(() => {
     if (!user) return;
@@ -274,11 +290,104 @@ export function HomePage() {
           </nav>
         </div>
 
+        {/* Finding a game: search, shelves, and how many are playing. */}
+        <div className="mb-3 space-y-2">
+          <label className="on-table flex items-center gap-2 rounded-2xl px-3 py-2">
+            <Search className="w-4 h-4 shrink-0 text-[#8C7E6F]" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="搜游戏名，比如 斗地主"
+              className="min-w-0 flex-1 bg-transparent text-sm text-[#2C241D] placeholder:text-[#A89A88] outline-none"
+            />
+            {query && (
+              <button type="button" aria-label="清空" onClick={() => setQuery('')} className="grid size-6 place-items-center rounded-full text-[#8C7E6F]">
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </label>
+          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 no-scrollbar">
+            {[{ id: 'all' as const, name: '全部' }, ...GAME_CATEGORIES].map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setShelf(c.id)}
+                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                  shelf === c.id ? 'bg-[#2C241D] text-[#FDE68A] shadow-sm' : 'on-table text-[#574C41]'
+                }`}
+              >
+                {c.name}
+                <span className="ml-1 font-semibold opacity-60 tabular-nums">
+                  {c.id === 'all' ? visibleGames.length : visibleGames.filter((g) => GAME_CATEGORY[g.id] === c.id).length}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="on-table shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold text-[#786B5D]">
+              <Users className="mr-0.5 inline w-3 h-3 -mt-0.5" />几个人
+            </span>
+            {[2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => setPlayers((p) => (p === n ? null : n))}
+                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums transition ${
+                  players === n ? 'bg-[#D97706] text-white shadow-sm' : 'on-table text-[#574C41]'
+                }`}
+              >
+                {n === 5 ? '5+' : n}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {!filtering && recent.length > 0 && (
+          <div className="mb-3">
+            <p className="on-table mb-1.5 inline-block rounded-full px-2.5 py-1 text-[11px] font-bold text-[#786B5D]">最近玩过</p>
+            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 no-scrollbar">
+              {recent.map((id) => {
+                const g = visibleGames.find((x) => x.id === id)!;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setPicked(g)}
+                    className="w-[104px] shrink-0 overflow-hidden rounded-2xl border border-[#E7DFD1] bg-[#FFFDF9] text-left shadow-xs active:scale-[0.97] transition"
+                  >
+                    <span className="relative block aspect-[16/10] w-full overflow-hidden">
+                      <GameCoverArt gameId={g.id} isAvailable />
+                    </span>
+                    <span className="block px-2 py-1.5 text-xs font-bold text-[#2C241D]">{g.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {visibleGames.map((game) => (
+          {shownGames.map((game) => (
             <GameTile key={game.id} game={game} busy={busyGame === game.id} onOpen={() => setPicked(game)} />
           ))}
         </div>
+        {shownGames.length === 0 && (
+          <div className="on-table rounded-2xl px-4 py-6 text-center text-sm text-[#786B5D]">
+            没有符合条件的游戏。
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                setShelf('all');
+                setPlayers(null);
+              }}
+              className="ml-1 font-bold text-[#B45309] underline underline-offset-2"
+            >
+              看全部
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Footer; filing numbers appear only when configured */}
@@ -333,7 +442,7 @@ function GameMeta({ game, size = 'sm' }: { game: GameCatalogEntry; size?: 'sm' |
     <span className={`flex items-center gap-2 ${text} text-[#8C7E6F] font-medium`}>
       <span className="inline-flex items-center gap-0.5">
         <Users className={icon} />
-        {game.minPlayers}–{game.maxPlayers} 人
+        {game.minPlayers === game.maxPlayers ? game.minPlayers : `${game.minPlayers}–${game.maxPlayers}`} 人
       </span>
       <span className="inline-flex items-center gap-0.5">
         <Clock className={icon} />
