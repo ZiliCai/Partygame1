@@ -702,7 +702,7 @@ export function CitSettlementModal({
           </button>
           {winner && (
             <span className="cit-result-avatar">
-              <AvatarBadge avatarId={winner.avatarId} size="lg" />
+              <AvatarBadge seat={winner.seatIndex} avatarId={winner.avatarId} size="lg" />
               <span className="cit-result-crown">
                 <CitCrownIcon size={30} />
               </span>
@@ -733,7 +733,7 @@ export function CitSettlementModal({
                   <span className="cit-result-rank" data-rank={idx + 1}>
                     {idx + 1}
                   </span>
-                  <AvatarBadge avatarId={p.avatarId} size="sm" />
+                  <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="sm" />
                   <div className="min-w-0 flex-1">
                     <p className="cit-result-name">
                       {p.nickname}

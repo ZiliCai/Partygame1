@@ -6,6 +6,8 @@ interface AvatarBadgeProps {
   /** Growth frame to draw around the picture; omitted → no frame. */
   frameId?: string | null;
   className?: string;
+  /** In a room: the seat this avatar stands for, so it can be tapped to throw things at. */
+  seat?: number;
 }
 
 const SIZE_MAP = {
@@ -25,7 +27,7 @@ export function frameShadow(frameId: string | null | undefined, big = false): st
     : `0 0 0 ${w}px ${f.color}`;
 }
 
-export function AvatarBadge({ avatarId, size = 'md', frameId, className = '' }: AvatarBadgeProps) {
+export function AvatarBadge({ avatarId, size = 'md', frameId, className = '', seat }: AvatarBadgeProps) {
   const avatar = getAvatarById(avatarId);
   const ring = frameShadow(frameId, size === 'lg' || size === 'xl');
   return (
@@ -33,6 +35,7 @@ export function AvatarBadge({ avatarId, size = 'md', frameId, className = '' }: 
       src={avatar.img}
       alt={avatar.label}
       draggable={false}
+      data-seat-avatar={seat}
       className={`inline-block rounded-full shrink-0 object-cover border border-black/5 select-none ${ring ? '' : 'shadow-xs'} ${SIZE_MAP[size]} ${className}`}
       style={{ backgroundColor: avatar.bg, boxShadow: ring }}
     />

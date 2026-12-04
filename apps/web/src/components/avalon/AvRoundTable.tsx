@@ -189,6 +189,7 @@ export function AvRoundTable({
         className="av-seat"
         data-av-seat={seat}
         data-clickable={canClick || undefined}
+        data-game-pick={canClick || undefined}
         data-marking={(markMode && canClick) || undefined}
         data-front={inFront ? front.tone : undefined}
         data-speaking={isSpeaker || undefined}
@@ -201,7 +202,7 @@ export function AvRoundTable({
         )}
 
         <div className="av-seat-avatar-wrap">
-          <AvatarBadge avatarId={p.avatarId} size="md" />
+          <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="md" />
           <span className="av-seat-num">{seat + 1}</span>
           {renderToken(p)}
           {isLeader && !crownInFlight && (

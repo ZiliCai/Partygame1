@@ -1,7 +1,28 @@
 const MUTE_KEY = 'partygame_sound_muted';
 
+/** Recorded effects in public/assets/sfx (CC0, see reviews/sfx/README.md). Several takes = picked at random. */
+const SAMPLES = {
+  dice: ['dice-1', 'dice-2', 'dice-3'],
+  die: ['die-1', 'die-2'],
+  tap: ['tap-1', 'tap-2', 'tap-3'],
+  card: ['card-1', 'card-2'],
+  capture: ['capture'],
+  pop: ['pop'],
+  coins: ['coins'],
+  tomato: ['tomato'],
+  egg: ['egg'],
+  slipper: ['slipper'],
+  flower: ['flower'],
+  pot: ['pot'],
+  champagne: ['champagne'],
+  pennant: ['pennant'],
+  confetti: ['pop'],
+} as const;
+export type SampleName = keyof typeof SAMPLES;
+
 class SoundManager {
   private ctx: AudioContext | null = null;
+  private buffers = new Map<string, AudioBuffer | 'loading' | 'failed'>();
   private muted = localStorage.getItem(MUTE_KEY) === '1';
 
   isMuted(): boolean {
@@ -30,7 +51,54 @@ class SoundManager {
   }
 
   unlock(): void {
-    this.ensureContext();
+    const ctx = this.ensureContext();
+    // Fetch the common takes early so the first hit already sounds right.
+    if (ctx) for (const n of ['dice', 'tap', 'pop', 'tomato'] as SampleName[]) for (const f of SAMPLES[n]) this.load(ctx, f);
+  }
+
+  private load(ctx: AudioContext, file: string): void {
+    if (this.buffers.has(file)) return;
+    this.buffers.set(file, 'loading');
+    fetch(`/assets/sfx/${file}.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then((data) => ctx.decodeAudioData(data))
+      .then((buf) => this.buffers.set(file, buf))
+      .catch(() => this.buffers.set(file, 'failed'));
+  }
+
+  /**
+   * Plays a recorded effect. False when it isn't loaded yet (it starts loading), so callers can fall
+   * back to a synthesized tone. `rate` nudges pitch so repeats don't sound identical.
+   */
+  sample(name: SampleName, { gain = 0.8, delay = 0, rate }: { gain?: number; delay?: number; rate?: number } = {}): boolean {
+    const ctx = this.ensureContext();
+    if (!ctx) return true;
+    const takes = SAMPLES[name];
+    const file = takes[Math.floor(Math.random() * takes.length)];
+    const buf = this.buffers.get(file);
+    if (!buf || buf === 'loading' || buf === 'failed') {
+      if (!buf) this.load(ctx, file);
+      return false;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = rate ?? 0.94 + Math.random() * 0.12;
+    const g = ctx.createGain();
+    g.gain.value = gain;
+    src.connect(g);
+    g.connect(ctx.destination);
+    src.start(ctx.currentTime + delay);
+    return true;
+  }
+
+  /** Something thrown at a player lands. */
+  playThrowHit(item: SampleName): void {
+    if (!this.sample(item, { gain: 0.9 })) this.tone(180, 0.12, 'triangle', 0.08);
+  }
+
+  /** Coins come in. */
+  playCoins(): void {
+    if (!this.sample('coins', { gain: 0.7 })) this.tone(1320, 0.08, 'sine', 0.05);
   }
 
   private tone(freq: number, duration: number, type: OscillatorType = 'sine', gain = 0.08, delay = 0) {
@@ -52,6 +120,7 @@ class SoundManager {
 
   /** Dice lands on the board: a short wooden clack plus a quick rattle. */
   playDice(): void {
+    if (this.sample('dice')) return;
     this.tone(210, 0.05, 'square', 0.05, 0);
     this.tone(330, 0.04, 'triangle', 0.06, 0.01);
     this.tone(260, 0.04, 'triangle', 0.045, 0.07);
@@ -59,15 +128,18 @@ class SoundManager {
 
   /** Smaller bounce. */
   playDiceHit(): void {
+    if (this.sample('die', { gain: 0.45 })) return;
     this.tone(300, 0.035, 'triangle', 0.04, 0);
   }
 
   /** Soft tick for each tile a plane hops over. */
   playStep(): void {
+    if (this.sample('tap', { gain: 0.35, rate: 1.05 + Math.random() * 0.15 })) return;
     this.tone(760, 0.045, 'sine', 0.035, 0);
   }
 
   playMove(): void {
+    if (this.sample('card', { gain: 0.7 })) return;
     this.tone(520, 0.08, 'sine', 0.07, 0);
     this.tone(660, 0.09, 'sine', 0.06, 0.05);
   }
@@ -79,11 +151,13 @@ class SoundManager {
   }
 
   playCapture(): void {
+    if (this.sample('capture', { gain: 0.6 })) return;
     this.tone(220, 0.12, 'sawtooth', 0.07, 0);
     this.tone(150, 0.18, 'sawtooth', 0.07, 0.08);
   }
 
   playEmote(): void {
+    if (this.sample('pop', { gain: 0.5 })) return;
     this.tone(740, 0.07, 'sine', 0.05, 0);
   }
 

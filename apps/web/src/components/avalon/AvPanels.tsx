@@ -620,7 +620,7 @@ export function AvSettlementModal({
                   {p.role ? (
                     <RolePortrait role={p.role} size={42} />
                   ) : (
-                    <AvatarBadge avatarId={p.avatarId} size="md" />
+                    <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="md" />
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-extrabold text-[#2c241d] leading-tight [overflow-wrap:anywhere]">

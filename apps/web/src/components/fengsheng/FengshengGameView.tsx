@@ -314,13 +314,14 @@ export function FengshengGameView({ state, mySeatIndex, onAction, onEmote }: Pro
             type="button"
             key={p.seatIndex}
             disabled={!targetable}
+            data-game-pick={targetable || undefined}
             onClick={() => fireAim(p.seatIndex)}
             className={`relative flex min-w-0 flex-col gap-1 rounded-[14px] border px-2 py-1.5 text-left transition ${
               targetable ? 'border-[#E0A100] bg-[#FFF6D6] ring-2 ring-[#FFC94A] cursor-pointer' : 'border-[#E2D6C2] bg-[#FFFCF6]'
             } ${holds ? 'shadow-[0_0_0_2.5px_#C8102E]' : ''} ${!p.alive ? 'opacity-55' : ''}`}
           >
             <span className="flex items-center gap-2 min-w-0">
-              <span className="relative shrink-0">
+              <span className="relative shrink-0" data-seat-avatar={p.seatIndex}>
                 <RolePortrait role={p.role} size={wide ? 58 : width < 400 && n > 5 ? 42 : 50} />
                 <span
                   className="absolute -bottom-1 -right-1 flex h-[19px] min-w-[14px] items-center justify-center rounded-[3px] border border-[#8A6A3A] bg-[#F2E3C2] px-[2px] text-[10px] font-black text-[#5A3A1E] shadow-[1px_1px_0_#8A6A3A]"

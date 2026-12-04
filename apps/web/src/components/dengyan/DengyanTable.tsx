@@ -444,7 +444,7 @@ export function DengyanTable({
                   {!p.isBot && seat?.isMember && <MemberMark height={11} />}
                 </span>
                 <span className="dy-seat-sub-row">
-                  <AvatarBadge avatarId={p.avatarId} frameId={seat?.frameId} size="sm" className="!h-6 !w-6 shrink-0" />
+                  <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} frameId={seat?.frameId} size="sm" className="!h-6 !w-6 shrink-0" />
                   <span className="whitespace-nowrap text-[13px] font-extrabold leading-none tabular-nums text-[#FDE68A]">
                     {p.totalScore >= 0 ? `+${p.totalScore}` : p.totalScore} 分
                   </span>
@@ -474,6 +474,7 @@ export function DengyanTable({
             <div className="flex items-center gap-1.5 min-w-0">
               <AvatarBadge
                 avatarId={me.avatarId}
+                seat={me.seatIndex}
                 frameId={myRoomSeat?.frameId}
                 size="sm"
                 className="!h-6 !w-6 shrink-0"

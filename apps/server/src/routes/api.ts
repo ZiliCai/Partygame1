@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { normalizeRoomCode, type GameType } from '@partygame/shared';
-import { InviteError, RedeemError, type AppDatabase } from '../db/database.js';
+import { InviteError, RedeemError, ShopError, type AppDatabase } from '../db/database.js';
 import type { Limits } from '../lib/rateLimit.js';
 import type { RoomManager } from '../rooms/roomManager.js';
 
@@ -202,6 +202,17 @@ export function registerApiRoutes(
         return reply.code(400).send({ error: err.message });
       }
       return reply.code(400).send({ error: '兑换失败，请重试' });
+    }
+  });
+
+  app.post('/api/shop/buy', async (req, reply) => {
+    const user = db.getUserByToken(extractBearerToken(req));
+    if (!user) return reply.code(401).send({ error: '未登录' });
+    try {
+      return { user: db.buyItem(user.id, bodyOf(req).itemId) };
+    } catch (err) {
+      if (err instanceof ShopError) return reply.code(400).send({ error: err.message });
+      throw err;
     }
   });
 

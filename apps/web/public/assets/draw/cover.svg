@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="你画我猜封面">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FCE7F3"/>
+      <stop offset="0.55" stop-color="#FBCFE8"/>
+      <stop offset="1" stop-color="#FDE68A"/>
+    </linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#9D174D" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <g fill="#FFFFFF" opacity="0.5">
+    <circle cx="90" cy="90" r="40"/><circle cx="720" cy="520" r="60"/><circle cx="700" cy="80" r="22"/>
+  </g>
+  <!-- paper -->
+  <g transform="rotate(-5 400 310)" filter="url(#sh)">
+    <rect x="180" y="120" width="440" height="330" rx="18" fill="#FFFDF9"/>
+    <rect x="180" y="120" width="440" height="330" rx="18" fill="none" stroke="#F2D9C4" stroke-width="3"/>
+    <!-- sketched cat -->
+    <g fill="none" stroke="#1F1A17" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M330 340 C 320 270, 360 230, 400 230 C 440 230, 480 270, 470 340 C 465 380, 335 380, 330 340 Z"/>
+      <path d="M345 255 L 340 200 L 380 232"/>
+      <path d="M455 255 L 460 200 L 420 232"/>
+      <path d="M470 330 C 520 330, 540 290, 520 260"/>
+      <path d="M375 300 l 0 4 M 425 300 l 0 4"/>
+      <path d="M392 322 q 8 8 16 0"/>
+      <path d="M345 315 l -40 -6 M 345 328 l -38 6 M 455 315 l 40 -6 M 455 328 l 38 6" stroke-width="4"/>
+    </g>
+    <path d="M365 360 q 35 10 70 0" fill="none" stroke="#E53935" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="560" cy="170" r="16" fill="#FDD835"/>
+    <path d="M220 420 q 60 -30 120 0 t 120 0" fill="none" stroke="#43A047" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <!-- pencil -->
+  <g transform="rotate(35 600 400)">
+    <rect x="560" y="300" width="44" height="200" rx="6" fill="#F59E0B"/>
+    <rect x="560" y="300" width="44" height="26" rx="6" fill="#F472B6"/>
+    <rect x="560" y="320" width="44" height="12" fill="#D1D5DB"/>
+    <path d="M560 500 L 582 548 L 604 500 Z" fill="#F5D0A9"/>
+    <path d="M575 532 L 582 548 L 589 532 Z" fill="#1F1A17"/>
+  </g>
+  <!-- bubbles -->
+  <g filter="url(#sh)">
+    <path d="M70 250 h 120 a 22 22 0 0 1 22 22 v 50 a 22 22 0 0 1 -22 22 h -70 l -26 26 v -26 h -24 a 22 22 0 0 1 -22 -22 v -50 a 22 22 0 0 1 22 -22 z" fill="#FFFFFF"/>
+    <path d="M118 285 q 0 -16 18 -16 q 18 0 18 15 q 0 10 -12 15 q -6 3 -6 12" fill="none" stroke="#DB2777" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="136" cy="325" r="5.5" fill="#DB2777"/>
+  </g>
+  <g filter="url(#sh)">
+    <circle cx="660" cy="190" r="52" fill="#16A34A"/>
+    <path d="M636 192 l 16 16 l 32 -34" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -162,7 +162,7 @@ export function ProfilePage() {
         </button>
       </form>
 
-      {stats && <GrowthCard growth={stats.growth} items={user?.items ?? {}} />}
+      {stats && <GrowthCard growth={stats.growth} items={user?.items ?? {}} coins={user?.coins ?? 0} />}
 
       {/* Supporter Themes & Redeem Code */}
       <SupporterPanel />

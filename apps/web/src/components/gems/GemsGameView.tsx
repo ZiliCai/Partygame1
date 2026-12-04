@@ -98,7 +98,7 @@ function OpponentCard({
         </span>
       )}
       <div className="flex items-center gap-1 min-w-0">
-        <span className="text-[11px] font-bold leading-tight text-[#2C241D] [overflow-wrap:anywhere] flex-1 min-w-0">
+        <span data-seat-avatar={player.seatIndex} className="text-[11px] font-bold leading-tight text-[#2C241D] [overflow-wrap:anywhere] flex-1 min-w-0">
           {player.nickname}
         </span>
         <span className="text-base font-black text-[#2C241D] tabular-nums leading-none">

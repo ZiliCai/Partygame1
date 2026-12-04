@@ -1,15 +1,12 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import {
   GROWTH_ITEMS,
-  ITEM_FROM_LEVEL,
-  ITEM_GIFT_LEVELS,
-  getGrowthItem,
-  ITEM_MAX_HOLD,
   TREAT_BONUS,
   type ConfettiBroadcast,
   type GrowthItemDef,
 } from '@partygame/shared';
 import { DetailSheet, ItemCardArt, ItemIcon } from './GrowthArt';
+import { CoinIcon, ShopSheet } from './Pranks';
 
 const COLORS = ['#D97706', '#F59E0B', '#C2410C', '#3F6B4A', '#2B5B9E', '#C2416B', '#FDE68A'];
 
@@ -17,7 +14,7 @@ const COLORS = ['#D97706', '#F59E0B', '#C2410C', '#3F6B4A', '#2B5B9E', '#C2416B'
 export function ConfettiOverlay({ bursts }: { bursts: ConfettiBroadcast[] }) {
   if (bursts.length === 0) return null;
   return (
-    <div className="pointer-events-none fixed inset-0 z-[60] overflow-hidden">
+    <div className="pointer-events-none fixed inset-0 z-[66] overflow-hidden">
       {bursts.map((b) => (
         <Burst key={b.id} burst={b} />
       ))}
@@ -125,17 +122,27 @@ export function TreatBar({
   );
 }
 
-/** Profile: the item cards the player holds, as compact rows. Tap a row for the painting and how to use it. */
-export function ItemsList({ items, level }: { items: Partial<Record<string, number>>; level: number }) {
+/** Profile: coins, the things held, and the way into the shop. Tap a row for what it does. */
+export function ItemsList({ items, coins }: { items: Partial<Record<string, number>>; coins: number }) {
   const [open, setOpen] = useState<GrowthItemDef | null>(null);
-  const gifts = Object.entries(ITEM_GIFT_LEVELS)
-    .map(([l, id]) => `Lv.${l} 送一张${getGrowthItem(id)?.name}`)
-    .join('、');
+  const [shop, setShop] = useState(false);
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-sm font-bold text-[#2C241D]">道具卡</h2>
-        <span className="text-[11px] font-semibold text-[#786B5D]">每种最多 {ITEM_MAX_HOLD} 张</span>
+        <h2 className="text-sm font-bold text-[#2C241D]">道具</h2>
+        <div className="flex items-center gap-1.5">
+          <span className="flex items-center gap-1 rounded-full bg-[#2C241D] px-2 py-0.5 text-xs font-extrabold tabular-nums text-[#FDE68A]">
+            <CoinIcon size={15} />
+            {coins}
+          </span>
+          <button
+            type="button"
+            onClick={() => setShop(true)}
+            className="rounded-full bg-[#D97706] px-2.5 py-0.5 text-xs font-bold text-white active:scale-95 transition"
+          >
+            商店
+          </button>
+        </div>
       </div>
       <div className="grid grid-cols-2 gap-1.5">
         {GROWTH_ITEMS.map((it) => {
@@ -163,7 +170,7 @@ export function ItemsList({ items, level }: { items: Partial<Record<string, numb
         })}
       </div>
       <p className="mt-2 text-[10px] text-[#8C7E6F]">
-        {gifts}；Lv.{ITEM_FROM_LEVEL} 起每升一级发一张，先补你手里少的那种{level >= ITEM_FROM_LEVEL ? '，都满了就不发' : ''}。不能送人，也不能换别的东西。
+        对局里点对手的头像就能扔。金币靠玩拿：打完一局、赢一局、升级、完成每周小目标都会给，不能充值、不能送人。
       </p>
 
       {open && (
@@ -175,12 +182,17 @@ export function ItemsList({ items, level }: { items: Partial<Record<string, numb
           <p className="mt-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold">
             <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[#8A5A16]">{open.when}</span>
             <span className={`rounded-full px-2 py-0.5 tabular-nums ${(items[open.id] ?? 0) > 0 ? 'bg-[#2C241D] text-[#FDE68A]' : 'bg-[#E9E1D3] text-[#786B5D]'}`}>
-              {(items[open.id] ?? 0) > 0 ? `持有 ${items[open.id]} / ${ITEM_MAX_HOLD}` : '暂未持有'}
+              {(items[open.id] ?? 0) > 0 ? `有 ${items[open.id]} 个` : '还没有'}
             </span>
           </p>
           <p className="mt-2.5 text-xs leading-relaxed text-[#574C41]">{open.hint}</p>
+          <p className="mt-2 flex items-center justify-center gap-1 text-[11px] font-semibold text-[#8A5A16]">
+            商店 <CoinIcon size={14} />
+            {open.price} 买 {open.pack} 个
+          </p>
         </DetailSheet>
       )}
+      {shop && <ShopSheet onClose={() => setShop(false)} />}
     </div>
   );
 }

@@ -26,6 +26,11 @@ export interface GameEngine<TState, TAction, TConfig, TView = TState> {
   getCurrentTurnSeat(state: TState): number | null;
   /** Simultaneous games: every seat that still has to act. Overrides getCurrentTurnSeat for bot scheduling. */
   getActiveSeats?(state: TState): number[];
+  /**
+   * Timed games: when the server should next send the engine a `{ type: 'tick' }` action (server ms),
+   * or null when nothing is waiting on the clock. Clients can never send `tick` (it has no action schema).
+   */
+  getNextDeadline?(state: TState): number | null;
   projectStateForViewer(state: TState, viewerSeatIndex: number | null): TView;
   extractMatchResult(state: TState): {
     winnerSeatIndex: number;

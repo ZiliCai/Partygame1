@@ -311,7 +311,7 @@ export function LuckyboxGameView({ state, mySeatIndex, onAction, onEmote }: Prop
             className={`flex min-w-0 items-center gap-1 rounded-[14px] border bg-[#FFFDF9] px-1 py-1 text-left active:scale-[0.98] ${won ? 'border-[#E0A100] ring-2 ring-[#E0A100]/50' : 'border-[#E7DFD1]'}`}
           >
             <span className="relative shrink-0">
-              <AvatarBadge avatarId={p.avatarId} size="lg" className="!h-[42px] !w-[42px]" />
+              <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="lg" className="!h-[42px] !w-[42px]" />
               <span
                 className={`absolute -bottom-0.5 -right-0.5 flex h-[14px] w-[14px] items-center justify-center rounded-full border-2 border-white ${busyP ? 'bg-[#F59E0B] animate-pulse' : 'bg-[#2F9E44]'}`}
                 aria-label={busyP ? '思考中' : '已完成'}
@@ -341,7 +341,7 @@ export function LuckyboxGameView({ state, mySeatIndex, onAction, onEmote }: Prop
   const myEl = me && (
     <section className="flex flex-col gap-2 rounded-[18px] border border-[#E7DFD1] bg-[#FFFDF9]/95 p-2">
       <div className="flex items-center gap-2">
-        <AvatarBadge avatarId={me.avatarId} size="lg" className="!h-[44px] !w-[44px]" />
+        <AvatarBadge seat={me.seatIndex} avatarId={me.avatarId} size="lg" className="!h-[44px] !w-[44px]" />
         <span className="text-[13px] font-black text-[#2C241D]">我</span>
         <span className="rounded-full bg-[#FFF1D6] px-2 text-[12px] font-black leading-[22px] text-[#B45309]">{liveScore(s, me)} 分</span>
         <span className="ml-auto flex items-center gap-2 text-[12px] font-black text-[#574C41]">
@@ -582,7 +582,7 @@ function PeekSheet({ s, p, cell, onClose }: { s: LbState; p: LbPlayer; cell: num
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] md:items-center md:p-6" onClick={onClose}>
       <div className="w-full max-w-lg max-h-[85dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl bg-[#FFFDF9] p-4 pb-5 safe-bottom shadow-2xl animate-sheet-up" onClick={(e) => e.stopPropagation()}>
         <div className="mb-2 flex items-center gap-2">
-          <AvatarBadge avatarId={p.avatarId} size="lg" className="!h-[44px] !w-[44px]" />
+          <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="lg" className="!h-[44px] !w-[44px]" />
           <h3 className="min-w-0 [overflow-wrap:anywhere] text-base font-black leading-tight text-[#2C241D]">{p.nickname}</h3>
           <span className="rounded-full bg-[#FFF1D6] px-2 text-[12px] font-black leading-[22px] text-[#B45309]">{s.phase === 'finished' && p.final ? p.final.total : sc.total} 分</span>
           <button type="button" onClick={onClose} className="ml-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[#F3EDE2] text-[#786B5D]" aria-label="关闭">

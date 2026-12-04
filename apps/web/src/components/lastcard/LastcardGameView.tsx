@@ -283,7 +283,7 @@ export function LastcardGameView({ room, view, mySeatIndex, onAction, onEmote }:
             data-turn={(!finished && v.turn === p.seatIndex) || undefined}
             data-win={v.winner === p.seatIndex || undefined}
           >
-            <AvatarBadge avatarId={p.avatarId} size="sm" />
+            <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="sm" />
             <div className="lc-seat-info">
               <span className="lc-seat-name">{p.nickname}</span>
               <span className="lc-seat-count">

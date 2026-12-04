@@ -221,7 +221,7 @@ export function LudoGameView({ room, state, mySeatIndex, onRoll, onMove, onEmote
                 {shown.phase === 'move' ? '选飞机' : '掷骰中'}
               </span>
             )}
-            <div className="relative">
+            <div className="relative" data-seat-avatar={pl.seatIndex}>
               <PlaneBadge color={meta.hex} size={34} />
               {pl.isBot && <AiMark size={16} className="absolute -bottom-1 -right-2 drop-shadow-sm" />}
               {isMe && (

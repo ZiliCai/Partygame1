@@ -53,7 +53,7 @@ export function MosaicPlayerBoard({
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <AvatarBadge avatarId={player.avatarId} size="sm" />
+          <AvatarBadge seat={player.seatIndex} avatarId={player.avatarId} size="sm" />
           <span className="font-bold text-sm text-[#2C241D] [overflow-wrap:anywhere]">
             {player.nickname}
           </span>
@@ -218,7 +218,7 @@ export function CompactOpponentBoard({
     >
       <div className="mosaic-opp-head">
         <div className="flex items-center gap-1.5 min-w-0">
-          <AvatarBadge avatarId={player.avatarId} size="sm" />
+          <AvatarBadge seat={player.seatIndex} avatarId={player.avatarId} size="sm" />
           <span className="min-w-0 text-xs font-bold leading-tight text-[#2C241D] [overflow-wrap:anywhere]">
             {player.nickname}
           </span>

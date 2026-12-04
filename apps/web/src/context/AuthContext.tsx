@@ -29,6 +29,8 @@ interface AuthContextValue {
   register: (username: string, password: string, nickname?: string) => Promise<void>;
   updateProfile: (updates: ProfileUpdate) => Promise<void>;
   redeemCode: (code: string) => Promise<void>;
+  /** Spends coins on one pack of an item; throws with the reason when it can't. */
+  buyItem: (itemId: string) => Promise<void>;
   /** Games hidden from lobby and blocked on room creation. */
   disabledGames: GameType[];
   /** Daily free multi-human matches allowed per non-member host (0 = unlimited). */
@@ -191,6 +193,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (res.quota) setFriendQuota(res.quota);
   }, []);
 
+  const buyItem = useCallback(async (itemId: string) => {
+    const res = await api.buyItem(itemId);
+    setUser(res.user);
+  }, []);
+
   /** After this device's identity is gone: become a new guest, or land on the invite gate. */
   const startOver = useCallback(async () => {
     setStoredToken(null);
@@ -240,6 +247,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         hardBotMembersOnly,
         friendQuota,
         refreshQuota,
+        buyItem,
         setRoomThemeOverride,
         logout,
         needsInvite,

@@ -89,19 +89,38 @@ export function levelProgress(xp: number): LevelProgress {
   return { level, xp, levelStart: xpForLevel(level), nextLevelXp: xpForLevel(level + 1) };
 }
 
-// ── Reward items ─────────────────────────────────────────────────────────────────────
+// ── Coins and items ──────────────────────────────────────────────────────────────────
 
 /**
- * Item cards. Two early trial cards (ITEM_GIFT_LEVELS), then one per level-up from ITEM_FROM_LEVEL.
- * They are for fun at the table and never change who wins. Membership rule 7 forbids anything that
- * can be hoarded, given or traded, so each kind is held at most ITEM_MAX_HOLD at a time; a level-up
- * while every kind is full gives nothing.
+ * Coins are earned by playing (finished matches, level-ups, weekly goals) and spent in the shop on
+ * items. They can't be bought with money, given away or turned into anything outside the shop
+ * (membership rule 7, as amended 2026-12-02). Items never change who wins.
  *
- * The prank cards (champagne, pot, pennant, tomato) are friendly mischief aimed at a seat: a short
- * flight at the top of the screen and a small mark beside that player's name until the next match.
+ * Throwables (tomato, egg, slipper, flower, champagne, pot, pennant, confetti) are thrown by tapping
+ * a player's avatar during or after a match; each throw uses one. Everyone also gets one free tomato
+ * per match.
  */
-export type PrankItemId = 'champagne' | 'pot' | 'pennant' | 'tomato';
-export type GrowthItemId = 'treat' | 'confetti' | PrankItemId;
+export const COINS_START = 100;
+export const COINS_FRIEND_MATCH = 10;
+export const COINS_WIN_BONUS = 5;
+export const COINS_PRACTICE_MATCH = 3;
+/** Practice matches pay coins for at most this many per day. */
+export const COINS_PRACTICE_DAILY_MATCHES = 10;
+export const COINS_WEEKLY_GOAL = 30;
+
+export function levelUpCoins(level: number): number {
+  return level >= 20 ? 100 : 50;
+}
+
+/** Coins for reaching every level in (from, to]. */
+export function levelUpCoinsBetween(from: number, to: number): number {
+  let n = 0;
+  for (let l = from + 1; l <= to; l++) n += levelUpCoins(l);
+  return n;
+}
+
+export type PrankItemId = 'tomato' | 'egg' | 'slipper' | 'flower' | 'champagne' | 'pot' | 'pennant' | 'confetti';
+export type GrowthItemId = 'treat' | PrankItemId;
 
 export interface GrowthItemDef {
   id: GrowthItemId;
@@ -110,22 +129,39 @@ export interface GrowthItemDef {
   when: string;
   /** What it does and how to use it. */
   hint: string;
+  /** Shop pack: how many for how many coins. */
+  pack: number;
+  price: number;
 }
 
-/** Display order, and the order ties are broken in when a level-up picks a card. */
+/** Display and shop order. */
 export const GROWTH_ITEMS: readonly GrowthItemDef[] = [
-  { id: 'treat', name: '请客卡', when: '开局前 · 房主', hint: '房主开局前在等待房间用：这一局每位真人多拿 20% 经验（不算进周榜）。至少 2 位真人才生效，打完才扣卡。' },
-  { id: 'confetti', name: '结算彩带', when: '对局结束后', hint: '对局结束后点顶上的「整活」：全桌一起看到一阵彩带。' },
-  { id: 'champagne', name: '开香槟', when: '对局中', hint: '对局中点一位玩家，也可以点自己：瓶塞「啵」地弹出来，提前庆祝。名字旁留一个瓶塞到下一局；被点的人可以免费塞回去。' },
-  { id: 'pot', name: '甩锅', when: '对局中、结束后', hint: '点一位桌友：一口锅扣到对方名字上，留到下一局。对方可以免费把锅甩回来。一个人同一局只挂得下一口锅。' },
-  { id: 'pennant', name: '送锦旗', when: '对局结束后', hint: '对局结束后点任意一人，从「建议严查」「重在参与」「全靠同行」「下把一定」里挑一句，全桌看到一面锦旗，名字旁留一面小旗到下一局。' },
-  { id: 'tomato', name: '扔番茄', when: '对局中、结束后', hint: '点一位桌友：番茄飞过去溅开，名字旁留一个红点到下一局，对方可以免费扔回来。另外每局每人能免费扔 1 次，免费的不留红点。' },
+  { id: 'tomato', name: '番茄', when: '对局中、结束后', hint: '点对手头像扔过去，番茄在对方头像上炸开、糊一脸。每局还能免费扔 1 个。', pack: 10, price: 30 },
+  { id: 'egg', name: '鸡蛋', when: '对局中、结束后', hint: '点对手头像扔过去，蛋壳碎了，蛋黄挂在头像上。', pack: 10, price: 30 },
+  { id: 'slipper', name: '拖鞋', when: '对局中、结束后', hint: '点对手头像，一只拖鞋「啪」地拍上去再弹开。', pack: 10, price: 40 },
+  { id: 'flower', name: '鲜花', when: '对局中、结束后', hint: '点对方头像送一束花，花瓣散开。好意的那种。', pack: 10, price: 30 },
+  { id: 'champagne', name: '开香槟', when: '对局中、结束后', hint: '点任意玩家（包括自己）的头像：瓶塞「啵」地弹出来，提前庆祝。', pack: 5, price: 50 },
+  { id: 'pot', name: '甩锅', when: '对局中、结束后', hint: '点对手头像：一口锅扣到对方头上，晃几下再掉下来。', pack: 5, price: 50 },
+  { id: 'pennant', name: '锦旗', when: '对局结束后', hint: '结束后点任意玩家的头像，从「建议严查」「重在参与」「全靠同行」「下把一定」里挑一句，对方头上展开一面红锦旗。', pack: 3, price: 60 },
+  { id: 'confetti', name: '彩带', when: '对局结束后', hint: '结束后点一位玩家的头像，给对方撒一阵满屏彩带。', pack: 3, price: 60 },
+  { id: 'treat', name: '请客卡', when: '开局前 · 房主', hint: '房主开局前在等待房间用：这一局每位真人多拿 20% 经验（不算进周榜）。至少 2 位真人才生效，打完才扣卡。', pack: 1, price: 80 },
 ];
 
-export const PRANK_ITEMS: readonly PrankItemId[] = ['champagne', 'pot', 'pennant', 'tomato'];
+export const PRANK_ITEMS: readonly PrankItemId[] = ['tomato', 'egg', 'slipper', 'flower', 'champagne', 'pot', 'pennant', 'confetti'];
 
 export function isPrankItem(id: unknown): id is PrankItemId {
   return typeof id === 'string' && (PRANK_ITEMS as readonly string[]).includes(id);
+}
+
+/** Whether a throwable can be used in this room state. */
+export function prankUsableWhen(item: PrankItemId, status: 'waiting' | 'playing' | 'finished'): boolean {
+  if (item === 'pennant' || item === 'confetti') return status === 'finished';
+  return status === 'playing' || status === 'finished';
+}
+
+/** Throwables that can also be aimed at yourself. */
+export function prankSelfOk(item: PrankItemId): boolean {
+  return item === 'champagne' || item === 'pennant' || item === 'confetti';
 }
 
 /** Lines a pennant can carry. Fixed, so nobody can write something hurtful on it. */
@@ -136,54 +172,21 @@ export const PENNANT_LINES: ReadonlyArray<{ id: string; text: string }> = [
   { id: 'next', text: '下把一定' },
 ];
 
-export const ITEM_FROM_LEVEL = 20;
-export const ITEM_MAX_HOLD = 3;
-/** One trial card each on the way up, so newer players get to try them before Lv.20. */
-export const ITEM_GIFT_LEVELS: Readonly<Record<number, GrowthItemId>> = { 5: 'champagne', 10: 'pot' };
+/** Sanity bound on how many of one item a player can hold. */
+export const ITEM_HOLD_LIMIT = 999;
 /** Extra share of match experience each human gets when the host treats. */
 export const TREAT_BONUS = 0.2;
 
 export type GrowthItems = Partial<Record<GrowthItemId, number>>;
 
-/** Card painting and small icon for an item (apps/web/public/assets/growth/items). */
+/** Card painting and small icon for an item. Throwables beyond the first set live in assets/throw. */
 export function itemArt(id: string, kind: 'card' | 'icon'): string {
+  if (id === 'egg' || id === 'slipper' || id === 'flower') return `/assets/throw/${id}.webp`;
   return kind === 'card' ? `/assets/growth/items/${id}-card.webp` : `/assets/growth/items/${id}.webp`;
 }
 
 export function getGrowthItem(id: string | null | undefined): GrowthItemDef | undefined {
   return id ? GROWTH_ITEMS.find((i) => i.id === id) : undefined;
-}
-
-/** Whether reaching `level` gives a card at all (before checking what the player holds). */
-export function levelGivesItem(level: number): boolean {
-  return level >= ITEM_FROM_LEVEL || level in ITEM_GIFT_LEVELS;
-}
-
-/** How many levels in (from, to] give a card. */
-export function itemLevelsBetween(from: number, to: number): number {
-  let n = 0;
-  for (let l = from + 1; l <= to; l++) if (levelGivesItem(l)) n++;
-  return n;
-}
-
-/**
- * The card reaching `level` gives. Trial levels give their fixed card unless it is full. From
- * ITEM_FROM_LEVEL: the kind the player holds fewest of; ties go round GROWTH_ITEMS starting at
- * (level − ITEM_FROM_LEVEL) so every kind comes up in turn. Null when nothing is due or all are full.
- */
-export function levelUpItem(level: number, held: GrowthItems): GrowthItemId | null {
-  const gift = ITEM_GIFT_LEVELS[level];
-  if (level < ITEM_FROM_LEVEL) return gift && (held[gift] ?? 0) < ITEM_MAX_HOLD ? gift : null;
-  const open = GROWTH_ITEMS.filter((i) => (held[i.id] ?? 0) < ITEM_MAX_HOLD);
-  if (open.length === 0) return null;
-  const least = Math.min(...open.map((i) => held[i.id] ?? 0));
-  const n = GROWTH_ITEMS.length;
-  const start = (level - ITEM_FROM_LEVEL) % n;
-  for (let k = 0; k < n; k++) {
-    const it = GROWTH_ITEMS[(start + k) % n];
-    if ((held[it.id] ?? 0) === least) return it.id;
-  }
-  return null;
 }
 
 // ── Titles and frames ────────────────────────────────────────────────────────────────

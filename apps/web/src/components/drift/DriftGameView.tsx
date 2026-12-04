@@ -335,6 +335,7 @@ export function DriftGameView({ view: v, mySeatIndex, onAction, onEmote }: Props
         data-dead={!p.alive || undefined}
         data-actor={v.actor === p.seatIndex && !done ? true : undefined}
         data-target={isTarget || undefined}
+        data-game-pick={isTarget || undefined}
         data-me={p.seatIndex === mySeatIndex || undefined}
         onClick={() => (isTarget ? onSeat(p.seatIndex) : setDetail({ kind: 'seat', seat: p.seatIndex }))}
         disabled={busy && isTarget}
@@ -349,7 +350,7 @@ export function DriftGameView({ view: v, mySeatIndex, onAction, onEmote }: Props
         <div className="drift-seat-head">
           <span className="drift-portrait">
             <Painted src={charArt(p.char)} alt={def.name} className="drift-portrait-img" fallback={<span className="drift-portrait-fallback">{def.name.slice(-1)}</span>} />
-            <AvatarBadge avatarId={p.avatarId} size="sm" className="drift-portrait-avatar" />
+            <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="sm" className="drift-portrait-avatar" />
           </span>
           <div className="drift-seat-names">
             <span className="drift-seat-nick">{p.nickname}{p.seatIndex === mySeatIndex ? '（你）' : ''}</span>

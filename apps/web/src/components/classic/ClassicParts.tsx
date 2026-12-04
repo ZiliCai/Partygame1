@@ -41,7 +41,7 @@ export function ClassicPlayerCard({ player, seat, piece, stats, active, isMe, de
         aria-label={`${player.nickname} 的详情`}
       >
         <span className="relative shrink-0">
-          <AvatarBadge avatarId={player.avatarId} frameId={seat?.frameId} size="md" />
+          <AvatarBadge seat={player.seatIndex} avatarId={player.avatarId} frameId={seat?.frameId} size="md" />
           <span className="absolute -bottom-1 -right-1 drop-shadow-sm">{piece}</span>
         </span>
         <span className="min-w-0 flex-1 text-left">

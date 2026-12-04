@@ -1356,7 +1356,7 @@ export function ArkSettlementModal({
           </button>
           <div className="ark-result-avatar">
             <Crown className="w-7 h-7 text-[#FDE68A] ark-result-crown" />
-            <AvatarBadge avatarId={winner.avatarId} size="lg" />
+            <AvatarBadge seat={winner.seatIndex} avatarId={winner.avatarId} size="lg" />
           </div>
           <h3 className="ark-result-title">{winner.nickname} 夺得最佳生态园！</h3>
           <p className="ark-result-sub">
@@ -1378,7 +1378,7 @@ export function ArkSettlementModal({
                 data-me={pl.seatIndex === view.mySeatIndex || undefined}
               >
                 <div className="ark-result-head">
-                  <span className="ark-result-rank" data-rank={idx + 1}>{idx + 1}</span>
+                  <span className="ark-result-rank" data-rank={idx + 1} data-seat-avatar={pl.seatIndex}>{idx + 1}</span>
                   <div className="flex-1 min-w-0">
                     <div className="ark-result-name">
                       <span>{pl.nickname}</span>

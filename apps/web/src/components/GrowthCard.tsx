@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight, CircleCheck, Circle } from 'lucide-react';
-import { BADGES, WEEKLY_GOALS, WEEKLY_GOAL_XP, levelForXp, type GrowthSummary } from '@partygame/shared';
+import { BADGES, WEEKLY_GOALS, WEEKLY_GOAL_XP, type GrowthSummary } from '@partygame/shared';
 import { ItemsList } from './GrowthItems';
 import { BadgeArt } from './GrowthArt';
 
 /** Weekly goals, the way to the weekly leaderboard, reward items and count badges. */
-export function GrowthCard({ growth, items }: { growth: GrowthSummary; items: Partial<Record<string, number>> }) {
+export function GrowthCard({ growth, items, coins }: { growth: GrowthSummary; items: Partial<Record<string, number>>; coins: number }) {
   const doneCount = growth.weekly.filter((w) => w.done).length;
   // Earned only; the rest wait on the badge page.
   const earned = BADGES.filter((b) => growth.badges.find((x) => x.id === b.id)?.earned);
@@ -46,7 +46,7 @@ export function GrowthCard({ growth, items }: { growth: GrowthSummary; items: Pa
       </Link>
 
       <div className="mt-4">
-        <ItemsList items={items} level={levelForXp(growth.xp)} />
+        <ItemsList items={items} coins={coins} />
       </div>
 
       <Link to="/profile/badges" className="flex items-center justify-between mt-4 mb-2.5">

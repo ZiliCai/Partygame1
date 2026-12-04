@@ -202,7 +202,7 @@ export function MonoGameView({ room, view, mySeatIndex, onAction, onEmote }: Pro
                 }}
               >
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <AvatarBadge avatarId={p.avatarId} size="sm" />
+                  <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="sm" />
                   <PawnToken seatIndex={p.seatIndex} size={15} />
                   <span className="min-w-0 flex-1 text-xs font-bold leading-tight text-[#2C241D] [overflow-wrap:anywhere]">
                     {p.nickname}

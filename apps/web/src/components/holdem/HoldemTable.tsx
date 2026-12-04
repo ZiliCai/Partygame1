@@ -578,7 +578,7 @@ export function HoldemTable({ view, seats, mySeatIndex, myRoomSeat }: Props) {
                 </span>
                 <span className="hm-seat-sub-row">
                   <span className="hm-seat-avatar-wrap">
-                    <AvatarBadge avatarId={p.avatarId} frameId={seat?.frameId} size="sm" className="!h-6 !w-6" />
+                    <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} frameId={seat?.frameId} size="sm" className="!h-6 !w-6" />
                   </span>
                   <span className="flex items-center gap-1 text-[13px] font-extrabold text-[#FDE68A] tabular-nums leading-none">
                     <ChipIcon amount={p.chips} size={14} />
@@ -641,7 +641,7 @@ export function HoldemTable({ view, seats, mySeatIndex, myRoomSeat }: Props) {
                 </span>
                 <span className="hm-seat-sub-row">
                   <span className="hm-seat-avatar-wrap">
-                    <AvatarBadge avatarId={p.avatarId} frameId={seat?.frameId} size="sm" className="!h-6 !w-6" />
+                    <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} frameId={seat?.frameId} size="sm" className="!h-6 !w-6" />
                   </span>
                   <span className="flex items-center gap-1 text-[11px] font-extrabold text-[#FDE68A] tabular-nums">
                     <ChipIcon amount={p.chips} size={13} />
@@ -714,6 +714,7 @@ export function HoldemTable({ view, seats, mySeatIndex, myRoomSeat }: Props) {
               <div className="hm-my-plate-top">
                 <AvatarBadge
                   avatarId={me.avatarId}
+                  seat={me.seatIndex}
                   frameId={myRoomSeat?.frameId}
                   size="sm"
                   className="!h-7 !w-7 shrink-0"

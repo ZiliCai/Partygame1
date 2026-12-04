@@ -1,6 +1,6 @@
 import type { PrankItemId } from '../constants/growth.js';
 
-export type GameType = 'ludo' | 'gems' | 'valley' | 'talisman' | 'fengsheng' | 'luckybox' | 'railway' | 'sixth' | 'isle' | 'avalon' | 'lastcard' | 'citadels' | 'arknova' | 'greed' | 'codenames' | 'monopoly' | 'mosaic' | 'duel' | 'foundry' | 'drift' | 'gomoku' | 'xiangqi' | 'holdem' | 'dengyan';
+export type GameType = 'ludo' | 'gems' | 'valley' | 'talisman' | 'fengsheng' | 'luckybox' | 'railway' | 'sixth' | 'isle' | 'avalon' | 'lastcard' | 'citadels' | 'arknova' | 'greed' | 'codenames' | 'monopoly' | 'mosaic' | 'duel' | 'foundry' | 'drift' | 'gomoku' | 'xiangqi' | 'holdem' | 'dengyan' | 'draw' | 'doudizhu' | 'guandan';
 
 export type BotLevel = 'easy' | 'normal' | 'hard';
 
@@ -49,8 +49,10 @@ export interface UserProfile {
   frameId?: string | null;
   /** Kept off the weekly leaderboard. */
   leaderboardHidden?: boolean;
-  /** Reward items held, by id ('treat', 'confetti'); see constants/growth.ts. */
+  /** Items held, by id; see constants/growth.ts. */
   items?: Partial<Record<string, number>>;
+  /** Coins to spend in the shop; earned by playing only. */
+  coins?: number;
 }
 
 export function isSupporter(
@@ -175,8 +177,8 @@ export interface MatchParticipantResult {
   goalsDone?: string[];
   /** Part of xpGained that came from the host's treat card. */
   xpTreat?: number;
-  /** Reward items this match's level-ups gave. */
-  itemsGained?: string[];
+  /** Coins this match gave (match, level-ups, weekly goals). */
+  coinsGained?: number;
 }
 
 export interface MatchResult {
@@ -210,8 +212,6 @@ export interface RoomState<TGameView = unknown, TConfig = unknown> {
   hostDailyFriendMatchesUsed?: number;
   /** The host is treating the next match with a treat card (used when it finishes). */
   treat?: { userId: string; nickname: string } | null;
-  /** Prank marks beside each player's name (key: the seat's userId), cleared when the next match starts. */
-  marks?: Record<string, PrankMark[]>;
   /** Users who already threw their free tomato this match. */
   freeTomatoBy?: string[];
   createdAt: number;
@@ -237,13 +237,6 @@ export interface ConfettiBroadcast {
   nickname: string;
 }
 
-export interface PrankMark {
-  item: PrankItemId;
-  /** Pennant line id (PENNANT_LINES). */
-  line?: string;
-}
-
-/** A prank card (or the free tomato) thrown from one seat at another, or thrown back. */
 export interface PrankBroadcast {
   id: string;
   roomCode: string;
@@ -254,14 +247,8 @@ export interface PrankBroadcast {
   toName: string;
   /** Pennant line text. */
   line?: string;
-  /** The free tomato: just the splash, no mark. */
+  /** The free tomato of this match. */
   free?: boolean;
-  /** This is the target throwing it back. */
-  back?: boolean;
-  /** User who may throw it back (for a limited time), if anyone. */
-  backBy?: string;
-  /** Until when it can be thrown back (ms since epoch). */
-  backUntil?: number;
 }
 
 export interface ClientAck<T = unknown> {
@@ -339,14 +326,14 @@ export interface ClientToServerEvents {
     payload: { code: string },
     cb?: (ack: ClientAck) => void,
   ) => void;
-  /** A seated human: throw a prank card at a seat (`free` = the free tomato). `line` is the pennant line id. */
+  /** A seated human: throw something at a seat (`free` = this match's free tomato). `line` is the pennant line id. */
   'room:prank': (
     payload: { code: string; item: PrankItemId; target: number; line?: string; free?: boolean },
     cb?: (ack: ClientAck) => void,
   ) => void;
-  /** The target of a prank throws it back, free, within a few seconds. */
-  'room:prank_back': (
-    payload: { code: string; id: string },
+  /** 你画我猜: the drawer's next batch of stroke points (see DrawStrokeMsg). Relayed to the rest of the table. */
+  'game:stroke': (
+    payload: { code: string; stroke: unknown },
     cb?: (ack: ClientAck) => void,
   ) => void;
 }
@@ -359,4 +346,6 @@ export interface ServerToClientEvents {
   'room:closed': (payload: { code: string; reason: string }) => void;
   /** Short text for a toast, e.g. when a bot played a step for someone who was away. */
   'room:notice': (payload: { code: string; text: string }) => void;
+  /** 你画我猜: new stroke points from the drawer (everyone but the drawer gets them). */
+  'game:stroke': (payload: { code: string; stroke: import('../games/draw/types.js').DrawStrokeMsg }) => void;
 }

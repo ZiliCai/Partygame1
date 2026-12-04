@@ -129,7 +129,7 @@ export function FoundryPlayerCards({
             >
               <span className="foundry-player-head">
                 <span className="relative shrink-0">
-                  <AvatarBadge avatarId={p.avatarId} size="sm" />
+                  <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="sm" />
                   {order > 0 && (
                     <span className="foundry-player-order" title={`本轮第 ${order} 位行动`}>
                       {order}

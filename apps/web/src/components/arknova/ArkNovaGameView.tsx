@@ -1191,7 +1191,9 @@ export function ArkNovaGameView({
                     }}
                   >
                     <span className="ark-player-name">
-                      <ArkCube seat={pl.seatIndex} size={16} />
+                      <span data-seat-avatar={pl.seatIndex} className="inline-flex">
+                        <ArkCube seat={pl.seatIndex} size={16} />
+                      </span>
                       {isMe ? `${pl.nickname}（你）` : pl.nickname}
                       {pl.isBot && <AiMark size={14} />}
                       {pl.seatIndex === v.currentSeat && !finished && <span className="ark-turn-dot" title="当前行动" />}

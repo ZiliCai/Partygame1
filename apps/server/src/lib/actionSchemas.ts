@@ -351,6 +351,25 @@ export const ACTION_SCHEMAS: Record<GameType, GameSchema> = {
     play: { cards: distinct(int(0, 53), 12), rank: opt(int(0, 13)) },
     pass: NONE,
     next_round: NONE,
+  },  // 你画我猜. Strokes use their own event (game:stroke); `tick` is the server's clock and has no schema on purpose.
+  draw: {
+    choose: { index: int(0, 2) },
+    guess: { text: (v) => typeof v === 'string' && v.trim().length > 0 && v.length <= 60 },
+    undo: NONE,
+    clear: NONE,
+    end: NONE,
+  },
+  doudizhu: {
+    bid: { take: bool },
+    play: { cards: distinct(int(0, 53), 20) },
+    pass: NONE,
+    next_round: NONE,
+  },
+  guandan: {
+    play: { cards: distinct(int(0, 107), 27) },
+    pass: NONE,
+    give_back: { card: int(0, 107) },
+    next_hand: NONE,
   },
 };
 

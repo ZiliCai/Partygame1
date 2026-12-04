@@ -146,6 +146,9 @@ export const api = {
   deleteAccount(password?: string) {
     return request<{ ok: true }>('/api/account/delete', { method: 'POST', body: JSON.stringify({ password }) });
   },
+  buyItem(itemId: string) {
+    return request<{ user: UserProfile }>('/api/shop/buy', { method: 'POST', body: JSON.stringify({ itemId }) });
+  },
   redeemCode(code: string) {
     return request<{ user: UserProfile; quota?: DailyFriendQuota }>('/api/account/redeem', {
       method: 'POST',

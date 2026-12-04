@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Apple, Award, CookingPot, Flag, HandPlatter, PartyPopper, Wine, X, type LucideIcon } from 'lucide-react';
+import { Apple, Award, CookingPot, Egg, Flag, Flower2, Footprints, HandPlatter, PartyPopper, Wine, X, type LucideIcon } from 'lucide-react';
 import { BADGES, badgeArt, itemArt, type BadgeRarity, type GrowthItemId } from '@partygame/shared';
 
 /** Fallback icons while an item's painting is missing. */
@@ -10,6 +10,9 @@ export const ITEM_ICON: Record<GrowthItemId, LucideIcon> = {
   pot: CookingPot,
   pennant: Flag,
   tomato: Apple,
+  egg: Egg,
+  slipper: Footprints,
+  flower: Flower2,
 };
 
 /** Centered details card over a dimmed page; tap outside or the cross to close. */
@@ -97,6 +100,14 @@ export function ItemCardArt({ id, width, dim = false }: { id: GrowthItemId; widt
   const Icon = ITEM_ICON[id];
   const h = Math.round((width * 4) / 3);
   const cls = dim ? 'grayscale opacity-50' : '';
+  // Throwables without a painted card: the icon on a plain card.
+  if (itemArt(id, 'card').startsWith('/assets/throw/')) {
+    return (
+      <span className={`grid place-items-center rounded-xl border-2 border-[#D97706] bg-[#FBF3E2] ${cls}`} style={{ width, height: h }}>
+        <ItemIcon id={id} size={Math.round(width * 0.62)} />
+      </span>
+    );
+  }
   if (failed) {
     return (
       <span

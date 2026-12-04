@@ -156,7 +156,7 @@ function PlayerChip({
       )}
       <span className="flex items-center gap-1 min-w-0">
         <span ref={seatRef} className={`relative shrink-0 ${isTurn ? 'animate-seat-bob' : ''}`}>
-          <AvatarBadge avatarId={player.avatarId} size="sm" className="!w-[20px] !h-[20px] !text-[12px]" />
+          <AvatarBadge seat={player.seatIndex} avatarId={player.avatarId} size="sm" className="!w-[20px] !h-[20px] !text-[12px]" />
         </span>
         <span className={`[overflow-wrap:anywhere] min-w-0 text-[10px] font-bold leading-[13px] ${isTurn ? 'text-[#C2410C]' : 'text-[#574C41]'}`}>
           {isMe ? '我' : player.nickname}
@@ -1113,7 +1113,7 @@ function SwapSheet({
             }}
             className={`shrink-0 flex items-center gap-1.5 rounded-full border px-2 py-1 ${target === p.seatIndex ? 'border-[#7B4FA8] bg-[#EBE0F5]' : 'border-[#E7DFD1] bg-white'}`}
           >
-            <AvatarBadge avatarId={p.avatarId} size="sm" className="!w-[22px] !h-[22px] !text-[12px]" />
+            <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="sm" className="!w-[22px] !h-[22px] !text-[12px]" />
             <span className="text-xs font-bold text-[#2C241D]">{p.nickname}</span>
             <LandmarkPips player={p} size={5} />
           </button>
@@ -1358,7 +1358,7 @@ function ValleyExtras({
           {state.players.map((p) => (
             <button key={p.seatIndex} type="button" onClick={() => onOpenPlayer(p.seatIndex)} className="text-left">
               <div className="flex items-center gap-2 mb-1">
-                <AvatarBadge avatarId={p.avatarId} size="sm" />
+                <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="sm" />
                 <span className="text-[12px] font-bold leading-tight text-[#2C241D] flex-1 min-w-0 [overflow-wrap:anywhere]">{p.seatIndex === me?.seatIndex ? `${p.nickname}（我）` : p.nickname}</span>
                 <span className="inline-flex items-center gap-0.5 text-[12px] font-black"><CoinIcon size={13} />{p.coins}</span>
                 <LandmarkPips player={p} size={7} />

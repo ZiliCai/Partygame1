@@ -22,8 +22,14 @@ export function DyCard({
   delayMs = 0,
   onClick,
   className = '',
+  jokerTag = '百搭',
+  tag,
 }: {
   card?: DengyanCard | null;
+  /** Pill on a joker's face; 干瞪眼 jokers are wild. Pass null for games where they are not. */
+  jokerTag?: string | null;
+  /** Small pill on any card, e.g. 掼蛋's wild level card. */
+  tag?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg';
   faceDown?: boolean;
   selected?: boolean;
@@ -93,7 +99,7 @@ export function DyCard({
             <span>{isBigJoker ? '大' : '小'}</span>
             <span>王</span>
           </span>
-          {size !== 'xs' && <span className="dy-wild-pill">百搭</span>}
+          {size !== 'xs' && jokerTag && <span className="dy-wild-pill">{jokerTag}</span>}
         </>
       ) : (
         <>
@@ -104,6 +110,7 @@ export function DyCard({
           <span className="dy-card-center" aria-hidden="true">
             {sym}
           </span>
+          {tag && size !== 'xs' && <span className="dy-wild-pill">{tag}</span>}
         </>
       )}
     </Tag>

@@ -23,6 +23,9 @@ import {
   Heart,
   HeartCrack,
   LifeBuoy,
+  MessageCircleQuestion,
+  Palette,
+  Pencil,
 } from 'lucide-react';
 import {
   BOT_LEVEL_NAMES,
@@ -42,6 +45,9 @@ import {
   XQ_BOT_DESCRIPTIONS, type XqConfig, type XqView,
   HOLDEM_BOT_DESCRIPTIONS, type HoldemConfig, type HoldemView,
   DENGYAN_BOT_DESCRIPTIONS, type DengyanConfig, type DengyanView,
+  DDZ_BOT_DESCRIPTIONS, type DdzConfig, type DdzView,
+  GD_BOT_DESCRIPTIONS, type GdConfig, type GdView,
+  type DrawConfig, type DrawView, gameAllowsBots,
   ISLE_BOT_DESCRIPTIONS, type IsleView,
   AV_BOT_DESCRIPTIONS, AV_FACTION_COUNTS, formatAvRoleLineup, resolveAvRoles, type AvConfig, type AvView,
   LB_BOT_LEVEL_DESCRIPTIONS,
@@ -100,6 +106,8 @@ import { ChipIcon as HoldemChipIcon, DealerButton as HoldemDealerBtn } from '../
 import { HoldemSettings } from '../components/holdem/HoldemSettings';
 import { DyDeckIcon, DyJokerBadge } from '../components/dengyan/DengyanCards';
 import { DengyanSettings } from '../components/dengyan/DengyanSettings';
+import { DdzSettings, GdSettings } from '../components/climb/ClimbSettings';
+import { DrawSettings } from '../components/draw/DrawSettings';
 import { CitCoinIcon, CitCrownIcon } from '../components/citadels/CitPieces';
 import { ResIcon } from '../components/isle/IslePieces';
 import { TokenCrown, TokenFail, TokenLady, TokenSuccess } from '../components/avalon/AvPieces';
@@ -108,7 +116,7 @@ import { BonusIcon } from '../components/luckybox/LuckyboxPieces';
 import { CATEGORY_STYLE, CoinIcon } from '../components/valley/ValleyPieces';
 import { SettlementModal } from '../components/SettlementModal';
 import { ConfettiOverlay, TreatBar } from '../components/GrowthItems';
-import { ClosingButton, MarkIcons, PrankBackPill, PrankContext, PrankMarksBar, PrankOverlay, type PrankApi } from '../components/Pranks';
+import { PrankContext, ShopSheet, ThrowLayer, ThrowTaps, type PrankApi } from '../components/Pranks';
 import { AiLevelChip, AiMark } from '../components/AiMark';
 
 // Each game's screen is its own file, downloaded when a game of that kind starts.
@@ -133,6 +141,9 @@ const GomokuGameView = lazyPage(() => import('../components/gomoku/GomokuGameVie
 const XiangqiGameView = lazyPage(() => import('../components/xiangqi/XiangqiGameView'), 'XiangqiGameView');
 const HoldemGameView = lazyPage(() => import('../components/holdem/HoldemGameView'), 'HoldemGameView');
 const DengyanGameView = lazyPage(() => import('../components/dengyan/DengyanGameView'), 'DengyanGameView');
+const DdzGameView = lazyPage(() => import('../components/doudizhu/DdzGameView'), 'DdzGameView');
+const GdGameView = lazyPage(() => import('../components/guandan/GdGameView'), 'GdGameView');
+const DrawGameView = lazyPage(() => import('../components/draw/DrawGameView'), 'DrawGameView');
 const IsleGameView = lazyPage(() => import('../components/isle/IsleGameView'), 'IsleGameView');
 const AvalonGameView = lazyPage(() => import('../components/avalon/AvalonGameView'), 'AvalonGameView');
 const LuckyboxGameView = lazyPage(() => import('../components/luckybox/LuckyboxGameView'), 'LuckyboxGameView');
@@ -171,11 +182,9 @@ export function RoomPage() {
   const [muted, setMuted] = useState(sound.isMuted());
   const [emotes, setEmotes] = useState<EmoteBroadcast[]>([]);
   const [confetti, setConfetti] = useState<ConfettiBroadcast[]>([]);
-  /** finishedAt of the match this player already threw confetti on. */
-  const [confettiFor, setConfettiFor] = useState<number | null>(null);
+  /** Throws in flight; each removes itself when its scene ends. */
   const [pranks, setPranks] = useState<PrankBroadcast[]>([]);
-  /** Pranks aimed at this player that can still be thrown back. */
-  const [backPills, setBackPills] = useState<PrankBroadcast[]>([]);
+  const [shopOpen, setShopOpen] = useState(false);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -232,9 +241,8 @@ export function RoomPage() {
 
     const onPrank = (p: PrankBroadcast) => {
       if (p.roomCode !== code) return;
-      setPranks((prev) => [...prev.slice(-1), p]);
-      setTimeout(() => setPranks((prev) => prev.filter((x) => x.id !== p.id)), p.item === 'pennant' ? 2800 : 2300);
-      if (p.backBy === user.id) setBackPills((prev) => [...prev.filter((x) => x.item !== p.item), p]);
+      // A storm of throws stays playable: the oldest scenes give way.
+      setPranks((prev) => [...prev.slice(-11), p]);
     };
 
     const onConnect = () => {
@@ -486,6 +494,13 @@ export function RoomPage() {
   const holdemConfig = room.config as HoldemConfig;
   const isDengyan = room.gameType === 'dengyan';
   const dengyanConfig = room.config as DengyanConfig;
+  const isDoudizhu = room.gameType === 'doudizhu';
+  const ddzConfig = room.config as DdzConfig;
+  const isGuandan = room.gameType === 'guandan';
+  const gdConfig = room.config as GdConfig;
+  const isDraw = room.gameType === 'draw';
+  const drawConfig = room.config as DrawConfig;
+  const allowsBots = gameAllowsBots(room.gameType);
   const classicConfig = room.config as GomokuConfig | XqConfig;
   const isHost = Boolean(mySeat?.isHost);
   const humanCount = room.seats.filter((s) => !s.isBot).length;
@@ -508,30 +523,21 @@ export function RoomPage() {
     void sendRoomCommand(() => emitAck((cb) => getSocket().emit('room:add_bot', { code: room.code, level }, cb)));
   };
 
-  const throwConfetti = async () => {
-    const at = room.result?.finishedAt ?? null;
-    await emitAck((cb) => getSocket().emit('room:confetti', { code: room.code }, cb));
-    setConfettiFor(at);
-    void refreshQuota();
-  };
   const prankApi: PrankApi = {
     room,
     meId: user?.id ?? null,
-    items: user?.items ?? {},
     prank: async (item, target, opts) => {
       sound.unlock();
       await emitAck((cb) => getSocket().emit('room:prank', { code: room.code, item, target, ...opts }, cb));
       if (!opts?.free) void refreshQuota();
     },
-    confetti:
-      room.status === 'finished' && room.result && confettiFor !== room.result.finishedAt && role === 'player'
-        ? throwConfetti
-        : undefined,
     notify: showToast,
   };
-  const throwBack = (p: PrankBroadcast) => {
-    setBackPills((prev) => prev.filter((x) => x.id !== p.id));
-    void sendRoomCommand(() => emitAck((cb) => getSocket().emit('room:prank_back', { code: room.code, id: p.id }, cb)));
+  const confettiFrom = (p: PrankBroadcast) => {
+    const c: ConfettiBroadcast = { id: p.id, roomCode: p.roomCode, userId: '', nickname: p.fromSeat === p.toSeat ? p.fromName : `${p.fromName} 给 ${p.toName}` };
+    sound.playEmote();
+    setConfetti((prev) => [...prev.slice(-2), c]);
+    setTimeout(() => setConfetti((prev) => prev.filter((x) => x.id !== c.id)), 4000);
   };
 
   return (
@@ -544,19 +550,14 @@ export function RoomPage() {
     >
       <EmoteOverlay emotes={emotes} />
       <ConfettiOverlay bursts={confetti} />
-      <PrankOverlay pranks={pranks} mySeatIndex={mySeat?.seatIndex ?? null} />
-      {backPills.length > 0 && (
-        <div className="pointer-events-none fixed left-1/2 top-[168px] z-[57] flex -translate-x-1/2 flex-col items-center gap-1.5">
-          {backPills.map((p) => (
-            <PrankBackPill
-              key={p.id}
-              p={p}
-              onBack={() => throwBack(p)}
-              onClose={() => setBackPills((prev) => prev.filter((x) => x.id !== p.id))}
-            />
-          ))}
-        </div>
-      )}
+      <ThrowLayer
+        pranks={pranks}
+        mySeatIndex={mySeat?.seatIndex ?? null}
+        onConfetti={confettiFrom}
+        onDone={(id) => setPranks((prev) => prev.filter((x) => x.id !== id))}
+      />
+      <ThrowTaps openShop={() => setShopOpen(true)} />
+      {shopOpen && <ShopSheet onClose={() => setShopOpen(false)} />}
 
       {toast && (
         <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#2C241D] text-white text-xs font-medium px-4 py-2 shadow-lg">
@@ -588,7 +589,6 @@ export function RoomPage() {
         </div>
 
         <div className="flex items-center gap-1.5">
-          <ClosingButton variant="header" />
           <button
             type="button"
             onClick={() => {
@@ -603,8 +603,6 @@ export function RoomPage() {
           </button>
         </div>
       </header>
-
-      <PrankMarksBar room={room} />
 
       {offline && (
         <p role="status" className="mb-2 rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-semibold text-red-800">
@@ -629,11 +627,11 @@ export function RoomPage() {
           {/* Invite Card */}
           <div
             className={`relative overflow-hidden rounded-3xl bg-gradient-to-br text-white p-4 shadow-sm ${
-              isDengyan ? 'from-[#112B38] via-[#1E4658] to-[#9A3412]' : isHoldem ? 'from-[#0E3426] via-[#18523C] to-[#7C2D12]' : isGomoku ? 'from-[#1F2937] via-[#4B3A26] to-[#C99A5B]' : isXiangqi ? 'from-[#7F1D1D] via-[#9A3412] to-[#C99A5B]' : isArknova ? 'from-[#173628] via-[#26563B] to-[#AD8237]' : isDrift ? 'from-[#12324A] via-[#1E5A7A] to-[#C9A46A]' : isFoundry ? 'from-[#451A03] via-[#7C2D12] to-[#0F766E]' : isDuel ? 'from-[#7C2D12] via-[#9A3412] to-[#1E3A8A]' : isMosaic ? 'from-[#164E63] via-[#0E7490] to-[#B45309]' : isMonopoly ? 'from-[#7C2D12] via-[#B45309] to-[#0F766E]' : isCodenames ? 'from-[#1E293B] via-[#312E81] to-[#991B1B]' : isGreed ? 'from-[#451A03] via-[#92400E] to-[#0F766E]' : isCitadels ? 'from-[#5B3516] via-[#8B5A2B] to-[#C89128]' : isLastcard ? 'from-[#123F33] to-[#1F7A5A]' : isAvalon ? 'from-[#1E355C] via-[#2B4C7E] to-[#7A2021]' : isIsle ? 'from-[#17544D] to-[#C7772B]' : isSixth ? 'from-[#5B2A17] to-[#C2553D]' : isRailway ? 'from-[#123F3C] to-[#1D7363]' : isGems ? 'from-[#0F5C47] to-[#1FA37A]' : isValley ? 'from-[#3E6B33] to-[#7FA53A]' : isTalisman ? 'from-[#8A3A1C] to-[#C2410C]' : isFengsheng ? 'from-[#2A1A14] to-[#7F1D1D]' : isLuckybox ? 'from-[#9A3412] to-[#F59E0B]' : 'from-[#EA580C] to-[#D97706]'
+              isDoudizhu ? 'from-[#450A0A] via-[#991B1B] to-[#D97706]' : isGuandan ? 'from-[#042F2E] via-[#0F766E] to-[#B45309]' : isDraw ? 'from-[#831843] via-[#BE185D] to-[#F59E0B]' : isDengyan ? 'from-[#112B38] via-[#1E4658] to-[#9A3412]' : isHoldem ? 'from-[#0E3426] via-[#18523C] to-[#7C2D12]' : isGomoku ? 'from-[#1F2937] via-[#4B3A26] to-[#C99A5B]' : isXiangqi ? 'from-[#7F1D1D] via-[#9A3412] to-[#C99A5B]' : isArknova ? 'from-[#173628] via-[#26563B] to-[#AD8237]' : isDrift ? 'from-[#12324A] via-[#1E5A7A] to-[#C9A46A]' : isFoundry ? 'from-[#451A03] via-[#7C2D12] to-[#0F766E]' : isDuel ? 'from-[#7C2D12] via-[#9A3412] to-[#1E3A8A]' : isMosaic ? 'from-[#164E63] via-[#0E7490] to-[#B45309]' : isMonopoly ? 'from-[#7C2D12] via-[#B45309] to-[#0F766E]' : isCodenames ? 'from-[#1E293B] via-[#312E81] to-[#991B1B]' : isGreed ? 'from-[#451A03] via-[#92400E] to-[#0F766E]' : isCitadels ? 'from-[#5B3516] via-[#8B5A2B] to-[#C89128]' : isLastcard ? 'from-[#123F33] to-[#1F7A5A]' : isAvalon ? 'from-[#1E355C] via-[#2B4C7E] to-[#7A2021]' : isIsle ? 'from-[#17544D] to-[#C7772B]' : isSixth ? 'from-[#5B2A17] to-[#C2553D]' : isRailway ? 'from-[#123F3C] to-[#1D7363]' : isGems ? 'from-[#0F5C47] to-[#1FA37A]' : isValley ? 'from-[#3E6B33] to-[#7FA53A]' : isTalisman ? 'from-[#8A3A1C] to-[#C2410C]' : isFengsheng ? 'from-[#2A1A14] to-[#7F1D1D]' : isLuckybox ? 'from-[#9A3412] to-[#F59E0B]' : 'from-[#EA580C] to-[#D97706]'
             }`}
           >
             <img
-              src={isDengyan ? '/assets/dengyan/cover.jpg' : isHoldem ? '/assets/holdem/cover.jpg' : isGomoku ? '/assets/gomoku/cover.jpg' : isXiangqi ? '/assets/xiangqi/cover.jpg' : isArknova ? '/assets/arknova/cover.jpg' : isDrift ? '/assets/drift/cover.jpg' : isFoundry ? '/assets/foundry/cover.jpg' : isDuel ? '/assets/duel/cover.jpg' : isMosaic ? '/assets/mosaic/cover.jpg' : isMonopoly ? '/assets/cover-estate.jpg' : isCodenames ? '/assets/codenames/cover.jpg' : isGreed ? '/assets/greed/cover.jpg' : isCitadels ? '/assets/citadels/cover.jpg' : isLastcard ? '/assets/lastcard/cover.jpg' : isAvalon ? '/assets/avalon/cover.jpg' : isIsle ? '/assets/isle/cover.jpg' : isSixth ? '/assets/sixth/cover.jpg' : isRailway ? '/assets/railway/cover.jpg' : isGems ? '/assets/gems/cover-gems.jpg' : isValley ? '/assets/valley/cover.jpg' : isTalisman ? '/assets/talisman/cover.jpg' : isFengsheng ? '/assets/fengsheng/cover.jpg' : isLuckybox ? '/assets/luckybox/cover.jpg' : '/assets/art-airport.jpg'}
+              src={isDoudizhu ? '/assets/doudizhu/cover.jpg' : isGuandan ? '/assets/guandan/cover.jpg' : isDraw ? '/assets/draw/cover.jpg' : isDengyan ? '/assets/dengyan/cover.jpg' : isHoldem ? '/assets/holdem/cover.jpg' : isGomoku ? '/assets/gomoku/cover.jpg' : isXiangqi ? '/assets/xiangqi/cover.jpg' : isArknova ? '/assets/arknova/cover.jpg' : isDrift ? '/assets/drift/cover.jpg' : isFoundry ? '/assets/foundry/cover.jpg' : isDuel ? '/assets/duel/cover.jpg' : isMosaic ? '/assets/mosaic/cover.jpg' : isMonopoly ? '/assets/cover-estate.jpg' : isCodenames ? '/assets/codenames/cover.jpg' : isGreed ? '/assets/greed/cover.jpg' : isCitadels ? '/assets/citadels/cover.jpg' : isLastcard ? '/assets/lastcard/cover.jpg' : isAvalon ? '/assets/avalon/cover.jpg' : isIsle ? '/assets/isle/cover.jpg' : isSixth ? '/assets/sixth/cover.jpg' : isRailway ? '/assets/railway/cover.jpg' : isGems ? '/assets/gems/cover-gems.jpg' : isValley ? '/assets/valley/cover.jpg' : isTalisman ? '/assets/talisman/cover.jpg' : isFengsheng ? '/assets/fengsheng/cover.jpg' : isLuckybox ? '/assets/luckybox/cover.jpg' : '/assets/art-airport.jpg'}
               alt=""
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
@@ -650,6 +648,19 @@ export function RoomPage() {
                         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#8F6518]"><Coins size={14} /></span>
                         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#2E5B88]"><Zap size={14} /></span>
                         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#2E6F40]"><Leaf size={14} /></span>
+                      </>
+                    )
+                    : isDraw ? (
+                      <>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#BE185D]"><Pencil size={14} /></span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#1E88E5]"><Palette size={14} /></span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#15803D]"><MessageCircleQuestion size={14} /></span>
+                      </>
+                    )
+                    : isDoudizhu || isGuandan ? (
+                      <>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90"><DyDeckIcon size={16} /></span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90"><DyJokerBadge big size={16} /></span>
                       </>
                     )
                     : isDengyan ? (
@@ -843,7 +854,7 @@ export function RoomPage() {
                   <span>已满员</span>
                 </span>
               )}
-              {isHost && room.seats.length < room.maxSeats && (
+              {isHost && allowsBots && room.seats.length < room.maxSeats && (
                 <AddBotButton onAdd={(level) => addBot(supportsBotLevels ? level : undefined)} />
               )}
             </div>
@@ -897,7 +908,6 @@ export function RoomPage() {
                         {/* Full name: six characters per line, wrapping if longer. */}
                         <p className="text-xs font-bold leading-[15px] text-[#2C241D] [overflow-wrap:anywhere]">
                           {seat.nickname}
-                          <MarkIcons marks={room.marks?.[seat.userId]} size={15} className="ml-1 -mt-0.5" />
                         </p>
                         <div className="flex flex-wrap items-center gap-1 mt-1">
                           {!seat.isBot && <LevelTag level={seat.level} />}
@@ -1392,6 +1402,36 @@ export function RoomPage() {
                   )}
                 </div>
               </div>
+            ) : isDraw ? (
+              <DrawSettings
+                config={drawConfig}
+                isHost={isHost}
+                onChange={(config) =>
+                  void sendRoomCommand(() =>
+                    emitAck((cb) => getSocket().emit('room:update_config', { code: room.code, config }, cb)),
+                  )
+                }
+              />
+            ) : isDoudizhu ? (
+              <DdzSettings
+                config={ddzConfig}
+                isHost={isHost}
+                onChange={(config) =>
+                  void sendRoomCommand(() =>
+                    emitAck((cb) => getSocket().emit('room:update_config', { code: room.code, config }, cb)),
+                  )
+                }
+              />
+            ) : isGuandan ? (
+              <GdSettings
+                config={gdConfig}
+                isHost={isHost}
+                onChange={(config) =>
+                  void sendRoomCommand(() =>
+                    emitAck((cb) => getSocket().emit('room:update_config', { code: room.code, config }, cb)),
+                  )
+                }
+              />
             ) : isDengyan ? (
               <DengyanSettings
                 config={dengyanConfig}
@@ -1899,7 +1939,7 @@ export function RoomPage() {
                     </span>
                   )
                 ) : (
-                  <span>单人 + AI 试玩不限次数 · 邀请好友每日免费 {freeDailyFriendMatches} 局</span>
+                  <span>{allowsBots ? '单人 + AI 试玩不限次数 · ' : ''}邀请好友每日免费 {freeDailyFriendMatches} 局</span>
                 )}
               </span>
               <button
@@ -2185,6 +2225,30 @@ export function RoomPage() {
         />
       )}
 
+      {room.status !== 'waiting' && room.game != null && isDoudizhu && (
+        <DdzGameView
+          room={room}
+          view={room.game as DdzView}
+          mySeatIndex={mySeat?.seatIndex ?? null}
+          onAction={(action) => sendGameAction(action)}
+          onEmote={(emoteId) =>
+            void sendRoomCommand(() => emitAck((cb) => getSocket().emit('room:emote', { code: room.code, emoteId }, cb)))
+          }
+        />
+      )}
+
+      {room.status !== 'waiting' && room.game != null && isGuandan && (
+        <GdGameView
+          room={room}
+          view={room.game as GdView}
+          mySeatIndex={mySeat?.seatIndex ?? null}
+          onAction={(action) => sendGameAction(action)}
+          onEmote={(emoteId) =>
+            void sendRoomCommand(() => emitAck((cb) => getSocket().emit('room:emote', { code: room.code, emoteId }, cb)))
+          }
+        />
+      )}
+
       {room.status !== 'waiting' && room.game != null && isDengyan && (
         <DengyanGameView
           room={room}
@@ -2196,6 +2260,21 @@ export function RoomPage() {
               emitAck((cb) => getSocket().emit('room:emote', { code: room.code, emoteId }, cb)),
             )
           }
+        />
+      )}
+
+      {room.status !== 'waiting' && room.game != null && isDraw && (
+        <DrawGameView
+          room={room}
+          view={room.game as DrawView}
+          mySeatIndex={mySeat?.seatIndex ?? null}
+          onAction={(action) => sendGameAction(action)}
+          onEmote={(emoteId) =>
+            void sendRoomCommand(() =>
+              emitAck((cb) => getSocket().emit('room:emote', { code: room.code, emoteId }, cb)),
+            )
+          }
+          onError={showToast}
         />
       )}
 
@@ -2311,7 +2390,7 @@ export function RoomPage() {
         />
       )}
 
-      {room.status !== 'waiting' && ludoState && !isGems && !isValley && !isTalisman && !isFengsheng && !isLuckybox && !isRailway && !isSixth && !isIsle && !isAvalon && !isLastcard && !isCitadels && !isArknova && !isGreed && !isCodenames && !isMonopoly && !isMosaic && !isDuel && !isFoundry && !isDrift && !isGomoku && !isXiangqi && !isHoldem && !isDengyan && (
+      {room.status !== 'waiting' && ludoState && !isGems && !isValley && !isTalisman && !isFengsheng && !isLuckybox && !isRailway && !isSixth && !isIsle && !isAvalon && !isLastcard && !isCitadels && !isArknova && !isGreed && !isCodenames && !isMonopoly && !isMosaic && !isDuel && !isFoundry && !isDrift && !isGomoku && !isXiangqi && !isHoldem && !isDengyan && !isDraw && !isDoudizhu && !isGuandan && (
         <LudoGameView
           room={room}
           state={ludoState}
@@ -2331,7 +2410,7 @@ export function RoomPage() {
       {levelSeat !== null && room.status === 'waiting' && room.seats.find((s) => s.seatIndex === levelSeat)?.isBot && (
         <BotLevelSheet
           title={`调整 ${room.seats.find((s) => s.seatIndex === levelSeat)!.nickname} 的水平`}
-          descriptions={isDengyan ? DENGYAN_BOT_DESCRIPTIONS : isHoldem ? HOLDEM_BOT_DESCRIPTIONS : isGomoku ? GOMOKU_BOT_DESCRIPTIONS : isXiangqi ? XQ_BOT_DESCRIPTIONS : isArknova ? ARK_BOT_DESCRIPTIONS : isDrift ? DRIFT_BOT_DESCRIPTIONS : isFoundry ? FOUNDRY_BOT_DESCRIPTIONS : isDuel ? DUEL_BOT_DESCRIPTIONS : isMosaic ? MOSAIC_BOT_DESCRIPTIONS : isMonopoly ? MONO_BOT_DESCRIPTIONS : isCodenames ? CN_BOT_DESCRIPTIONS : isGreed ? GREED_BOT_DESCRIPTIONS : isCitadels ? CIT_BOT_DESCRIPTIONS : isLastcard ? LC_BOT_DESCRIPTIONS : isAvalon ? AV_BOT_DESCRIPTIONS : isIsle ? ISLE_BOT_DESCRIPTIONS : isSixth ? SIX_BOT_DESCRIPTIONS : isRailway ? RAIL_BOT_DESCRIPTIONS : isValley ? VALLEY_BOT_LEVEL_DESCRIPTIONS : isTalisman ? TALISMAN_BOT_LEVEL_DESCRIPTIONS : isFengsheng ? FS_BOT_LEVEL_DESCRIPTIONS : isLuckybox ? LB_BOT_LEVEL_DESCRIPTIONS : undefined}
+          descriptions={isDoudizhu ? DDZ_BOT_DESCRIPTIONS : isGuandan ? GD_BOT_DESCRIPTIONS : isDengyan ? DENGYAN_BOT_DESCRIPTIONS : isHoldem ? HOLDEM_BOT_DESCRIPTIONS : isGomoku ? GOMOKU_BOT_DESCRIPTIONS : isXiangqi ? XQ_BOT_DESCRIPTIONS : isArknova ? ARK_BOT_DESCRIPTIONS : isDrift ? DRIFT_BOT_DESCRIPTIONS : isFoundry ? FOUNDRY_BOT_DESCRIPTIONS : isDuel ? DUEL_BOT_DESCRIPTIONS : isMosaic ? MOSAIC_BOT_DESCRIPTIONS : isMonopoly ? MONO_BOT_DESCRIPTIONS : isCodenames ? CN_BOT_DESCRIPTIONS : isGreed ? GREED_BOT_DESCRIPTIONS : isCitadels ? CIT_BOT_DESCRIPTIONS : isLastcard ? LC_BOT_DESCRIPTIONS : isAvalon ? AV_BOT_DESCRIPTIONS : isIsle ? ISLE_BOT_DESCRIPTIONS : isSixth ? SIX_BOT_DESCRIPTIONS : isRailway ? RAIL_BOT_DESCRIPTIONS : isValley ? VALLEY_BOT_LEVEL_DESCRIPTIONS : isTalisman ? TALISMAN_BOT_LEVEL_DESCRIPTIONS : isFengsheng ? FS_BOT_LEVEL_DESCRIPTIONS : isLuckybox ? LB_BOT_LEVEL_DESCRIPTIONS : undefined}
           current={room.seats.find((s) => s.seatIndex === levelSeat)!.botLevel ?? 'normal'}
           hardLocked={hardBotMembersOnly && !isSupporter(user)}
           onRequireMember={() => {
@@ -2376,7 +2455,6 @@ export function RoomPage() {
             )
           }
           onLeave={() => void handleLeave()}
-          marks={room.marks}
         />
       )}
     </div>

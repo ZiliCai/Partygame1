@@ -11,14 +11,21 @@ import {
   WEEKLY_LONG_MINUTES,
   BIG_TABLE_HUMANS,
   GROWTH_ITEMS,
-  ITEM_MAX_HOLD,
+  ITEM_HOLD_LIMIT,
+  COINS_FRIEND_MATCH,
+  COINS_PRACTICE_DAILY_MATCHES,
+  COINS_PRACTICE_MATCH,
+  COINS_START,
+  COINS_WEEKLY_GOAL,
+  COINS_WIN_BONUS,
+  getGrowthItem,
+  levelUpCoinsBetween,
   MARATHON_MINUTES,
   gameMastery,
   TREAT_BONUS,
   XP_MIN_SECONDS,
   XP_PRACTICE_DAILY_CAP,
   beijingWeekKey,
-  levelUpItem,
   type GrowthItemId,
   type GrowthItems,
   getGrowthFrame,
@@ -56,6 +63,7 @@ interface UserRow {
   frame_id: string | null;
   leaderboard_hidden: number | null;
   items_json: string | null;
+  coins: number | null;
   created_at: number;
   updated_at: number;
 }
@@ -102,6 +110,9 @@ export interface InviteRow {
 export class InviteError extends Error {}
 export class RedeemError extends Error {}
 
+/** A shop purchase that can't go through (message is shown to the player). */
+export class ShopError extends Error {}
+
 export interface RedeemRow {
   code: string;
   note: string;
@@ -135,7 +146,7 @@ function parseItems(json: string | null | undefined): GrowthItems {
     const out: GrowthItems = {};
     for (const { id } of GROWTH_ITEMS) {
       const n = Number(raw[id]);
-      if (Number.isFinite(n) && n > 0) out[id] = Math.min(ITEM_MAX_HOLD, Math.floor(n));
+      if (Number.isFinite(n) && n > 0) out[id] = Math.min(ITEM_HOLD_LIMIT, Math.floor(n));
     }
     return out;
   } catch {
@@ -159,6 +170,7 @@ function rowToProfile(row: UserRow): UserProfile {
     frameId: row.frame_id ?? null,
     leaderboardHidden: row.leaderboard_hidden === 1,
     items: parseItems(row.items_json),
+    coins: row.coins ?? COINS_START,
     createdAt: row.created_at,
   };
 }
@@ -284,6 +296,7 @@ export class AppDatabase {
     if (!cols.has('leaderboard_hidden')) this.db.exec('ALTER TABLE users ADD COLUMN leaderboard_hidden INTEGER NOT NULL DEFAULT 0;');
     if (!cols.has('items_json')) this.db.exec("ALTER TABLE users ADD COLUMN items_json TEXT NOT NULL DEFAULT '{}';");
     if (!cols.has('treats_used')) this.db.exec('ALTER TABLE users ADD COLUMN treats_used INTEGER NOT NULL DEFAULT 0;');
+    if (!cols.has('coins')) this.db.exec(`ALTER TABLE users ADD COLUMN coins INTEGER NOT NULL DEFAULT ${COINS_START};`);
 
     // Growth ledger: one row per human per finished match (constants/growth.ts has the rules).
     this.db.exec(`
@@ -837,6 +850,9 @@ export class AppDatabase {
       xiangqi: emptyGameEntry('xiangqi'),
       holdem: emptyGameEntry('holdem'),
       dengyan: emptyGameEntry('dengyan'),
+      draw: emptyGameEntry('draw'),
+      doudizhu: emptyGameEntry('doudizhu'),
+      guandan: emptyGameEntry('guandan'),
     };
 
     let totalMatches = 0;
@@ -974,20 +990,21 @@ export class AppDatabase {
       const total = before + gained;
       if (gained > 0) this.db.prepare('UPDATE users SET xp = ? WHERE id = ?').run(total, p.userId);
 
-      // Trial cards at Lv.5 and Lv.10, then one per level from Lv.20, as long as there is room for it.
-      const itemsGained: GrowthItemId[] = [];
-      const fromLevel = levelForXp(before);
-      const toLevel = levelForXp(total);
-      if (toLevel > fromLevel) {
-        const held = this.readItems(p.userId);
-        for (let l = fromLevel + 1; l <= toLevel; l++) {
-          const id = levelUpItem(l, held);
-          if (!id) continue;
-          held[id] = (held[id] ?? 0) + 1;
-          itemsGained.push(id);
+      // Coins: for finishing (practice only for the first few a day), for each level reached, for each weekly goal.
+      let coins = 0;
+      if (result.durationSec >= XP_MIN_SECONDS) {
+        if (kind === 'practice') {
+          const today = this.db
+            .prepare("SELECT COUNT(*) AS n FROM xp_events WHERE user_id = ? AND day_key = ? AND kind = 'practice'")
+            .get(p.userId, dayKey) as { n: number };
+          if (Number(today.n) <= COINS_PRACTICE_DAILY_MATCHES) coins += COINS_PRACTICE_MATCH;
+        } else {
+          coins += COINS_FRIEND_MATCH + (p.rank === 1 ? COINS_WIN_BONUS : 0);
         }
-        if (itemsGained.length) this.writeItems(p.userId, held);
       }
+      coins += levelUpCoinsBetween(levelForXp(before), levelForXp(total));
+      coins += goalsDone.length * COINS_WEEKLY_GOAL;
+      if (coins > 0) this.db.prepare('UPDATE users SET coins = coins + ? WHERE id = ?').run(coins, p.userId);
 
       for (const q of result.participants) {
         if (q.isBot || q.userId !== p.userId) continue;
@@ -996,7 +1013,7 @@ export class AppDatabase {
         if (xp < full) q.xpCapped = true;
         if (goalsDone.length) q.goalsDone = goalsDone;
         if (bonus) q.xpTreat = bonus;
-        if (itemsGained.length) q.itemsGained = itemsGained;
+        if (coins) q.coinsGained = coins;
       }
     }
   }
@@ -1019,7 +1036,28 @@ export class AppDatabase {
     return true;
   }
 
-  /** Uses one item now (confetti or a prank card). False when the player has none left. */
+  /**
+   * Buys one pack of an item with coins. Throws ShopError when the item is unknown or coins are short.
+   * Returns the updated profile.
+   */
+  buyItem(userId: string, itemId: unknown): UserProfile {
+    const def = typeof itemId === 'string' ? getGrowthItem(itemId) : undefined;
+    if (!def) throw new ShopError('没有这个东西');
+    return this.transaction(() => {
+      const row = this.db.prepare('SELECT coins FROM users WHERE id = ?').get(userId) as { coins: number | null } | undefined;
+      if (!row) throw new ShopError('账号不存在');
+      const coins = row.coins ?? COINS_START;
+      if (coins < def.price) throw new ShopError(`金币不够，还差 ${def.price - coins}`);
+      const held = this.readItems(userId);
+      if ((held[def.id] ?? 0) + def.pack > ITEM_HOLD_LIMIT) throw new ShopError('已经够多了，先用掉一些');
+      held[def.id] = (held[def.id] ?? 0) + def.pack;
+      this.writeItems(userId, held);
+      this.db.prepare('UPDATE users SET coins = ? WHERE id = ?').run(coins - def.price, userId);
+      return this.getUser(userId)!;
+    });
+  }
+
+  /** Uses one item now. False when the player has none left. */
   useItem(userId: string, id: GrowthItemId): boolean {
     return this.transaction(() => this.takeItemRaw(userId, id));
   }

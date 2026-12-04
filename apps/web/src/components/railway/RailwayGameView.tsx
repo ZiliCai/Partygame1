@@ -153,7 +153,7 @@ function PlayerStrip({ view }: { view: RailwayView }) {
           data-me={p.seatIndex === view.viewer}
         >
           <div className="rw-chip-top">
-            <img src={fleet(p.seatIndex)} alt={'车队 ' + (p.seatIndex + 1)} />
+            <img src={fleet(p.seatIndex)} alt={'车队 ' + (p.seatIndex + 1)} data-seat-avatar={p.seatIndex} />
             <strong>{p.final?.total ?? p.points}</strong>
           </div>
           <b className="[overflow-wrap:anywhere]">{p.nickname}</b>

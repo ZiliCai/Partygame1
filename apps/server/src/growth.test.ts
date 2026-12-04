@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  ITEM_MAX_HOLD,
+  COINS_START,
   XP_PRACTICE_DAILY_CAP,
-  levelUpItem,
+  levelUpCoinsBetween,
   levelForXp,
   matchXp,
   xpForLevel,
@@ -56,19 +56,10 @@ describe('growth rules', () => {
     expect(levelForXp(46159)).toBe(49);
   });
 
-  it('gives trial cards at Lv.5 and Lv.10, then from Lv.20 the kind held fewest of, in turn', () => {
-    expect(levelUpItem(4, {})).toBeNull();
-    expect(levelUpItem(5, {})).toBe('champagne');
-    expect(levelUpItem(10, {})).toBe('pot');
-    expect(levelUpItem(10, { pot: ITEM_MAX_HOLD })).toBeNull();
-    expect(levelUpItem(19, {})).toBeNull();
-    expect(levelUpItem(20, {})).toBe('treat');
-    expect(levelUpItem(21, {})).toBe('confetti');
-    expect(levelUpItem(22, {})).toBe('champagne');
-    expect(levelUpItem(20, { treat: 1 })).toBe('confetti');
-    expect(levelUpItem(25, { treat: 1, confetti: 1, champagne: 1, pot: 1, pennant: 1 })).toBe('tomato');
-    const full = { treat: 3, confetti: 3, champagne: 3, pot: 3, pennant: 3, tomato: 3 };
-    expect(levelUpItem(30, full)).toBeNull();
+  it('pays more coins per level from Lv.20', () => {
+    expect(levelUpCoinsBetween(4, 5)).toBe(50);
+    expect(levelUpCoinsBetween(18, 21)).toBe(50 + 100 + 100);
+    expect(levelUpCoinsBetween(7, 7)).toBe(0);
   });
 });
 
@@ -147,46 +138,49 @@ describe('awarding experience', () => {
     expect(db.updateProfile(a.id, { titleId: null }).titleId).toBeNull();
   });
 
-  it('hands out items on level-ups past Lv.20, capped per kind', async () => {
+  it('pays coins for a match, the win, level-ups and goals; the shop spends them', async () => {
     const db = freshDb();
-    const a = (await db.registerUser({ username: 'item11', password: 'secret123' })).user;
-    const b = (await db.registerUser({ username: 'item22', password: 'secret123' })).user;
-    // Just short of Lv.20; a long match crosses several levels.
+    const a = (await db.registerUser({ username: 'coin11', password: 'secret123' })).user;
+    const b = (await db.registerUser({ username: 'coin22', password: 'secret123' })).user;
+    expect(db.getUser(a.id)!.coins).toBe(COINS_START);
     setXp(db, a.id, 6559);
+    setXp(db, b.id, 0);
     const r = result('foundry', 90, [seat(a.id, 0, 1), seat(b.id, 1, 2)]);
-    db.saveMatchResult('I', r);
-    const after = levelForXp(db.getUser(a.id)!.xp!);
-    expect(after).toBeGreaterThanOrEqual(20);
-    expect(r.participants[0].itemsGained).toHaveLength(after - 19);
-    expect(db.getUser(a.id)!.items).toEqual({ treat: 1 });
+    db.saveMatchResult('C', r);
+    const levelsA = levelUpCoinsBetween(19, levelForXp(db.getUser(a.id)!.xp!));
+    const goals = (r.participants[0].goalsDone?.length ?? 0) * 30;
+    expect(r.participants[0].coinsGained).toBe(10 + 5 + levelsA + goals);
+    expect(db.getUser(a.id)!.coins).toBe(COINS_START + 10 + 5 + levelsA + goals);
+    // The loser gets the match coins without the win bonus.
+    const levelsB = levelUpCoinsBetween(1, levelForXp(db.getUser(b.id)!.xp!));
+    const goalsB = (r.participants[1].goalsDone?.length ?? 0) * 30;
+    expect(r.participants[1].coinsGained).toBe(10 + levelsB + goalsB);
 
-    // Twenty more level-ups never hold more than the cap of each kind.
-    for (let k = 0; k < 20; k++) {
-      setXp(db, a.id, xpForLevel(51 + k) - 1);
-      db.saveMatchResult(`I${k}`, result('foundry', 90, [seat(a.id, 0, 1), seat(b.id, 1, 2)]));
-    }
-    expect(db.getUser(a.id)!.items).toEqual({
-      treat: ITEM_MAX_HOLD,
-      confetti: ITEM_MAX_HOLD,
-      champagne: ITEM_MAX_HOLD,
-      pot: ITEM_MAX_HOLD,
-      pennant: ITEM_MAX_HOLD,
-      tomato: ITEM_MAX_HOLD,
-    });
-    expect(db.useItem(a.id, 'confetti')).toBe(true);
-    expect(db.getUser(a.id)!.items!.confetti).toBe(ITEM_MAX_HOLD - 1);
-    expect(db.useItem('nobody', 'confetti')).toBe(false);
+    const before = db.getUser(b.id)!.coins!;
+    expect(db.buyItem(b.id, 'tomato').items!.tomato).toBe(10);
+    expect(db.getUser(b.id)!.coins).toBe(before - 30);
+    expect(() => db.buyItem(b.id, 'nonsense')).toThrow('没有这个东西');
+    setCoins(db, b.id, 5);
+    expect(() => db.buyItem(b.id, 'slipper')).toThrow('金币不够');
+    expect(db.getUser(b.id)!.items!.slipper ?? 0).toBe(0);
+    expect(db.useItem(b.id, 'tomato')).toBe(true);
+    expect(db.getUser(b.id)!.items!.tomato).toBe(9);
+    expect(db.useItem(b.id, 'egg')).toBe(false);
   });
 
-  it('gives the trial card on the way past Lv.5', async () => {
+  it('pays practice coins for the first few practice matches a day only', async () => {
     const db = freshDb();
-    const a = (await db.registerUser({ username: 'gift11', password: 'secret123' })).user;
-    const b = (await db.registerUser({ username: 'gift22', password: 'secret123' })).user;
-    const r = result('foundry', 90, [seat(a.id, 0, 1), seat(b.id, 1, 2)]);
-    db.saveMatchResult('G', r);
-    expect(levelForXp(db.getUser(a.id)!.xp!)).toBeGreaterThanOrEqual(5);
-    expect(r.participants[0].itemsGained).toEqual(['champagne']);
-    expect(db.getUser(a.id)!.items).toEqual({ champagne: 1 });
+    const a = (await db.registerUser({ username: 'prac11', password: 'secret123' })).user;
+    setXp(db, a.id, 999999);
+    const t = Date.now();
+    const paid: number[] = [];
+    for (let k = 0; k < 12; k++) {
+      const r = result('ludo', 12, [seat(a.id, 0, 2), seat('bot_z', 1, 1, true)], t + k);
+      db.saveMatchResult(`P${k}`, r);
+      paid.push(r.participants[0].coinsGained ?? 0);
+    }
+    expect(paid.slice(0, 10).every((c) => c === 3)).toBe(true);
+    expect(paid.slice(10)).toEqual([0, 0]);
   });
 
   it('a treat card adds 20% for everyone, off the weekly board, and is kept on a practice match', async () => {
@@ -248,6 +242,12 @@ function setXp(db: AppDatabase, userId: string, xp: number) {
   (db as unknown as { db: { prepare(sql: string): { run(...a: unknown[]): void } } }).db
     .prepare('UPDATE users SET xp = ? WHERE id = ?')
     .run(xp, userId);
+}
+
+function setCoins(db: AppDatabase, userId: string, coins: number) {
+  (db as unknown as { db: { prepare(sql: string): { run(...a: unknown[]): void } } }).db
+    .prepare('UPDATE users SET coins = ? WHERE id = ?')
+    .run(coins, userId);
 }
 
 function setItems(db: AppDatabase, userId: string, items: Record<string, number>) {

@@ -302,16 +302,59 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     accentColor: '#1D4ED8',
     isNew: true,
   },
+  {
+    id: 'draw',
+    name: '你画我猜',
+    subtitle: '一人画 · 大家猜',
+    description: '每轮每人轮流当画手，从三个词里挑一个画出来，其他人在输入框里抢答。猜得越快分越多，画得越好猜对的人越多、画手的分也越多。时间过半会提示字数和类别。只能真人玩，3 到 12 人，家庭聚会正合适。',
+    minPlayers: 3,
+    maxPlayers: 12,
+    estimatedMinutes: '10–30 分钟',
+    status: 'available',
+    accentColor: '#DB2777',
+    isNew: true,
+  },
+  {
+    id: 'doudizhu',
+    name: '斗地主',
+    subtitle: '一个地主 · 两个农民',
+    description: '三人一桌，先叫抢地主，地主拿走三张底牌一打二。顺子、连对、飞机、四带二随便组，炸弹王炸翻倍，春天再翻倍。农民要配合：队友的牌能让就让。打满设定的局数，看谁分最高。',
+    minPlayers: 3,
+    maxPlayers: 3,
+    estimatedMinutes: '15–40 分钟',
+    status: 'available',
+    accentColor: '#B91C1C',
+    isNew: true,
+  },
+  {
+    id: 'guandan',
+    name: '掼蛋',
+    subtitle: '两副牌 · 对家搭档',
+    description: '四人两队，对家是搭档，两副牌每人二十七张。从 2 打起，当前级牌最大，红桃级牌是百搭。三带二、顺子、三连对、钢板随便打，同花顺和四王是大炸。头游带队友升级，双上一口气升三级，输家下副要进贡。默认打过 A 才算赢，也可以选短局。',
+    minPlayers: 4,
+    maxPlayers: 4,
+    estimatedMinutes: '30–90 分钟',
+    status: 'available',
+    accentColor: '#0F766E',
+    isNew: true,
+  },
 ];
 
 /**
  * Games whose bots have no difficulty levels. Kept apart from the engines so that pages can ask
  * without pulling every engine into their bundle; a test keeps it in sync with the engines.
  */
-const GAMES_WITHOUT_BOT_LEVELS: ReadonlySet<GameType> = new Set<GameType>(['ludo']);
+const GAMES_WITHOUT_BOT_LEVELS: ReadonlySet<GameType> = new Set<GameType>(['ludo', 'draw']);
 
 export function gameSupportsBotLevels(gameType: GameType): boolean {
   return !GAMES_WITHOUT_BOT_LEVELS.has(gameType);
+}
+
+/** Games only people can play (a computer cannot draw in 你画我猜): no 「加电脑」 button, and the server refuses bots. */
+const GAMES_WITHOUT_BOTS: ReadonlySet<GameType> = new Set<GameType>(['draw']);
+
+export function gameAllowsBots(gameType: GameType): boolean {
+  return !GAMES_WITHOUT_BOTS.has(gameType);
 }
 
 export interface AvatarDefinition {
