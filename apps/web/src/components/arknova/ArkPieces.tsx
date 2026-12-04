@@ -149,8 +149,8 @@ export const ARK_ACTION_SHORT_DESC: Record<ArkActionId, { i: string; ii: string 
     ii: '1/2/3/4/5 打出 1/1/2/2/2 只，可额外付编号金从展示区打出，强度 5 +1 声望。',
   },
   association: {
-    i: '派事务员做 1 项：声望+2 (2) / 友好园 (3) / 大学 (4) / 保护项目 (5)。',
-    ii: '可组合多项不同任务总值 ≤ 强度；可捐款、展示区出项目并解锁 3/4 友好园。',
+    i: '派协会事务员做 1 项：声望 +2（2）/ 友好动物园（3）/ 合作大学（4）/ 保护项目（5）。',
+    ii: '可组合多项不同任务总值 ≤ 强度；可捐款、展示区出项目并解锁第 3、4 座友好动物园。',
   },
   sponsors: {
     i: '打出 1 张等级 ≤ 强度的赞助商；或跳过拿取等同强度的金币并推进休息。',
@@ -210,7 +210,7 @@ const ARK_ICO_FALLBACK: Partial<Record<ArkIcoName, string>> = {
 export const ARK_ICO_LABEL: Record<ArkIcoName, string> = {
   worker: '协会事务员',
   xtoken: 'X 标记',
-  conservation: '保护点数',
+  conservation: '保护点',
   reputation: '声望',
   appeal: '魅力',
   money: '金币',
@@ -345,7 +345,7 @@ const EFFECT_SHORT: Record<string, (n: number) => string> = {
   enclosure: (n) => `${n}格围栏`,
   clever: (n) => (n > 1 ? `机灵×${n}` : '机灵'),
   kiosk: () => '售货亭',
-  special_enclosure: () => '特殊建筑',
+  special_enclosure: () => '特殊围栏',
   multiplier: () => '倍增',
   partner_zoo: () => '友好园',
   university: () => '大学',

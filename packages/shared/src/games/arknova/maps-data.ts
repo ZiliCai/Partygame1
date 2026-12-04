@@ -903,7 +903,7 @@ export const ARK_MAP_DEFS: Record<ArkMapId, ArkMapDef> = {
   "plan1": {
     "id": "plan1",
     "name": "地图 1（瞭望塔）",
-    "ruleDesc": "瞭望塔：每当与瞭望塔相邻的标准饲养区被动物入住时，获得 2 点魅力。",
+    "ruleDesc": "瞭望塔：紧挨瞭望塔的空标准围栏住进动物时，魅力 +2。",
     "cells": [
       {
         "q": 0,
@@ -1323,7 +1323,7 @@ export const ARK_MAP_DEFS: Record<ArkMapId, ArkMapDef> = {
   "plan2": {
     "id": "plan2",
     "name": "地图 2（户外区）",
-    "ruleDesc": "户外区：与户外区相邻的标准饲养区容量额外 +2 格。",
+    "ruleDesc": "户外区：紧挨户外区的标准围栏，容量多算 2 格。",
     "cells": [
       {
         "q": 0,
@@ -2219,7 +2219,7 @@ export const ARK_MAP_DEFS: Record<ArkMapId, ArkMapDef> = {
   "plan4": {
     "id": "plan4",
     "name": "地图 4（商业港）",
-    "ruleDesc": "商业港：连通港口建造格后，每回合 1 次可弃 1 张手牌换取 3 金。",
+    "ruleDesc": "商业港：用建筑盖住商业港连接格后，每回合可以弃 1 张手牌换 3 金（每回合 1 次）。",
     "cells": [
       {
         "q": 0,
@@ -2646,7 +2646,7 @@ export const ARK_MAP_DEFS: Record<ArkMapId, ArkMapDef> = {
   "plan5": {
     "id": "plan5",
     "name": "地图 5（公园餐厅）",
-    "ruleDesc": "公园餐厅：中场休息时，每有 1 个与餐厅相邻的已覆盖六角格，额外获得 1 金。",
+    "ruleDesc": "公园餐厅：中场休息时，紧挨餐厅的格子每被建筑盖住 1 格，额外 +1 金。",
     "cells": [
       {
         "q": 0,
@@ -3092,7 +3092,7 @@ export const ARK_MAP_DEFS: Record<ArkMapId, ArkMapDef> = {
   "plan6": {
     "id": "plan6",
     "name": "地图 6（科研所）",
-    "ruleDesc": "科研所：连通科研所建造格后，打出动物牌时可忽略 1 项前置条件。",
+    "ruleDesc": "科研所：用建筑盖住科研所连接格后，打出动物牌时可以无视 1 项前置条件。",
     "cells": [
       {
         "q": 0,
@@ -3514,7 +3514,7 @@ export const ARK_MAP_DEFS: Record<ArkMapId, ArkMapDef> = {
   "plan7": {
     "id": "plan7",
     "name": "地图 7（冰淇淋亭）",
-    "ruleDesc": "冰淇淋亭：覆盖全部 3 个售货亭奖励格后，休息时每座售货亭额外获得 1 金。",
+    "ruleDesc": "冰淇淋亭：盖住全部 3 个冰淇淋亭奖励格后，中场休息时每座售货亭再 +1 金。",
     "cells": [
       {
         "q": 0,
@@ -3955,7 +3955,7 @@ export const ARK_MAP_DEFS: Record<ArkMapId, ArkMapDef> = {
   "plan8": {
     "id": "plan8",
     "name": "地图 8（星光山丘）",
-    "ruleDesc": "星光山丘：每覆盖 1 个 H 格展示牌库直到翻出 1 张赞助商加入手牌；覆盖全部 3 格后赞助商等级 -1。",
+    "ruleDesc": "星光山丘：每盖住 1 个星光山丘格，从牌库翻牌直到翻出 1 张赞助商卡加入手牌；3 格全部盖住后，赞助商卡的等级要求 -1。",
     "cells": [
       {
         "q": 0,

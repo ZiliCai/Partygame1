@@ -169,8 +169,8 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   {
     id: 'arknova',
     name: '自然方舟',
-    subtitle: '扩建园区 · 引进动物',
-    description: '轮流运转抽牌、建造、动物、协会、赞助商五张行动卡，扩建六角形园区、引进动物、结交友好动物园和合作大学、支持保育项目。魅力与保护两轨交汇时收局，总分最高者胜。',
+    subtitle: '扩建园区 · 放养动物',
+    description: '轮流运转抽牌、建造、动物、协会、赞助商五张行动牌，扩建六角形园区、放养动物、结交友好动物园和合作大学、支持保护项目。魅力与保护两轨交汇时收局，总分最高者胜。',
     minPlayers: 1,
     maxPlayers: 4,
     estimatedMinutes: '45–90 分钟',

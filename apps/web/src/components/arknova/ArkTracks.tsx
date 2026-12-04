@@ -98,7 +98,7 @@ export const ArkTracks = forwardRef<HTMLElement, { view: ArkView; seat: number; 
                 {i === 10 && cp > 10 ? `${cp}` : i}
               </span>
             ))}
-            <span className="ark-cell-rw" style={{ gridColumn: '2 / span 3' }} data-done={cp >= 2 || undefined} title="2 点：升级 1 张行动牌，或多 1 名事务员">
+            <span className="ark-cell-rw" style={{ gridColumn: '2 / span 3' }} data-done={cp >= 2 || undefined} title="2 点：升级 1 张行动牌，或多 1 名协会事务员">
               <ArkIco name="upgrade" size={19} />
               <i>或</i>
               <ArkIco name="worker" size={19} />
@@ -250,7 +250,7 @@ export const ArkTracks = forwardRef<HTMLElement, { view: ArkView; seat: number; 
               ),
             )}
             {mapDef.lastWorker.length > 0 && (
-              <span className="ark-slot-rw" data-done={p.workers >= 4 || undefined} title="雇满第 4 名事务员">
+              <span className="ark-slot-rw" data-done={p.workers >= 4 || undefined} title="雇满第 4 名协会事务员">
                 <ArkIco name="worker" size={18} />
                 <i>第4名</i>
                 {mapDef.lastWorker.map(([k, v]) => (

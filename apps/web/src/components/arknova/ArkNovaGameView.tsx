@@ -420,7 +420,7 @@ export function ArkNovaGameView({
           : pending?.kind === 'act_animals'
             ? pending.phase === 'take'
               ? '点选展示区声望范围内的小型动物加入手牌'
-              : `请从手牌${me?.upgraded.includes('animals') && pending.phase === 'play' ? '或声望范围内展示区' : ''}挑选动物入园（还可放养 ${pending.remaining} 只）`
+              : `请从手牌${me?.upgraded.includes('animals') && pending.phase === 'play' ? '或声望范围内展示区' : ''}挑选动物放养（还可放养 ${pending.remaining} 只）`
             : pending?.kind === 'turn'
               ? '你的回合：点 1 张行动牌，再在下方确认发动'
               : '看完牌桌后，点下方「继续选择」回到选项'
@@ -1092,7 +1092,7 @@ export function ArkNovaGameView({
               <div className="ark-pa-col">
                 <div className="ark-sec-head">
                   <b>协会任务</b>
-                  <span>休息时收回事务员</span>
+                  <span>休息时收回协会事务员</span>
                 </div>
                 <div className="ark-assoc-tasks">
                   {(
@@ -1115,7 +1115,7 @@ export function ArkNovaGameView({
                         </span>
                         <span className="ark-assoc-cubes">
                           {cubes.map((c) => (
-                            <ArkCube key={`${c.seat}-${c.i}`} seat={c.seat} size={14} title={`${c.nick} 的事务员`} />
+                            <ArkCube key={`${c.seat}-${c.i}`} seat={c.seat} size={14} title={`${c.nick} 的协会事务员`} />
                           ))}
                         </span>
                       </div>
@@ -1133,7 +1133,7 @@ export function ArkNovaGameView({
                   {ARK_CONTINENTS.map((c) => {
                     const avail = v.partnerZoosAvailable.includes(c);
                     return (
-                      <div key={c} className="ark-inst-tile" data-shape="continent" data-taken={!avail || undefined} title={avail ? `${ARK_CONTINENT_NAMES[c]}友好园：该洲动物便宜 3 金` : `${ARK_CONTINENT_NAMES[c]}友好园已被拿走`}>
+                      <div key={c} className="ark-inst-tile" data-shape="continent" data-taken={!avail || undefined} title={avail ? `${ARK_CONTINENT_NAMES[c]}友好动物园：该洲动物便宜 3 金` : `${ARK_CONTINENT_NAMES[c]}友好园已被拿走`}>
                         <ArkArtImg srcs={ARK_PARTNER_ZOO_SHAPE[c]} alt="" className="ark-inst-shape" lazy={false} />
                         <span>{ARK_CONTINENT_NAMES[c]}</span>
                       </div>
@@ -1153,7 +1153,7 @@ export function ArkNovaGameView({
                       </div>
                     );
                   })}
-                  <div className="ark-inst-tile" data-shape="medal" title={`研究捐款：付 ${v.nextDonationCost} 金，保护 +1（已捐 ${v.donations} 次）`}>
+                  <div className="ark-inst-tile" data-shape="medal" title={`科研捐款：付 ${v.nextDonationCost} 金，保护 +1（已捐 ${v.donations} 次）`}>
                     <span className="ark-inst-medal">
                       <ArkIco name="science" size={26} />
                     </span>

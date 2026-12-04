@@ -209,8 +209,8 @@ export function ArkPromptSheet({
     const sel = pickedCards[0] ?? null;
     return (
       <div className="ark-modal-backdrop">
-        <div className="ark-modal ark-sheet" role="dialog" aria-label="终局计分牌二选一弃置">
-          <Header kicker="10 保护点里程碑" title="选择 1 张终局计分牌暗置弃除（保留其余计分）" />
+        <div className="ark-modal ark-sheet" role="dialog" aria-label="终局计分牌二选一弃掉">
+          <Header kicker="10 保护点里程碑" title="选择 1 张终局计分牌暗中弃掉（保留其余计分）" />
           <div className="ark-sheet-grid ark-sheet-grid-2">
             {view.myFinalCards.map((fc) => (
               <ArkCardFace
@@ -225,7 +225,7 @@ export function ArkPromptSheet({
           </div>
           <div className="ark-sheet-foot">
             <div className="ark-sheet-desc">
-              {sel ? `将弃掉【${arkCard(sel).name}】（${arkEndgame(sel).text}）` : '点选 1 张不需要的终局计分牌弃除。'}
+              {sel ? `将弃掉【${arkCard(sel).name}】（${arkEndgame(sel).text}）` : '点选 1 张不需要的终局计分牌弃掉。'}
             </div>
             <button
               type="button"
@@ -233,7 +233,7 @@ export function ArkPromptSheet({
               onClick={() => sel && void onAction({ type: 'discard_final', cardId: sel })}
               className="ark-btn ark-btn-danger w-full"
             >
-              {sel ? `确认弃掉【${arkCard(sel).name}】` : '先点选 1 张终局牌'}
+              {sel ? `确认弃掉【${arkCard(sel).name}】` : '先点选 1 张终局计分牌'}
             </button>
           </div>
         </div>
@@ -315,7 +315,7 @@ export function ArkPromptSheet({
             : need > pending.remaining
               ? `强度不够（需 ${need}）`
               : workers === null
-                ? '事务员不够'
+                ? '协会事务员不够'
                 : null;
           return { need, workers, ok: reason === null, reason };
         };
@@ -333,7 +333,7 @@ export function ArkPromptSheet({
               强度 {t.need}
             </span>
             {t.workers !== null && t.workers > 0 && (
-              <span className="ark-ap-workers" title={`派出 ${t.workers} 名事务员`}>
+              <span className="ark-ap-workers" title={`派出 ${t.workers} 名协会事务员`}>
                 {Array.from({ length: t.workers }, (_, i) => (
                   <ArkIco key={i} name="worker" size={14} />
                 ))}
@@ -355,7 +355,7 @@ export function ArkPromptSheet({
                   disabled={!rep.ok}
                   data-selected={sel?.type === 'assoc_reputation' || undefined}
                   onClick={() => setPickedAction({ type: 'assoc_reputation' })}
-                  title={rep.reason ?? `声望任务：强度 ${rep.need}，派 ${rep.workers} 名事务员`}
+                  title={rep.reason ?? `声望任务：强度 ${rep.need}，派 ${rep.workers} 名协会事务员`}
                 >
                   <ArkIco name="reputation" size={30} />
                   <span>声望 +2</span>
@@ -411,7 +411,7 @@ export function ArkPromptSheet({
                         data-owned={owned || undefined}
                         data-selected={(sel?.type === 'assoc_partner_zoo' && sel.continent === c) || undefined}
                         onClick={() => setPickedAction({ type: 'assoc_partner_zoo', continent: c })}
-                        title={owned ? `已有${ARK_CONTINENT_NAMES[c]}友好园` : !view.partnerZoosAvailable.includes(c) ? '已被拿走' : `${ARK_CONTINENT_NAMES[c]}友好园`}
+                        title={owned ? `已有${ARK_CONTINENT_NAMES[c]}友好动物园` : !view.partnerZoosAvailable.includes(c) ? '已被拿走' : `${ARK_CONTINENT_NAMES[c]}友好动物园`}
                       >
                         <ArkArtImg srcs={ARK_PARTNER_ZOO_SHAPE[c]} alt="" className="ark-ap-shape" lazy={false} />
                         <span>{ARK_CONTINENT_NAMES[c]}</span>
@@ -611,7 +611,7 @@ export function ArkPromptSheet({
                   onClick={() => setPickedAction({ type: 'choose_worker' })}
                 >
                   <b>雇佣 1 位额外协会事务员（当前 {me.workers}/4）</b>
-                  <small>立即增加 1 位可派遣事务员</small>
+                  <small>立即增加 1 位可派遣的协会事务员</small>
                 </button>
               )}
             </div>
@@ -752,7 +752,7 @@ export function ArkPromptSheet({
         return (
           <>
             <Header
-              kicker={isSun ? '日光浴' : isPouch ? '育儿袋' : '手牌弃置'}
+              kicker={isSun ? '日光浴' : isPouch ? '育儿袋' : '弃掉手牌'}
               title={
                 isSun
                   ? `还可卖出手牌换 4 金/张（剩余 ${pending.left} 次）`
@@ -908,7 +908,7 @@ export function ArkPromptSheet({
 
 function quickTitle(step: ArkPendingStep): string {
   switch (step.kind) {
-    case 'clever': return '「机灵」：可将任意 1 张行动牌移至 1 号槽位';
+    case 'clever': return '「机灵」：可将任意 1 张行动牌移到 1 号位';
     case 'ab_boost': return `「推进」：可将「${ARK_ACTION_NAMES[step.action]}」放到 1 号位或 5 号位`;
     case 'place_multiplier': return '放置 ×2 倍增标记到任意 1 张行动牌';
     case 'multiplier_repeat': return '是否消耗 ×2 倍增标记再执行一次刚才的行动？';
@@ -916,7 +916,7 @@ function quickTitle(step: ArkPendingStep): string {
     case 'gain_partner_zoo': return '免费选择 1 座可用友好动物园';
     case 'gain_university': return '免费选择 1 所可用合作大学';
     case 'paid_sponsor': return '付费打出 1 张手牌中的赞助商（支付等于等级的金币）';
-    case 'move_animals': return '是否将已有标准围栏中的动物免费迁入新特化建筑？';
+    case 'move_animals': return '是否将已有标准围栏中的动物免费迁入新的特殊围栏？';
     case 'ab_project': return '抽取 1 项未上场的基础保护项目加入手牌';
     case 'ab_dig': return `「挖掘」：剩余 ${step.left} 次，可丢弃展示区或手牌重抽`;
     case 'ab_pilfer_pick': return '选择 1 位顺手牵羊目标玩家';
@@ -1085,15 +1085,15 @@ export function ArkRulesModal({
               <li>
                 <b>开局准备</b>
                 <ul>
-                  <li>每人 25 金、1 声望、1 位事务员、5 张按「1 动物 / 2 抽牌 / 3 建造 / 4 协会 / 5 赞助」排布的 I 面行动卡。</li>
+                  <li>每人 25 金、1 声望、1 位协会事务员、5 张按「1 动物 / 2 抽牌 / 3 建造 / 4 协会 / 5 赞助」排布的 I 面行动牌。</li>
                   <li>暗抽 2 张终局计分牌与 8 张起始牌，从 8 张中选留 4 张。</li>
                 </ul>
               </li>
               <li>
                 <b>轮流回合</b>
                 <ul>
-                  <li>选择 1 张行动卡按当前槽位强度（1–5）执行；或把任意卡放回 1 号位拿取 1 枚 X 标记。</li>
-                  <li>可用 X 标记临时为行动强度 +1/枚（最多携带 5 枚）。用完的行动卡回到 1 号位，其余顺移右滑。</li>
+                  <li>选择 1 张行动牌按当前号位强度（1–5）执行；或把任意卡放回 1 号位拿取 1 枚 X 标记。</li>
+                  <li>可用 X 标记临时为行动强度 +1/枚（最多携带 5 枚）。用完的行动牌回到 1 号位，其余顺移右滑。</li>
                 </ul>
               </li>
               <li>
@@ -1124,13 +1124,13 @@ export function ArkRulesModal({
                     ['money', '金币', '建造、放养动物、打赞助商都要花。'],
                     ['xtoken', 'X 标记', '执行行动前每用 1 枚，强度 +1，最多存 5 枚。也可以把 1 张行动牌放回 1 号位、不执行，换 1 枚。'],
                     ['appeal', '魅力', '主要分数来源；每次中场休息按魅力拿金币。'],
-                    ['conservation', '保护点数', '越高，终局线越低（见下方「进度轨」）。'],
+                    ['conservation', '保护点', '越高，终局线越低（见下方「进度轨」）。'],
                     ['reputation', '声望', '决定能拿展示区第几号位的牌，经过 5、8、10–15 有奖励。'],
                     ['worker', '协会事务员', '做协会行动时派出去，中场休息时回来。暗色的是已派出的。'],
                     ['projectToken', '项目标记', '地图左侧 7 枚。支持 1 个保护项目就拿走 1 枚，露出的奖励立即获得。'],
                     ['card', '拿 1 张牌', '从牌库摸，或拿声望范围内的展示区牌。'],
                     ['upgrade', '升级', '把 1 张行动牌翻到 II 面。'],
-                    ['break', '中场休息', '休息轨走满时全员结算：弃到手牌上限、收回事务员、领收入。'],
+                    ['break', '中场休息', '休息轨走满时全员结算：弃到手牌上限、收回协会事务员、领收入。'],
                   ] as const
                 ).map(([k, name, desc]) => (
                   <div key={k} className="ark-ico-legend-item">
@@ -1164,7 +1164,7 @@ export function ArkRulesModal({
               <div className="ark-rules-legend-head">怎么看卡面</div>
               <ul className="ark-rules-list">
                 <li>左上：动物的价格，或赞助商的等级（「赞助」行动强度至少要这么高）。</li>
-                <li>插画右下：这只动物要住多大的围栏（或只能住宠物园等特殊建筑）。</li>
+                <li>插画右下：这只动物要住多大的围栏（或只能住宠物园等特殊围栏）。</li>
                 <li>名字下面第一行：这张牌放进园区后提供的图标。</li>
                 <li>「需」一行：打出条件。水域、岩石图标表示围栏要紧挨这种地形格，×2 表示 2 格。</li>
                 <li>最下面的图标和数字：打出就得的魅力、保护、声望。</li>
@@ -1174,10 +1174,10 @@ export function ArkRulesModal({
               <div className="ark-rules-legend-head">进度轨</div>
               <ul className="ark-rules-list">
                 <li>终局线：终局时魅力要达到的分数。保护每 +1，终局线降 2；超过 10 点后每 +1 降 3。有人魅力追上自己的终局线就触发终局。</li>
-                <li>保护到 2 点：升级 1 张行动牌，或多 1 名事务员。到 5、8 点：拿 1 块奖励板块，或拿 5 金。</li>
+                <li>保护到 2 点：升级 1 张行动牌，或多 1 名协会事务员。到 5、8 点：拿 1 块奖励板块，或拿 5 金。</li>
                 <li>全场第一个到 10 点保护时，所有人各弃 1 张终局计分牌。</li>
                 <li>声望轨是 S 形：上排 0→7 从左往右，下排 8→15 从右往左。格子下面是经过时的奖励，再下面的「N号」是这个声望能拿到展示区第几号位。「抽牌」没升级到 II 面时，声望最高 9；15 以后每多 1 点改为魅力 +1。</li>
-                <li>友好园、大学那一行：拿到第几座友好动物园、第几所大学、第 4 名事务员时，地图额外给的奖励。</li>
+                <li>友好动物园、合作大学那一行：拿到第几座友好动物园、第几所合作大学、第 4 名协会事务员时，地图额外给的奖励。</li>
               </ul>
 
               <div className="ark-rules-legend-head">地图标记</div>
@@ -1192,14 +1192,14 @@ export function ArkRulesModal({
                   。
                 </li>
                 <li>建筑上的「4 格围栏」下面一行是住在里面的动物，「空」表示还能放；「爬行馆 2/5」表示已住 2 个位置，最多 5 个（宠物园最多 3 个）。</li>
-                <li>售货亭：中场休息时，紧挨它的每座休憩亭、特殊建筑、独特建筑，以及住了动物的标准围栏，各给 1 金。休憩亭：建好立刻魅力 +1。</li>
+                <li>售货亭：中场休息时，紧挨它的每座休憩亭、特殊围栏、独特建筑，以及住了动物的标准围栏，各给 1 金。休憩亭：建好立刻魅力 +1。</li>
               </ul>
 
               <div className="ark-rules-legend-head">协会公共区</div>
-              <p>四个任务格：声望 +2、友好园、大学、保护项目，左上角的数字是需要的「协会」行动强度。格子里的彩色方块是各玩家派出去的事务员，中场休息时收回。同一任务格已经有你的事务员时，再做这项任务要派 2 位。下面两行是还能拿的友好动物园和合作大学，最后一格是研究捐款。</p>
+              <p>四个任务格：声望 +2、友好动物园、合作大学、保护项目，左上角的数字是需要的「协会」行动强度。格子里的彩色方块是各玩家派出去的协会事务员，中场休息时收回。同一任务格已经有你的协会事务员时，再做这项任务要派 2 位。下面两行是还能拿的友好动物园和合作大学，最后一格是研究捐款。</p>
 
               <div className="ark-rules-legend-head">保护项目的小方格</div>
-              <p>数字 = 这一档空着；彩色方块 = 被这个颜色的玩家占了（玩家名字旁的小方块就是这位玩家的颜色）；× = 本局人数少，这一档封闭。点项目可以看每一档的条件。支持项目要用「协会」行动派事务员（一般需要强度 5）；同一个项目通常每人只能支持一次，每一档只放一个人。</p>
+              <p>数字 = 这一档空着；彩色方块 = 被这个颜色的玩家占了（玩家名字旁的小方块就是这位玩家的颜色）；× = 本局人数少，这一档封闭。点项目可以看每一档的条件。支持项目要用「协会」行动派协会事务员（一般需要强度 5）；同一个项目通常每人只能支持一次，每一档只放一个人。</p>
             </div>
           )}
 
@@ -1223,15 +1223,15 @@ export function ArkRulesModal({
 
           {tab === 'tracks' && (
             <div className="ark-rules-plain">
-              <p><b>声望轨（0–15）：</b>「抽牌」没升级到 II 面时最高 9。声望 0–1 / 2–3 / 4–6 / 7–9 / 10–12 / 13–15 分别能拿展示区第 1 / 1–2 / 1–3 / 1–4 / 1–5 / 1–6 号位。到 5 升级 1 张行动牌，到 8 多 1 名事务员，到 10、13 拿 1 张牌，到 11、14 保护 +1，到 12、15 得 1 枚 X 标记；15 以后每多 1 点声望改为魅力 +1。</p>
-              <p><b>保护轨（0–41）：</b>到 2 点升级 1 张行动牌或多 1 名事务员；到 5、8 点拿 1 块奖励板块或 5 金；全场第一个到 10 点时，所有人各暗弃 1 张终局计分牌。</p>
-              <p><b>中场休息 5 步：</b>① 手牌超过上限（平时 3 张，有手牌大学 5 张）的弃掉 → ② 清掉行动牌上的毒液、缠绕、倍增标记 → ③ 收回事务员，补满友好动物园和大学 → ④ 弃掉展示区 1、2 号位，其余左移并补满 → ⑤ 领魅力收入、售货亭收入、赞助商和项目标记的循环奖励。</p>
+              <p><b>声望轨（0–15）：</b>「抽牌」没升级到 II 面时最高 9。声望 0–1 / 2–3 / 4–6 / 7–9 / 10–12 / 13–15 分别能拿展示区第 1 / 1–2 / 1–3 / 1–4 / 1–5 / 1–6 号位。到 5 升级 1 张行动牌，到 8 多 1 名协会事务员，到 10、13 拿 1 张牌，到 11、14 保护 +1，到 12、15 得 1 枚 X 标记；15 以后每多 1 点声望改为魅力 +1。</p>
+              <p><b>保护轨（0–41）：</b>到 2 点升级 1 张行动牌或多 1 名协会事务员；到 5、8 点拿 1 块奖励板块或 5 金；全场第一个到 10 点时，所有人各暗弃 1 张终局计分牌。</p>
+              <p><b>中场休息 5 步：</b>① 手牌超过上限（平时 3 张，有手牌大学 5 张）的弃掉 → ② 清掉行动牌上的毒液、缠绕、倍增标记 → ③ 收回协会事务员，补满友好动物园和大学 → ④ 弃掉展示区 1、2 号位，其余左移并补满 → ⑤ 领魅力收入、售货亭收入、赞助商和项目标记的循环奖励。</p>
             </div>
           )}
 
           {tab === 'build' && (
             <div className="ark-rules-plain">
-              <p><b>六角格建造规则：</b>每格花费 2 金，首建须碰地图边界，后续必须与己方建筑邻接。岩石与水域格不可直接覆盖（综合研究员除外）。</p>
+              <p><b>六角格建造规则：</b>每格花费 2 金，首建须碰地图边界，后续必须与己方建筑邻接。岩石与水域格不能直接盖住（综合研究员除外）。</p>
               <p><b>售货亭与休憩亭：</b>售货亭相互间距必须 ≥ 3 格，休息时每个相邻的休憩亭、独特建筑、特殊围栏或已入住标准围栏各赚 1 金；休憩亭立即 +1 魅力。</p>
               <p><b>特殊围栏：</b>宠物园（3 格，I 面即可）、爬行馆（5 格，II 面解锁）、大型鸟舍（5 格，II 面解锁），建成时可将标准围栏中的对应动物迁入并腾出旧围栏。</p>
 
@@ -1261,7 +1261,7 @@ export function ArkRulesModal({
                 ))}
               </div>
 
-              <div className="ark-rules-legend-head">五大洲友好园、合作大学与研究所图鉴</div>
+              <div className="ark-rules-legend-head">五大洲友好动物园、合作大学与科研所图鉴</div>
               <div className="ark-rules-legend">
                 {ARK_CONTINENTS.map((c) => (
                   <div key={c} className="ark-legend-item">
@@ -1282,10 +1282,10 @@ export function ArkRulesModal({
                   </div>
                 ))}
                 <div className="ark-legend-item">
-                  <img src={ARK_RESEARCH_ART.institute} alt="研究所" draggable={false} />
+                  <img src={ARK_RESEARCH_ART.institute} alt="科研所" draggable={false} />
                   <div>
-                    <b>研究所（地图 6 / 赞助）</b>
-                    <small>连通后打出动物可忽略 1 项前置需求</small>
+                    <b>科研所（地图 6 / 赞助）</b>
+                    <small>盖住连接格后，打出动物可以无视 1 项前置条件</small>
                   </div>
                 </div>
                 <div className="ark-legend-item">
@@ -1301,10 +1301,10 @@ export function ArkRulesModal({
 
           {tab === 'score' && (
             <div className="ark-rules-plain">
-              <p><b>终局触发：</b>当有人满足「魅力 ≥ 目标魅力(保护点数)」时触发最后一轮（保护 ≤ 10 时目标为 114 - 2×CP；大于 10 时为 124 - 3×CP）。</p>
-              <p><b>总分计算：</b>采用官方新版 100 分基准：<br /><code>总分 = 100 + 最终魅力 - 目标魅力(最终保护点数)</code>。</p>
+              <p><b>终局触发：</b>当有人满足「魅力 ≥ 目标魅力（由保护点决定）」时触发最后一轮（保护 ≤ 10 时目标为 114 - 2×CP；大于 10 时为 124 - 3×CP）。</p>
+              <p><b>总分计算：</b>采用官方新版 100 分基准：<br /><code>总分 = 100 + 最终魅力 - 目标魅力（由最终保护点决定）</code>。</p>
               <p><b>终局加分：</b>先结算保有终局计分牌（每张最高 4 保护点）与已打出赞助商的棕色终局效果，再比较总分高低。</p>
-              <div className="ark-rules-tie">平局判负顺序：先比已支持保护项目数，再比最终保护点数，仍平比剩余金币。</div>
+              <div className="ark-rules-tie">平局判负顺序：先比已支持保护项目数，再比最终保护点，仍平比剩余金币。</div>
             </div>
           )}
         </div>
@@ -1385,7 +1385,7 @@ export function ArkSettlementModal({
                       {pl.isBot && <AiMark size={14} />}
                     </div>
                     <div className="ark-result-meta">
-                      魅力 {bd?.appeal ?? pl.appeal} · 保护 {bd?.finalCp ?? pl.conservation}（含终局卡 +{bd?.finalCardCp ?? 0} · 赞助 +{bd?.sponsorEndgameCp ?? 0}）· 支持项目 {bd?.projectsSupported ?? pl.stats.projects} 项
+                      魅力 {bd?.appeal ?? pl.appeal} · 保护 {bd?.finalCp ?? pl.conservation}（含终局计分牌 +{bd?.finalCardCp ?? 0} · 赞助 +{bd?.sponsorEndgameCp ?? 0}）· 支持项目 {bd?.projectsSupported ?? pl.stats.projects} 项
                     </div>
                   </div>
                   <div className="ark-result-total">

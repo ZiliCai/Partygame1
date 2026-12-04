@@ -367,7 +367,7 @@ function triggerCp10DiscardBarrier(state: ArkState): void {
   }
   if (state.players.some((p) => !p.discardedFinal && p.finalCards.length > 1)) {
     state.phase = 'cp10_discard';
-    addEvent(state, 'project', '已有玩家达到 10 点保护点数，所有玩家须暗中弃掉 1 张终局计分牌');
+    addEvent(state, 'project', '已有玩家达到 10 点保护点，所有玩家须暗中弃掉 1 张终局计分牌');
   }
 }
 
@@ -2320,7 +2320,7 @@ export const arknovaEngine: GameEngine<ArkState, ArkAction, ArkConfig, ArkView> 
 
     if (next.phase === 'cp10_discard') {
       if (action.type !== 'discard_final') throw new Error('请弃掉 1 张终局计分牌');
-      if (p.discardedFinal || p.finalCards.length <= 1) throw new Error('无需弃置终局计分牌');
+      if (p.discardedFinal || p.finalCards.length <= 1) throw new Error('无需弃掉终局计分牌');
       const idx = p.finalCards.indexOf(action.cardId);
       if (idx === -1) throw new Error('终局计分牌不在手中');
       p.finalCards.splice(idx, 1);
@@ -2622,7 +2622,7 @@ export const arknovaEngine: GameEngine<ArkState, ArkAction, ArkConfig, ArkView> 
         addEvent(
           next,
           'animal',
-          `${p.nickname} 花 ${playable.cost} 金引进【${aDef.name}】`,
+          `${p.nickname} 花 ${playable.cost} 金放养【${aDef.name}】`,
           seatIndex,
         );
         break;
@@ -2645,7 +2645,7 @@ export const arknovaEngine: GameEngine<ArkState, ArkAction, ArkConfig, ArkView> 
           next.donations += 1;
           top.donated = true;
           gainEffect(next, seatIndex, 'conservation', 1, rng);
-          addEvent(next, 'project', `${p.nickname} 捐款 ${donCost} 金获得 1 保护点数`, seatIndex);
+          addEvent(next, 'project', `${p.nickname} 捐款 ${donCost} 金获得 1 保护点`, seatIndex);
           if (next.stack.at(-1) === top && !associationHasAnyTask(next, seatIndex, top.remaining, top.used, top.side2)) {
             next.stack.pop();
           }
@@ -2681,7 +2681,7 @@ export const arknovaEngine: GameEngine<ArkState, ArkAction, ArkConfig, ArkView> 
           top.used.push('reputation');
           runDeferred(() => {
             gainEffect(next, seatIndex, 'reputation', 2, rng);
-            addEvent(next, 'action', `${p.nickname} 派遣事务员提升 2 点声望`, seatIndex);
+            addEvent(next, 'action', `${p.nickname} 派遣协会事务员提升 2 点声望`, seatIndex);
           });
           break;
         }
@@ -2938,7 +2938,7 @@ export const arknovaEngine: GameEngine<ArkState, ArkAction, ArkConfig, ArkView> 
           p.upgraded.push(action.action);
           addEvent(next, 'upgrade', `${p.nickname} 在 2 点保护里程碑将「${ARK_ACTION_NAMES[action.action]}」升级至 II 面`, seatIndex);
         } else {
-          throw new Error('请选择升级行动牌或雇佣事务员');
+          throw new Error('请选择升级行动牌或雇佣协会事务员');
         }
         break;
       }
@@ -3170,7 +3170,7 @@ export const arknovaEngine: GameEngine<ArkState, ArkAction, ArkConfig, ArkView> 
       }
 
       case 'ab_boost': {
-        if (action.type !== 'ab_boost_place') throw new Error('请选择调整行动卡位置');
+        if (action.type !== 'ab_boost_place') throw new Error('请选择调整行动牌位置');
         next.stack.pop();
         if (action.slot === 1 || action.slot === 5) {
           const idx = p.slots.indexOf(top.action);

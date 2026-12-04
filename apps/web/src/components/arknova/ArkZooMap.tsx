@@ -6,6 +6,7 @@ import {
   ARK_MAP_DEFS,
   ARK_UNIVERSITY_INFO,
   arkCard,
+  arkCardArtUrl,
   arkMapHasCoveredSpecial,
   arkZooIcons,
   axialToPixel,
@@ -15,36 +16,22 @@ import {
   type ArkPublicPlayer,
   type ArkView,
 } from '@partygame/shared';
-import { CircleHelp, RotateCcw } from 'lucide-react';
+import { CircleHelp, RotateCcw, RotateCw } from 'lucide-react';
 
 const UNI_SHORT = { hand: '手牌大学', science2: '双科研', science_rep: '科研声望' } as const;
 
-/** Map bonuses drawn as icon + short number instead of a line of tiny text. */
-const BONUS_ICON: Record<string, { ico?: ArkIcoName; text: string }> = {
-  money2: { ico: 'money', text: '2' },
-  money5: { ico: 'money', text: '5' },
-  money10: { ico: 'money', text: '10' },
-  xtoken: { ico: 'xtoken', text: '+1' },
-  rep1: { ico: 'reputation', text: '+1' },
-  rep2: { ico: 'reputation', text: '+2' },
-  card: { ico: 'card', text: '+1' },
-  worker1: { ico: 'worker', text: '+1' },
-  multiplier: { text: '×2 倍增' },
-  clever: { text: '机灵' },
-  sponsor_for_money: { text: '付费赞助' },
-};
-import { ARK_HEX_BONUS_LABEL } from './arkText';
 import { useArkZoom } from './arkZoom';
-import { ArkArtImg, ArkCube, ArkIco, ARK_ICO, ARK_PARTNER_ZOO_SHAPE, ARK_UNIVERSITY_CREST, type ArkIcoName } from './ArkPieces';
+import { ArkArtImg, ArkCube, ArkIco, ARK_ICO, ARK_PARTNER_ZOO_SHAPE, ARK_UNIVERSITY_CREST } from './ArkPieces';
 import {
   ARK_HEX_TERRAIN_ART,
-  ARK_RESEARCH_ART,
   ArkCardBack,
   ArkIconTag,
   arkBuildingLabel,
   arkBuildingTileArt,
 } from './ArkPieces';
 import { AiMark } from '../AiMark';
+import { ARK_BUILDING_TINT, ArkBuildingDetail, ArkCellDetail, arkPlacedBuildingName } from './ArkBuildingDetail';
+import { ARK_BUILD2_ART, ARK_SPECIAL_ART, arkBonusArt, arkCellSpecials, arkCellTitle, type ArkSpecialId } from './arkCellInfo';
 
 const R = 48;
 const HEX_S3_H = Math.sqrt(3) * R;
@@ -195,13 +182,167 @@ function useCamera(baseBox: { x: number; y: number; w: number; h: number }) {
   };
 }
 
-/** Approximate SVG text width (CJK ≈ 1em, latin/digits ≈ 0.6em). */
-function labelW(text: string, font: number): number {
-  let w = 0;
-  for (const ch of text) w += /[\u2E80-\uFFFF]/.test(ch) ? font : font * 0.62;
-  return w;
+
+
+/** Load results per URL, shared by every map token so each picture is probed once. */
+const artProbe = new Map<string, boolean | Promise<boolean>>();
+
+function probeArt(src: string): boolean | Promise<boolean> {
+  const known = artProbe.get(src);
+  if (known !== undefined) return known;
+  const p = new Promise<boolean>((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img.naturalWidth > 0);
+    img.onerror = () => resolve(false);
+    img.src = src;
+  }).then((ok) => {
+    artProbe.set(src, ok);
+    return ok;
+  });
+  artProbe.set(src, p);
+  return p;
 }
 
+/**
+ * SVG <image> showing the first candidate URL that really loads. Probed with Image() first, because
+ * a missing file can come back as an HTML page that SVG would draw as a broken-picture glyph.
+ * Renders nothing until one loads (or if none does), so whatever is drawn underneath shows instead.
+ */
+function SvgArt({ srcs, ...rest }: { srcs: string[] } & Omit<React.SVGProps<SVGImageElement>, 'href'>) {
+  const key = srcs.join('|');
+  const pick = () => {
+    for (const s of srcs) {
+      const r = artProbe.get(s);
+      if (r === true) return s;
+      if (r !== false) return undefined;
+    }
+    return null;
+  };
+  const [src, setSrc] = useState<string | null | undefined>(pick);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      for (const s of srcs) {
+        if (await probeArt(s)) {
+          if (live) setSrc(s);
+          return;
+        }
+      }
+      if (live) setSrc(null);
+    })();
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  if (!src) return null;
+  return <image {...rest} href={src} />;
+}
+
+const CATEGORY_TAGS = ['bird', 'herbivore', 'predator', 'primate', 'reptile', 'bear', 'pet'] as const;
+
+/**
+ * Round token on a building: the card's picture inside a wooden ring. If the picture is missing the
+ * category badge shows; if that is missing too, a tinted disc still marks the spot.
+ */
+function ArkMapToken({ id, cardId, x, y, r, tint }: { id: string; cardId: string; x: number; y: number; r: number; tint: string }) {
+  const c = arkCard(cardId);
+  const cat = c.type === 'animal' ? CATEGORY_TAGS.find((t) => c.tags.includes(t)) : undefined;
+  const ringW = r * 0.27;
+  const ringS = (r * 160) / 60;
+  const pic = r * 2.3;
+  return (
+    <g>
+      <defs>
+        <clipPath id={id}>
+          <circle cx={x} cy={y} r={r} />
+        </clipPath>
+      </defs>
+      <circle cx={x} cy={y + 1.5} r={r + ringW + 1.5} fill="rgba(20, 14, 8, 0.32)" />
+      <circle cx={x} cy={y} r={r} fill={tint} />
+      {cat && <SvgArt srcs={[ARK_ICO[cat]]} x={x - r} y={y - r} width={2 * r} height={2 * r} />}
+      <SvgArt
+        srcs={[`/assets/arknova/cards/${cardId}.webp`, arkCardArtUrl(cardId)]}
+        x={x - pic / 2}
+        y={y - pic / 2 - r * 0.08}
+        width={pic}
+        height={pic}
+        clipPath={`url(#${id})`}
+        preserveAspectRatio="xMidYMid slice"
+      />
+      <circle cx={x} cy={y} r={r + ringW / 2} fill="none" stroke="#E6C88E" strokeWidth={ringW} />
+      <circle cx={x} cy={y} r={r + ringW} fill="none" stroke={tint} strokeWidth={1.6} />
+      <SvgArt srcs={['/assets/arknova/map-token-ring.webp']} x={x - ringS / 2} y={y - ringS / 2} width={ringS} height={ringS} />
+    </g>
+  );
+}
+
+/** Round badge of a special space (or build II): tinted disc, art on top once it loads. */
+function SpecialBadge({ id, x, y, r, srcs, tint, ring }: { id: string; x: number; y: number; r: number; srcs: string[]; tint: string; ring?: string }) {
+  return (
+    <g pointerEvents="none">
+      <defs>
+        <clipPath id={id}>
+          <circle cx={x} cy={y} r={r} />
+        </clipPath>
+      </defs>
+      <circle cx={x} cy={y + 1.2} r={r + 1.5} fill="rgba(20, 14, 8, 0.3)" />
+      <circle cx={x} cy={y} r={r} fill={tint} />
+      {/* clipped round, so an older square picture standing in still reads as a badge */}
+      <SvgArt srcs={srcs} x={x - r} y={y - r} width={2 * r} height={2 * r} clipPath={`url(#${id})`} preserveAspectRatio="xMidYMid slice" />
+      <circle cx={x} cy={y} r={r} fill="none" stroke={ring ?? '#FFF'} strokeWidth={ring ? 2.6 : 1.6} />
+    </g>
+  );
+}
+
+/** A hex bonus as a picture on a cream disc: no words or numbers, the detail spells it out. */
+function BonusDisc({ id, x, y, bonus }: { id: string; x: number; y: number; bonus: string }) {
+  const art = arkBonusArt(bonus);
+  const r = 19;
+  return (
+    <g pointerEvents="none">
+      <circle cx={x} cy={y + 1.2} r={r + 1.5} fill="rgba(20, 14, 8, 0.25)" />
+      <circle cx={x} cy={y} r={r} fill="#FFFDF5" stroke="#B79D72" strokeWidth="1.8" />
+      {art.round ? (
+        <>
+          <defs>
+            <clipPath id={id}>
+              <circle cx={x} cy={y} r={r - 2.5} />
+            </clipPath>
+          </defs>
+          <SvgArt srcs={art.srcs} x={x - r} y={y - r} width={2 * r} height={2 * r} clipPath={`url(#${id})`} preserveAspectRatio="xMidYMid slice" />
+        </>
+      ) : art.count === 2 ? (
+        <>
+          <SvgArt srcs={art.srcs} x={x - 17} y={y - 14} width={24} height={24} />
+          <SvgArt srcs={art.srcs} x={x - 7} y={y - 9} width={24} height={24} />
+        </>
+      ) : (
+        <SvgArt srcs={art.srcs} x={x - 15} y={y - 15} width={30} height={30} />
+      )}
+    </g>
+  );
+}
+
+/** Pictures on a hex with no building on it: special space, bonus, terrain, build II. */
+function HexMarks({ id, x, y, cell, specials }: { id: string; x: number; y: number; cell: { terrain: string; bonus?: string | null; build2Only?: boolean }; specials: ArkSpecialId[] }) {
+  const main = specials.find((s) => ARK_SPECIAL_ART[s]);
+  const sp = main ? ARK_SPECIAL_ART[main]! : null;
+  const terrainIco = cell.terrain === 'water' ? ARK_ICO.water : cell.terrain === 'rock' ? ARK_ICO.rock : null;
+  return (
+    <>
+      {cell.bonus ? (
+        <BonusDisc id={id} x={x} y={y} bonus={cell.bonus} />
+      ) : sp ? (
+        <SpecialBadge id={`${id}-sp`} x={x} y={y} r={19} srcs={sp.srcs} tint={sp.tint} />
+      ) : terrainIco ? (
+        <SpecialBadge id={`${id}-t`} x={x} y={y} r={13} srcs={[terrainIco]} tint={cell.terrain === 'water' ? '#0284C7' : '#6B6661'} />
+      ) : null}
+      {cell.bonus && sp && <SpecialBadge id={`${id}-sp2`} x={x + 25} y={y - 19} r={11} srcs={sp.srcs} tint={sp.tint} />}
+      {cell.build2Only && <SpecialBadge id={`${id}-b2`} x={x} y={y - 31} r={11} srcs={ARK_BUILD2_ART} tint="#B7791F" />}
+    </>
+  );
+}
 
 const BUILDING_FILL: Record<ArkBuildingKind, { empty: string; occupied: string; stroke: string }> = {
   enclosure: { empty: '#E4D4A7', occupied: '#78B85C', stroke: '#5D4021' },
@@ -310,10 +451,24 @@ export function ArkZooMap({
     return map;
   }, [buildPreview, shownSeat, view.mySeatIndex]);
 
+  const [openBuildingId, setOpenBuildingId] = useState<number | null>(null);
+  const [openCellKey, setOpenCellKey] = useState<string | null>(null);
+  const openBuilding = openBuildingId === null ? null : player.buildings.find((b) => b.id === openBuildingId) ?? null;
+  const openCell = openCellKey === null ? null : mapDef.cells.find((c) => cellKey(c.q, c.r) === openCellKey) ?? null;
+  // A different zoo on screen means a different map.
+  useEffect(() => {
+    setOpenBuildingId(null);
+    setOpenCellKey(null);
+  }, [shownSeat]);
+
   const handleCellTap = (ck: string) => {
-    if (!buildPreview || shownSeat !== view.mySeatIndex) return;
-    const indices = anchorCandidates.get(ck);
-    if (!indices || indices.length === 0) return;
+    const indices = buildPreview && shownSeat === view.mySeatIndex ? anchorCandidates.get(ck) : undefined;
+    if (!buildPreview || !indices || indices.length === 0) {
+      const b = ownerMap.get(ck);
+      if (b) setOpenBuildingId(b.id);
+      else setOpenCellKey(ck);
+      return;
+    }
     if (buildPreview.onTapCell) {
       buildPreview.onTapCell(ck);
       return;
@@ -382,36 +537,20 @@ export function ArkZooMap({
           ref={svgRef}
           className="ark-map-svg"
           viewBox={`${cam.cx - vw / 2} ${cam.cy - vh / 2} ${vw} ${vh}`}
-          role="img"
-          aria-label={`${player.nickname} 的动物园地图`}
+          role="group"
+          aria-label={`${player.nickname} 的动物园地图，点格子看详情`}
           style={{ touchAction: cam.s > 1 ? 'none' : 'pan-y' }}
           {...handlers}
         >
           <defs>
             {coords.pts.map((c) => (
-              <g key={`defs-${c.key}`}>
-                <clipPath id={`ark-hc-${player.seatIndex}-${c.q}-${c.r}`}>
-                  <polygon points={flatHexPoints(c.x, c.y, R - 1.2)} />
-                </clipPath>
-                {c.bonus && (
-                  <clipPath id={`ark-bm-${player.seatIndex}-${c.q}-${c.r}`}>
-                    <circle cx={c.x} cy={c.y - 3} r={14} />
-                  </clipPath>
-                )}
-              </g>
+              <clipPath key={`defs-${c.key}`} id={`ark-hc-${player.seatIndex}-${c.q}-${c.r}`}>
+                <polygon points={flatHexPoints(c.x, c.y, R - 1.2)} />
+              </clipPath>
             ))}
-            {player.mapId === 'plan6' &&
-              (mapDef.specialSpaces.institute_connecting_building_space ?? []).map(([sq, sr]) => {
-                const sp = axialToPixel(sq, sr);
-                return (
-                  <clipPath key={`sp-${sq}-${sr}`} id={`ark-sp-${player.seatIndex}-${sq}-${sr}`}>
-                    <circle cx={sp.x * R} cy={sp.y * R + 6} r={16} />
-                  </clipPath>
-                );
-              })}
           </defs>
 
-          {/* Base hexes with Astra watercolor textures */}
+          {/* Base hexes: pictures only, no words; every hex opens its detail when tapped */}
           {coords.pts.map((c) => {
             const b = ownerMap.get(c.key);
             const inPreview = activePreviewSet.has(c.key);
@@ -438,43 +577,29 @@ export function ArkZooMap({
                     ? ARK_HEX_TERRAIN_ART.build2
                     : ARK_HEX_TERRAIN_ART.plain;
 
-            const isSpecialResearch =
-              player.mapId === 'plan6' &&
-              (mapDef.specialSpaces.institute_connecting_building_space ?? []).some(
-                ([sq, sr]) => sq === c.q && sr === c.r,
-              );
-            const isSpecialHarbor =
-              player.mapId === 'plan4' &&
-              (mapDef.specialSpaces.harbor_connecting_building_space ?? []).some(
-                ([sq, sr]) => sq === c.q && sr === c.r,
-              );
-            const isSpecialObs =
-              player.mapId === 'plan1' &&
-              (mapDef.specialSpaces.observation_tower ?? []).some(([sq, sr]) => sq === c.q && sr === c.r);
-            const isSpecialOutdoor =
-              player.mapId === 'plan2' &&
-              (mapDef.specialSpaces.outdoor_area ?? []).some(([sq, sr]) => sq === c.q && sr === c.r);
-            const isSpecialRestaurant =
-              player.mapId === 'plan5' &&
-              (mapDef.specialSpaces.park_restaurant ?? []).some(([sq, sr]) => sq === c.q && sr === c.r);
-            const isSpecialHollywood =
-              player.mapId === 'plan8' &&
-              (mapDef.specialSpaces.hollywood_h ?? []).some(([sq, sr]) => sq === c.q && sr === c.r);
-
-            const bonusImg =
-              c.bonus === 'university'
-                ? ARK_UNIVERSITY_CREST.science2[0]
-                : c.bonus === 'partner_zoo'
-                  ? ARK_PARTNER_ZOO_SHAPE.africa[0]
-                  : c.bonus === 'kiosk'
-                    ? arkBuildingTileArt('kiosk', true)
-                    : null;
+            const specials = arkCellSpecials(player.mapId, c.key);
+            const coveredSp = b ? specials.find((sid) => ARK_SPECIAL_ART[sid]) : undefined;
+            const what = b
+              ? `${arkPlacedBuildingName(b)}${(() => {
+                  const h = animalsByBuilding.get(b.id) ?? [];
+                  return h.length ? `：${h.map((cid) => arkCard(cid).name).join('、')}` : '';
+                })()}`
+              : `${arkCellTitle(c, specials)}${c.bonus ? `，盖住得${ARK_MAP_BONUS_NAMES[c.bonus] ?? c.bonus}` : ''}`;
 
             return (
               <g
                 key={c.key}
-                className={canTap ? 'ark-hex-target' : undefined}
+                className="ark-hex-target"
                 onClick={() => handleCellTap(c.key)}
+                role="button"
+                tabIndex={0}
+                aria-label={canTap ? `${what}，可以放在这里` : `${what}，点开看详情`}
+                onKeyDown={(e: React.KeyboardEvent) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleCellTap(c.key);
+                  }
+                }}
               >
                 <image
                   href={tileHref}
@@ -500,6 +625,18 @@ export function ArkZooMap({
                   strokeWidth={inPreview ? 4.5 : c.build2Only && !b ? 2.6 : 1.5}
                   strokeDasharray={c.build2Only && !b ? '6 4' : undefined}
                 />
+                {!b && <HexMarks id={`ark-bm-${player.seatIndex}-${c.q}-${c.r}`} x={c.x} y={c.y} cell={c} specials={specials} />}
+                {coveredSp && (
+                  <SpecialBadge
+                    id={`ark-cs-${player.seatIndex}-${c.q}-${c.r}`}
+                    x={c.x}
+                    y={c.y - 30}
+                    r={10}
+                    srcs={ARK_SPECIAL_ART[coveredSp]!.srcs}
+                    tint={ARK_SPECIAL_ART[coveredSp]!.tint}
+                    ring="#22C55E"
+                  />
+                )}
                 {inPreview && (
                   <polygon
                     points={flatHexPoints(c.x, c.y, R - 5)}
@@ -511,120 +648,7 @@ export function ArkZooMap({
                 {inPreview && buildPreview?.pivot === c.key && (
                   <g pointerEvents="none">
                     <circle cx={c.x} cy={c.y - 26} r={13} fill="#B45309" stroke="#FFF" strokeWidth="2" />
-                    <text x={c.x} y={c.y - 20.5} textAnchor="middle" className="ark-hex-pivot">↻</text>
-                  </g>
-                )}
-                {!b && (c.terrain === 'water' || c.terrain === 'rock') && (
-                  <g pointerEvents="none" className="ark-hex-chip">
-                    <rect
-                      x={c.x - 42}
-                      y={c.y - 19}
-                      width={84}
-                      height={38}
-                      rx={19}
-                      fill={c.terrain === 'water' ? 'rgba(8, 72, 104, 0.82)' : 'rgba(38, 33, 30, 0.8)'}
-                      stroke="rgba(255,255,255,0.75)"
-                      strokeWidth="1.5"
-                    />
-                    <image href={ARK_ICO[c.terrain]} x={c.x - 38} y={c.y - 14} width={28} height={28} />
-                    <text x={c.x + 12} y={c.y + 7.5} textAnchor="middle" className="ark-hex-lbl" fill="#FFFFFF">
-                      {c.terrain === 'water' ? '水域' : '岩石'}
-                    </text>
-                  </g>
-                )}
-                {!b && c.terrain === 'plain' && c.build2Only && (
-                  <g pointerEvents="none">
-                    <rect x={c.x - 42} y={c.y - 41} width={84} height={28} rx={14} fill="rgba(154, 91, 19, 0.94)" stroke="#FFFBEB" strokeWidth="1.4" />
-                    <text x={c.x} y={c.y - 21.5} textAnchor="middle" className="ark-hex-sub" fill="#FFFBEB">
-                      需建造 II
-                    </text>
-                  </g>
-                )}
-                {!b && c.bonus && bonusImg && (
-                  <g pointerEvents="none">
-                    <circle cx={c.x} cy={c.y - 6} r={21} fill="#FFFDF5" stroke="#B79D72" strokeWidth="1.8" />
-                    <image
-                      href={bonusImg}
-                      x={c.x - 18}
-                      y={c.y - 24}
-                      width={36}
-                      height={36}
-                      clipPath={`url(#ark-bm-${player.seatIndex}-${c.q}-${c.r})`}
-                      preserveAspectRatio="xMidYMid slice"
-                    />
-                    {(() => {
-                      const t = ARK_HEX_BONUS_LABEL[c.bonus] ?? c.bonus;
-                      const w = labelW(t, 15) + 16;
-                      return (
-                        <>
-                          <rect x={c.x - w / 2} y={c.y + 13} width={w} height={23} rx={11.5} fill="rgba(28, 22, 16, 0.9)" />
-                          <text x={c.x} y={c.y + 29.5} textAnchor="middle" className="ark-hex-bonus-pill">
-                            {t}
-                          </text>
-                        </>
-                      );
-                    })()}
-                  </g>
-                )}
-                {!b && c.bonus && !bonusImg && (
-                  <g pointerEvents="none">
-                    {(() => {
-                      const meta = BONUS_ICON[c.bonus];
-                      const t = meta?.text ?? ARK_HEX_BONUS_LABEL[c.bonus] ?? c.bonus;
-                      const icoW = meta?.ico ? 33 : 0;
-                      const w = Math.min(88, Math.max(48, labelW(t, 21) + icoW + 20));
-                      const left = c.x - w / 2;
-                      return (
-                        <>
-                          <rect x={left} y={c.y - 20} width={w} height={40} rx={20} fill="rgba(255, 253, 245, 0.97)" stroke="#9A7D4E" strokeWidth="1.8" />
-                          {meta?.ico && <image href={ARK_ICO[meta.ico]} x={left + 7} y={c.y - 15} width={30} height={30} />}
-                          <text x={left + icoW + (w - icoW) / 2} y={c.y + 7.5} textAnchor="middle" className="ark-hex-bonus">
-                            {t}
-                          </text>
-                        </>
-                      );
-                    })()}
-                  </g>
-                )}
-                {isSpecialResearch && (
-                  <g pointerEvents="none">
-                    <circle
-                      cx={c.x}
-                      cy={c.y + 6}
-                      r={17.5}
-                      fill="#0E7490"
-                      stroke={arkMapHasCoveredSpecial('plan6', player.buildings, 'institute_connecting_building_space') ? '#22C55E' : '#FDE68A'}
-                      strokeWidth="2.4"
-                    />
-                    <image
-                      href={ARK_RESEARCH_ART.institute}
-                      x={c.x - 16}
-                      y={c.y - 10}
-                      width={32}
-                      height={32}
-                      clipPath={`url(#ark-sp-${player.seatIndex}-${c.q}-${c.r})`}
-                      preserveAspectRatio="xMidYMid slice"
-                    />
-                    <rect x={c.x - 21} y={c.y + 18} width={42} height={13} rx={5} fill="rgba(14, 116, 144, 0.92)" />
-                    <text x={c.x} y={c.y + 27.5} textAnchor="middle" className="ark-hex-bonus-pill">
-                      科研所
-                    </text>
-                  </g>
-                )}
-                {(isSpecialHarbor || isSpecialObs || isSpecialOutdoor || isSpecialRestaurant || isSpecialHollywood) && (
-                  <g pointerEvents="none">
-                    <rect x={c.x - 21} y={c.y + 16} width={42} height={14} rx={5} fill="rgba(27, 59, 43, 0.9)" />
-                    <text x={c.x} y={c.y + 26} textAnchor="middle" className="ark-hex-bonus-pill">
-                      {isSpecialHarbor
-                        ? '商业港'
-                        : isSpecialObs
-                          ? '瞭望塔'
-                          : isSpecialOutdoor
-                            ? '户外区'
-                            : isSpecialRestaurant
-                              ? '餐厅'
-                              : '好莱坞 H'}
-                    </text>
+                    <RotateCw x={c.x - 8} y={c.y - 34} width={16} height={16} color="#FFF" strokeWidth={3} />
                   </g>
                 )}
                 {canTap && !inPreview && (
@@ -667,55 +691,73 @@ export function ArkZooMap({
             );
           })}
 
-          {/* Building center labels */}
+          {/* Building tokens: a round picture of who lives there instead of a text label; tap for details */}
           {player.buildings.map((b) => {
             const pts = b.cells.map((ck) => {
               const [q, r] = parseCellKey(ck);
               const p = axialToPixel(q, r);
               return { x: p.x * R, y: p.y * R };
             });
-            const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
-            const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+            let cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+            let cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+            // Bent shapes can have their middle outside the building: sit on the nearest own hex then.
+            const near = pts.reduce((a, p) => (Math.hypot(p.x - cx, p.y - cy) < Math.hypot(a.x - cx, a.y - cy) ? p : a), pts[0]);
+            if (Math.hypot(near.x - cx, near.y - cy) > R * 0.9) {
+              cx = near.x;
+              cy = near.y;
+            }
             const housed = animalsByBuilding.get(b.id) ?? [];
-            const label = b.sponsorCardId
-              ? arkCard(b.sponsorCardId).name
-              : b.kind === 'enclosure'
-                ? `${b.size + b.extraSize} 格围栏`
-                : b.kind === 'kiosk'
-                  ? '售货亭'
-                  : b.kind === 'pavilion'
-                    ? '休憩亭'
-                    : b.kind === 'petting_zoo'
-                      ? `宠物园 ${b.used}/3`
-                      : b.kind === 'reptile_house'
-                        ? `爬行馆 ${b.used}/5`
-                        : `大型鸟舍 ${b.used}/5`;
-            const animalTxt =
-              housed.length > 1
-                ? `${arkCard(housed[0]).name} 等 ${housed.length} 只`
-                : housed.length === 1
-                  ? arkCard(housed[0]).name
-                  : b.kind === 'enclosure'
-                    ? '空'
-                    : null;
-            const boxW = Math.max(56, labelW(label, 11) + 12, animalTxt ? labelW(animalTxt, 9.5) + 12 : 0);
+            const faces = b.sponsorCardId ? [b.sponsorCardId, ...housed] : housed;
+            const special = b.kind === 'petting_zoo' || b.kind === 'reptile_house' || b.kind === 'aviary';
+            if (faces.length === 0 && !special) return null;
+            const shown = faces.slice(0, 5);
+            const n = shown.length;
+            const ri = n <= 1 ? (b.cells.length > 1 ? 25 : 22) : n <= 3 ? 17 : 14;
+            const step = ri * 2.35;
+            const rows = n <= 3 ? [shown] : [shown.slice(0, Math.ceil(n / 2)), shown.slice(Math.ceil(n / 2))];
+            const rowGap = ri * 2.2;
+            const top = cy - (special ? 7 : 0) - ((rows.length - 1) * rowGap) / 2;
+            const tint = ARK_BUILDING_TINT[b.kind];
+            const pipY = n ? top + (rows.length - 1) * rowGap + ri * 1.27 + 11 : cy;
             return (
-              <g key={`b-${b.id}`} pointerEvents="none">
-                <rect
-                  x={cx - boxW / 2}
-                  y={cy - (animalTxt ? 15 : 10)}
-                  width={boxW}
-                  height={animalTxt ? 30 : 20}
-                  rx={6}
-                  fill="rgba(28, 22, 16, 0.74)"
-                />
-                <text x={cx} y={cy + (animalTxt ? -2 : 4)} textAnchor="middle" className="ark-bld-lbl">
-                  {label}
-                </text>
-                {animalTxt && (
-                  <text x={cx} y={cy + 11} textAnchor="middle" className="ark-bld-ani">
-                    {animalTxt}
-                  </text>
+              <g key={`b-${b.id}`} pointerEvents="none" className="ark-bld-token">
+                {rows.map((row, ri2) =>
+                  row.map((cid, i) => (
+                    <ArkMapToken
+                      key={cid}
+                      id={`ark-tk-${player.seatIndex}-${b.id}-${ri2}-${i}`}
+                      cardId={cid}
+                      x={cx + (i - (row.length - 1) / 2) * step}
+                      y={top + ri2 * rowGap}
+                      r={ri}
+                      tint={tint}
+                    />
+                  )),
+                )}
+                {special && (
+                  <g>
+                    <rect
+                      x={cx - (b.size * 11 + 8) / 2}
+                      y={pipY - 8}
+                      width={b.size * 11 + 8}
+                      height={16}
+                      rx={8}
+                      fill="rgba(28, 22, 16, 0.82)"
+                      stroke="#FFF"
+                      strokeWidth="1.2"
+                    />
+                    {Array.from({ length: b.size }, (_, i) => (
+                      <circle
+                        key={i}
+                        cx={cx - ((b.size - 1) * 11) / 2 + i * 11}
+                        cy={pipY}
+                        r={3.8}
+                        fill={i < b.used ? '#FCD34D' : 'rgba(255,255,255,0.2)'}
+                        stroke={i < b.used ? '#FFF7E6' : 'rgba(255,255,255,0.75)'}
+                        strokeWidth="1.2"
+                      />
+                    ))}
+                  </g>
                 )}
               </g>
             );
@@ -742,9 +784,9 @@ export function ArkZooMap({
         return (
           <div className="ark-zoo-info" aria-label="园区机构与友好园">
             <div className="ark-zoo-badges">
-              <span className="ark-meta-chip" data-kind="research" data-active={instituteActive || undefined} title={instituteActive ? '科研图标（研究所已启用）' : '科研图标'}>
+              <span className="ark-meta-chip" data-kind="research" data-active={instituteActive || undefined} title={instituteActive ? '科研图标（科研所已启用）' : '科研图标'}>
                 <ArkIco name="science" size={24} />×{scienceTotal}
-                {player.mapId === 'plan6' && !instituteActive && <small>研究所未连</small>}
+                {player.mapId === 'plan6' && !instituteActive && <small>科研所未连</small>}
               </span>
               {(() => {
                 const out = Object.values(player.workersOut).reduce((a, b) => a + (b ?? 0), 0);
@@ -822,6 +864,12 @@ export function ArkZooMap({
         </div>
       )}
 
+      {openBuilding && (
+        <ArkBuildingDetail view={view} player={player} building={openBuilding} onClose={() => setOpenBuildingId(null)} />
+      )}
+      {openCell && !openBuilding && (
+        <ArkCellDetail view={view} player={player} cell={openCell} onClose={() => setOpenCellKey(null)} />
+      )}
     </section>
   );
 }
