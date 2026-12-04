@@ -7,6 +7,9 @@ import { lazyPage } from './lib/lazyPage';
 import { HomePage } from './pages/HomePage';
 
 const ProfilePage = lazyPage(() => import('./pages/ProfilePage'), 'ProfilePage');
+const LookPage = lazyPage(() => import('./pages/LookPage'), 'LookPage');
+const LeaderboardPage = lazyPage(() => import('./pages/LeaderboardPage'), 'LeaderboardPage');
+const BadgesPage = lazyPage(() => import('./pages/BadgesPage'), 'BadgesPage');
 const RoomPage = lazyPage(() => import('./pages/RoomPage'), 'RoomPage');
 const PrivacyPage = lazyPage(() => import('./pages/PrivacyPage'), 'PrivacyPage');
 
@@ -27,6 +30,9 @@ function Pages() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/profile/look" element={<LookPage />} />
+      <Route path="/leaderboard" element={<LeaderboardPage />} />
+      <Route path="/profile/badges" element={<BadgesPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/room/:code" element={<RoomPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />

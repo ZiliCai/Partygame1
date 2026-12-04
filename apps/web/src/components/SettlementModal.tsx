@@ -1,9 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Home, RotateCcw, Share2, Trophy } from 'lucide-react';
-import type { MatchResult } from '@partygame/shared';
+import {
+  GROWTH_FRAMES,
+  GROWTH_TITLES,
+  levelTier,
+  WEEKLY_GOALS,
+  XP_MIN_SECONDS,
+  XP_PRACTICE_DAILY_CAP,
+  levelForXp,
+  type MatchParticipantResult,
+  type MatchResult,
+} from '@partygame/shared';
+import { useAuth } from '../context/AuthContext';
+import { LevelBadge, LevelBar } from './GrowthBits';
+import { CoinIcon } from './Pranks';
 import { matchStatLine } from '../lib/matchStats';
 import { generateSettlementPoster } from '../lib/poster';
 import { AvatarBadge } from './AvatarBadge';
+import { AiMark } from './AiMark';
 
 interface SettlementModalProps {
   roomCode: string;
@@ -11,6 +25,7 @@ interface SettlementModalProps {
   isSpectator: boolean;
   onRematch: () => void;
   onLeave: () => void;
+
 }
 
 export function SettlementModal({
@@ -28,7 +43,18 @@ export function SettlementModal({
     setPosterUrl(generateSettlementPoster(roomCode, result));
   }, [roomCode, result]);
 
-  const winner = result.participants[0];
+  // Both first with nobody else behind: a draw (五子棋、象棋 和棋).
+  const isDraw = result.participants.length > 1 && result.participants.every((p) => p.rank === 1);
+  // Several first with someone behind (e.g. 你画我猜 same score): they share the win.
+  const firsts = result.participants.filter((p) => p.rank === 1);
+  const winner = isDraw || firsts.length > 1 ? undefined : result.participants[0];
+  const { user, refreshQuota } = useAuth();
+  const mine = user ? result.participants.find((p) => !p.isBot && p.userId === user.id) : undefined;
+
+  // The match changed this player's experience: pick up the new total for the header and profile.
+  useEffect(() => {
+    if (mine?.xpGained) void refreshQuota();
+  }, [mine?.xpGained, refreshQuota]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
@@ -47,7 +73,7 @@ export function SettlementModal({
             />
           )}
           <h2 className="text-xl font-bold text-[#2C241D]">
-            {winner ? `${winner.nickname} 获胜！` : '对局结束'}
+            {winner ? `${winner.nickname} 获胜！` : isDraw ? '平局！' : firsts.length > 1 ? `${firsts.map((p) => p.nickname).join('、')} 并列第一！` : '对局结束'}
           </h2>
           <p className="text-xs text-[#786B5D] mt-0.5">
             房间 {roomCode} · 用时 {Math.floor(result.durationSec / 60)}分{result.durationSec % 60}秒
@@ -66,23 +92,27 @@ export function SettlementModal({
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="text-lg font-bold w-6 text-center">
-                  {idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '4'}
+                  {isDraw ? '🤝' : idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '4'}
                 </span>
-                <AvatarBadge avatarId={p.avatarId} size="sm" />
+                <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="sm" />
                 <div className="min-w-0">
                   <p className="text-sm font-semibold leading-snug text-[#2C241D] [overflow-wrap:anywhere]">
                     {p.nickname}
-                    {p.isBot && <span className="ml-1 text-[10px] text-[#786B5D]">(AI)</span>}
+                    {p.isBot && <AiMark size={14} className="ml-1" />}
                   </p>
                   <p className="text-[11px] text-[#786B5D]">
                     {matchStatLine(result.gameType, p.stats)}
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-[#9A5B13] shrink-0">第 {p.rank} 名</span>
+              <span className="text-xs font-bold text-[#9A5B13] shrink-0">{isDraw ? '平局' : `第 ${p.rank} 名`}</span>
             </div>
           ))}
         </div>
+
+        {mine && mine.xpTotal !== undefined && <GrowthLine me={mine} durationSec={result.durationSec} treatBy={result.treatBy} />}
+
+
 
         {showPoster && posterUrl && (
           <div className="mb-4 rounded-2xl border border-[#E7DFD1] bg-[#F7F3EC] p-3 text-center">
@@ -138,6 +168,55 @@ export function SettlementModal({
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+/** The viewer's own experience from this match: gain, level bar, anything it unlocked. */
+function GrowthLine({ me, durationSec, treatBy }: { me: MatchParticipantResult; durationSec: number; treatBy?: string }) {
+  const gained = me.xpGained ?? 0;
+  const total = me.xpTotal ?? 0;
+  const before = levelForXp(total - gained);
+  const after = levelForXp(total);
+  const unlocked = [...GROWTH_TITLES.map((t) => ({ ...t, kind: '称号' })), ...GROWTH_FRAMES.map((f) => ({ ...f, kind: '头像框' }))]
+    .filter((x) => x.level > before && x.level <= after)
+    .sort((a, b) => a.level - b.level);
+  const goals = (me.goalsDone ?? []).map((id) => WEEKLY_GOALS.find((g) => g.id === id)?.text).filter(Boolean);
+  const coins = me.coinsGained ?? 0;
+  return (
+    <div className="mb-4 rounded-2xl border border-[#F5C77A] bg-amber-50/70 px-3.5 py-3">
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <span className="text-xs font-bold text-[#2C241D]">我的成长</span>
+        <span className="flex items-center gap-2 text-sm font-extrabold text-[#B45309] tabular-nums">
+          <span>+{gained} 经验</span>
+          {coins > 0 && (
+            <span className="flex items-center gap-0.5">
+              <CoinIcon size={16} />+{coins}
+            </span>
+          )}
+        </span>
+      </div>
+      <LevelBar xp={total} />
+      {levelTier(after).id !== levelTier(before).id && (
+        <div className="mt-2 flex items-center gap-2 rounded-xl bg-white/70 px-2.5 py-2">
+          <LevelBadge level={after} size="lg" />
+          <p className="text-xs font-bold text-[#8A5A16]">进入新阶段「{levelTier(after).name}」</p>
+        </div>
+      )}
+      {after > before && (
+        <p className="mt-2 text-xs font-bold text-[#8A5A16]">
+          升到 Lv.{after}
+          {unlocked.length > 0 && `，解锁了${unlocked.map((u) => `${u.kind}「${u.name}」`).join('、')}，可在头像页换上`}
+        </p>
+      )}
+      {treatBy && me.xpTreat ? (
+        <p className="mt-1.5 text-[11px] text-[#8A5A16] [overflow-wrap:anywhere]">
+          {treatBy} 请客，多拿 {me.xpTreat} 经验（不计入周榜）
+        </p>
+      ) : null}
+      {goals.length > 0 && <p className="mt-1.5 text-[11px] text-emerald-700">完成本周小目标：{goals.join('、')}</p>}
+      {durationSec < XP_MIN_SECONDS && <p className="mt-1.5 text-[11px] text-[#786B5D]">对局太短，不计经验。</p>}
+      {me.xpCapped && <p className="mt-1.5 text-[11px] text-[#786B5D]">今天和电脑练习的经验已满（上限 {XP_PRACTICE_DAILY_CAP}），和朋友打不受限。</p>}
     </div>
   );
 }

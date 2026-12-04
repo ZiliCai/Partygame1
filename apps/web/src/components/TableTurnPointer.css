@@ -1,0 +1,94 @@
+/* Shared antique-brass turn pointer orbiting the inner gold felt rail */
+.pg-turn-pointer {
+  position: absolute;
+  left: var(--tp-dx, 50%);
+  top: var(--tp-dy, 44%);
+  width: 58px;
+  height: 58px;
+  transform: translate(-50%, -50%) rotate(var(--tp-da, 0deg));
+  transition:
+    left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 9;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 6px rgba(253, 214, 99, 0.7));
+}
+
+/* A soft warm pool of light under the pointer so it reads on dark felt. */
+.pg-turn-pointer::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70%;
+  height: 70%;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(253, 224, 140, 0.5) 0%, rgba(251, 191, 36, 0.18) 45%, rgba(251, 191, 36, 0) 72%);
+  animation: pgTurnPointerGlow 1.15s ease-in-out infinite;
+}
+
+.pg-turn-pointer-bob {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: pgTurnPointerNudge 1.15s ease-in-out infinite;
+}
+
+.pg-turn-pointer-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@container hm-stage (max-width: 680px) {
+  .pg-turn-pointer {
+    left: var(--tp-mx, 50%);
+    top: var(--tp-my, 48%);
+    width: 48px;
+    height: 48px;
+    transform: translate(-50%, -50%) rotate(var(--tp-ma, 0deg));
+  }
+}
+
+@container dy-stage (max-width: 640px) {
+  .pg-turn-pointer {
+    left: var(--tp-mx, 50%);
+    top: var(--tp-my, 48%);
+    width: 48px;
+    height: 48px;
+    transform: translate(-50%, -50%) rotate(var(--tp-ma, 0deg));
+  }
+}
+
+@keyframes pgTurnPointerNudge {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.06);
+  }
+}
+
+@keyframes pgTurnPointerGlow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-turn-pointer {
+    transition: none;
+  }
+  .pg-turn-pointer-bob,
+  .pg-turn-pointer::before {
+    animation: none;
+  }
+}

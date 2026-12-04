@@ -1,4 +1,6 @@
-export type GameType = 'ludo' | 'gems' | 'valley' | 'talisman' | 'fengsheng' | 'luckybox' | 'railway' | 'sixth' | 'isle' | 'avalon' | 'lastcard' | 'citadels' | 'arknova' | 'greed' | 'codenames' | 'monopoly' | 'mosaic' | 'duel' | 'foundry' | 'drift';
+import type { PrankItemId } from '../constants/growth.js';
+
+export type GameType = 'ludo' | 'gems' | 'valley' | 'talisman' | 'fengsheng' | 'luckybox' | 'railway' | 'sixth' | 'isle' | 'avalon' | 'lastcard' | 'citadels' | 'arknova' | 'greed' | 'codenames' | 'monopoly' | 'mosaic' | 'duel' | 'foundry' | 'drift' | 'gomoku' | 'xiangqi' | 'holdem' | 'dengyan' | 'draw' | 'doudizhu' | 'guandan';
 
 export type BotLevel = 'easy' | 'normal' | 'hard';
 
@@ -40,6 +42,17 @@ export interface UserProfile {
   supporterUntil?: number | null;
   /** Selected tabletop visual theme; non-classic themes require active membership status. */
   tableTheme?: TableThemeId;
+  /** Total growth experience (see constants/growth.ts). */
+  xp?: number;
+  /** Equipped growth title and avatar frame; null = none. */
+  titleId?: string | null;
+  frameId?: string | null;
+  /** Kept off the weekly leaderboard. */
+  leaderboardHidden?: boolean;
+  /** Items held, by id; see constants/growth.ts. */
+  items?: Partial<Record<string, number>>;
+  /** Coins to spend in the shop; earned by playing only. */
+  coins?: number;
 }
 
 export function isSupporter(
@@ -84,6 +97,37 @@ export interface UserStats {
   winRate: number;
   byGame: Record<GameType, GameStatsEntry>;
   recentMatches: MatchHistoryItem[];
+  growth: GrowthSummary;
+}
+
+/** Account growth shown on the profile page. Counts come from the full match history. */
+export interface GrowthSummary {
+  xp: number;
+  /** Finished matches per game: with 2+ humans, and practice (1 human). */
+  games: Partial<Record<GameType, { friend: number; practice: number }>>;
+  weekKey: string;
+  /** Weekly goals: progress toward the target and whether it has paid out. */
+  weekly: Array<{ id: string; progress: number; done: boolean }>;
+  badges: Array<{ id: string; progress: number; earned: boolean }>;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  nickname: string;
+  avatarId: string;
+  titleId: string | null;
+  frameId: string | null;
+  level: number;
+  isMember: boolean;
+  weekXp: number;
+  isMe: boolean;
+}
+
+export interface WeeklyLeaderboard {
+  weekKey: string;
+  entries: LeaderboardEntry[];
+  /** Null for guests, who are never ranked. */
+  me: { rank: number | null; weekXp: number; hidden: boolean } | null;
 }
 
 export interface RoomSeat {
@@ -100,6 +144,12 @@ export interface RoomSeat {
   disconnectedAt?: number;
   /** A bot has been playing for this disconnected human. Cleared when they come back. */
   autoPlay?: boolean;
+  /** Growth title and avatar frame the player wears, and their level. */
+  titleId?: string | null;
+  frameId?: string | null;
+  level?: number;
+  /** Holds active 桌友会员. */
+  isMember?: boolean;
 }
 
 export interface RoomSpectator {
@@ -117,6 +167,18 @@ export interface MatchParticipantResult {
   rank: number;
   score: number;
   stats: Record<string, number>;
+  /** Growth experience this match gave the player (humans only), including weekly goals. */
+  xpGained?: number;
+  /** Their total experience after this match. */
+  xpTotal?: number;
+  /** Practice experience was cut by the daily cap. */
+  xpCapped?: boolean;
+  /** Weekly goals this match completed. */
+  goalsDone?: string[];
+  /** Part of xpGained that came from the host's treat card. */
+  xpTreat?: number;
+  /** Coins this match gave (match, level-ups, weekly goals). */
+  coinsGained?: number;
 }
 
 export interface MatchResult {
@@ -125,6 +187,8 @@ export interface MatchResult {
   durationSec: number;
   finishedAt: number;
   participants: MatchParticipantResult[];
+  /** Nickname of the host whose treat card this match used. */
+  treatBy?: string;
 }
 
 export interface RoomState<TGameView = unknown, TConfig = unknown> {
@@ -146,6 +210,10 @@ export interface RoomState<TGameView = unknown, TConfig = unknown> {
   tableHasMember?: boolean;
   /** Host's daily friend match count used today when no member is seated. */
   hostDailyFriendMatchesUsed?: number;
+  /** The host is treating the next match with a treat card (used when it finishes). */
+  treat?: { userId: string; nickname: string } | null;
+  /** Users who already threw their free tomato this match. */
+  freeTomatoBy?: string[];
   createdAt: number;
   updatedAt: number;
 }
@@ -160,6 +228,27 @@ export interface EmoteBroadcast {
   emoji: string;
   text: string;
   createdAt: number;
+}
+
+export interface ConfettiBroadcast {
+  id: string;
+  roomCode: string;
+  userId: string;
+  nickname: string;
+}
+
+export interface PrankBroadcast {
+  id: string;
+  roomCode: string;
+  item: PrankItemId;
+  fromSeat: number;
+  fromName: string;
+  toSeat: number;
+  toName: string;
+  /** Pennant line text. */
+  line?: string;
+  /** The free tomato of this match. */
+  free?: boolean;
 }
 
 export interface ClientAck<T = unknown> {
@@ -227,12 +316,36 @@ export interface ClientToServerEvents {
     payload: { code: string; emoteId: string },
     cb?: (ack: ClientAck) => void,
   ) => void;
+  /** Host only, while waiting: put a treat card on the next match, or take it back. */
+  'room:treat': (
+    payload: { code: string; on: boolean },
+    cb?: (ack: ClientAck) => void,
+  ) => void;
+  /** A seated human, after the match: use one confetti for the whole table. Once per match. */
+  'room:confetti': (
+    payload: { code: string },
+    cb?: (ack: ClientAck) => void,
+  ) => void;
+  /** A seated human: throw something at a seat (`free` = this match's free tomato). `line` is the pennant line id. */
+  'room:prank': (
+    payload: { code: string; item: PrankItemId; target: number; line?: string; free?: boolean },
+    cb?: (ack: ClientAck) => void,
+  ) => void;
+  /** 你画我猜: the drawer's next batch of stroke points (see DrawStrokeMsg). Relayed to the rest of the table. */
+  'game:stroke': (
+    payload: { code: string; stroke: unknown },
+    cb?: (ack: ClientAck) => void,
+  ) => void;
 }
 
 export interface ServerToClientEvents {
   'room:state': (room: RoomState) => void;
   'room:emote': (emote: EmoteBroadcast) => void;
+  'room:confetti': (c: ConfettiBroadcast) => void;
+  'room:prank': (p: PrankBroadcast) => void;
   'room:closed': (payload: { code: string; reason: string }) => void;
   /** Short text for a toast, e.g. when a bot played a step for someone who was away. */
   'room:notice': (payload: { code: string; text: string }) => void;
+  /** 你画我猜: new stroke points from the drawer (everyone but the drawer gets them). */
+  'game:stroke': (payload: { code: string; stroke: import('../games/draw/types.js').DrawStrokeMsg }) => void;
 }

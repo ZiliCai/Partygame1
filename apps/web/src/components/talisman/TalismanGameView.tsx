@@ -277,7 +277,7 @@ export function TalismanGameView({ room, state, mySeatIndex, onAction, onEmote }
             <div className="relative flex w-[104px] shrink-0 flex-col gap-0.5" style={wide ? { width: 168 } : undefined}>
               <div className="flex items-center gap-1 min-w-0">
                 <span className={`relative ${isTurn ? 'animate-seat-bob' : ''}`}>
-                  <AvatarBadge avatarId={p.avatarId} size="sm" className="!w-[24px] !h-[24px] !text-[14px]" />
+                  <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="sm" className="!w-[24px] !h-[24px] !text-[14px]" />
                   {missed && <span className="absolute -inset-1 animate-talisman-smoke rounded-full" />}
                 </span>
                 <span className="min-w-0 [overflow-wrap:anywhere] text-[12px] font-bold leading-tight text-[#2C241D]">{p.nickname}</span>
@@ -350,7 +350,7 @@ export function TalismanGameView({ room, state, mySeatIndex, onAction, onEmote }
     <section className={`rounded-[18px] bg-[#FBF4E6] border px-2.5 pt-1.5 pb-2 ${isMyTurn ? 'border-[#C2410C] shadow-[0_0_0_2px_rgba(194,65,12,0.25)]' : 'border-[#E7DFD1]'}`}>
       <div className="flex items-center gap-2 mb-1">
         <span className="relative">
-          <AvatarBadge avatarId={me.avatarId} size="sm" className="!w-[24px] !h-[24px] !text-[14px]" />
+          <AvatarBadge seat={me.seatIndex} avatarId={me.avatarId} size="sm" className="!w-[24px] !h-[24px] !text-[14px]" />
           {result && !result.success && result.seatIndex === me.seatIndex && <span className="absolute -inset-1 animate-talisman-smoke rounded-full" />}
           {result?.deltas[me.seatIndex] ? (
             <span
@@ -618,7 +618,7 @@ function RoundSummarySheet({
       <div className="mt-3 flex flex-col gap-2">
         {players.map((p) => (
           <div key={p.seatIndex} className="flex items-center gap-2">
-            <AvatarBadge avatarId={p.avatarId} size="sm" />
+            <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="sm" />
             <span className="w-[88px] shrink-0 [overflow-wrap:anywhere] text-[12px] font-bold leading-tight text-[#2C241D]">
               {p.nickname}
               {p.seatIndex === mySeatIndex ? '（我）' : ''}

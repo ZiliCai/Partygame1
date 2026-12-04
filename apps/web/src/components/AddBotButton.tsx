@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Bot, Check, Lock, X } from 'lucide-react';
+import { Check, Lock, X } from 'lucide-react';
+import { AiMark } from './AiMark';
+import { MemberMark } from './MemberMark';
 import { BOT_LEVEL_DESCRIPTIONS, BOT_LEVEL_NAMES, type BotLevel } from '@partygame/shared';
 
 /** Bottom sheet for changing a bot seat's level; `current` is highlighted. */
@@ -64,9 +66,9 @@ export function BotLevelSheet({
                   <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#2C241D]">
                     <span>{BOT_LEVEL_NAMES[level]}</span>
                     {locked && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 border border-amber-300 px-1.5 py-0.2 text-[10px] font-bold text-amber-900">
-                        <Lock className="w-2.5 h-2.5" />
-                        <span>会员</span>
+                      <span className="inline-flex items-center gap-0.5" aria-label="桌友会员专属">
+                        <Lock className="w-3 h-3 text-[#8C7E6F]" />
+                        <MemberMark height={14} />
                       </span>
                     )}
                   </span>
@@ -90,7 +92,7 @@ export function AddBotButton({ onAdd }: { onAdd: (level?: BotLevel) => void }) {
       onClick={() => onAdd('normal')}
       className="flex items-center gap-1 rounded-xl bg-[#F7F3EC] hover:bg-[#FEF3C7] px-3 py-1.5 text-xs font-semibold text-[#2C241D]"
     >
-      <Bot className="w-3.5 h-3.5 text-[#D97706]" />
+      <AiMark size={16} />
       <span>加人机补位</span>
     </button>
   );

@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { normalizeRoomCode, type GameType } from '@partygame/shared';
-import { InviteError, RedeemError, type AppDatabase } from '../db/database.js';
+import { InviteError, RedeemError, ShopError, type AppDatabase } from '../db/database.js';
 import type { Limits } from '../lib/rateLimit.js';
 import type { RoomManager } from '../rooms/roomManager.js';
 
@@ -205,6 +205,17 @@ export function registerApiRoutes(
     }
   });
 
+  app.post('/api/shop/buy', async (req, reply) => {
+    const user = db.getUserByToken(extractBearerToken(req));
+    if (!user) return reply.code(401).send({ error: '未登录' });
+    try {
+      return { user: db.buyItem(user.id, bodyOf(req).itemId) };
+    } catch (err) {
+      if (err instanceof ShopError) return reply.code(400).send({ error: err.message });
+      throw err;
+    }
+  });
+
   app.patch('/api/profile', async (req, reply) => {
     const token = extractBearerToken(req);
     const user = db.getUserByToken(token);
@@ -217,6 +228,9 @@ export function registerApiRoutes(
         nickname: body.nickname,
         avatarId: body.avatarId,
         tableTheme: body.tableTheme,
+        titleId: body.titleId,
+        frameId: body.frameId,
+        leaderboardHidden: body.leaderboardHidden,
       });
       roomManager.syncUserInRooms(user.id);
       return { user: updated };
@@ -232,6 +246,12 @@ export function registerApiRoutes(
       return reply.code(401).send({ error: '未登录' });
     }
     return { stats: db.getUserStats(user.id) };
+  });
+
+  app.get('/api/leaderboard', async (req, reply) => {
+    const user = db.getUserByToken(extractBearerToken(req));
+    if (!user) return reply.code(401).send({ error: '未登录' });
+    return { board: db.getWeeklyLeaderboard(user.id) };
   });
 
   app.get('/api/rooms/:code', async (req, reply) => {

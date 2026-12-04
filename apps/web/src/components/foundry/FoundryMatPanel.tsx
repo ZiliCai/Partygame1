@@ -75,7 +75,7 @@ export function FoundryMatPanel({
             >
               <div className="flex items-center justify-between gap-1 w-full">
                 <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2C241D]">
-                  <IndustryIcon industry={ind} size={16} />
+                  <IndustryIcon industry={ind} size={22} />
                   {meta.name}
                 </span>
                 <span className="text-[10px] font-semibold text-[#786B5D] tabular-nums">
@@ -96,17 +96,17 @@ export function FoundryMatPanel({
                   <div className="flex items-center gap-1.5 text-[10px] text-[#5C4F42] flex-wrap">
                     {cur.coalCost > 0 && (
                       <span className="inline-flex items-center gap-0.5">
-                        <CoalCube size={9} />×{cur.coalCost}
+                        <CoalCube size={12} />×{cur.coalCost}
                       </span>
                     )}
                     {cur.ironCost > 0 && (
                       <span className="inline-flex items-center gap-0.5">
-                        <IronCube size={9} />×{cur.ironCost}
+                        <IronCube size={12} />×{cur.ironCost}
                       </span>
                     )}
                     {(cur.beerCost ?? 0) > 0 && (
                       <span className="inline-flex items-center gap-0.5">
-                        <BeerBarrel size={10} />×{cur.beerCost}
+                        <BeerBarrel size={12} />×{cur.beerCost}
                       </span>
                     )}
                     {cur.noDevelop && (

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Bot, Check, Crown, Gift, Lock, Palette, Users } from 'lucide-react';
+import { Bot, Check, Gift, Lock, Palette, Users } from 'lucide-react';
+import { MemberMark } from './MemberMark';
 import { isSupporter, TABLE_THEMES, type TableThemeId } from '@partygame/shared';
 import { useAuth } from '../context/AuthContext';
 
@@ -71,7 +72,7 @@ export function SupporterPanel() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-[#2C241D] flex items-center gap-1.5">
-            <Crown className={`w-4 h-4 ${active ? 'text-amber-600' : 'text-[#8C7E6F]'}`} />
+            <MemberMark height={16} dim={!active} />
             <span>桌友会员 · 服务器维护权益</span>
           </h2>
           <p className="text-[11px] text-[#786B5D] mt-0.5">{statusText}</p>

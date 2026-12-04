@@ -257,7 +257,7 @@ export function IsleGameView({ room, view: v, mySeatIndex, onAction, onEmote }: 
             style={{ ['--pc' as string]: isleColor(p.seatIndex), ['--pe' as string]: isleEdge(p.seatIndex) }}
           >
             <div className="isle-chip-top">
-              <AvatarBadge avatarId={p.avatarId} size="md" className="isle-avatar shrink-0" />
+              <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="md" className="isle-avatar shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="isle-chip-name [overflow-wrap:anywhere]">
                   {finished && p.seatIndex === v.winner && <Trophy className="mr-0.5 inline h-3.5 w-3.5 text-[#B7791F]" />}

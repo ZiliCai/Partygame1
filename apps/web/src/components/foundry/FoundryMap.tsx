@@ -20,6 +20,16 @@ import {
 import { FOUNDRY_SEAT_META, IndustryIcon, ResourceIcon } from './FoundryPieces';
 import { useFoundryCamera } from './useFoundryCamera';
 
+function edgeHash(id: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619) >>> 0;
+  return h;
+}
+
+/**
+ * Every link is drawn as a gentle hand-laid curve, never a ruler line: an S-bend or a soft arc,
+ * picked per link so neighbouring routes do not all bow the same way. A link's own `bend` still wins.
+ */
 function edgeCurve(edge: FoundryEdgeDef) {
   const a = FOUNDRY_CITY_MAP.get(edge.a) ?? FOUNDRY_MERCHANT_MAP.get(edge.a);
   const b = FOUNDRY_CITY_MAP.get(edge.b) ?? FOUNDRY_MERCHANT_MAP.get(edge.b);
@@ -27,14 +37,26 @@ function edgeCurve(edge: FoundryEdgeDef) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const dist = Math.max(1, Math.hypot(dx, dy));
-  const bend = edge.bend ?? 0;
-  const cx = (a.x + b.x) / 2 - (dy / dist) * bend;
-  const cy = (a.y + b.y) / 2 + (dx / dist) * bend;
-  const mx = 0.25 * a.x + 0.5 * cx + 0.25 * b.x;
-  const my = 0.25 * a.y + 0.5 * cy + 0.25 * b.y;
-  const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+  const nx = -dy / dist;
+  const ny = dx / dist;
+  const h = edgeHash(edge.id);
+  const side = h & 1 ? 1 : -1;
+  const sCurve = edge.bend === undefined && (h >> 1) % 3 !== 0;
+  const amp = edge.bend ?? side * Math.min(34, dist * (0.09 + ((h >> 3) % 5) * 0.012));
+  const o1 = sCurve ? amp : amp * 1.25;
+  const o2 = sCurve ? -amp * 0.85 : amp * 1.25;
+  const c1x = a.x + dx / 3 + nx * o1;
+  const c1y = a.y + dy / 3 + ny * o1;
+  const c2x = a.x + (2 * dx) / 3 + nx * o2;
+  const c2y = a.y + (2 * dy) / 3 + ny * o2;
+  // Point and direction half-way along the curve, for the barge or train.
+  const mx = (a.x + 3 * c1x + 3 * c2x + b.x) / 8;
+  const my = (a.y + 3 * c1y + 3 * c2y + b.y) / 8;
+  const tx = b.x + c2x - c1x - a.x;
+  const ty = b.y + c2y - c1y - a.y;
+  const angle = (Math.atan2(ty, tx) * 180) / Math.PI;
   return {
-    d: `M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}`,
+    d: `M ${a.x} ${a.y} C ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${b.x} ${b.y}`,
     mx,
     my,
     angle,
@@ -207,11 +229,11 @@ export function FoundryMap({
                   ))}
                   {edge.canal && (view.era === 'canal' ? (
                     <>
-                      <path d={d} fill="none" stroke="#5f8f9c" strokeWidth={10} strokeOpacity={0.55} strokeLinecap="round" />
-                      <path d={d} fill="none" stroke="#bfe3ec" strokeWidth={4.5} strokeOpacity={0.9} strokeLinecap="round" />
+                      <path d={d} fill="none" stroke="#2f6b7c" strokeWidth={10} strokeOpacity={0.78} strokeLinecap="round" />
+                      <path d={d} fill="none" stroke="#9fd6e6" strokeWidth={4.8} strokeLinecap="round" />
                     </>
                   ) : (
-                    <path d={d} fill="none" stroke="#8fc1cf" strokeWidth={3} strokeOpacity={0.35} strokeLinecap="round" />
+                    <path d={d} fill="none" stroke="#5f97a8" strokeWidth={3} strokeOpacity={0.4} strokeLinecap="round" />
                   ))}
 
                   {isCandidate && (

@@ -208,7 +208,7 @@ export function GreedGameView({ room, view, mySeatIndex, onAction, onEmote }: Pr
             data-win={winner || undefined}
           >
             <div className="greed-player-head">
-              <AvatarBadge avatarId={p.avatarId} size="sm" className="shrink-0" />
+              <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="sm" className="shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="greed-player-name [overflow-wrap:anywhere]">
                   {winner && <Trophy className="mr-1 inline h-3.5 w-3.5 text-[#D97706]" />}

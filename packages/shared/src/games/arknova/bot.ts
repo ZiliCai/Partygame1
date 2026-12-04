@@ -62,7 +62,7 @@ import type {
 export const ARK_BOT_DESCRIPTIONS: Record<BotLevel, string> = {
   easy: '随机与近视策略，按手头资源随便建造或抽牌。',
   normal: '会配对围栏与动物、适时升级卡牌并支持保护项目。',
-  hard: '综合计算魅力/保护/终局卡协同、邻接售货亭收益、升级节奏与 X 标记爆发。',
+  hard: '综合计算魅力/保护/终局计分牌协同、邻接售货亭收益、升级节奏与 X 标记爆发。',
 };
 
 function pickRandom<T>(arr: T[], rng: () => number): T {

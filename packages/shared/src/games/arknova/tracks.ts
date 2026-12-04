@@ -70,7 +70,7 @@ export const ARK_BONUS_TILE_INFO: Record<ArkBonusTileId, { name: string; desc: s
   reputation2: { name: '2 点声望', desc: '立即获得 2 点声望。' },
   university: { name: '合作大学', desc: '免费获得 1 所可用合作大学及对应槽位奖励。' },
   partner_zoo: { name: '友好动物园', desc: '免费获得 1 座可用友好动物园及对应槽位奖励（3/4 格仍需协会 II）。' },
-  enclosure3: { name: '免费 3 格围栏', desc: '立即免费放置 1 个 3 格标准饲养区。' },
+  enclosure3: { name: '免费 3 格围栏', desc: '立即免费建 1 个 3 格标准围栏。' },
   cards3: { name: '拿取 3 张牌', desc: '依次从牌库或声望范围内拿取 3 张牌。' },
   multiplier: { name: '倍增标记 ×2', desc: '将 1 枚倍增标记放到任意 1 张行动牌上。' },
   sponsor: { name: '付费打赞助商', desc: '从手牌打出 1 张赞助商牌，改为支付等同其等级的金币（仍需满足条件）。' },

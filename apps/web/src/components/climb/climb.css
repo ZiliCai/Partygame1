@@ -1,0 +1,88 @@
+/* Shared shedding-game table bits (斗地主, 掼蛋) on top of the 干瞪眼 table styles. */
+
+/* Role tag over a seat plate: 地主 / 农民 / 队友 / 头游. */
+.climb-tag {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 15px;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.climb-tag.is-inline {
+  position: static;
+  transform: none;
+  box-shadow: none;
+}
+.climb-tag.is-gold { background: #fbbf24; color: #451a03; }
+.climb-tag.is-teal { background: #14b8a6; color: #042f2e; }
+.climb-tag.is-red { background: #dc2626; color: #fff; }
+.climb-tag.is-gray { background: #e7e5e4; color: #44403c; }
+
+/* The viewer's hand: one column per rank, same-rank cards stacked down the column. */
+.climb-hand-box {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.climb-hand {
+  --cw: 54px;
+  --ch: 78px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 14px 4px 4px;
+  min-height: calc(var(--ch) + 18px);
+}
+
+.climb-col {
+  position: relative;
+  flex: none;
+  width: var(--cw);
+  height: calc(var(--ch) + (var(--depth) - 1) * var(--dy, 18px));
+}
+
+/* Columns overlap just enough for all of them to fit the width. */
+.climb-col + .climb-col {
+  margin-left: min(-6px, calc((100cqw - 10px - var(--cw)) / max(1, var(--cols) - 1) - var(--cw)));
+}
+
+.climb-slot {
+  position: absolute;
+  left: 0;
+  top: calc(var(--k) * var(--dy, 18px));
+  transition: transform 0.12s ease-out;
+}
+
+.climb-slot.is-up {
+  transform: translateY(-12px);
+}
+
+.climb-hand .climb-card.dy-card-lg {
+  width: var(--cw);
+  height: var(--ch);
+}
+
+.climb-hand .climb-card.is-selected {
+  box-shadow: 0 0 0 2px #fbbf24, 0 6px 14px rgba(0, 0, 0, 0.4);
+}
+
+@container dy-stage (max-width: 640px) {
+  .climb-hand {
+    --cw: 46px;
+    --ch: 66px;
+  }
+}
+
+@media (max-width: 640px) {
+  .climb-hand {
+    --cw: 46px;
+    --ch: 66px;
+  }
+}

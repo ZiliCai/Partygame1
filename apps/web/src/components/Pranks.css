@@ -1,0 +1,131 @@
+/* Things thrown at avatars. Everything here is drawn in a fixed, click-through layer. */
+
+.throw-sprite {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+.throw-tile-kick {
+  display: inline-block;
+  animation: throw-tile-kick 0.32s ease-out;
+}
+
+@keyframes throw-tile-kick {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  40% { transform: translate(6px, -10px) rotate(25deg) scale(0.8); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+/* Egg shell shards. */
+.throw-shell {
+  border-radius: 40% 60% 30% 70%;
+  background: #fffdf5;
+  box-shadow: inset -1px -1px 0 #e7dcc6, 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* The slipper's "pa!": a burst of short strokes. */
+.throw-slap {
+  border-radius: 999px;
+  background:
+    repeating-conic-gradient(from 8deg, rgba(253, 230, 138, 0.95) 0deg 7deg, transparent 7deg 30deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 35% 70%, transparent 71%);
+  mask: radial-gradient(circle, transparent 0 34%, #000 35% 70%, transparent 71%);
+}
+
+/* Soot puffing out from under the pot. */
+.throw-dust {
+  border-radius: 999px;
+  background: radial-gradient(ellipse, rgba(87, 83, 78, 0.55) 0 35%, rgba(120, 113, 108, 0.25) 55%, transparent 72%);
+}
+
+.throw-cork {
+  border-radius: 35% 35% 25% 25%;
+  background: linear-gradient(180deg, #d6a96b, #a87437);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.throw-foam {
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 30% 60%, #fffdf2 0 9%, transparent 10%),
+    radial-gradient(circle at 55% 40%, #fff 0 12%, transparent 13%),
+    radial-gradient(circle at 70% 70%, #fef3c7 0 8%, transparent 9%),
+    radial-gradient(circle at 45% 80%, #fff 0 7%, transparent 8%),
+    radial-gradient(circle at 25% 30%, #fde68a 0 4%, transparent 5%),
+    radial-gradient(circle at 80% 35%, #fff 0 6%, transparent 7%);
+}
+
+/* The pennant: centred over the target, hanging down. */
+.prank-pennant {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+}
+
+/* The pennant: a red banner unrolls from the top with the line in gold. */
+.prank-pennant-cloth {
+  position: relative;
+  display: flex;
+  min-width: 150px;
+  max-width: 230px;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: 3px solid #f5c542;
+  border-top-width: 6px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #c81e1e, #991b1b);
+  padding: 8px 16px 12px;
+  color: #fde68a;
+  box-shadow: 0 10px 24px rgba(127, 29, 29, 0.35);
+  transform-origin: top center;
+  animation: prank-unroll 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.prank-pennant-to,
+.prank-pennant-from {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fef3c7;
+  text-align: center;
+}
+.prank-pennant-from {
+  align-self: flex-end;
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.prank-pennant-line {
+  padding: 2px 0;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  line-height: 1.15;
+  color: #fcd34d;
+  text-shadow: 0 2px 0 #7f1d1d;
+}
+
+.prank-pennant-tassels {
+  width: 150px;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, #f5c542 0 3px, transparent 3px 9px);
+  animation: prank-unroll 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.1s both;
+  transform-origin: top center;
+}
+
+@keyframes prank-unroll {
+  0% { transform: scaleY(0.05); opacity: 0; }
+  60% { transform: scaleY(1.06); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .throw-tile-kick,
+  .prank-pennant-cloth,
+  .prank-pennant-tassels {
+    animation: none !important;
+  }
+}

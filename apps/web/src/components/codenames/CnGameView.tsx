@@ -152,7 +152,7 @@ export function CnGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
         </div>
         {members.map((m) => (
           <div key={m.seatIndex} className="cn-member">
-            <AvatarBadge avatarId={m.avatarId} size="sm" className="shrink-0" />
+            <AvatarBadge seat={m.seatIndex} avatarId={m.avatarId} size="sm" className="shrink-0" />
             <span className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">
               {m.nickname}
               {m.seatIndex === mySeatIndex ? '（你）' : ''}

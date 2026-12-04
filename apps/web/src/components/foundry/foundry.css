@@ -19,102 +19,131 @@
 
 .foundry-players-row {
   display: grid;
-  /* Phones: all players side by side in compact cards, so the map is not pushed below the fold. */
-  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  /* Phones: two equal cards per row, so names have room and nothing gets squeezed. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: 6px;
 }
-@container foundry (max-width: 479px) {
-  .foundry-player-card { padding: 5px 7px; gap: 3px; }
-  .foundry-player-card .avatar-badge, .foundry-player-card img { width: 22px; height: 22px; }
-  .foundry-player-stats { flex-wrap: wrap; justify-content: flex-start; column-gap: 6px; row-gap: 0; font-size: 10.5px; }
-}
-
-@container (min-width: 480px) {
-  .foundry-players-row {
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  }
+@container foundry (min-width: 760px) {
+  .foundry-players-row { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); }
+  .foundry-players-row[data-count='2'] { --cols: 2; }
+  .foundry-players-row[data-count='3'] { --cols: 3; }
 }
 
 .foundry-player-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 7px 8px 8px;
+  text-align: left;
   background: #fffdf8;
   border: 1.5px solid #e2d5bf;
   border-radius: 14px;
-  padding: 7px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
 }
-
-.foundry-player-stats {
+.foundry-player-card:active { transform: scale(0.98); }
+.foundry-player-card[data-turn] {
+  border-color: var(--seat);
+  background: linear-gradient(180deg, var(--seat-bg), #fffdf8 60%);
+  box-shadow: 0 0 0 2px var(--seat-ring);
+}
+.foundry-player-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 6px;
-  white-space: nowrap;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
+  min-width: 0;
 }
-
-.foundry-market-grid {
+.foundry-player-head img { width: 26px; height: 26px; box-shadow: 0 0 0 2px var(--seat); }
+.foundry-player-order {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--seat);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  box-shadow: 0 0 0 1.5px #fffdf8;
 }
-
-@container (min-width: 720px) {
-  .foundry-market-grid {
-    grid-template-columns: 1fr 1fr 1.25fr;
-  }
+.foundry-player-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #2c241d;
+  overflow-wrap: anywhere;
 }
-
-.foundry-market-box {
-  background: #fffcf5;
-  border: 1px solid #dfd2bc;
-  border-radius: 14px;
-  padding: 7px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+.foundry-player-me {
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #2c241d;
+  color: #fff;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 800;
 }
-
-.foundry-market-pips {
+.foundry-player-stats {
   display: grid;
-  grid-template-columns: repeat(14, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px;
+  margin-top: auto;
 }
-
-.foundry-market-box:nth-child(2) .foundry-market-pips {
-  grid-template-columns: repeat(10, minmax(0, 1fr));
+.foundry-player-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 2px 3px;
+  border-radius: 7px;
+  background: #f6efe2;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #2c241d;
+  white-space: nowrap;
 }
+.foundry-player-stat[data-kind='spent'] { color: #786b5d; }
 
-.foundry-market-pip {
-  height: 10px;
-  border-radius: 3px;
+.foundry-market-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.foundry-market-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: 12px;
+  border: 1px solid #dfd2bc;
+  background: #fffcf5;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.foundry-market-chip:hover { background: #faf3e4; }
+.foundry-market-stock { font-size: 13px; font-weight: 900; color: #2c241d; }
+.foundry-market-stock small { font-size: 10px; font-weight: 700; color: #a89a88; }
+.foundry-market-price { font-size: 11.5px; font-weight: 800; color: #0f766e; }
+.foundry-market-chip[data-kind='iron'] .foundry-market-price { color: #c2410c; }
+.foundry-market-cell {
+  width: 100%;
+  height: 14px;
+  border-radius: 4px;
   border: 1px solid #d6c5a9;
   background: #f5efe2;
 }
-
-.foundry-market-pip[data-kind='coal'][data-filled] {
-  background: #292524;
-  border-color: #1c1917;
-}
-
-.foundry-market-pip[data-kind='iron'][data-filled] {
-  background: #ea580c;
-  border-color: #c2410c;
-}
-
-.foundry-order-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  border: 1px solid #dfd2bc;
-  background: #faf5ec;
-  border-radius: 999px;
-  padding: 2px 7px;
-  font-size: 11px;
-  font-weight: 600;
-}
+.foundry-market-cell[data-kind='coal'][data-filled] { background: #2b2724; border-color: #0f0d0c; }
+.foundry-market-cell[data-kind='iron'][data-filled] { background: #ea580c; border-color: #9a3412; }
 
 .foundry-layout {
   display: flex;
@@ -849,21 +878,21 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   place-items: center;
-  width: 3.3cqw;
-  height: 3.3cqw;
-  padding: 0.25cqw;
-  gap: 0.1cqw;
+  width: 4.1cqw;
+  height: 4.1cqw;
+  padding: 0.2cqw;
+  gap: 0.12cqw;
   border-radius: 0.55cqw;
   border-width: 0.1cqw;
   background: rgba(233, 222, 196, 0.75);
 }
 .foundry-slot-empty:has(> :only-child) { grid-template-columns: 1fr; }
-.foundry-slot-empty > img, .foundry-slot-empty > span {
+.foundry-slot-empty > img, .foundry-slot-empty > span, .foundry-slot-empty > svg {
   width: 100% !important;
   height: auto !important;
   aspect-ratio: 1;
-  max-width: 2.6cqw;
-  opacity: 0.85;
+  max-width: 3.2cqw;
+  opacity: 0.95;
 }
 .foundry-slot-empty > span svg { width: 100%; height: 100%; }
 /* A built lot: the painted factory standing on a pad in the owner's colour. */
@@ -871,8 +900,8 @@
   position: relative;
   display: grid;
   place-items: end center;
-  width: 3.3cqw;
-  height: 3.3cqw;
+  width: 4.1cqw;
+  height: 4.1cqw;
   padding: 0;
   border: 0.15cqw solid var(--owner);
   border-radius: 0.55cqw;
@@ -895,12 +924,12 @@
   left: -0.4cqw;
   display: grid;
   place-items: center;
-  min-width: 1.15cqw;
-  height: 1.15cqw;
+  min-width: 1.4cqw;
+  height: 1.4cqw;
   border-radius: 999px;
   background: var(--owner);
   color: #fffbeb;
-  font-size: 0.75cqw;
+  font-size: 0.95cqw;
   font-weight: 900;
   box-shadow: 0 0 0 0.1cqw #fffbeb;
 }
@@ -914,11 +943,11 @@
   padding: 0 0.25cqw;
   border-radius: 999px;
   background: #fffbeb;
-  font-size: 0.75cqw;
+  font-size: 0.95cqw;
   font-weight: 900;
   box-shadow: 0 0 0 0.08cqw #c9b28a;
 }
-.foundry-slot-res img, .foundry-slot-res svg { width: 0.9cqw !important; height: 0.9cqw !important; }
+.foundry-slot-res img, .foundry-slot-res svg { width: 1.25cqw !important; height: 1.25cqw !important; }
 
 .foundry-merchant-node {
   gap: 0.25cqw;
@@ -930,8 +959,8 @@
 .foundry-merchant-head svg { width: 1cqw; height: 1cqw; }
 .foundry-merchant-slots { gap: 0.25cqw; }
 .foundry-merchant-chip { padding: 0.15cqw 0.25cqw; border-radius: 0.4cqw; gap: 0.15cqw; }
-.foundry-merchant-chip img, .foundry-merchant-chip svg { width: 1.5cqw !important; height: 1.5cqw !important; }
-.foundry-merchant-blank { width: 1.2cqw; height: 1.2cqw; }
+.foundry-merchant-chip img, .foundry-merchant-chip svg { width: 2.1cqw !important; height: 2.1cqw !important; }
+.foundry-merchant-blank { width: 1.7cqw; height: 1.7cqw; }
 
 /* Industry cards share the location card frame; a two-industry card splits its scene in half. */
 .foundry-card-ind-scenes { position: absolute; inset: 0; display: flex; }

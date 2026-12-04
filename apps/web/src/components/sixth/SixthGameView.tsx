@@ -237,7 +237,7 @@ export function SixthGameView({ room, view, mySeatIndex, onAction, onEmote }: Pr
             data-picking={(v.phase === 'pick' && p.seatIndex === v.pickSeat) || undefined}
             data-win={winner || undefined}
           >
-            <AvatarBadge avatarId={p.avatarId} size="md" className="six-avatar shrink-0" />
+            <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="md" className="six-avatar shrink-0" />
             <div className="min-w-0 flex-1">
               <div className="six-chip-name [overflow-wrap:anywhere]">
                 {winner && <Trophy className="mr-0.5 inline h-3.5 w-3.5 text-[#B7791F]" />}

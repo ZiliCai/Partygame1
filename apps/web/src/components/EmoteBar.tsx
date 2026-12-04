@@ -27,10 +27,21 @@ export function EmoteOverlay({ emotes }: { emotes: EmoteBroadcast[] }) {
   );
 }
 
-export function EmoteButton({ onSend }: Pick<EmoteBarProps, 'onSend'>) {
+/**
+ * Quick-phrase button. `toolClassName` restyles it to match a game's own tool buttons (the label is
+ * then hidden on phones), and `drop="down"` opens the menu below it for buttons at the top of the screen.
+ */
+export function EmoteButton({
+  onSend,
+  toolClassName,
+  drop,
+}: Pick<EmoteBarProps, 'onSend'> & { toolClassName?: string; drop?: 'up' | 'down' }) {
   const [open, setOpen] = useState(false);
   // The menu opens toward the side with room: a button on the left half (waiting room) opens rightward.
   const [alignLeft, setAlignLeft] = useState(false);
+  // Without a fixed side, the menu opens toward whichever side of the button has more room.
+  const [autoDown, setAutoDown] = useState(false);
+  const down = drop ? drop === 'down' : autoDown;
   const ref = useRef<HTMLDivElement>(null);
 
   return (
@@ -39,22 +50,27 @@ export function EmoteButton({ onSend }: Pick<EmoteBarProps, 'onSend'>) {
         type="button"
         onClick={() => {
           const r = ref.current?.getBoundingClientRect();
-          if (r) setAlignLeft(r.left + r.width / 2 < window.innerWidth / 2);
+          if (r) {
+            setAlignLeft(r.left + r.width / 2 < window.innerWidth / 2);
+            setAutoDown(r.top < window.innerHeight - r.bottom);
+          }
           setOpen((v) => !v);
         }}
-        className="flex items-center gap-1.5 rounded-xl border border-[#E7DFD1] bg-white px-3 py-2.5 text-xs font-semibold text-[#2C241D] active:scale-95 transition shadow-xs"
+        className={
+          toolClassName ??
+          'flex items-center gap-1.5 rounded-xl border border-[#E7DFD1] bg-white px-3 py-2.5 text-xs font-semibold text-[#2C241D] active:scale-95 transition shadow-xs'
+        }
+        aria-label="快捷短语"
       >
-        <Smile className="w-4 h-4 text-[#D97706]" />
-        <span>短语</span>
+        <Smile className={toolClassName ? 'w-3.5 h-3.5 text-[#D97706]' : 'w-4 h-4 text-[#D97706]'} />
+        <span className={toolClassName ? 'tool-label' : undefined}>短语</span>
       </button>
 
       {open && (
         <>
           <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-          <div className={`absolute bottom-12 ${alignLeft ? 'left-0' : 'right-0'} z-40 w-64 max-w-[calc(100vw-24px)] rounded-2xl border border-[#E7DFD1] bg-[#FFFDF9] p-2.5 shadow-xl`}>
-            <p className="px-1.5 pb-1.5 text-[11px] font-medium text-[#786B5D]">
-              快捷互动短语
-            </p>
+          <div className={`absolute ${down ? 'top-full mt-2' : 'bottom-12'} ${alignLeft ? 'left-0' : 'right-0'} z-40 w-[272px] max-w-[calc(100vw-24px)] rounded-2xl border border-[#E7DFD1] bg-[#FFFDF9] p-2.5 shadow-xl`}>
+            <p className="px-1.5 pb-1.5 text-[11px] font-medium text-[#786B5D]">快捷互动短语</p>
             <div className="grid grid-cols-2 gap-1.5">
               {QUICK_EMOTES.map((e) => (
                 <button

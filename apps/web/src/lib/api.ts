@@ -1,4 +1,13 @@
-import type { DailyFriendQuota, GameType, RoomState, TableThemeId, UserProfile, UserStats } from '@partygame/shared';
+import type { DailyFriendQuota, GameType, RoomState, TableThemeId, UserProfile, UserStats, WeeklyLeaderboard } from '@partygame/shared';
+
+export interface ProfileUpdate {
+  nickname?: string;
+  avatarId?: string;
+  tableTheme?: TableThemeId;
+  titleId?: string | null;
+  frameId?: string | null;
+  leaderboardHidden?: boolean;
+}
 
 const TOKEN_KEY = 'partygame_session_token';
 const LAST_ROOM_KEY = 'partygame_last_room';
@@ -137,6 +146,9 @@ export const api = {
   deleteAccount(password?: string) {
     return request<{ ok: true }>('/api/account/delete', { method: 'POST', body: JSON.stringify({ password }) });
   },
+  buyItem(itemId: string) {
+    return request<{ user: UserProfile }>('/api/shop/buy', { method: 'POST', body: JSON.stringify({ itemId }) });
+  },
   redeemCode(code: string) {
     return request<{ user: UserProfile; quota?: DailyFriendQuota }>('/api/account/redeem', {
       method: 'POST',
@@ -146,7 +158,7 @@ export const api = {
   me() {
     return request<{ user: UserProfile; quota?: DailyFriendQuota }>('/api/auth/me');
   },
-  updateProfile(payload: { nickname?: string; avatarId?: string; tableTheme?: TableThemeId }) {
+  updateProfile(payload: ProfileUpdate) {
     return request<{ user: UserProfile }>('/api/profile', {
       method: 'PATCH',
       body: JSON.stringify(payload),
@@ -154,6 +166,9 @@ export const api = {
   },
   getStats() {
     return request<{ stats: UserStats }>('/api/profile/stats');
+  },
+  getLeaderboard() {
+    return request<{ board: WeeklyLeaderboard }>('/api/leaderboard');
   },
   getRoom(code: string) {
     return request<{ room: RoomState }>(`/api/rooms/${encodeURIComponent(code)}`);

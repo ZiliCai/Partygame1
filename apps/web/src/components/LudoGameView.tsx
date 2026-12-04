@@ -15,6 +15,7 @@ import { EmoteButton } from './EmoteBar';
 import { isOnButton, isTypingTarget, useFinePointer, useGameLayout } from '../lib/gameLayout';
 import { LudoBoard } from './LudoBoard';
 import { MarkedLog } from './LogText';
+import { AiMark } from './AiMark';
 
 interface LudoGameViewProps {
   room: RoomState;
@@ -220,13 +221,9 @@ export function LudoGameView({ room, state, mySeatIndex, onRoll, onMove, onEmote
                 {shown.phase === 'move' ? '选飞机' : '掷骰中'}
               </span>
             )}
-            <div className="relative">
+            <div className="relative" data-seat-avatar={pl.seatIndex}>
               <PlaneBadge color={meta.hex} size={34} />
-              {pl.isBot && (
-                <span className="absolute -bottom-1 -right-2 rounded-full bg-[#2C241D] text-white text-[8px] font-bold px-1 leading-[13px]">
-                  AI
-                </span>
-              )}
+              {pl.isBot && <AiMark size={16} className="absolute -bottom-1 -right-2 drop-shadow-sm" />}
               {isMe && (
                 <span className="absolute -bottom-1 -right-2 rounded-full bg-[#D97706] text-white text-[8px] font-bold px-1 leading-[13px]">
                   我

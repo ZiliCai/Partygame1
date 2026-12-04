@@ -100,7 +100,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "HUNTER",
         "name": "狩猎",
         "value": 4,
-        "text": "展示牌库顶 4 张牌，可选拿 1 张动物牌加入手牌，其余弃除。"
+        "text": "展示牌库顶 4 张牌，可选拿 1 张动物牌加入手牌，其余弃掉。"
       }
     ],
     "appeal": 7,
@@ -131,7 +131,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "HUNTER",
         "name": "狩猎",
         "value": 2,
-        "text": "展示牌库顶 2 张牌，可选拿 1 张动物牌加入手牌，其余弃除。"
+        "text": "展示牌库顶 2 张牌，可选拿 1 张动物牌加入手牌，其余弃掉。"
       }
     ],
     "appeal": 4,
@@ -314,7 +314,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "HUNTER",
         "name": "狩猎",
         "value": 1,
-        "text": "展示牌库顶 1 张牌，可选拿 1 张动物牌加入手牌，其余弃除。"
+        "text": "展示牌库顶 1 张牌，可选拿 1 张动物牌加入手牌，其余弃掉。"
       }
     ],
     "appeal": 3,
@@ -350,7 +350,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "INVENTIVE_BEAR",
         "name": "创意·熊类",
         "value": null,
-        "text": "所有动物园每有 1 个熊类图标获得 1 枚 X 标记（最多 3 枚）。"
+        "text": "所有园区每有 1 个熊类图标获得 1 枚 X 标记（最多 3 枚）。"
       },
       {
         "keyword": "FULL_THROATED",
@@ -389,7 +389,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "HUNTER",
         "name": "狩猎",
         "value": 4,
-        "text": "展示牌库顶 4 张牌，可选拿 1 张动物牌加入手牌，其余弃除。"
+        "text": "展示牌库顶 4 张牌，可选拿 1 张动物牌加入手牌，其余弃掉。"
       }
     ],
     "appeal": 8,
@@ -590,7 +590,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "ICONIC_ANIMAL",
         "name": "标志性动物",
         "value": "Europe",
-        "text": "所有动物园每有 1 个 欧洲 图标，获得 1 点魅力（最多 8 点）。"
+        "text": "所有园区每有 1 个欧洲图标，获得 1 点魅力（最多 8 点）。"
       }
     ],
     "appeal": 2,
@@ -654,7 +654,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "HUNTER",
         "name": "狩猎",
         "value": 1,
-        "text": "展示牌库顶 1 张牌，可选拿 1 张动物牌加入手牌，其余弃除。"
+        "text": "展示牌库顶 1 张牌，可选拿 1 张动物牌加入手牌，其余弃掉。"
       }
     ],
     "appeal": 3,
@@ -955,7 +955,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "FLOCK_ANIMAL",
         "name": "群栖草食",
         "value": 2,
-        "text": "可与已入驻食草动物共享 2 格或更大围栏（满足地形要求）。"
+        "text": "可与已入驻草食动物共享 2 格或更大围栏（满足地形要求）。"
       }
     ],
     "appeal": 6,
@@ -1188,7 +1188,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "ICONIC_ANIMAL",
         "name": "标志性动物",
         "value": "Americas",
-        "text": "所有动物园每有 1 个 美洲 图标，获得 1 点魅力（最多 8 点）。"
+        "text": "所有园区每有 1 个美洲图标，获得 1 点魅力（最多 8 点）。"
       }
     ],
     "appeal": 4,
@@ -1252,7 +1252,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "FLOCK_ANIMAL",
         "name": "群栖草食",
         "value": 3,
-        "text": "可与已入驻食草动物共享 3 格或更大围栏（满足地形要求）。"
+        "text": "可与已入驻草食动物共享 3 格或更大围栏（满足地形要求）。"
       }
     ],
     "appeal": 5,
@@ -1283,7 +1283,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "FLOCK_ANIMAL",
         "name": "群栖草食",
         "value": 2,
-        "text": "可与已入驻食草动物共享 2 格或更大围栏（满足地形要求）。"
+        "text": "可与已入驻草食动物共享 2 格或更大围栏（满足地形要求）。"
       }
     ],
     "appeal": 4,
@@ -1389,7 +1389,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "FLOCK_ANIMAL",
         "name": "群栖草食",
         "value": 4,
-        "text": "可与已入驻食草动物共享 4 格或更大围栏（满足地形要求）。"
+        "text": "可与已入驻草食动物共享 4 格或更大围栏（满足地形要求）。"
       }
     ],
     "appeal": 7,
@@ -1420,7 +1420,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "FLOCK_ANIMAL",
         "name": "群栖草食",
         "value": 3,
-        "text": "可与已入驻食草动物共享 3 格或更大围栏（满足地形要求）。"
+        "text": "可与已入驻草食动物共享 3 格或更大围栏（满足地形要求）。"
       }
     ],
     "appeal": 5,
@@ -1554,7 +1554,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "FLOCK_ANIMAL",
         "name": "群栖草食",
         "value": 4,
-        "text": "可与已入驻食草动物共享 4 格或更大围栏（满足地形要求）。"
+        "text": "可与已入驻草食动物共享 4 格或更大围栏（满足地形要求）。"
       }
     ],
     "appeal": 7,
@@ -1619,7 +1619,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "VENOM",
         "name": "毒液",
         "value": 1,
-        "text": "魅力高于你的对手，前 1 张行动牌各放 1 枚毒液（使用未带毒液行动牌须付 2 金，用后清除）。"
+        "text": "魅力高于你的其他玩家，前 1 张行动牌各放 1 枚毒液（使用未带毒液行动牌须付 2 金，用后清除）。"
       }
     ],
     "appeal": 4,
@@ -1719,7 +1719,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "ICONIC_ANIMAL",
         "name": "标志性动物",
         "value": "africa",
-        "text": "所有动物园每有 1 个 非洲 图标，获得 1 点魅力（最多 8 点）。"
+        "text": "所有园区每有 1 个非洲图标，获得 1 点魅力（最多 8 点）。"
       }
     ],
     "appeal": 1,
@@ -1847,7 +1847,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "PILFERING_1",
         "name": "顺手牵羊 1",
         "value": null,
-        "text": "魅力最高的对手（≥5）须交出 1 张随机手牌或支付 5 金。"
+        "text": "魅力最高的其他玩家（≥5）须交出 1 张随机手牌或支付 5 金。"
       }
     ],
     "appeal": 6,
@@ -1916,7 +1916,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "PILFERING_2",
         "name": "顺手牵羊 2",
         "value": null,
-        "text": "魅力最高（≥5）与保护最高（≥1 且魅力≥5）的对手各须交出 1 张随机手牌或 5 金。"
+        "text": "魅力最高（≥5）与保护最高（≥1 且魅力≥5）的其他玩家各须交出 1 张随机手牌或 5 金。"
       }
     ],
     "appeal": 7,
@@ -2077,7 +2077,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "PILFERING_1",
         "name": "顺手牵羊 1",
         "value": null,
-        "text": "魅力最高的对手（≥5）须交出 1 张随机手牌或支付 5 金。"
+        "text": "魅力最高的其他玩家（≥5）须交出 1 张随机手牌或支付 5 金。"
       }
     ],
     "appeal": 5,
@@ -2309,7 +2309,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "VENOM",
         "name": "毒液",
         "value": 2,
-        "text": "魅力高于你的对手，前 2 张行动牌各放 1 枚毒液（使用未带毒液行动牌须付 2 金，用后清除）。"
+        "text": "魅力高于你的其他玩家，前 2 张行动牌各放 1 枚毒液（使用未带毒液行动牌须付 2 金，用后清除）。"
       }
     ],
     "appeal": 6,
@@ -2456,7 +2456,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "CONSTRICTION",
         "name": "缠绕",
         "value": null,
-        "text": "魅力或保护点每有一项严格高于你的对手，从 5 号位起放缠绕（强度 -2）。"
+        "text": "魅力或保护点每有一项严格高于你的其他玩家，从 5 号位起放缠绕（强度 -2）。"
       }
     ],
     "appeal": 7,
@@ -2496,7 +2496,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "HYPNOSIS",
         "name": "催眠",
         "value": 3,
-        "text": "选魅力最高的对手（≥5），当前行动后借用对方前 3 个槽位中 1 张行动牌。"
+        "text": "选魅力最高的其他玩家（≥5），当前行动后借用该玩家前 3 个号位中的 1 张行动牌。"
       }
     ],
     "appeal": 6,
@@ -2535,7 +2535,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "ICONIC_ANIMAL",
         "name": "标志性动物",
         "value": "asia",
-        "text": "所有动物园每有 1 个 亚洲 图标，获得 1 点魅力（最多 8 点）。"
+        "text": "所有园区每有 1 个亚洲图标，获得 1 点魅力（最多 8 点）。"
       }
     ],
     "appeal": 2,
@@ -2757,7 +2757,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "CONSTRICTION",
         "name": "缠绕",
         "value": null,
-        "text": "魅力或保护点每有一项严格高于你的对手，从 5 号位起放缠绕（强度 -2）。"
+        "text": "魅力或保护点每有一项严格高于你的其他玩家，从 5 号位起放缠绕（强度 -2）。"
       }
     ],
     "appeal": 6,
@@ -2796,7 +2796,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "CONSTRICTION",
         "name": "缠绕",
         "value": null,
-        "text": "魅力或保护点每有一项严格高于你的对手，从 5 号位起放缠绕（强度 -2）。"
+        "text": "魅力或保护点每有一项严格高于你的其他玩家，从 5 号位起放缠绕（强度 -2）。"
       }
     ],
     "appeal": 7,
@@ -2863,7 +2863,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "HYPNOSIS",
         "name": "催眠",
         "value": 3,
-        "text": "选魅力最高的对手（≥5），当前行动后借用对方前 3 个槽位中 1 张行动牌。"
+        "text": "选魅力最高的其他玩家（≥5），当前行动后借用该玩家前 3 个号位中的 1 张行动牌。"
       }
     ],
     "appeal": 2,
@@ -3107,7 +3107,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "VENOM",
         "name": "毒液",
         "value": 2,
-        "text": "魅力高于你的对手，前 2 张行动牌各放 1 枚毒液（使用未带毒液行动牌须付 2 金，用后清除）。"
+        "text": "魅力高于你的其他玩家，前 2 张行动牌各放 1 枚毒液（使用未带毒液行动牌须付 2 金，用后清除）。"
       }
     ],
     "appeal": 5,
@@ -3954,7 +3954,7 @@ export const ARK_ANIMALS: ArkAnimalCardDef[] = [
         "keyword": "ICONIC_ANIMAL",
         "name": "标志性动物",
         "value": "australia",
-        "text": "所有动物园每有 1 个 澳洲 图标，获得 1 点魅力（最多 8 点）。"
+        "text": "所有园区每有 1 个澳洲图标，获得 1 点魅力（最多 8 点）。"
       }
     ],
     "appeal": 0,
@@ -4361,7 +4361,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "income",
-        "text": "收入： 从牌库或声望范围内拿取 1 张卡牌。",
+        "text": "收入：从牌库或声望范围内拿取 1 张卡牌。",
         "iconOnly": false
       },
       {
@@ -4371,7 +4371,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
       },
       {
         "timing": "endgame",
-        "text": "3/6 个研究图标，获得 1 保护点 / 2 保护点 。",
+        "text": "3/6 个科研图标，获得 1 保护点 / 2 保护点。",
         "iconOnly": false
       }
     ],
@@ -4397,7 +4397,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出研究图标时，获得 1 声望 。",
+        "text": "每次你在你的园区中打出科研图标时，获得 1 声望。",
         "iconOnly": false
       }
     ],
@@ -4421,7 +4421,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "支持保护项目，仅需 强度 4 。",
+        "text": "支持保护项目，仅需强度 4。",
         "iconOnly": false
       }
     ],
@@ -4450,7 +4450,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出研究图标时，获得 1 保护点 。",
+        "text": "每次你在你的园区中打出科研图标时，获得 1 保护点。",
         "iconOnly": false
       }
     ],
@@ -4501,7 +4501,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "income",
-        "text": "收入： 获得 1 保护点 。",
+        "text": "收入：获得 1 保护点。",
         "iconOnly": false
       }
     ],
@@ -4528,7 +4528,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "immediate",
-        "text": "每有 2 个不同的大洲和/或动物类目图标，获得 1 保护点 。你以此方式每获得 1 保护点 , 每位其对方玩家获得 2 金 。",
+        "text": "每有 2 个不同的大洲和/或动物类目图标，获得 1 保护点。你以此方式每获得 1 保护点，每位其他玩家获得 2 金。",
         "iconOnly": false
       }
     ],
@@ -4553,7 +4553,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次 任何动物园 中打出研究图标时， 获得 2 金 。",
+        "text": "每次任何园区中打出科研图标时，获得 2 金。",
         "iconOnly": false
       },
       {
@@ -4563,7 +4563,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
       },
       {
         "timing": "endgame",
-        "text": "5 个不同的动物类目图标，获得 1 保护点 。",
+        "text": "5 个不同的动物类目图标，获得 1 保护点。",
         "iconOnly": false
       }
     ],
@@ -4587,7 +4587,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "income",
-        "text": "收入： 获得 1 枚 X 标记 标记。",
+        "text": "收入：获得 1 枚 X 标记标记。",
         "iconOnly": false
       }
     ],
@@ -4613,7 +4613,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出美洲图标时，你可以免费建造一个贩售亭。",
+        "text": "每次你在你的园区中打出美洲图标时，你可以免费建造 1 个售货亭。",
         "iconOnly": false
       }
     ],
@@ -4639,7 +4639,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出欧洲图标时，你可以免费建造 1 个 1 格饲养区。",
+        "text": "每次你在你的园区中打出欧洲图标时，你可以免费建造 1 个 1 格围栏。",
         "iconOnly": false
       }
     ],
@@ -4665,7 +4665,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出澳洲图标时，你可以从你的手牌中放置 1 张卡牌到本卡牌下方，以获得 2 魅力 (育儿袋 1)。",
+        "text": "每次你在你的园区中打出澳洲图标时，你可以从你的手牌中放置 1 张卡牌到本卡牌下方，以获得 2 魅力（育儿袋 1）。",
         "iconOnly": false
       }
     ],
@@ -4691,7 +4691,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出亚洲图标时，你可以免费建造 1 个休憩亭。",
+        "text": "每次你在你的园区中打出亚洲图标时，你可以免费建造 1 个休憩亭。",
         "iconOnly": false
       }
     ],
@@ -4717,7 +4717,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出非洲图标时，在你当前行动完成后，你可以将任意一张行动卡牌放置到 强度 1 (机灵)。",
+        "text": "每次你在你的园区中打出非洲图标时，在你当前行动完成后，你可以将任意一张行动牌放置到强度 1（机灵）。",
         "iconOnly": false
       }
     ],
@@ -4742,12 +4742,12 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "打出本卡牌时，在本卡牌上放置 2 个玩家标记。当支持 基础 保护项目时，你可以弃除本卡牌上的 1 个标记(仅限 1 个)以代表任一图标。",
+        "text": "打出本卡牌时，在本卡牌上放置 2 个玩家标记。当支持基础保护项目时，你可以弃掉本卡牌上的 1 个标记（仅限 1 个）以代表任一图标。",
         "iconOnly": false
       },
       {
         "timing": "endgame",
-        "text": "支持了 5 个保护项目，获得 1 保护点 。",
+        "text": "支持了 5 个保护项目，获得 1 保护点。",
         "iconOnly": false
       }
     ],
@@ -4771,7 +4771,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "immediate",
-        "text": "雇佣 1 个协会事务员(呼唤)。",
+        "text": "雇佣 1 个协会事务员（呼唤）。",
         "iconOnly": false
       }
     ],
@@ -4793,7 +4793,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每当你使用“建造”行动 建造卡 建造至少 1 个建筑时，你可以多建造 1 个相同类型 的建筑(特殊饲养区除外)，按正常费用支付。",
+        "text": "每当你用「建造」行动建造至少 1 个建筑时，你可以多建造 1 个相同类型的建筑（特殊围栏除外），按正常费用支付。",
         "iconOnly": false
       }
     ],
@@ -4818,12 +4818,12 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "打出本卡牌时，在本卡牌上放置 2 个玩家标记。当支持 基础 保护项目时，你可以弃除本卡牌上的 1 个标记(仅限 1 个)以代表任一图标。",
+        "text": "打出本卡牌时，在本卡牌上放置 2 个玩家标记。当支持基础保护项目时，你可以弃掉本卡牌上的 1 个标记（仅限 1 个）以代表任一图标。",
         "iconOnly": false
       },
       {
         "timing": "endgame",
-        "text": "支持 5 个保护项目，获得 1 保护点 。",
+        "text": "支持 5 个保护项目，获得 1 保护点。",
         "iconOnly": false
       }
     ],
@@ -4849,12 +4849,12 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "你可以覆盖水域和岩石格。忽略所有水域和岩石的需求。",
+        "text": "你可以盖住水域和岩石格。忽略所有水域和岩石的需求。",
         "iconOnly": false
       },
       {
         "timing": "immediate",
-        "text": "每个水域和岩石的需求，获得 2 金 。",
+        "text": "每个水域和岩石的需求，获得 2 金。",
         "iconOnly": false
       }
     ],
@@ -4878,7 +4878,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "income",
-        "text": "收入： 获得 3 金 。",
+        "text": "收入：获得 3 金。",
         "iconOnly": false
       }
     ],
@@ -4904,7 +4904,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你获得你动物园边界格的放置奖励时，你免费获得你动物园中另一个未覆盖的放置奖励。",
+        "text": "每次你获得你园区边界格的放置奖励时，你免费获得你园区中另一个未被盖住的放置奖励。",
         "iconOnly": false
       }
     ],
@@ -4928,7 +4928,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "immediate",
-        "text": "你的动物园里每个研究图标，获得 1 保护点 (最多 3)。你以此方式每获得 1 保护点 ，每位其对方玩家获得 2 金 。",
+        "text": "你的园区里每个科研图标，获得 1 保护点（最多 3）。你以此方式每获得 1 保护点，每位其他玩家获得 2 金。",
         "iconOnly": false
       }
     ],
@@ -4974,7 +4974,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每当你支持 放归野外 的保护项目时，额外获得 1 保护点 。 你可以多次支持每一个 放归野外 的保护项目。",
+        "text": "每当你支持放归野外的保护项目时，额外获得 1 保护点。 你可以多次支持每一个放归野外的保护项目。",
         "iconOnly": false
       }
     ],
@@ -4998,12 +4998,12 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "毒液、缠绕、催眠 和 偷窃 的效果，对你无效。",
+        "text": "毒液、缠绕、催眠和偷窃的效果，对你无效。",
         "iconOnly": false
       },
       {
         "timing": "endgame",
-        "text": "5 个不同的大洲图标，获得 1 保护点 。",
+        "text": "5 个不同的大洲图标，获得 1 保护点。",
         "iconOnly": false
       }
     ],
@@ -5027,7 +5027,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "endgame",
-        "text": "5 个不同的大洲图标，获得 1 保护点 。",
+        "text": "5 个不同的大洲图标，获得 1 保护点。",
         "iconOnly": false
       }
     ],
@@ -5051,12 +5051,12 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "immediate",
-        "text": "选择并标记本卡牌上的 体型 2 或 体型 4 。从牌库中逐一展示卡牌，将第一张所选择类型的动物卡牌加入你的手牌，然后将其余的卡牌塞入牌库 底部 。",
+        "text": "选择并标记本卡牌上的体型 2 或体型 4。从牌库中逐一展示卡牌，将第一张所选择类型的动物卡牌加入你的手牌，然后将其余的卡牌塞入牌库底部。",
         "iconOnly": false
       },
       {
         "timing": "passive",
-        "text": "你不能再打出未放标记的类型。每当你打出小型或大型动物时，你获得 2 魅力 或 4 魅力 。",
+        "text": "你不能再打出未放标记的类型。每当你打出小型或大型动物时，你获得 2 魅力或 4 魅力。",
         "iconOnly": false
       }
     ],
@@ -5081,7 +5081,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在“动物”行动 动物卡 中， 仅仅 打出 小型动物 时，你可以从你的手牌中按正常费用再打出 1 个小型动物。随后，从展示区拿取 1 个小型动物(如果有)。",
+        "text": "每次你用「动物」行动只打出小型动物时，你可以从你的手牌中按正常费用再打出 1 个小型动物。随后，从展示区拿取 1 个小型动物（如果有）。",
         "iconOnly": false
       }
     ],
@@ -5104,7 +5104,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "你打出小型动物的费用减 3 金 。",
+        "text": "你打出小型动物的费用减 3 金。",
         "iconOnly": false
       }
     ],
@@ -5126,7 +5126,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "你打出大型动物的费用减 4 金 。",
+        "text": "你打出大型动物的费用减 4 金。",
         "iconOnly": false
       }
     ],
@@ -5150,7 +5150,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "income",
-        "text": "收入： 你的动物园里有 1/3/5 个灵长类图标，获得 3 金 / 6 金 / 9 金 。",
+        "text": "收入：你的园区里有 1/3/5 个灵长类图标，获得 3 金 / 6 金 / 9 金。",
         "iconOnly": false
       },
       {
@@ -5179,7 +5179,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "income",
-        "text": "收入： 你的动物园里有 1/3/5 个爬行类图标，获得 3 金 / 6 金 / 9 金 。",
+        "text": "收入：你的园区里有 1/3/5 个爬行类图标，获得 3 金 / 6 金 / 9 金。",
         "iconOnly": false
       },
       {
@@ -5208,7 +5208,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "income",
-        "text": "收入： 你的动物园里有 1/3/5 个鸟类图标，获得 3 金 / 6 金 / 9 金 。",
+        "text": "收入：你的园区里有 1/3/5 个鸟类图标，获得 3 金 / 6 金 / 9 金。",
         "iconOnly": false
       },
       {
@@ -5237,7 +5237,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "income",
-        "text": "收入： 你的动物园里有 1/3/5 个食肉类图标，获得 3 金 / 6 金 / 9 金 。",
+        "text": "收入：你的园区里有 1/3/5 个食肉类图标，获得 3 金 / 6 金 / 9 金。",
         "iconOnly": false
       },
       {
@@ -5266,12 +5266,12 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "income",
-        "text": "收入： 你的动物园里有 1/3/5 个食草类图标，获得 3 金 / 6 金 / 9 金 。",
+        "text": "收入：你的园区里有 1/3/5 个草食类图标，获得 3 金 / 6 金 / 9 金。",
         "iconOnly": false
       },
       {
         "timing": "immediate",
-        "text": "自家每有 1 个食草类图标获得 1 点魅力。",
+        "text": "自家每有 1 个草食类图标获得 1 点魅力。",
         "iconOnly": true
       }
     ],
@@ -5295,7 +5295,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次 任何动物园 中打出灵长类图标时，获得 3 金 。",
+        "text": "每次任何园区中打出灵长类图标时，获得 3 金。",
         "iconOnly": false
       }
     ],
@@ -5319,7 +5319,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次 任何动物园 中打出爬行类图标时，获得 3 金 。",
+        "text": "每次任何园区中打出爬行类图标时，获得 3 金。",
         "iconOnly": false
       }
     ],
@@ -5343,7 +5343,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次 任何动物园 中打出鸟类图标时，获得 3 金 。",
+        "text": "每次任何园区中打出鸟类图标时，获得 3 金。",
         "iconOnly": false
       }
     ],
@@ -5367,7 +5367,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次 任何动物园 中打出食肉类图标时，获得 3 金 。",
+        "text": "每次任何园区中打出食肉类图标时，获得 3 金。",
         "iconOnly": false
       }
     ],
@@ -5378,7 +5378,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
   {
     "id": "240",
     "type": "sponsor",
-    "name": "食草动物专家",
+    "name": "草食动物专家",
     "level": 4,
     "human": true,
     "rock": 0,
@@ -5391,7 +5391,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次 任何动物园 中打出食草类图标时，获得 3 金 。",
+        "text": "每次任何园区中打出草食类图标时，获得 3 金。",
         "iconOnly": false
       }
     ],
@@ -5415,7 +5415,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "你每覆盖一个与水域相邻的六角格， 获得 1 金 。",
+        "text": "你每盖住 1 个与水域相邻的六角格，获得 1 金。",
         "iconOnly": false
       },
       {
@@ -5425,7 +5425,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
       },
       {
         "timing": "endgame",
-        "text": "如果所有的水域格都已相连，获得 1 保护点 。",
+        "text": "如果所有的水域格都已相连，获得 1 保护点。",
         "iconOnly": false
       }
     ],
@@ -5449,7 +5449,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "你每覆盖一个与岩石相邻的六角格， 获得 1 金 。",
+        "text": "你每盖住 1 个与岩石相邻的六角格，获得 1 金。",
         "iconOnly": false
       },
       {
@@ -5459,7 +5459,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
       },
       {
         "timing": "endgame",
-        "text": "如果所有的岩石格都已相连，获得 1 保护点 。",
+        "text": "如果所有的岩石格都已相连，获得 1 保护点。",
         "iconOnly": false
       }
     ],
@@ -5485,12 +5485,12 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出食草类图标时，获得 2 魅力 。",
+        "text": "每次你在你的园区中打出草食类图标时，获得 2 魅力。",
         "iconOnly": false
       },
       {
         "timing": "endgame",
-        "text": "终局计分：若共有至少 6 个食草图标，获得 1 保护点。",
+        "text": "终局计分：若共有至少 6 个草食图标，获得 1 保护点。",
         "iconOnly": true
       },
       {
@@ -5543,7 +5543,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出鸟类图标时，获得 2 魅力 。",
+        "text": "每次你在你的园区中打出鸟类图标时，获得 2 魅力。",
         "iconOnly": false
       },
       {
@@ -5603,7 +5603,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出水域图标时，获得 2 魅力 。",
+        "text": "每次你在你的园区中打出水域图标时，获得 2 魅力。",
         "iconOnly": false
       },
       {
@@ -5661,7 +5661,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出岩石图标时，获得 2 魅力 。",
+        "text": "每次你在你的园区中打出岩石图标时，获得 2 魅力。",
         "iconOnly": false
       },
       {
@@ -5720,7 +5720,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出灵长类图标时，获得 2 魅力 。",
+        "text": "每次你在你的园区中打出灵长类图标时，获得 2 魅力。",
         "iconOnly": false
       },
       {
@@ -5779,7 +5779,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出灵长类图标时，获得 1 个 X 标记 标记。",
+        "text": "每次你在你的园区中打出灵长类图标时，获得 1 枚 X 标记。",
         "iconOnly": false
       },
       {
@@ -5833,7 +5833,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出鸟类图标时，从牌库中抓取 2 张卡牌。保留 1 张并弃除另一张(洞察力 2)。",
+        "text": "每次你在你的园区中打出鸟类图标时，从牌库中抓取 2 张卡牌。保留 1 张并弃掉另一张（洞察力 2）。",
         "iconOnly": false
       },
       {
@@ -5883,7 +5883,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出爬行类图标时，你可以从你的手牌中卖出最多 2 张卡牌，每张卡牌 4 金 (日光浴 2)。",
+        "text": "每次你在你的园区中打出爬行类图标时，你可以从你的手牌中卖出最多 2 张卡牌，每张卡牌 4 金（日光浴 2）。",
         "iconOnly": false
       },
       {
@@ -5938,7 +5938,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次 任何动物园 中打出熊类图标时，获得 2 魅力 。",
+        "text": "每次任何园区中打出熊类图标时，获得 2 魅力。",
         "iconOnly": false
       },
       {
@@ -5997,7 +5997,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你在 你的动物园 中打出食肉类图标时，展示牌库顶端的X张卡牌。将 1 张动物卡牌加入你的手牌。弃除其余的卡牌。(X=你动物园里食肉类图标的数量)(狩猎X)。",
+        "text": "每次你在你的园区中打出食肉类图标时，展示牌库顶端的 X 张卡牌。将 1 张动物卡牌加入你的手牌。弃掉其余的卡牌。（X=你园区里食肉类图标的数量）（狩猎X）。",
         "iconOnly": false
       },
       {
@@ -6051,7 +6051,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "打出本卡牌时，在本卡牌上放置 3 个玩家标记 。每次你在 你的动物园 中打出食草类图标时，你可以移除本卡牌上的 1 个标记并支付 X 金 ，以打出一张赞助商卡牌( X 金 = 强度 X )。",
+        "text": "打出本卡牌时，在本卡牌上放置 3 个玩家标记。每次你在你的园区中打出草食类图标时，你可以移除本卡牌上的 1 个标记并支付 X 金，以打出一张赞助商卡（X 金 = 强度 X）。",
         "iconOnly": false
       },
       {
@@ -6224,17 +6224,17 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "immediate",
-        "text": "放置到 2 个边界格的位置。不必与其对方建筑相邻。",
+        "text": "放置到 2 个边界格的位置。不必与其他建筑相邻。",
         "iconOnly": false
       },
       {
         "timing": "income",
-        "text": "收入： 每个相邻“园区边门”的建筑(闲置的标准饲养区除外)，获得 2 金 。",
+        "text": "收入：每个相邻「园区边门」的建筑（闲置的标准围栏除外），获得 2 金。",
         "iconOnly": false
       },
       {
         "timing": "endgame",
-        "text": "如果地图被全部覆盖，则获得 5 魅力 。",
+        "text": "如果地图被全部盖满，则获得 5 魅力。",
         "iconOnly": true
       }
     ],
@@ -6277,12 +6277,12 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "immediate",
-        "text": "每个相连的水域格，获得 1 魅力 。",
+        "text": "每个相连的水域格，获得 1 魅力。",
         "iconOnly": false
       },
       {
         "timing": "endgame",
-        "text": "每 2 个孤立的水域格，获得 1 保护点 。",
+        "text": "每 2 个孤立的水域格，获得 1 保护点。",
         "iconOnly": false
       }
     ],
@@ -6309,12 +6309,12 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "immediate",
-        "text": "每个相连的岩石格，获得 1 魅力 。",
+        "text": "每个相连的岩石格，获得 1 魅力。",
         "iconOnly": false
       },
       {
         "timing": "endgame",
-        "text": "每 2 个孤立的岩石格，获得 1 保护点 。",
+        "text": "每 2 个孤立的岩石格，获得 1 保护点。",
         "iconOnly": false
       }
     ],
@@ -6341,12 +6341,12 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "immediate",
-        "text": "每个相连的没有建筑的边界格，获得 1 魅力 。",
+        "text": "每个相连的没有建筑的边界格，获得 1 魅力。",
         "iconOnly": false
       },
       {
         "timing": "endgame",
-        "text": "每一组由 6 个没有建筑的可建造六角格连成的区域，获得 1 保护点 。",
+        "text": "每一组由 6 个没有建筑的可建造六角格连成的区域，获得 1 保护点。",
         "iconOnly": false
       }
     ],
@@ -6369,7 +6369,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "endgame",
-        "text": "5 个不同的动物类目图标，获得 1 保护点 。",
+        "text": "5 个不同的动物类目图标，获得 1 保护点。",
         "iconOnly": false
       }
     ],
@@ -6393,12 +6393,12 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "passive",
-        "text": "每次你获得还未在 你动物园 里出现的大洲或动物类目图标时，获得 1 魅力 和 2 金 。",
+        "text": "每次你获得还未在你园区里出现的大洲或动物类目图标时，获得 1 魅力和 2 金。",
         "iconOnly": false
       },
       {
         "timing": "immediate",
-        "text": "你的动物园里每个不同的大洲和动物类目图标，获得 2 金 。",
+        "text": "你的园区里每个不同的大洲和动物类目图标，获得 2 金。",
         "iconOnly": false
       }
     ],
@@ -6428,7 +6428,7 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
       },
       {
         "timing": "immediate",
-        "text": "你可以免费放置 1 个 5 格饲养区。",
+        "text": "你可以免费放置 1 个 5 格围栏。",
         "iconOnly": false
       }
     ],
@@ -6455,12 +6455,12 @@ export const ARK_SPONSORS: ArkSponsorCardDef[] = [
     "effects": [
       {
         "timing": "immediate",
-        "text": "每个相连的具有放置奖励的六角格， 获得 1 魅力 。",
+        "text": "每个相连的具有放置奖励的六角格，获得 1 魅力。",
         "iconOnly": false
       },
       {
         "timing": "endgame",
-        "text": "每 2 个孤立的具有放置奖励的六角格， 获得 1 保护点 。",
+        "text": "每 2 个孤立的具有放置奖励的六角格，获得 1 保护点。",
         "iconOnly": false
       }
     ],
@@ -6593,7 +6593,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "按园区内 非洲 图标的总数量支持。"
+    "text": "按园区内非洲图标的总数量支持。"
   },
   {
     "id": "104",
@@ -6634,7 +6634,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "按园区内 美洲 图标的总数量支持。"
+    "text": "按园区内美洲图标的总数量支持。"
   },
   {
     "id": "105",
@@ -6675,7 +6675,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "按园区内 澳洲 图标的总数量支持。"
+    "text": "按园区内澳洲图标的总数量支持。"
   },
   {
     "id": "106",
@@ -6716,7 +6716,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "按园区内 亚洲 图标的总数量支持。"
+    "text": "按园区内亚洲图标的总数量支持。"
   },
   {
     "id": "107",
@@ -6757,7 +6757,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "按园区内 欧洲 图标的总数量支持。"
+    "text": "按园区内欧洲图标的总数量支持。"
   },
   {
     "id": "108",
@@ -6798,7 +6798,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "按园区内 灵长 图标的总数量支持。"
+    "text": "按园区内灵长图标的总数量支持。"
   },
   {
     "id": "109",
@@ -6839,7 +6839,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "按园区内 爬行 图标的总数量支持。"
+    "text": "按园区内爬行图标的总数量支持。"
   },
   {
     "id": "110",
@@ -6880,12 +6880,12 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "按园区内 食肉 图标的总数量支持。"
+    "text": "按园区内食肉图标的总数量支持。"
   },
   {
     "id": "111",
     "type": "project",
-    "name": "食草类",
+    "name": "草食类",
     "category": "base",
     "icon": "herbivore",
     "slots": [
@@ -6921,7 +6921,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "按园区内 草食 图标的总数量支持。"
+    "text": "按园区内草食图标的总数量支持。"
   },
   {
     "id": "112",
@@ -6962,7 +6962,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "按园区内 鸟类 图标的总数量支持。"
+    "text": "按园区内鸟类图标的总数量支持。"
   },
   {
     "id": "113",
@@ -7013,7 +7013,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "将自家 1 只满足体型的 欧洲 动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
+    "text": "将自家 1 只满足体型的欧洲动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
   },
   {
     "id": "114",
@@ -7064,7 +7064,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "将自家 1 只满足体型的 美洲 动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
+    "text": "将自家 1 只满足体型的美洲动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
   },
   {
     "id": "115",
@@ -7115,7 +7115,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "将自家 1 只满足体型的 亚洲 动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
+    "text": "将自家 1 只满足体型的亚洲动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
   },
   {
     "id": "116",
@@ -7166,7 +7166,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "将自家 1 只满足体型的 非洲 动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
+    "text": "将自家 1 只满足体型的非洲动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
   },
   {
     "id": "117",
@@ -7217,7 +7217,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "将自家 1 只满足体型的 澳洲 动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
+    "text": "将自家 1 只满足体型的澳洲动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
   },
   {
     "id": "118",
@@ -7268,7 +7268,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "将自家 1 只满足体型的 食肉 动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
+    "text": "将自家 1 只满足体型的食肉动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
   },
   {
     "id": "119",
@@ -7319,7 +7319,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "将自家 1 只满足体型的 鸟类 动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
+    "text": "将自家 1 只满足体型的鸟类动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
   },
   {
     "id": "120",
@@ -7370,7 +7370,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "将自家 1 只满足体型的 草食 动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
+    "text": "将自家 1 只满足体型的草食动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
   },
   {
     "id": "121",
@@ -7421,7 +7421,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "将自家 1 只满足体型的 爬行 动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
+    "text": "将自家 1 只满足体型的爬行动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
   },
   {
     "id": "122",
@@ -7472,7 +7472,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "将自家 1 只满足体型的 灵长 动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
+    "text": "将自家 1 只满足体型的灵长动物放归野外（立即获得 1 点声望，移除该动物魅力与图标并腾空围栏）。"
   },
   {
     "id": "123",
@@ -7521,7 +7521,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "需在园区拥有至少 1 只含 鸟类 图标的动物，且已结交该动物大洲的友好动物园。"
+    "text": "需在园区拥有至少 1 只含鸟类图标的动物，且已结交该动物大洲的友好动物园。"
   },
   {
     "id": "124",
@@ -7570,7 +7570,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "需在园区拥有至少 1 只含 食肉 图标的动物，且已结交该动物大洲的友好动物园。"
+    "text": "需在园区拥有至少 1 只含食肉图标的动物，且已结交该动物大洲的友好动物园。"
   },
   {
     "id": "125",
@@ -7619,12 +7619,12 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "需在园区拥有至少 1 只含 爬行 图标的动物，且已结交该动物大洲的友好动物园。"
+    "text": "需在园区拥有至少 1 只含爬行图标的动物，且已结交该动物大洲的友好动物园。"
   },
   {
     "id": "126",
     "type": "project",
-    "name": "食草类动物繁育计划",
+    "name": "草食类动物繁育计划",
     "category": "breed",
     "icon": "herbivore",
     "slots": [
@@ -7668,7 +7668,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "需在园区拥有至少 1 只含 草食 图标的动物，且已结交该动物大洲的友好动物园。"
+    "text": "需在园区拥有至少 1 只含草食图标的动物，且已结交该动物大洲的友好动物园。"
   },
   {
     "id": "127",
@@ -7717,7 +7717,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "需在园区拥有至少 1 只含 灵长 图标的动物，且已结交该动物大洲的友好动物园。"
+    "text": "需在园区拥有至少 1 只含灵长图标的动物，且已结交该动物大洲的友好动物园。"
   },
   {
     "id": "128",
@@ -7758,7 +7758,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "按园区内 水域 图标的总数量支持。"
+    "text": "按园区内水域图标的总数量支持。"
   },
   {
     "id": "129",
@@ -7799,7 +7799,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "按园区内 岩石 图标的总数量支持。"
+    "text": "按园区内岩石图标的总数量支持。"
   },
   {
     "id": "130",
@@ -7922,7 +7922,7 @@ export const ARK_PROJECTS: ArkProjectCardDef[] = [
       }
     ],
     "playBonus": [],
-    "text": "按园区内 科研 图标的总数量支持。"
+    "text": "按园区内科研图标的总数量支持。"
   }
 ];
 
@@ -7931,7 +7931,7 @@ export const ARK_ENDGAMES: ArkEndgameCardDef[] = [
     "id": "001",
     "type": "endgame",
     "name": "大型动物公园",
-    "text": "根据你动物园里的 大型动物 ， 获得 保护点数 。",
+    "text": "根据你园区里的大型动物，获得保护点。",
     "scoring": [
       {
         "threshold": 1,
@@ -7955,7 +7955,7 @@ export const ARK_ENDGAMES: ArkEndgameCardDef[] = [
     "id": "002",
     "type": "endgame",
     "name": "小型动物公园",
-    "text": "根据你动物园里的 小型动物 ， 获得 保护点数 。",
+    "text": "根据你园区里的小型动物，获得保护点。",
     "scoring": [
       {
         "threshold": 3,
@@ -7979,7 +7979,7 @@ export const ARK_ENDGAMES: ArkEndgameCardDef[] = [
     "id": "003",
     "type": "endgame",
     "name": "科研动物园",
-    "text": "根据你动物园里的 研究 图标， 获得 保护点数 。",
+    "text": "根据你园区里的科研图标，获得保护点。",
     "scoring": [
       {
         "threshold": 3,
@@ -8003,20 +8003,20 @@ export const ARK_ENDGAMES: ArkEndgameCardDef[] = [
     "id": "004",
     "type": "endgame",
     "name": "主题建筑动物园",
-    "text": "根据你动物园里的 建筑物 ， 获得 保护点数 。",
+    "text": "根据你园区里的建筑物，获得保护点。",
     "scoring": [],
     "rules": [
       "连接全部水域格：1 保护点",
       "连接全部岩石格：1 保护点",
-      "连接或覆盖全部边界格：1 保护点",
-      "完全覆盖整张地图：1 保护点"
+      "连接或盖住全部边界格：1 保护点",
+      "盖满整张地图：1 保护点"
     ]
   },
   {
     "id": "005",
     "type": "endgame",
     "name": "公益保护动物园",
-    "text": "根据你 支持的保护项目 ， 获得 保护点数 。",
+    "text": "根据你支持的保护项目，获得保护点。",
     "scoring": [
       {
         "threshold": 3,
@@ -8040,7 +8040,7 @@ export const ARK_ENDGAMES: ArkEndgameCardDef[] = [
     "id": "006",
     "type": "endgame",
     "name": "自然动物园",
-    "text": "根据你动物园里 空置的可建造 六角格 ，获得 保护点数 。",
+    "text": "根据你园区里空置的可建造六角格，获得保护点。",
     "scoring": [
       {
         "threshold": 6,
@@ -8064,7 +8064,7 @@ export const ARK_ENDGAMES: ArkEndgameCardDef[] = [
     "id": "007",
     "type": "endgame",
     "name": "人气动物园",
-    "text": "根据你动物园的 声望 ， 获得 保护点数 。",
+    "text": "根据你园区的声望，获得保护点。",
     "scoring": [
       {
         "threshold": 6,
@@ -8088,7 +8088,7 @@ export const ARK_ENDGAMES: ArkEndgameCardDef[] = [
     "id": "008",
     "type": "endgame",
     "name": "慈善动物园",
-    "text": "根据你动物园的 赞助商卡牌 ， 获得 保护点数 。",
+    "text": "根据你园区的赞助商卡，获得保护点。",
     "scoring": [
       {
         "threshold": 3,
@@ -8115,14 +8115,14 @@ export const ARK_ENDGAMES: ArkEndgameCardDef[] = [
     "text": "每种你拥有的数量严格多于右手边玩家的动物类目，获得 1 保护点（上限 4 点）。",
     "scoring": [],
     "rules": [
-      "对比鸟类、食草、食肉、灵长、爬行、熊类、宠物 7 项中严格领先项数"
+      "对比鸟类、草食、食肉、灵长、爬行、熊类、宠物 7 项中严格领先项数"
     ]
   },
   {
     "id": "010",
     "type": "endgame",
     "name": "岩石公园",
-    "text": "根据你动物园的 岩石 图标， 获得 保护点数 。",
+    "text": "根据你园区的岩石图标，获得保护点。",
     "scoring": [
       {
         "threshold": 1,
@@ -8146,7 +8146,7 @@ export const ARK_ENDGAMES: ArkEndgameCardDef[] = [
     "id": "011",
     "type": "endgame",
     "name": "水生态公园",
-    "text": "根据你动物园的 水域 图标， 获得 保护点数 。",
+    "text": "根据你园区的水域图标，获得保护点。",
     "scoring": [
       {
         "threshold": 2,

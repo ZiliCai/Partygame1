@@ -6,7 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, describe, expect, it } from 'vitest';
 import { io as ioClient, type Socket } from 'socket.io-client';
 import {
-  GAME_CATALOG, gameSupportsBotLevels, arknovaEngine, avalonEngine, citadelsEngine, codenamesEngine, duelEngine, fengshengEngine, foundryEngine, driftEngine, gemsEngine, greedEngine, isleEngine,
+  GAME_CATALOG, gameSupportsBotLevels, arknovaEngine, avalonEngine, citadelsEngine, codenamesEngine, duelEngine, fengshengEngine, foundryEngine, driftEngine, gomokuEngine, xiangqiEngine, holdemEngine, dengyanEngine, drawEngine, doudizhuEngine, guandanEngine, gemsEngine, greedEngine, isleEngine,
   lastcardEngine, luckyboxEngine, ludoEngine, monopolyEngine, mosaicEngine, railwayEngine, sixthEngine, talismanEngine, valleyEngine,
   type GameEngine, type RoomSeat, type RoomState,
 } from '@partygame/shared';
@@ -24,7 +24,10 @@ const ENGINES: Record<string, GameEngine<any, any, any, any>> = {
   arknova: arknovaEngine, avalon: avalonEngine, citadels: citadelsEngine, codenames: codenamesEngine, duel: duelEngine,
   drift: driftEngine, fengsheng: fengshengEngine, foundry: foundryEngine, gems: gemsEngine, greed: greedEngine, isle: isleEngine, lastcard: lastcardEngine,
   luckybox: luckyboxEngine, ludo: ludoEngine, monopoly: monopolyEngine, mosaic: mosaicEngine, railway: railwayEngine, sixth: sixthEngine,
-  talisman: talismanEngine, valley: valleyEngine,
+  talisman: talismanEngine, valley: valleyEngine, gomoku: gomokuEngine, xiangqi: xiangqiEngine, holdem: holdemEngine, dengyan: dengyanEngine,
+  draw: drawEngine,
+  doudizhu: doudizhuEngine,
+  guandan: guandanEngine,
 };
 
 const cleanups: Array<() => unknown> = [];
@@ -61,7 +64,8 @@ async function start(options: CreateAppOptions = {}) {
 }
 
 const EVENTS = ['room:create', 'room:join', 'room:sync', 'room:leave', 'room:ready', 'room:update_config', 'room:add_bot',
-  'room:set_seats', 'room:set_bot_level', 'room:remove_bot', 'room:start', 'room:rematch', 'game:action', 'room:emote'];
+  'room:set_seats', 'room:set_bot_level', 'room:remove_bot', 'room:start', 'room:rematch', 'game:action', 'room:emote',
+  'room:treat', 'room:confetti', 'room:prank', 'game:stroke'];
 
 describe('malformed messages', () => {
   it('survives every event with every kind of broken payload, with and without a callback', async () => {
@@ -342,6 +346,55 @@ describe('accounts', () => {
     expect(app.db.getUserStats(again.user.id).totalMatches).toBe(0);
   });
 
+  it('throwing: bought in the shop, thrown again and again, one free tomato per match', async () => {
+    const { app, api, guest, connect, call } = await start();
+    const a = await guest();
+    const b = await guest();
+    const sa = await connect(a.token);
+    const sb = await connect(b.token);
+    const { data } = await call(sa, 'room:create', { gameType: 'gomoku' });
+    const code = data.room.code as string;
+    await call(sb, 'room:join', { code });
+    await call(sb, 'room:ready', { code, ready: true });
+
+    // The shop spends coins for a pack.
+    expect((await api('/api/shop/buy', { itemId: 'tomato' })).status).toBe(401);
+    const bought = await api('/api/shop/buy', { itemId: 'tomato' }, a.token);
+    expect(bought.status).toBe(200);
+    expect(bought.body.user.items.tomato).toBe(10);
+    expect(bought.body.user.coins).toBe(70);
+    expect((await api('/api/shop/buy', { itemId: 'gold-bar' }, a.token)).status).toBe(400);
+
+    expect((await call(sa, 'room:prank', { code, item: 'tomato', target: 1 })).ok).toBe(false);
+    expect((await call(sa, 'room:start', { code })).ok).toBe(true);
+
+    const seen: any[] = [];
+    sb.on('room:prank', (p) => seen.push(p));
+    expect((await call(sa, 'room:prank', { code, item: 'tomato', target: 0 })).error).toContain('不能扔自己');
+    for (let k = 0; k < 3; k++) {
+      expect((await call(sa, 'room:prank', { code, item: 'tomato', target: 1 })).ok).toBe(true);
+      await delay(380);
+    }
+    expect(app.db.getUser(a.user.id)!.items!.tomato).toBe(7);
+    // Too fast in a row is turned away, without using one.
+    expect((await call(sa, 'room:prank', { code, item: 'tomato', target: 1 })).ok).toBe(true);
+    expect((await call(sa, 'room:prank', { code, item: 'tomato', target: 1 })).error).toContain('太快');
+    expect(app.db.getUser(a.user.id)!.items!.tomato).toBe(6);
+
+    // The free tomato needs nothing in hand, once a match.
+    expect((await call(sb, 'room:prank', { code, item: 'tomato', target: 0, free: true })).ok).toBe(true);
+    await delay(380);
+    expect((await call(sb, 'room:prank', { code, item: 'tomato', target: 0, free: true })).error).toContain('免费番茄');
+    expect(app.roomManager.getRoomSummary(code, b.user.id)!.freeTomatoBy).toEqual([b.user.id]);
+    // Nothing in hand, nothing to throw; the pennant waits for the end.
+    expect((await call(sb, 'room:prank', { code, item: 'egg', target: 0 })).error).toContain('用完了');
+    expect((await call(sb, 'room:prank', { code, item: 'pennant', target: 0, line: 'check' })).ok).toBe(false);
+
+    await delay(30);
+    expect(seen.filter((p) => p.item === 'tomato' && p.fromSeat === 0 && p.toSeat === 1)).toHaveLength(4);
+    expect(seen.find((p) => p.free)).toMatchObject({ fromSeat: 1, toSeat: 0 });
+  });
+
   it('two people racing for a username: exactly one gets it', async () => {
     const { api } = await start();
     const r = await Promise.all([1, 2, 3].map(() => api('/api/auth/register', { username: 'same', password: 'longenough1' })));
@@ -411,7 +464,8 @@ describe('rooms', () => {
     expect(app.roomManager.roomCount).toBeLessThan(Object.keys(ENGINES).length);
   });
 
-  for (const gameType of Object.keys(ENGINES)) {
+  // 你画我猜 has no bots at all: its clock moves the game on for someone who is away (see draw.test.ts).
+  for (const gameType of Object.keys(ENGINES).filter((g) => g !== 'draw')) {
     it(`${gameType}: a bot stands in for someone who lost the connection, and gives the seat back`, async () => {
       const { app, guest, connect, call } = await start({ awayMs: 30, idleMs: 0 });
       const g1 = await guest();
@@ -794,6 +848,12 @@ describe('engines against hostile actions', () => {
       ['duel', { type: 'build', slot: 99 }], ['duel', { type: 'draft_wonder', wonderId: '' }], ['duel', { type: 'choose_starter', seat: 2 }],
       ['foundry', { type: 'build', cardIndices: [0], cityId: 'birmingham', slotIdx: 9, industry: 'coal' }], ['foundry', { type: 'scout', cardIndices: [0, 0, 1] }], ['foundry', { type: 'bonus_develop', industry: 'oil' }],
       ['drift', { type: 'grab', target: -1 }], ['drift', { type: 'grab', target: 1, want: 'gold' }], ['drift', { type: 'resolve', give: [0, 1, 2] }], ['drift', { type: 'skill', which: 'all' }],
+      ['gomoku', { type: 'place', idx: 225 }], ['gomoku', { type: 'place', idx: -1 }], ['gomoku', { type: 'respond', accept: 'yes' }], ['gomoku', { type: 'request', kind: 'win' }],
+      ['xiangqi', { type: 'move', from: 0, to: 90 }], ['xiangqi', { type: 'move', from: '0', to: 9 }], ['xiangqi', { type: 'respond', accept: 1 }],
+      ['holdem', { type: 'raise', to: 0 }], ['holdem', { type: 'raise', to: 200_001 }], ['holdem', { type: 'raise', to: 50.5 }], ['holdem', { type: 'raise', to: '100' }],
+      ['dengyan', { type: 'play', cards: [0, 0] }], ['dengyan', { type: 'play', cards: [54] }], ['dengyan', { type: 'play', cards: [-1] }], ['dengyan', { type: 'play', cards: [0], rank: 99 }],
+      ['draw', { type: 'tick' }], ['draw', { type: 'tick', away: [] }], ['draw', { type: 'choose', index: 3 }], ['draw', { type: 'choose', index: '0' }],
+      ['draw', { type: 'guess', text: '' }], ['draw', { type: 'guess', text: '   ' }], ['draw', { type: 'guess', text: 5 }], ['draw', { type: 'guess', text: 'x'.repeat(61) }],
     ];
     for (const [game, action] of cheats) expect(parseAction(game as any, action), JSON.stringify(action)).toBeNull();
     expect(parseAction('ludo', { type: 'roll', extra: 1, value: 6 })).toEqual({ type: 'roll' });

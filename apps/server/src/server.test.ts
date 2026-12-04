@@ -3,7 +3,7 @@ import { testSocketTransport } from './test/socketTransport.js';
 import { setTimeout as delay } from 'node:timers/promises';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { io as ioClient, type Socket } from 'socket.io-client';
-import { chooseFoundryBotAction, duelBot, type DuelView, type FoundryView, mosaicBot, type MosaicView, monoBot, monoGetMap, type MonoView, cnBot, type CnView, greedBot, type GreedView, citBot, type CitView, type ArkView, avBot, type AvView, lcBot, type LcView, isleBot, type IsleView, railBot, type RailwayView, sixBot, type SixView, fengshengEngine, type FsState, luckyboxEngine, type LbState, gemsEngine, talismanEngine, valleyEngine, type TalismanState, type ValleyState, type BotLevel, type ClientToServerEvents, type GemsState, type RoomState, type ServerToClientEvents } from '@partygame/shared';
+import { chooseFoundryBotAction, duelBot, findLegalPlays, getHoldemActionBounds, type DengyanView, type DuelView, type FoundryView, type HoldemView, mosaicBot, type MosaicView, monoBot, monoGetMap, type MonoView, cnBot, type CnView, greedBot, type GreedView, citBot, type CitView, type ArkView, avBot, type AvView, lcBot, type LcView, isleBot, type IsleView, railBot, type RailwayView, sixBot, type SixView, fengshengEngine, type FsState, luckyboxEngine, type LbState, gemsEngine, talismanEngine, valleyEngine, type TalismanState, type ValleyState, type BotLevel, type ClientToServerEvents, type GemsState, type RoomState, type ServerToClientEvents } from '@partygame/shared';
 import { createApp } from './index.js';
 import { RoomManager } from './rooms/roomManager.js';
 
@@ -1073,6 +1073,121 @@ describe('Server API & Socket.IO room lifecycle', () => {
       expect(acts).toBeGreaterThanOrEqual(8);
       expect(room.status).toBe('finished');
       expect(room.result?.participants).toHaveLength(2);
+    } finally {
+      host.disconnect();
+      spectator.disconnect();
+    }
+  }, 30_000);
+
+  it('plays a whole 德州扑克 match with bots, keeping deck and unrevealed opponent hole cards hidden', async () => {
+    const owner = await guest();
+    const observer = await guest();
+    const host = await connect(owner.token);
+    const spectator = await connect(observer.token);
+    try {
+      const created = await emitAsync<{ room: RoomState }>((cb) =>
+        host.emit('room:create', { gameType: 'holdem', config: { mode: 'hands', handLimit: 8, startingChips: 500, smallBlind: 10 } }, cb),
+      );
+      const { code } = created.room;
+      await emitAsync((cb) => host.emit('room:add_bot', { code, level: 'hard' }, cb));
+      await emitAsync((cb) => host.emit('room:add_bot', { code, level: 'easy' }, cb));
+      await emitAsync((cb) => host.emit('room:start', { code }, cb));
+      await emitAsync((cb) => spectator.emit('room:join', { code }, cb));
+
+      const sync = async (socket: ClientSocket) =>
+        (await emitAsync<{ room: RoomState }>((cb) => socket.emit('room:sync', { code }, cb)))
+          .room as RoomState<HoldemView>;
+
+      let room = await sync(host);
+      let acts = 0;
+      while (room.status === 'playing') {
+        const view = room.game!;
+        expect('deck' in view).toBe(false);
+        for (const p of view.players) {
+          if (p.seatIndex !== 0 && !p.revealed) expect(p.hole).toBeNull();
+        }
+        const specView = (await sync(spectator)).game!;
+        expect('deck' in specView).toBe(false);
+        for (const p of specView.players) {
+          if (!p.revealed) expect(p.hole).toBeNull();
+        }
+
+        if (view.phase === 'hand_over' && !view.players[0].eliminated && !view.readyNext.includes(0)) {
+          await emitAsync((cb) => host.emit('game:action', { code, action: { type: 'next_hand' } }, cb));
+          acts += 1;
+        } else if (view.phase === 'playing' && view.currentSeat === 0) {
+          const b = getHoldemActionBounds(view, 0);
+          const action = b.canCheck ? { type: 'check' } : b.canCall ? { type: 'call' } : { type: 'fold' };
+          await emitAsync((cb) => host.emit('game:action', { code, action }, cb));
+          acts += 1;
+        } else {
+          await delay(5);
+        }
+        room = await sync(host);
+      }
+
+      expect(acts).toBeGreaterThanOrEqual(8);
+      expect(room.status).toBe('finished');
+      expect(room.result?.participants).toHaveLength(3);
+      expect(room.result?.participants.reduce((s, p) => s + p.score, 0)).toBe(1500);
+    } finally {
+      host.disconnect();
+      spectator.disconnect();
+    }
+  }, 30_000);
+
+  it('plays a whole 干瞪眼 match with bots, keeping drawPile and opponent hands hidden during play', async () => {
+    const owner = await guest();
+    const observer = await guest();
+    const host = await connect(owner.token);
+    const spectator = await connect(observer.token);
+    try {
+      const created = await emitAsync<{ room: RoomState }>((cb) =>
+        host.emit('room:create', { gameType: 'dengyan', config: { totalRounds: 3, maxMultiplier: 16 } }, cb),
+      );
+      const { code } = created.room;
+      await emitAsync((cb) => host.emit('room:add_bot', { code, level: 'hard' }, cb));
+      await emitAsync((cb) => host.emit('room:add_bot', { code, level: 'normal' }, cb));
+      await emitAsync((cb) => host.emit('room:start', { code }, cb));
+      await emitAsync((cb) => spectator.emit('room:join', { code }, cb));
+
+      const sync = async (socket: ClientSocket) =>
+        (await emitAsync<{ room: RoomState }>((cb) => socket.emit('room:sync', { code }, cb)))
+          .room as RoomState<DengyanView>;
+
+      let room = await sync(host);
+      let acts = 0;
+      while (room.status === 'playing') {
+        const view = room.game!;
+        expect('drawPile' in view).toBe(false);
+        if (view.phase === 'playing') {
+          expect(view.players.every((p) => p.revealedHand === null)).toBe(true);
+        }
+        const specView = (await sync(spectator)).game!;
+        expect('drawPile' in specView).toBe(false);
+        expect(specView.myHand).toEqual([]);
+
+        if (view.phase === 'round_over' && !view.readyNext.includes(0)) {
+          await emitAsync((cb) => host.emit('game:action', { code, action: { type: 'next_round' } }, cb));
+          acts += 1;
+        } else if (view.phase === 'playing' && view.currentSeat === 0) {
+          const plays = findLegalPlays(view.myHand, view.trick?.combo ?? null);
+          const action =
+            plays.length > 0
+              ? { type: 'play' as const, cards: plays[0].cards, rank: plays[0].combo.rank }
+              : { type: 'pass' as const };
+          await emitAsync((cb) => host.emit('game:action', { code, action }, cb));
+          acts += 1;
+        } else {
+          await delay(5);
+        }
+        room = await sync(host);
+      }
+
+      expect(acts).toBeGreaterThanOrEqual(4);
+      expect(room.status).toBe('finished');
+      expect(room.result?.participants).toHaveLength(3);
+      expect(room.result?.participants.reduce((s, p) => s + p.score, 0)).toBe(0);
     } finally {
       host.disconnect();
       spectator.disconnect();

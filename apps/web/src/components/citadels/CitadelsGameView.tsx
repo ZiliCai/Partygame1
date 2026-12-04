@@ -735,7 +735,7 @@ function SeatCard({
   return (
     <div className="cit-seat" data-active={active || undefined} data-me={isMe || undefined}>
       <div className="cit-seat-head">
-        <AvatarBadge avatarId={p.avatarId} size="sm" />
+        <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} size="sm" />
         <div className="min-w-0 flex-1">
           <p className="cit-seat-name">
             {p.nickname}
