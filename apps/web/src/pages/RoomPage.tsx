@@ -116,6 +116,7 @@ import { BonusIcon } from '../components/luckybox/LuckyboxPieces';
 import { CATEGORY_STYLE, CoinIcon } from '../components/valley/ValleyPieces';
 import { SettlementModal } from '../components/SettlementModal';
 import { ConfettiOverlay, TreatBar } from '../components/GrowthItems';
+import { rememberGame } from '../lib/recentGames';
 import { PrankContext, ShopSheet, ThrowLayer, ThrowTaps, type PrankApi } from '../components/Pranks';
 import { AiLevelChip, AiMark } from '../components/AiMark';
 
@@ -201,6 +202,7 @@ export function RoomPage() {
         socket.emit('room:join', { code }, cb),
       );
       setRoom(res.room);
+      rememberGame(res.room.gameType);
       setRole(res.role);
       setStoredLastRoom(res.room.code);
       setError(null);

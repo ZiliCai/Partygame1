@@ -33,6 +33,46 @@ export interface GameCatalogEntry {
   isNew?: boolean;
 }
 
+/** Home-page shelves. Every game sits on exactly one. */
+export type GameCategoryId = 'classic' | 'party' | 'strategy' | 'casual';
+
+export const GAME_CATEGORIES: ReadonlyArray<{ id: GameCategoryId; name: string }> = [
+  { id: 'classic', name: '棋牌' },
+  { id: 'party', name: '聚会推理' },
+  { id: 'strategy', name: '策略经营' },
+  { id: 'casual', name: '轻松运气' },
+];
+
+export const GAME_CATEGORY: Readonly<Record<GameType, GameCategoryId>> = {
+  gomoku: 'classic',
+  xiangqi: 'classic',
+  holdem: 'classic',
+  dengyan: 'classic',
+  doudizhu: 'classic',
+  guandan: 'classic',
+  lastcard: 'classic',
+  sixth: 'classic',
+  talisman: 'party',
+  fengsheng: 'party',
+  avalon: 'party',
+  codenames: 'party',
+  drift: 'party',
+  draw: 'party',
+  gems: 'strategy',
+  valley: 'strategy',
+  railway: 'strategy',
+  isle: 'strategy',
+  citadels: 'strategy',
+  arknova: 'strategy',
+  mosaic: 'strategy',
+  duel: 'strategy',
+  foundry: 'strategy',
+  ludo: 'casual',
+  luckybox: 'casual',
+  greed: 'casual',
+  monopoly: 'casual',
+};
+
 export const GAME_CATALOG: GameCatalogEntry[] = [
   {
     id: 'ludo',
@@ -264,7 +304,6 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     estimatedMinutes: '5–15 分钟',
     status: 'available',
     accentColor: '#1F2937',
-    isNew: true,
   },
   {
     id: 'xiangqi',
@@ -276,7 +315,6 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     estimatedMinutes: '15–40 分钟',
     status: 'available',
     accentColor: '#B91C1C',
-    isNew: true,
   },
   {
     id: 'holdem',
@@ -288,7 +326,6 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     estimatedMinutes: '15–30 分钟',
     status: 'available',
     accentColor: '#166534',
-    isNew: true,
   },
   {
     id: 'dengyan',
@@ -300,7 +337,6 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     estimatedMinutes: '5–15 分钟',
     status: 'available',
     accentColor: '#1D4ED8',
-    isNew: true,
   },
   {
     id: 'draw',
