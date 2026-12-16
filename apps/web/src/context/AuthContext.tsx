@@ -28,24 +28,29 @@ interface AuthContextValue {
   login: (username: string, password: string) => Promise<void>;
   register: (username: string, password: string, nickname?: string) => Promise<void>;
   updateProfile: (updates: ProfileUpdate) => Promise<void>;
+  tryMembership: () => Promise<void>;
   redeemCode: (code: string) => Promise<void>;
   /** Spends coins on one pack of an item; throws with the reason when it can't. */
   buyItem: (itemId: string) => Promise<void>;
+  /** Buys a voice pack (and starts using it), or switches which one quick phrases are spoken in. */
+  buyVoicePack: (packId: string) => Promise<void>;
+  chooseVoicePack: (packId: string | null) => Promise<void>;
   /** Games hidden from lobby and blocked on room creation. */
   disabledGames: GameType[];
   /** Daily free multi-human matches allowed per non-member host (0 = unlimited). */
   freeDailyFriendMatches: number;
-  /** Whether hard bots require the room host to hold membership. */
+  /** Whether hard bots require at least one seated member. */
   hardBotMembersOnly: boolean;
   /** Current user's daily friend match quota usage. */
   friendQuota: DailyFriendQuota | null;
   refreshQuota: () => Promise<void>;
-  /** Temporary theme shared by a member host while inside a room. */
+  /** Temporary theme shared by a seated member while inside a room. */
   setRoomThemeOverride: (theme: TableThemeId | null) => void;
   /** Signs out on this device. On an open site a fresh guest takes over. */
   logout: () => Promise<void>;
   /** Invite-only site and this device is not in yet: show the gate instead of the pages. */
   needsInvite: boolean;
+  inviteRequired:boolean;
   /** Why the last invite code was turned down, for the gate. */
   inviteError: string | null;
   enterWithInvite: (code: string) => Promise<void>;
@@ -57,6 +62,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [inviteRequired,setInviteRequired]=useState(false);
   const [needsInvite, setNeedsInvite] = useState(false);
   const [inviteError, setInviteError] = useState<string | null>(null);
   const [disabledGames, setDisabledGames] = useState<GameType[]>([]);
@@ -69,6 +75,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     api
       .getConfig()
       .then((cfg) => {
+        setInviteRequired(cfg.inviteRequired);
         if (Array.isArray(cfg.disabledGames)) setDisabledGames(cfg.disabledGames);
         if (typeof cfg.freeDailyFriendMatches === 'number') setFreeDailyFriendMatches(cfg.freeDailyFriendMatches);
         if (typeof cfg.hardBotMembersOnly === 'boolean') setHardBotMembersOnly(cfg.hardBotMembersOnly);
@@ -81,18 +88,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.dataset.theme = roomThemeOverride ?? ownTheme;
   }, [user, roomThemeOverride]);
 
+  // Strict Mode mounts effects twice. A one-use invitation must produce one guest and one token.
+  const creating=React.useRef<ReturnType<typeof api.createGuest>|null>(null);
   /** Creates a guest, spending the invite code from the link if there is one. */
   const newGuest = useCallback(async (code?: string): Promise<UserProfile> => {
     const invite = code ?? getPendingInvite();
     try {
-      const guest = await api.createGuest(invite);
+      const guest = await (creating.current??=api.createGuest(invite).finally(()=>{creating.current=null;}));
       setStoredToken(guest.token);
       clearPendingInvite();
       resetSocket();
       setNeedsInvite(false);
       setInviteError(null);
       setUser(guest.user);
-      setFriendQuota({ used: 0, limit: freeDailyFriendMatches });
+      setFriendQuota(guest.quota??{used:0,limit:DEFAULT_FREE_DAILY_FRIEND_MATCHES});
       return guest.user;
     } catch (err) {
       if (isInviteRequired(err)) {
@@ -104,7 +113,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       throw err;
     }
-  }, [freeDailyFriendMatches]);
+  }, []);
 
   const bootstrap = useCallback(async () => {
     setLoading(true);
@@ -116,6 +125,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (token) {
           try {
             const res = await api.me();
+            clearPendingInvite();
             setUser(res.user);
             if (res.quota) setFriendQuota(res.quota);
             return;
@@ -169,14 +179,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(async (username: string, password: string) => {
     const res = await api.login({ username, password });
+    clearPendingInvite();
     setStoredToken(res.token);
     resetSocket();
     setNeedsInvite(false);
     setUser(res.user);
-  }, []);
+    void refreshQuota();
+  }, [refreshQuota]);
 
   const register = useCallback(async (username: string, password: string, nickname?: string) => {
     const res = await api.register({ username, password, nickname });
+    clearPendingInvite();
     setStoredToken(res.token);
     resetSocket();
     setUser(res.user);
@@ -187,6 +200,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(res.user);
   }, []);
 
+  const tryMembership = useCallback(async () => {
+    const res = await api.trial();
+    setUser(res.user);
+    void refreshQuota();
+  }, [refreshQuota]);
+
   const redeemCode = useCallback(async (code: string) => {
     const res = await api.redeemCode(code);
     setUser(res.user);
@@ -195,6 +214,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const buyItem = useCallback(async (itemId: string) => {
     const res = await api.buyItem(itemId);
+    setUser(res.user);
+  }, []);
+
+  const buyVoicePack = useCallback(async (packId: string) => {
+    const res = await api.buyVoicePack(packId);
+    setUser(res.user);
+  }, []);
+
+  const chooseVoicePack = useCallback(async (packId: string | null) => {
+    const res = await api.chooseVoicePack(packId);
     setUser(res.user);
   }, []);
 
@@ -241,6 +270,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         login,
         register,
         updateProfile,
+        tryMembership,
         redeemCode,
         disabledGames,
         freeDailyFriendMatches,
@@ -248,9 +278,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         friendQuota,
         refreshQuota,
         buyItem,
+        buyVoicePack,
+        chooseVoicePack,
         setRoomThemeOverride,
         logout,
         needsInvite,
+        inviteRequired,
         inviteError,
         enterWithInvite,
         deleteAccount,

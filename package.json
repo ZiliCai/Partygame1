@@ -8,8 +8,9 @@
     "dev": "pnpm --filter @partygame/shared build && concurrently -n server,web -c cyan,green \"pnpm --filter @partygame/server dev\" \"pnpm --filter @partygame/web dev\"",
     "build": "pnpm --filter @partygame/shared build && pnpm --filter @partygame/server build && pnpm --filter @partygame/web build",
     "typecheck": "pnpm --filter @partygame/shared typecheck && pnpm --filter @partygame/server typecheck && pnpm --filter @partygame/web typecheck",
-    "test": "pnpm --filter @partygame/shared test && pnpm --filter @partygame/server test",
+    "test": "pnpm --filter @partygame/shared test && pnpm --filter @partygame/server test && pnpm --filter @partygame/web test",
     "start": "pnpm --filter @partygame/server start",
+    "preview:club": "node scripts/club-preview.mjs",
     "admin": "pnpm --filter @partygame/server admin"
   },
   "devDependencies": {

@@ -1,0 +1,33 @@
+.story-album, .story-stamps summary {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 7px;
+  background: #fbf3e4;
+  color: #8b491e;
+  padding: 9px 11px;
+  min-height: 44px;
+  border: 1px solid #ead7b4;
+  border-radius: 13px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.club-surface > .story-album { margin-bottom: 12px; }
+.story-album span:first-of-type { flex: 1; justify-content: center; display: flex; gap: 5px; }
+.story-album i { width: 10px; height: 10px; border-radius: 50%; border: 1px dashed #aa8567; }
+.story-album i[data-found=true] { border: 1px solid #386b54; background: #39765d; }
+.story-album i[data-current=true] { background: #c46828; border: 2px solid #fff3cb; box-shadow: 0 0 0 1px #ba5713; }
+.story-stamps { font-size: 14px; color: #635744; line-height: 1.65; }
+.story-stamps > p { margin-bottom: 14px; }
+.story-stamps details { margin: 7px 0; border-radius: 12px; background: #faf7ef; }
+.story-stamps summary { color: #736654; background: #f8f5ee; border-color: #ebe3d7; min-height: 48px; }
+.story-stamps summary::-webkit-details-marker { display: none; }
+.story-stamps details[data-found=true] summary { background: #e6f0e9; border-color: #d4e4d9; color: #285540; }
+.story-stamps details[open] summary svg:last-child { transform: rotate(90deg); }
+.story-stamps summary b { flex: 1; }
+.story-stamps details p { padding: 9px 15px 12px; }
+@media (max-width: 350px) {
+  .story-album { gap: 4px; padding-inline: 7px; }
+  .story-album span:first-of-type { gap: 4px; }
+}

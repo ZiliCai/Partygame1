@@ -40,7 +40,8 @@ export interface CreateAppOptions {
   disabledGames?: ReadonlyArray<GameType>;
   /** Free daily multi-human matches per host (0 disables the quota). */
   freeDailyFriendMatches?: number;
-  /** Whether hard bots require host membership. */
+  policy?: Partial<import('./db/partyStore.js').PartyPolicy>;
+  /** Whether hard bots require a seated member. */
   hardBotMembersOnly?: boolean;
   log?: boolean;
 }
@@ -141,6 +142,7 @@ export async function createApp(options: CreateAppOptions = {}) {
     disabledGames: new Set(disabledGames),
     freeDailyFriendMatches,
     hardBotMembersOnly,
+    policy: options.policy,
     logError: (err, where) => fastify.log.error({ err, where }, 'room error'),
   });
 
@@ -269,6 +271,12 @@ if (isEntrypoint) {
     awayMs: num(process.env.AWAY_SECONDS, 60) * 1000,
     idleMs: num(process.env.IDLE_SECONDS, 300) * 1000,
     disabledGames,
+    policy: {
+      mode: process.env.FREE_PLAY_MODE==='weekly' ? 'weekly' : process.env.FREE_PLAY_MODE==='minutes' ? 'minutes' : 'daily',
+      minutes:Math.max(1,Math.floor(num(process.env.FREE_PLAY_MINUTES,45))),
+      weekly:Math.max(1,Math.floor(num(process.env.FREE_WEEKLY_PARTIES,3))),
+      freeFirstParty:flag(process.env.FREE_FIRST_PARTY),
+    },
     freeDailyFriendMatches: num(process.env.FREE_DAILY_FRIEND_MATCHES, DEFAULT_FREE_DAILY_FRIEND_MATCHES),
     hardBotMembersOnly:
       process.env.HARD_BOT_MEMBERS_ONLY === undefined ? true : flag(process.env.HARD_BOT_MEMBERS_ONLY),

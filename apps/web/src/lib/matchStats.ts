@@ -1,8 +1,12 @@
-import type { GameType } from '@partygame/shared';
+import { isStoryGame, STORY_LIBRARY, type GameType } from '@partygame/shared';
 
 /** One-line summary of a player's match stats, worded for each game. */
 export function matchStatLine(gameType: GameType, stats: Record<string, number | string>): string {
   const n = (key: string) => Number(stats[key] ?? 0);
+  if (isStoryGame(gameType)) {
+    const [a, b] = STORY_LIBRARY[gameType].metrics;
+    return n('score') + ' 分 · ' + a + ' ' + n('major') + ' · ' + b + ' ' + n('minor');
+  }
   if (gameType === 'isle') return `${n('points')} 分 · 城镇 ${n('cities')} 座 · 村庄 ${n('settlements')} 座`;
   if (gameType === 'avalon') {
     return `${n('won') ? '获胜' : '落败'} · ${n('good') ? '蓝方' : '红方'} · 出征 ${n('questsJoined')} 次`;
@@ -68,6 +72,10 @@ export function matchStatLine(gameType: GameType, stats: Record<string, number |
 /** Lifetime highlights line for the profile page. */
 export function highlightLine(gameType: GameType, h: Record<string, number>): string {
   const n = (key: string) => h[key] ?? 0;
+  if (isStoryGame(gameType)) {
+    const [a, b] = STORY_LIBRARY[gameType].metrics;
+    return '累计' + a + ' ' + n('major') + ' · ' + b + ' ' + n('minor');
+  }
   if (gameType === 'isle') return `累计城镇 ${n('cities')} 座 · 最长道路 ${n('longest')} 次`;
   if (gameType === 'avalon') {
     return `累计获胜 ${n('won')} 局 · 出征 ${n('questsJoined')} 次 · 刺中梅林 ${n('assassinatedMerlin')} 次`;

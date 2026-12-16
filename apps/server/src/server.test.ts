@@ -1,3 +1,4 @@
+import { STORY_IDS, STORY_LIBRARY, type StoryView } from '@partygame/shared';
 import { Agent } from 'node:http';
 import { testSocketTransport } from './test/socketTransport.js';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -355,6 +356,59 @@ describe('Server API & Socket.IO room lifecycle', () => {
       host.disconnect();
     }
   }, 30_000);
+
+  it.each(STORY_IDS)('plays %s through a reconnect, private choices, spectator and settlement', async (gameType) => {
+    const owner = await guest(), observer = await guest();
+    let host = await connect(owner.token);
+    const audience = await connect(observer.token);
+    try {
+      const { room: created } = await emitAsync<{room: RoomState}>((cb) => host.emit('room:create', { gameType }, cb));
+      const { code } = created;
+      const size = Math.min(4, STORY_LIBRARY[gameType].listing.maxPlayers);
+      const sync = async (s: ClientSocket) => (await emitAsync<{room: RoomState}>((cb) =>
+        s.emit('room:sync', { code }, cb))).room as RoomState<StoryView>;
+      await emitAsync((cb) => host.emit('room:update_config', { code, config: { mode: 'challenge' } }, cb));
+      for (let i = 1; i < size; i++) await emitAsync((cb) => host.emit('room:add_bot', { code, level: i === 2 ? 'hard' : 'normal' }, cb));
+      await emitAsync((cb) => host.emit('room:start', { code }, cb));
+      const watched = await emitAsync<{ room: RoomState; role: string }>((cb) => audience.emit('room:join', { code }, cb));
+      expect(watched.role).toBe('spectator');
+      const initial = (await sync(host)).game!;
+      expect(initial.challenge).toBe(true);
+      expect(initial.me).toBe(0);
+      host.disconnect();
+      host = await connect(owner.token);
+      await emitAsync((cb) => host.emit('room:join', { code }, cb));
+      let room = await sync(host);
+      let moved = 0;
+      for (let spin = 0; room.status === 'playing' && spin < 600; spin++) {
+        const v = room.game!;
+        expect(v.me).toBe(0);
+        if (v.choices.length) {
+          const observerView = (await sync(audience)).game!;
+          expect(observerView).toMatchObject({ id: gameType, me: null, choices: [], picked: null });
+          expect(observerView).not.toHaveProperty('answers');
+          expect(observerView).not.toHaveProperty('data');
+          const action = { type: 'decide', step: v.step, key: v.choices[0].key };
+          if (!moved) {
+            await expect(emitAsync((cb) => audience.emit('game:action', { code, action }, cb))).rejects.toThrow();
+            await expect(emitAsync((cb) => host.emit('game:action', { code, action: { ...action, step: 99 } }, cb))).rejects.toThrow();
+          }
+          await emitAsync((cb) => host.emit('game:action', { code, action }, cb));
+          moved++;
+        } else await delay(8);
+        room = await sync(host);
+      }
+      expect(moved).toBeGreaterThan(0);
+      expect(room.status).toBe('finished');
+      expect(room.game?.ending?.text).toBeTruthy();
+      expect(room.result?.participants).toHaveLength(size);
+      expect((await sync(audience)).game?.ending).toEqual(room.game?.ending);
+      const response = await appCtx.fastify.inject({ url: '/api/profile/stats', headers: { authorization: 'Bearer ' + owner.token } });
+      expect(response.json().stats.byGame[gameType].matches).toBe(1);
+      await emitAsync((cb) => host.emit('room:rematch', { code }, cb));
+      expect((await sync(host)).status).toBe('waiting');
+    } finally { host.disconnect(); audience.disconnect(); }
+  }, 20_000);
 
   it('plays 神州铁路 over sockets, with private player and spectator projections through settlement', async () => {
     const owner = await guest(), observer = await guest();

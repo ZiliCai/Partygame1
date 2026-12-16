@@ -56,8 +56,12 @@ docker compose exec partygame node apps/server/dist/admin-cli.js stats
 
 默认配置（可通过 `deploy/.env` 调整）：
 - 全部游戏平等开放，单人 + AI 试玩不限次数；
-- 非会员房主每天免费开 `FREE_DAILY_FRIEND_MATCHES=2` 局多人好友房（超出后本桌任意一人为会员即可无限开局）；
-- `HARD_BOT_MEMBERS_ONLY=1` 时，「高手 AI」为会员房主专属权益，且房主选择的原创桌布皮肤会自动分享给全桌。
+- 任一在座会员可为全桌解锁无限好友局、高手电脑、主题桌面和进阶战报。保持 `HARD_BOT_MEMBERS_ONLY=1` 即可。设置为 0 后所有桌都可用高手电脑。
+- `FREE_PLAY_MODE=daily` 按房主每天 `FREE_DAILY_FRIEND_MATCHES=5` 局计。已部署实例保留显式设置，设 0 可取消局数限制。
+- `FREE_PLAY_MODE=minutes` 使用 `FREE_PLAY_MINUTES=45`。可改为 60 或 90。按北京时间每日首次多人开局开始计时。任一在座真人仍在时间窗内即可开局。
+- `FREE_PLAY_MODE=weekly` 使用 `FREE_WEEKLY_PARTIES=3`，每周按房主和独立聚会计，同一场换游戏继续玩。
+- `FREE_FIRST_PARTY=1` 可让房主的首场多人聚会免费。默认 0。练习局不消耗额度。额度只限制新开局。
+- 绑定账号后可自助领取一次 3 天体验，也可以用管理员兑换码。当前没有收款入口。更多说明见 [聚会模式](../docs/club/README.md)。
 
 生成会员兑换码：
 

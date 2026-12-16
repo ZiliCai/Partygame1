@@ -1,11 +1,13 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ShoppingBag, X } from 'lucide-react';
+import { Mic, Pause, Play, ShoppingBag, X } from 'lucide-react';
 import {
   GROWTH_ITEMS,
   PENNANT_LINES,
   getGrowthItem,
   itemArt,
   prankUsableWhen,
+  VOICE_PACKS,isSupporter,
+  voiceClipUrl,
   type PrankBroadcast,
   type PrankItemId,
   type RoomState,
@@ -50,6 +52,7 @@ export interface PrankApi {
   meId: string | null;
   prank: (item: PrankItemId, target: number, opts?: { line?: string; free?: boolean }) => Promise<void>;
   notify: (msg: string) => void;
+  card?:(id:string)=>void;
 }
 
 export const PrankContext = createContext<PrankApi | null>(null);
@@ -176,6 +179,7 @@ function ThrowMenu({ menu, onClose, openShop }: { menu: MenuState; onClose: () =
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
+        <button className="mb-1 w-full rounded-lg bg-[#e7efe6] py-2 text-xs font-bold text-[#174a39]" onClick={()=>{onClose();const seat=api.room.seats.find(s=>s.seatIndex===menu.seat);if(seat)api.card?.(seat.userId);}}>桌友名片 · 戳一戳</button>
         {pennant ? (
           <div className="grid grid-cols-2 gap-1.5">
             {PENNANT_LINES.map((l) => (
@@ -574,7 +578,7 @@ export function CoinIcon({ size = 16, className = '' }: { size?: number; classNa
   );
 }
 
-/** The shop: spend coins on packs of things to throw (and the treat card). */
+/** The shop: spend coins on voice packs and on packs of things to throw (and the treat card). */
 export function ShopSheet({ onClose }: { onClose: () => void }) {
   const { user, buyItem } = useAuth();
   const [busy, setBusy] = useState<string | null>(null);
@@ -601,6 +605,8 @@ export function ShopSheet({ onClose }: { onClose: () => void }) {
           </div>
         </div>
         {note && <p className="mb-2 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-[#8A5A16]">{note}</p>}
+        <VoicePacks busy={busy} setBusy={setBusy} setNote={setNote} />
+        <h3 className="mb-2 mt-4 text-xs font-extrabold text-[#786B5D]">道具</h3>
         <div className="flex flex-col gap-2">
           {GROWTH_ITEMS.map((it) => {
             const have = user?.items?.[it.id] ?? 0;
@@ -646,6 +652,124 @@ export function ShopSheet({ onClose }: { onClose: () => void }) {
         <p className="mt-3 text-[11px] leading-relaxed text-[#8C7E6F]">
           金币只能靠玩拿到：和朋友打完一局、赢一局、升级、完成每周小目标都会给。不能充值，不能送人，也不能换成别的东西。
         </p>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Voice packs in the shop: bought once, then your quick phrases are spoken aloud for the room. Try one
+ * before buying; tap one you own to speak in it, or tap the one in use to go back to text only.
+ */
+function VoicePacks({
+  busy,
+  setBusy,
+  setNote,
+}: {
+  busy: string | null;
+  setBusy: (id: string | null) => void;
+  setNote: (note: string | null) => void;
+}) {
+  const { user, buyVoicePack, chooseVoicePack } = useAuth();
+  const [playing, setPlaying] = useState<string | null>(null);
+  const [heard, setHeard] = useState(!sound.isVoiceMuted());
+  const coins = user?.coins ?? 0;
+  const owned = user?.voicePacks ?? [];
+  const using = user?.voicePack ?? null;
+
+  const run = async (id: string, job: () => Promise<void>, done: string) => {
+    setBusy(id);
+    setNote(null);
+    try {
+      await job();
+      setNote(done);
+    } catch (err) {
+      setNote(err instanceof Error ? err.message : '没成功，再试一次');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div>
+      <div className="mb-2 flex items-center justify-between">
+        <h3 className="text-xs font-extrabold text-[#786B5D]">语音包</h3>
+        <label className="flex items-center gap-1.5 text-[11px] font-semibold text-[#786B5D]">
+          <input
+            type="checkbox"
+            checked={heard}
+            onChange={(e) => {
+              sound.setVoiceMuted(!e.target.checked);
+              setHeard(e.target.checked);
+            }}
+            className="size-3.5 accent-[#D97706]"
+          />
+          听别人的语音
+        </label>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {VOICE_PACKS.map((p) => {
+          const have = p.member?isSupporter(user):owned.includes(p.id);
+          const inUse = using === p.id;
+          return (
+            <div
+              key={p.id}
+              className={`flex flex-col gap-1.5 rounded-2xl border px-2.5 py-2 ${inUse ? 'border-[#D97706] bg-amber-50' : 'border-[#EFE7D8] bg-[#FAF6EE]'}`}
+            >
+              <div className="flex items-center gap-2">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full text-white" style={{ background: p.accent }}>
+                  <Mic className="size-4" />
+                </span>
+                <p className="min-w-0 flex-1 truncate text-sm font-bold text-[#2C241D]">{p.name}</p>
+                <button
+                  type="button"
+                  aria-label={`试听${p.name}`}
+                  onClick={async () => {
+                    setPlaying(p.id);
+                    const ok = await sound.voice(voiceClipUrl(p.id, p.preview), { force: true });
+                    if (!ok) setNote(sound.isMuted() ? '声音关着，打开声音才能试听' : '试听中断，请重试');
+                    setTimeout(() => setPlaying((cur) => (cur === p.id ? null : cur)), 1600);
+                  }}
+                  className="grid size-7 shrink-0 place-items-center rounded-full bg-white text-[#786B5D] shadow-sm active:scale-95"
+                >
+                  {playing === p.id ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
+                </button>
+              </div>
+              <p className="text-[11px] leading-snug text-[#786B5D]">{p.blurb}</p>
+              {p.member&&!have?<p className="text-center rounded-xl py-1 text-xs font-bold bg-[#fff2d3] text-[#854914]">桌友会员专属</p>:have ? (
+                <button
+                  type="button"
+                  disabled={busy !== null}
+                  onClick={() =>
+                    run(p.id, () => chooseVoicePack(inUse ? null : p.id), inUse ? '快捷短语改回只发文字' : `快捷短语改用「${p.name}」说`)
+                  }
+                  className={`rounded-xl px-2 py-1 text-xs font-extrabold transition active:scale-95 ${inUse ? 'bg-[#D97706] text-white' : 'bg-white text-[#8A5A16] shadow-sm'}`}
+                >
+                  {inUse ? '使用中' : '使用'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={busy !== null || coins < p.price}
+                  onClick={() =>
+                    run(
+                      p.id,
+                      async () => {
+                        await buyVoicePack(p.id);
+                        sound.playCoins();
+                      },
+                      `买到「${p.name}」，快捷短语会用它说出来`,
+                    )
+                  }
+                  className="flex items-center justify-center gap-1 rounded-xl bg-[#D97706] px-2 py-1 text-xs font-extrabold tabular-nums text-white transition active:scale-95 disabled:bg-[#D8CFC2]"
+                >
+                  <CoinIcon size={14} />
+                  {p.price}
+                </button>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

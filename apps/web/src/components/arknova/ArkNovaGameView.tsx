@@ -77,6 +77,7 @@ import { AiMark } from '../AiMark';
 
 interface Props {
   room: RoomState;
+  coaching?: boolean;
   view: ArkView;
   mySeatIndex: number | null;
   result: MatchResult | null;
@@ -134,6 +135,7 @@ type Pick =
 
 export function ArkNovaGameView({
   view: v,
+  coaching = false,
   mySeatIndex,
   result,
   isSpectator,
@@ -448,14 +450,17 @@ export function ArkNovaGameView({
   const openTracks = () => setTracksOpen(true);
   void tracksRef;
 
-  // The instruction pops up as a frosted hint whenever it changes, then gets out of the way.
+  // During guided play, keep the bulb available without covering the in-flow coach.
   const guideKey = `${stageHeadline}|${v.turnCount}`;
   useEffect(() => {
-    if (finished) return;
+    if (finished || coaching) {
+      setGuideOpen(false);
+      return;
+    }
     setGuideOpen(true);
     const t = window.setTimeout(() => setGuideOpen(false), 4200);
     return () => window.clearTimeout(t);
-  }, [guideKey, finished]);
+  }, [guideKey, finished, coaching]);
 
   return (
     <ArkZoomContext.Provider value={setDetailCardId}>
@@ -679,6 +684,7 @@ export function ArkNovaGameView({
                       <button
                         key={actId}
                         type="button"
+                        data-coach={canPick||undefined}
                         disabled={!canPick}
                         data-up={isUp || undefined}
                         data-selected={isSelected || undefined}

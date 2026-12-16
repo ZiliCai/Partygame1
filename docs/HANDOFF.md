@@ -1,4 +1,4 @@
-# partygame 交接文档：接着做新游戏之前必读
+# 凑一桌 · partygame 交接文档
 
 给接手的 agent。读完这份，再读一款结构相近的现有游戏的代码，就可以开始做下一款。
 最近一款是《丰饶岛》（`isle`），它的实现最完整，建议作为模板。
@@ -9,7 +9,7 @@
 
 ### 1.1 这是什么
 
-- **定位**：手机优先的 H5 线上桌游平台 partygame**。
+- **定位**：手机优先的 H5 线上桌游平台「凑一桌 · partygame」。
   
   - 2026-11-29 起准备上线（邀请制熟人局），服务端已按公网环境加固，见第 12 节。实际部署、发布、推送到公开仓库仍要作者明确同意。
   - `docs/PLAN.md` 里的备案、上线内容是早期规划，已经不适用；以 `deploy/README.md` 为准。
@@ -81,19 +81,49 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
 
 ## 3. 现有游戏一览
 
-| id        | 名字     | 性质               | 人数   | 规则文档                           | 前端目录                          |
-| --------- | ------ | ---------------- | ---- | ------------------------------ | ----------------------------- |
-| ludo      | 飞行棋    | 经典               | 2–4  | —                              | `components/LudoGameView.tsx` |
-| gems      | 宝石工坊   | 改编               | 2–4  | —                              | `components/gems/`            |
-| valley    | 山谷集市   | 改编               | 2–4  | `docs/valley-market/DESIGN.md` | `components/valley/`          |
-| talisman  | 糊涂符师   | 改编               | 2–4  | `docs/talisman/DESIGN.md`      | `components/talisman/`        |
-| fengsheng | 风声     | 复刻               | 3–9  | `docs/fengsheng/`              | `components/fengsheng/`       |
-| luckybox  | 超级幸运盒子 | 复刻               | 1–12 | `docs/luckybox/RULES.md`       | `components/luckybox/`        |
-| railway   | 神州铁路   | 原创名 / 机制复刻       | 2–5  | `docs/railway/RULES.md`        | `components/railway/`         |
-| sixth     | 第六张    | 复刻（同时出牌）         | 2–10 | `docs/sixth/RULES.md`          | `components/sixth/`           |
-| isle      | 丰饶岛    | 复刻（六边形海岛交易）      | 3–4  | `docs/isle/RULES.md`           | `components/isle/`            |
-| lastcard  | 喊一张    | 公共玩法（同色同数接牌）   | 2–10 | `docs/lastcard/RULES.md`       | `components/lastcard/`        |
-| monopoly  | 大富翁    | 占位，`coming_soon` | —    | —                              | —                             |
+当前共 37 款。人数与开放状态以 `packages/shared/src/constants/catalog.ts` 为准。最佳人数、难度、场景和教学文案在 `constants/discovery.ts`。聚会流程、数据与部署设置见 [聚会模式说明](./club/README.md)。
+
+| id | 名称 | 人数 | 推荐人数 | 电脑陪练 | 规则 | 前端 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ludo` | 飞行棋 | 2–4 | 3–4 | 支持 | — | `components/LudoGameView.tsx` |
+| `gems` | 宝石工坊 | 2–4 | 3–4 | 支持 | — | `components/gems/` |
+| `valley` | 山谷集市 | 2–4 | 3–4 | 支持 | [DESIGN](./valley-market/DESIGN.md) | `components/valley/` |
+| `talisman` | 糊涂符师 | 2–4 | 4 | 支持 | [DESIGN](./talisman/DESIGN.md) | `components/talisman/` |
+| `fengsheng` | 暗电 | 3–9 | 5–8 | 支持 | [RULES](./fengsheng/RULES.md) | `components/fengsheng/` |
+| `luckybox` | 幸运九宫 | 1–12 | 2–8 | 支持 | [RULES](./luckybox/RULES.md) | `components/luckybox/` |
+| `railway` | 神州铁路 | 2–5 | 3–5 | 支持 | [RULES](./railway/RULES.md) | `components/railway/` |
+| `sixth` | 第六张 | 2–10 | 4–8 | 支持 | [RULES](./sixth/RULES.md) | `components/sixth/` |
+| `isle` | 丰饶岛 | 3–4 | 3–4 | 支持 | [RULES](./isle/RULES.md) | `components/isle/` |
+| `avalon` | 圆桌暗影 | 5–10 | 6–9 | 支持 | [RULES](./avalon/RULES.md) | `components/avalon/` |
+| `lastcard` | 喊一张 | 2–10 | 3–6 | 支持 | [RULES](./lastcard/RULES.md) | `components/lastcard/` |
+| `citadels` | 王冠城邦 | 2–7 | 4–6 | 支持 | [RULES](./citadels/RULES.md) | `components/citadels/` |
+| `arknova` | 自然方舟 | 1–4 | 1–3 | 支持 | [RULES](./arknova/RULES.md) | `components/arknova/` |
+| `greed` | 贪心秘境 | 3–8 | 4–8 | 支持 | [RULES](./greed/RULES.md) | `components/greed/` |
+| `codenames` | 暗语行动 | 4–10 | 4–8 | 支持 | [RULES](./codenames/RULES.md) | `components/codenames/` |
+| `monopoly` | 地产强手 | 2–4 | 3–4 | 支持 | [RULES](./monopoly/RULES.md) | `components/monopoly/` |
+| `mosaic` | 琉璃拼砖 | 2–4 | 2–4 | 支持 | [RULES](./mosaic/RULES.md) | `components/mosaic/` |
+| `duel` | 双城对弈 | 2 | 2 | 支持 | [RULES](./duel/RULES.md) | `components/duel/` |
+| `foundry` | 煤铁纪元 | 2–4 | 3–4 | 支持 | — | `components/foundry/` |
+| `drift` | 雾海孤舟 | 3–6 | 5–6 | 支持 | [RULES](./drift/RULES.md) | `components/drift/` |
+| `gomoku` | 五子棋 | 2 | 2 | 支持 | — | `components/gomoku/` |
+| `xiangqi` | 中国象棋 | 2 | 2 | 支持 | — | `components/xiangqi/` |
+| `holdem` | 德州扑克 | 2–8 | 4–8 | 支持 | — | `components/holdem/` |
+| `dengyan` | 干瞪眼 | 2–6 | 3–5 | 支持 | — | `components/dengyan/` |
+| `draw` | 你画我猜 | 3–12 | 4–8 | 真人局 | — | `components/draw/` |
+| `doudizhu` | 斗地主 | 3 | 3 | 支持 | — | `components/climb/` |
+| `guandan` | 掼蛋 | 4 | 4 | 支持 | — | `components/climb/` |
+| `skylift` | 浮灯渡 | 1–9 | 5–8 | 支持 | [RULES](./skylift/RULES.md) | `components/story/Journeys.tsx` |
+| `gallery` | 失色画廊 | 4–12 | 5–8 | 支持 | [RULES](./gallery/RULES.md) | `components/story/Journeys.tsx` |
+| `pilgrim` | 雪线来信 | 1–6 | 1–3 | 支持 | [RULES](./pilgrim/RULES.md) | `components/story/Journeys.tsx` |
+| `undertow` | 深海回声 | 2–7 | 3–5 | 支持 | [RULES](./undertow/RULES.md) | `components/story/Routes.tsx` |
+| `express` | 云轨快递 | 2–6 | 3–5 | 支持 | [RULES](./express/RULES.md) | `components/story/Routes.tsx` |
+| `starlit` | 铸星行纪 | 1–4 | 1–4 | 支持 | [RULES](./starlit/RULES.md) | `components/story/Lives.tsx` |
+| `duet` | 两盏灯 | 2 | 2 | 支持 | [RULES](./duet/RULES.md) | `components/story/Lives.tsx` |
+| `beacon` | 极夜灯塔 | 2–5 | 3–5 | 支持 | [RULES](./beacon/RULES.md) | `components/story/Crises.tsx` |
+| `archive` | 午夜失谱 | 1–8 | 2–5 | 支持 | [RULES](./archive/RULES.md) | `components/story/Archive.tsx` |
+| `rewind` | 回环钟楼 | 2–4 | 2–4 | 支持 | [RULES](./rewind/RULES.md) | `components/story/Crises.tsx` |
+
+剧情冒险十款共用同步提交和结算界面，独立规则在 `packages/shared/src/games/story/`。详见 [剧情冒险的联机、手机与测试说明](./story/README.md)。
 
 参照对象：
 
@@ -125,12 +155,12 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
 - [ ] `index.ts` 追加导出：types / data / rules / engine / bot。
 - [ ] `types/common.ts` 的 `GameType` 和 `engine/types.ts` 的 `gameType` 联合类型里加上 `'<id>'`。
 - [ ] `constants/catalog.ts` 的 `GAME_CATALOG` 加一条，写法规范见 7.3。
+- [ ] `constants/discovery.ts` 补齐 `GUIDES`。三步讲清楚每回合做什么、限制和获胜条件，并给出可操作的首局提示。
 
 ### 4.2 server（`apps/server/src/`）
 
-- [ ] `rooms/roomManager.ts`：
-  - 导入 `<id>Engine`，加进 `ENGINES`；
-  - 在 `botDelayFor` 里写这款游戏的电脑节奏，见第 6 节。
+- [ ] 在 `rooms/registry.ts` 注册引擎。用 `rooms/botTiming.ts` 的 `botDelayFor` 调整电脑节奏。
+- [ ] 确认 `rooms/turns.ts` 能从引擎得到可行动的座位，特别是多人同时响应的阶段。
 - [ ] `db/database.ts`：`<id>: emptyGameEntry('<id>')`。
 - [ ] `lib/actionSchemas.ts`：给每种动作写清字段和取值范围。不写会过不了类型检查；写窄了，合法操作会被拒绝（`hardening.test.ts` 会查）。
 - [ ] `hardening.test.ts` 的 `ENGINES` 加一条。
@@ -146,17 +176,11 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
   - `<Id>GameView.tsx`（入口）；
   - 按需拆分棋盘、弹窗、记录、小部件等文件；
   - 样式放在 `<id>.css`，类名统一加 `<id>-` 前缀。
-- [ ] `pages/RoomPage.tsx`。用 `isSixth` 搜索，每处照着加一个分支：
-  - 导入 BOT_DESCRIPTIONS / View 类型；GameView 用 `lazyPage` 声明，不要静态导入，也不要在这里导入 engine，否则拆包会失效；
-  - 等待页要用到的小图标放在 `<Id>Pieces.tsx`，不要从 GameView 导出；
-  - `const is<Id> = room.gameType === '<id>'`；
-  - 电脑不分档的游戏，加进 `catalog.ts` 的 `GAMES_WITHOUT_BOT_LEVELS`；
-  - 等待页邀请卡：渐变色、封面图、左上角小图标；
-  - 「房规设置」卡片里的规则简介（三段，写法见 7.3）；
-  - 挂载 `<Id>GameView`（参数 room / view / mySeatIndex / onAction / onEmote）；
-  - 飞行棋兜底分支的排除条件 `&& !is<Id>`；
-  - `BotLevelSheet` 的 descriptions；
-  - 有自己的结算界面时，在 `SettlementModal` 的条件里排除（铁路就是这样）。
+- [ ] 在 `components/room/Board.tsx` 用 `lazyPage` 按需加载游戏，按 `GameType` 注册视图及投影类型。不要静态导入引擎或游戏页。
+- [ ] 在 `components/room/HouseRules.tsx` 注册设置面板。简单房规复用 `SimpleRules.tsx`，复杂面板独立分包。仅房主可改设置。
+- [ ] 在 `components/room/botHints.ts` 接入难度描述。电脑不分档的游戏加入 `catalog.ts` 的 `GAMES_WITHOUT_BOT_LEVELS`。
+- [ ] 需要自带结算的游戏在 `pages/RoomPage.tsx` 排除通用弹窗，在独立结算页插入 `RoundExtras` 以保留成长、投票与战报入口。
+- [ ] 在 `components/room/Coach.tsx` 增加必要的阶段提示。操作高亮由当前视角的合法动作决定，禁用原因可用 `data-coach-reason` 提供。
 - [ ] `components/GameCoverArt.tsx`：封面路径和 alt 文字。alt 写画面内容，不写「封面」两个字以外的套话。
 - [ ] `lib/matchStats.ts`：两个函数各加一行，分别是单局成绩和累计成绩。
   - 用到的字段名要和 `extractMatchResult` 里 `stats` 的键一致。
@@ -226,7 +250,7 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
 ### 6.3 服务器节奏（`botDelayFor`）
 
 - 电脑的出手间隔要盖住前端动画，否则动画还没播完，下一步就来了。
-- 写法：`const k = this.botDelayMs / 650`，延迟按「本游戏的前端动画毫秒数 × k」计算。
+- 写法：`const k = botDelayMs / 650`，延迟按「本游戏的前端动画毫秒数 × k」计算。
   - 默认 650ms，测试环境是 10ms，乘上 k 测试就会跑得很快。
 - 参考：
   - 丰饶岛：掷骰后 2100、换人 1100、其他 900。
@@ -401,7 +425,7 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
 ### 10.1 调用
 
 ```bash
-nohup codex exec --skip-git-repo-check -m gpt-6.2-astra -c model_reasoning_effort='"high"' -s workspace-write -C /Users/czl/Desktop/线上桌游 "按 reviews/<id>-art/BRIEF.md 完成任务。" < /dev/null > reviews/<id>-art/astra.log 2>&1 &
+nohup codex exec --skip-git-repo-check -m gpt-6.3-astra -c model_reasoning_effort='"xhigh"' -s workspace-write -C /Users/czl/Desktop/线上桌游 "按 reviews/<id>-art/BRIEF.md 完成任务。" < /dev/null > reviews/<id>-art/astra.log 2>&1 &
 ```
 
 - 再用一个后台循环等它结束：`until ! pgrep -f "<id>-art/BRIEF" >/dev/null; do sleep 20; done`。
@@ -456,14 +480,13 @@ nohup codex exec --skip-git-repo-check -m gpt-6.2-astra -c model_reasoning_effor
 
 ---
 
-## 11. 待办与已知问题（截至《丰饶岛》）
+## 11. 历史试玩待复核项
 
 - 丰饶岛：
   - 打出锦囊的确认窗口、城镇升级、终局得分表还没有在浏览器里实际点过；
   - 手机上的双指缩放只用触控板模拟过，没在真机上试过。
 - 丰饶岛高手电脑只比普通略强（4 人局对 3 个普通：33% 对 25% 基准）。想再拉开差距，要做真正的搜索或模拟。
 - 第六张：动画只在后台标签页里看过，结算弹窗在终局约 2.6 秒后出现。
-- `monopoly` 只是目录里的占位（`coming_soon`），没有引擎。
 - `docs/kouwan/DESIGN.md` 是没做的草案，题材含动物，见 1.2。
 
 ---

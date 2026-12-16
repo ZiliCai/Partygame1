@@ -1,3 +1,5 @@
+import { STORY_IDS, storyMap } from '../games/story/ids.js';
+import { STORY_LIBRARY } from '../games/story/library.js';
 import type { GameType, TableThemeId } from '../types/common.js';
 
 export interface TableThemeDefinition {
@@ -10,13 +12,15 @@ export interface TableThemeDefinition {
 
 export const TABLE_THEMES: TableThemeDefinition[] = [
   { id: 'classic', name: '暖木经典', desc: '默认暖木聚会桌面', swatch: '#C9A273', supporterOnly: false },
+  { id:'twilight', name:'落日流金', desc:'暮色与流动的琥珀光',swatch:'#8F4339',supporterOnly:true },
+  { id:'ocean', name:'月光海湾',desc:'深蓝海面与银色波光',swatch:'#185A70',supporterOnly:true },
   { id: 'walnut', name: '深夜胡桃', desc: '深胡桃木酒馆暖灯氛围', swatch: '#4B3222', supporterOnly: true },
   { id: 'forest', name: '苔原松林', desc: '经典桌游墨绿绒布质感', swatch: '#234D3A', supporterOnly: true },
   { id: 'celadon', name: '青瓷茶馆', desc: '清雅东方青灰石釉桌面', swatch: '#526D6B', supporterOnly: true },
 ];
 
 export function isTableThemeId(v: unknown): v is TableThemeId {
-  return v === 'classic' || v === 'walnut' || v === 'forest' || v === 'celadon';
+  return v === 'twilight' || v === 'ocean' || v === 'classic' || v === 'walnut' || v === 'forest' || v === 'celadon';
 }
 
 export interface GameCatalogEntry {
@@ -34,16 +38,18 @@ export interface GameCatalogEntry {
 }
 
 /** Home-page shelves. Every game sits on exactly one. */
-export type GameCategoryId = 'classic' | 'party' | 'strategy' | 'casual';
+export type GameCategoryId = 'classic' | 'party' | 'strategy' | 'casual' | 'story';
 
 export const GAME_CATEGORIES: ReadonlyArray<{ id: GameCategoryId; name: string }> = [
   { id: 'classic', name: '棋牌' },
   { id: 'party', name: '聚会推理' },
+  { id: 'story', name: '剧情冒险' },
   { id: 'strategy', name: '策略经营' },
   { id: 'casual', name: '轻松运气' },
 ];
 
 export const GAME_CATEGORY: Readonly<Record<GameType, GameCategoryId>> = {
+  ...storyMap(() => 'story' as const),
   gomoku: 'classic',
   xiangqi: 'classic',
   holdem: 'classic',
@@ -348,7 +354,6 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     estimatedMinutes: '10–30 分钟',
     status: 'available',
     accentColor: '#DB2777',
-    isNew: true,
   },
   {
     id: 'doudizhu',
@@ -360,7 +365,6 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     estimatedMinutes: '15–40 分钟',
     status: 'available',
     accentColor: '#B91C1C',
-    isNew: true,
   },
   {
     id: 'guandan',
@@ -372,8 +376,8 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     estimatedMinutes: '30–90 分钟',
     status: 'available',
     accentColor: '#0F766E',
-    isNew: true,
   },
+  ...STORY_IDS.map((id) => STORY_LIBRARY[id].listing),
 ];
 
 /**

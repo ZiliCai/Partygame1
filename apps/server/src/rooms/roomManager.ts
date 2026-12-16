@@ -1,8 +1,14 @@
+import {RoomMembership} from './membership.js';
+import {botDelayFor} from './botTiming.js';
+import {activeSeats,advanceClocks,dueAt as actionDue,thinkingMs,viewerClock} from './turns.js';
+import { ENGINES, defaultSeats, seatLimits } from './registry.js';
+import type { InternalRoom } from './model.js';
+import { changeParty, reactionFor, settleParty, readyForAnother, activityFor, clearVotes, addComputer } from './party.js';
+import { defaultPolicy, type PartyPolicy } from '../db/partyStore.js';
+import { PARTY_CAPACITY, dealForLearner, emptyReport, startBlock } from '@partygame/shared';
 import crypto, { randomInt } from 'node:crypto';
 import type { Server, Socket } from 'socket.io';
 import {
-  AVATARS,
-  BOT_NAMES,
   DEFAULT_FREE_DAILY_FRIEND_MATCHES,
   type BotLevel,
   type ClientAck,
@@ -14,44 +20,12 @@ import {
   type MatchResult,
   type MonoConfig,
   type RoomSeat,
-  type RoomSpectator,
   type RoomState,
-  type RoomStatus,
-  type RoomVisibility,
   type ServerToClientEvents,
-  type TableThemeId,
   type UserProfile,
-  gemsEngine,
   isBotLevel,
-  isSupporter,
-  levelForXp,
   isValidRoomCode,
-  ludoEngine,
-  valleyEngine,
-  talismanEngine,
-  fengshengEngine,
-  luckyboxEngine,
-  railwayEngine,
-  sixthEngine,
-  isleEngine,
-  avalonEngine,
-  lastcardEngine,
-  citadelsEngine,
-  arknovaEngine,
-  greedEngine,
-  codenamesEngine,
   monopolyEngine,
-  mosaicEngine,
-  duelEngine,
-  foundryEngine,
-  driftEngine,
-  gomokuEngine,
-  xiangqiEngine,
-  holdemEngine,
-  dengyanEngine,
-  doudizhuEngine,
-  guandanEngine,
-  drawEngine,
   drawApplyStroke,
   gameAllowsBots,
   type DrawState,
@@ -62,7 +36,6 @@ import {
   isPrankItem,
   prankSelfOk,
   prankUsableWhen,
-  GAME_CATALOG,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
 } from '@partygame/shared';
@@ -103,36 +76,9 @@ export interface RoomManagerOptions {
   disabledGames?: ReadonlySet<GameType>;
   /** Free daily multi-human matches per host (0 disables the quota). */
   freeDailyFriendMatches?: number;
+  policy?: Partial<PartyPolicy>;
   /** Whether hard bots require the host to have an active membership. */
   hardBotMembersOnly?: boolean;
-}
-
-interface InternalRoom {
-  code: string;
-  gameType: GameType;
-  visibility: RoomVisibility;
-  status: RoomStatus;
-  maxSeats: number;
-  config: unknown;
-  seats: RoomSeat[];
-  spectators: RoomSpectator[];
-  rawGameState: unknown | null;
-  result: MatchResult | null;
-  tableTheme?: TableThemeId;
-  hostIsMember?: boolean;
-  tableHasMember?: boolean;
-  hostDailyFriendMatchesUsed?: number;
-  /** Host's treat card on the next match; used when it finishes. */
-  treat?: { userId: string; nickname: string } | null;
-  /** Who already threw confetti on this finished match. */
-  confettiBy?: string[];
-  /** Users who threw their free tomato this match. */
-  freeTomatoBy?: string[];
-  startedAt: number | null;
-  createdAt: number;
-  updatedAt: number;
-  /** Last time the game itself moved on (start or any accepted action). */
-  lastActionAt?: number;
 }
 
 export interface AuthedSocketData {
@@ -145,50 +91,10 @@ export interface AuthedSocketData {
 type TypedServer = Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, AuthedSocketData>;
 type TypedSocket = Socket<ClientToServerEvents, ServerToClientEvents, Record<string, never>, AuthedSocketData>;
 
-const ENGINES: Partial<Record<GameType, GameEngine<any, any, any, any>>> = {
-  ludo: ludoEngine,
-  gems: gemsEngine,
-  valley: valleyEngine,
-  talisman: talismanEngine,
-  fengsheng: fengshengEngine,
-  luckybox: luckyboxEngine,
-  railway: railwayEngine,
-  sixth: sixthEngine,
-  isle: isleEngine,
-  avalon: avalonEngine,
-  lastcard: lastcardEngine,
-  citadels: citadelsEngine,
-  arknova: arknovaEngine,
-  greed: greedEngine,
-  codenames: codenamesEngine,
-  monopoly: monopolyEngine,
-  mosaic: mosaicEngine,
-  duel: duelEngine,
-  foundry: foundryEngine,
-  drift: driftEngine,
-  gomoku: gomokuEngine,
-  xiangqi: xiangqiEngine,
-  holdem: holdemEngine,
-  dengyan: dengyanEngine,
-  draw: drawEngine,
-  doudizhu: doudizhuEngine,
-  guandan: guandanEngine,
-};
-
-/** Seat range for a game, from the catalog. */
-function seatLimits(gameType: GameType): { min: number; max: number } {
-  const g = GAME_CATALOG.find((x) => x.id === gameType);
-  return { min: Math.max(1, g?.minPlayers ?? 2), max: g?.maxPlayers ?? 4 };
-}
-
-/** Big tables (风声 9, 幸运盒子 12) open with 4 seats; the host adds more as needed. */
-function defaultSeats(gameType: GameType): number {
-  const { min, max } = seatLimits(gameType);
-  return Math.min(max, Math.max(min, 4));
-}
-
 export class RoomManager {
   private readonly rooms = new Map<string, InternalRoom>();
+  private readonly membership:RoomMembership;
+  private readonly reactionAt=new Map<string,number>();
   private readonly botTimers = new Map<string, NodeJS.Timeout>();
   private readonly emoteCooldowns = new Map<string, number>();
   /** When each user last threw something. */
@@ -204,8 +110,6 @@ export class RoomManager {
   private disposed = false;
   private readonly textRules: NicknameRules;
   private readonly disabledGames: ReadonlySet<GameType>;
-  private readonly freeDailyFriendMatches: number;
-  private readonly hardBotMembersOnly: boolean;
   private readonly logError: (err: unknown, where: string) => void;
 
   constructor(
@@ -219,9 +123,9 @@ export class RoomManager {
     this.idleMs = options.idleMs ?? 5 * MIN;
     this.textRules = options.textRules ?? { blocked: [] };
     this.disabledGames = options.disabledGames ?? new Set();
-    this.freeDailyFriendMatches = options.freeDailyFriendMatches ?? DEFAULT_FREE_DAILY_FRIEND_MATCHES;
-    this.hardBotMembersOnly = options.hardBotMembersOnly ?? true;
+
     this.logError = options.logError ?? (() => {});
+    this.membership=new RoomMembership(db,{...defaultPolicy,...options.policy},options.freeDailyFriendMatches??DEFAULT_FREE_DAILY_FRIEND_MATCHES,options.hardBotMembersOnly??true);
     this.restoreFromSnapshots();
   }
 
@@ -230,7 +134,9 @@ export class RoomManager {
     for (const { code, snapshot } of snapshots) {
       if (!snapshot || typeof snapshot !== 'object') continue;
       const room = snapshot as InternalRoom;
-      if (!ENGINES[room.gameType]) continue;
+      if (!Object.hasOwn(ENGINES,room.gameType)) continue;
+      room.gatheringId ??= crypto.randomUUID();
+      room.party ??= {picking:false,votes:[],report:emptyReport(room.createdAt)};
       const now = Date.now();
       // Mark all seats disconnected until clients reconnect
       room.seats = (room.seats ?? []).map((s) => ({
@@ -242,6 +148,7 @@ export class RoomManager {
       }));
       room.spectators = [];
       room.lastActionAt = now;
+      delete room.actingSince;
       try {
         // A snapshot an updated engine can no longer read must not take the server down on every start.
         if (room.gameType === 'monopoly') {
@@ -252,7 +159,8 @@ export class RoomManager {
             ...config, mapId: (game ? game.mapId : config?.mapId) ?? 'quick28',
           });
         }
-        this.refreshRoomMembership(room);
+        this.membership.refresh(room);
+        advanceClocks(room,now);
         this.projectRoomForViewer(room, null);
         this.rooms.set(code, room);
         if (room.status === 'playing') this.scheduleBotTurnIfNeeded(room);
@@ -308,49 +216,21 @@ export class RoomManager {
     }
   }
 
-  private refreshRoomMembership(room: InternalRoom): void {
-    const now = Date.now();
-    const hostSeat = room.seats.find((s) => s.isHost && !s.isBot);
-    const hostUser = hostSeat ? this.db.getUser(hostSeat.userId) : null;
-    const hostIsMember = isSupporter(hostUser, now);
-    const humanSeats = room.seats.filter((s) => !s.isBot);
-    // Seats wear the player's current growth title and frame.
-    for (const s of humanSeats) {
-      const u = this.db.getUser(s.userId);
-      s.titleId = u?.titleId ?? null;
-      s.frameId = u?.frameId ?? null;
-      s.level = levelForXp(u?.xp ?? 0);
-      s.isMember = isSupporter(u, now);
-    }
-    const tableHasMember =
-      hostIsMember || humanSeats.some((s) => s.isMember);
-
-    // A treat stays only while its owner is still the host and still holds a card.
-    if (room.treat && (room.treat.userId !== hostSeat?.userId || this.db.itemCount(room.treat.userId, 'treat') <= 0)) {
-      room.treat = null;
-    }
-    if (room.treat && hostSeat) room.treat.nickname = hostSeat.nickname;
-
-    room.hostIsMember = hostIsMember;
-    room.tableHasMember = tableHasMember;
-    room.tableTheme = hostIsMember && hostUser?.tableTheme ? hostUser.tableTheme : 'classic';
-    room.hostDailyFriendMatchesUsed =
-      this.freeDailyFriendMatches > 0 && !tableHasMember && hostSeat
-        ? this.db.getDailyFriendMatchCount(hostSeat.userId, now)
-        : 0;
-
-    if (room.status === 'waiting' && this.hardBotMembersOnly && !tableHasMember) {
-      for (const s of room.seats) {
-        if (s.isBot && s.botLevel === 'hard') s.botLevel = 'normal';
-      }
-    }
-  }
+  profileQuota(userId:string){return this.membership.profileQuota(userId);}
 
   /** Refreshes and broadcasts rooms containing a user after profile/membership changes. */
   syncUserInRooms(userId: string): void {
     for (const room of this.rooms.values()) {
-      if (!room.seats.some((s) => !s.isBot && s.userId === userId)) continue;
-      this.refreshRoomMembership(room);
+      const record=room.party.report.players.find(p=>p.id===userId);
+      if (!room.seats.some((s) => !s.isBot && s.userId === userId)){
+        if(!record)continue;
+        const profile=this.db.getUser(userId);
+        if(!profile)continue;
+        record.hideAwards=profile.hideAwards;
+        record.nickname=profile.nickname;
+        record.avatarId=profile.avatarId;
+      }
+      this.membership.refresh(room);
       this.persistRoom(room);
       this.broadcastRoom(room);
     }
@@ -365,7 +245,15 @@ export class RoomManager {
         ? engine.projectStateForViewer(room.rawGameState, viewerSeatIndex)
         : null;
 
+    const companions=this.membership.companionsFor(room,seat);
+    const turnClock=viewerClock(room,seat,this.awayMs,this.idleMs);
+    const involved=seat || room.spectators.some(s=>s.userId===viewerUserId);
     return {
+      myTurn:!!turnClock,turnClock,
+      party: involved ? {...room.party,companions,
+        votes:room.party.votes.filter(v=>!this.disabledGames.has(v.game)&&room.seats.some(s=>s.userId===v.userId&&s.connected))
+      } : {picking:room.party.picking,votes:[],report:emptyReport(room.createdAt)},
+      allowance:room.allowance,
       code: room.code,
       gameType: room.gameType,
       visibility: room.visibility,
@@ -394,10 +282,6 @@ export class RoomManager {
   }
 
   private persistRoom(room: InternalRoom): void {
-    if (room.status === 'finished') {
-      this.db.deleteRoomSnapshot(room.code);
-      return;
-    }
     this.db.saveRoomSnapshot(room.code, room.gameType, room.status, room);
   }
 
@@ -420,6 +304,7 @@ export class RoomManager {
       const ttl = ROOM_TTL_MS[room.status][this.roomIsOpen(room.code) ? 'open' : 'empty'];
       if (now - room.updatedAt > ttl) this.closeRoom(room.code, '房间太久没有动静，已经解散');
     }
+    for (const [id,at] of this.reactionAt) if(now-at>(id.startsWith('hurry:')?24*60*MIN:MIN)) this.reactionAt.delete(id);
     for (const [id, at] of this.emoteCooldowns) if (now - at > MIN) this.emoteCooldowns.delete(id);
     for (const [id, at] of this.prankLast) if (now - at > MIN) this.prankLast.delete(id);
     for (const [id, e] of this.joinMisses) if (now - e.since > JOIN_MISS_WINDOW_MS) this.joinMisses.delete(id);
@@ -442,7 +327,10 @@ export class RoomManager {
     for (const room of [...this.rooms.values()]) {
       const seat = room.seats.find((s) => s.userId === userId);
       const watching = room.spectators.some((s) => s.userId === userId);
-      if (!seat && !watching) continue;
+      const before = room.party.report.players.length;
+      room.party.report.players=room.party.report.players.filter(p=>p.id!==userId);
+      if (room.activity) delete room.activity[userId];
+      if (!seat && !watching && before===room.party.report.players.length) continue;
       room.spectators = room.spectators.filter((s) => s.userId !== userId);
       if (seat && room.status === 'waiting') {
         room.seats = room.seats.filter((s) => s !== seat);
@@ -455,8 +343,10 @@ export class RoomManager {
         this.renameInGame(room, seat.nickname);
         seat.nickname = DELETED_NICKNAME;
         this.markDisconnected(seat);
+        const old=room.result?.participants.find(p=>p.userId===userId);
+        if(old){old.nickname=DELETED_NICKNAME;old.avatarId='a01';}
       }
-      this.refreshRoomMembership(room);
+      this.membership.refresh(room);
       this.persistRoom(room);
       this.broadcastRoom(room);
       this.scheduleBotTurnIfNeeded(room);
@@ -568,210 +458,6 @@ export class RoomManager {
     this.strokeSaves.set(room.code, timer);
   }
 
-  /**
-   * Bots wait a bit longer when the previous action was a move, so clients have time to
-   * play the animations (dice throw ~1.15s, moves up to ~2s) before the next roll.
-   */
-  private botDelayFor(room: InternalRoom): number {
-    const phase = (room.rawGameState as { phase?: string } | null)?.phase;
-    if (room.gameType === 'valley') {
-      // 山谷集市: let the dice land (adjust) and the coins fly (build) before the next step.
-      if (phase === 'adjust') return Math.round(this.botDelayMs * 2.2);
-      if (phase === 'build') return Math.round(this.botDelayMs * 3);
-      return Math.round(this.botDelayMs * 1.6);
-    }
-    if (room.gameType === 'talisman') {
-      // 糊涂符师: each call has a ~1s reveal; a finished round shows every hidden talisman first.
-      const st = room.rawGameState as { turnCasts?: number; turnCount?: number; lastRound?: { atTurn: number } | null };
-      if (st.lastRound && st.turnCount === st.lastRound.atTurn + 1 && !st.turnCasts) return Math.round(this.botDelayMs * 5);
-      return Math.round(this.botDelayMs * (st.turnCasts ? 2 : 2.6));
-    }
-    if (room.gameType === 'fengsheng') {
-      // 风声: quick "no response" passes, a beat to read a card someone just played, longer for real choices.
-      const st = room.rawGameState as { prompt: { kind: string }; window: { stack: unknown[] } | null };
-      const k = st.prompt.kind;
-      if (k === 'respond') return Math.round(this.botDelayMs * (st.window && st.window.stack.length ? 1.4 : 0.7));
-      if (k === 'decide') return Math.round(this.botDelayMs * 1.8);
-      if (k === 'main') return Math.round(this.botDelayMs * 2.4);
-      return Math.round(this.botDelayMs * 1.1);
-    }
-    if (room.gameType === 'sixth') {
-      // 第六张: after a reveal, let the cards slide into their rows (and a new round deal) before
-      // bots pick again; within a turn, bots put their hidden cards down in quick succession.
-      const st = room.rawGameState as {
-        players: Array<{ chosen: number | null }>;
-        last: { steps: unknown[]; roundEnd: unknown } | null;
-        pending: unknown[];
-      };
-      // Client animation lengths (ms) are tuned for the default 650 ms delay.
-      const k = this.botDelayMs / 650;
-      if (phase === 'pick') return Math.round(k * (1700 + st.pending.length * 480));
-      if (st.players.some((p) => p.chosen !== null)) return Math.round(this.botDelayMs * 0.45);
-      if (!st.last) return Math.round(this.botDelayMs * 1.6);
-      return Math.round(k * (1300 + st.last.steps.length * 480 + (st.last.roundEnd ? 2600 : 0)));
-    }
-    if (room.gameType === 'isle') {
-      // 丰饶岛: after a roll let the dice land and the resource cards fly to their owners;
-      // trade answers and discards are quick, the rest a normal beat.
-      const st = room.rawGameState as { offer: unknown; events: Array<{ kind: string }> };
-      const k = this.botDelayMs / 650;
-      if (phase === 'discard') return Math.round(this.botDelayMs * 0.8);
-      if (st.offer) return Math.round(this.botDelayMs * 1.1);
-      const last = st.events[st.events.length - 1]?.kind;
-      if (last === 'roll') return Math.round(k * 2100);
-      if (last === 'turn') return Math.round(k * 1100);
-      if (phase === 'robber' || phase === 'steal') return Math.round(k * 1000);
-      return Math.round(k * 900);
-    }
-    if (room.gameType === 'avalon') {
-      // 阿瓦隆: give players time to read revealed votes and mission cards; simultaneous hidden picks follow quickly.
-      const st = room.rawGameState as {
-        votes: Record<number, boolean>;
-        questPlays: Record<number, boolean>;
-        events: Array<{ kind: string }>;
-      };
-      const k = this.botDelayMs / 650;
-      if (phase === 'vote' && Object.keys(st.votes).length > 0) return Math.round(this.botDelayMs * 0.45);
-      if (phase === 'quest' && Object.keys(st.questPlays).length > 0) return Math.round(this.botDelayMs * 0.55);
-      if (phase === 'assassinate') return Math.round(k * 2200);
-      // Each bot holds the floor long enough for its speech bubble to be read.
-      if (phase === 'discuss') return Math.round(k * 1500);
-      const last = st.events[st.events.length - 1]?.kind;
-      // Cards fly to the table, then flip one by one (~0.7s + 0.26s each) before the result lands.
-      if (last === 'questReveal') return Math.round(k * 3300);
-      if (last === 'voteReveal') return Math.round(k * 1900);
-      if (last === 'lady') return Math.round(k * 1500);
-      if (last === 'propose') return Math.round(k * 1100);
-      return Math.round(k * 1300);
-    }
-    if (room.gameType === 'lastcard') {
-      // 喊一张: a played card flies to the pile (~0.5s); drawn cards fly in one after another.
-      const st = room.rawGameState as { events: Array<{ kind: string; count?: number }> };
-      const k = this.botDelayMs / 650;
-      const last = st.events[st.events.length - 1];
-      if (phase === 'drawn') return Math.round(k * 700);
-      if (last?.kind === 'draw') return Math.round(k * (650 + Math.min(8, last.count ?? 1) * 140));
-      if (last?.kind === 'skip' || last?.kind === 'reverse') return Math.round(k * 1250);
-      // A challenge result (and the revealed hand) needs a moment to read.
-      if (last?.kind === 'challenge') return Math.round(k * 1800);
-      return Math.round(k * 1000);
-    }
-    if (room.gameType === 'citadels') {
-      // 富饶之城: quick secret draft picks; give dramatic beats for reveals, builds, steals, and destructions.
-      const st = room.rawGameState as { events: Array<{ kind: string }> };
-      const k = this.botDelayMs / 650;
-      if (phase === 'draft') return Math.round(k * 650);
-      if (phase === 'choose_draw' || phase === 'graveyard') return Math.round(k * 750);
-      const last = st.events[st.events.length - 1]?.kind;
-      if (last === 'call_char' || last === 'steal_trigger' || last === 'destroy') return Math.round(k * 1450);
-      if (last === 'assassinate' || last === 'steal_declare' || last === 'build') return Math.round(k * 1100);
-      return Math.round(k * 850);
-    }
-    if (room.gameType === 'arknova') {
-      // 方舟动物园: fast simultaneous barriers, crisp beats for building/animals/breaks.
-      const st = room.rawGameState as { events: Array<{ kind: string }> };
-      const k = this.botDelayMs / 650;
-      if (phase === 'opening_draft' || phase === 'break_discard' || phase === 'cp10_discard') return Math.round(k * 380);
-      const last = st.events[st.events.length - 1]?.kind;
-      if (last === 'break' || last === 'end_trigger') return Math.round(k * 1350);
-      if (last === 'animal' || last === 'project' || last === 'sponsor') return Math.round(k * 950);
-      return Math.round(k * 700);
-    }
-    if (room.gameType === 'greed') {
-      // 贪心秘境: quick hidden decision stagger; leave time to read revealed cards & round summaries.
-      const st = room.rawGameState as {
-        players: Array<{ inTemple: boolean; choice: unknown }>;
-        lastStep: { roundEnd: unknown } | null;
-      };
-      const k = this.botDelayMs / 650;
-      if (st.players.some((p) => p.inTemple && p.choice !== null)) {
-        return Math.round(this.botDelayMs * 0.4);
-      }
-      if (st.lastStep?.roundEnd) return Math.round(k * 3400);
-      if (st.lastStep) return Math.round(k * 1750);
-      return Math.round(k * 1200);
-    }
-    if (room.gameType === 'codenames') {
-      // 暗语行动: pause cleanly for reading clues and revealing cards.
-      const k = this.botDelayMs / 650;
-      if (phase === 'clue') return Math.round(k * 1500);
-      return Math.round(k * 1250);
-    }
-    if (room.gameType === 'monopoly') {
-      // 地产强手: crisp beat for dice, buying, trading, and debt decisions.
-      const k = this.botDelayMs / 650;
-      if (phase === 'buy' || phase === 'trade' || phase === 'debt') return Math.round(k * 900);
-      if (phase === 'manage') return Math.round(k * 850);
-      return Math.round(k * 1250);
-    }
-    if (room.gameType === 'mosaic') {
-      // 琉璃拼砖: pause briefly after a round-end tiling score, brisk drafting beats otherwise.
-      const st = room.rawGameState as { events: Array<{ kind: string }> };
-      const k = this.botDelayMs / 650;
-      const last = st.events[st.events.length - 1]?.kind;
-      if (last === 'round_score') return Math.round(k * 1900);
-      return Math.round(k * 850);
-    }
-    if (room.gameType === 'duel') {
-      // 双城对弈: brisk drafting & wonder beats; pause slightly longer on age transitions or token triggers.
-      const st = room.rawGameState as { events: Array<{ kind: string }> };
-      const k = this.botDelayMs / 650;
-      const last = st.events[st.events.length - 1]?.kind;
-      if (phase === 'wonder_draft') return Math.round(k * 700);
-      if (last === 'age_start' || last === 'wonder') return Math.round(k * 1350);
-      return Math.round(k * 900);
-    }
-    if (room.gameType === 'drift') {
-      // 雾海孤舟: quick salvage picks, a readable beat for fights and the dusk sea card.
-      const st = room.rawGameState as { events: Array<{ kind: string }> };
-      const k = this.botDelayMs / 650;
-      const last = st.events[st.events.length - 1]?.kind;
-      if (phase === 'salvage') return Math.round(k * 800);
-      if (last === 'grab' || last === 'seize' || last === 'death' || last === 'sea') return Math.round(k * 1500);
-      return Math.round(k * 1050);
-    }
-    if (room.gameType === 'foundry') {
-      // 煤铁纪元: measured beat for industrial planning, pause slightly on era transitions or round ends.
-      const st = room.rawGameState as { events: Array<{ kind: string }> };
-      const k = this.botDelayMs / 650;
-      const last = st.events[st.events.length - 1]?.kind;
-      if (phase === 'bonus_develop' || phase === 'debt') return Math.round(k * 800);
-      if (last === 'era_start' || last === 'era_score' || last === 'round_end') return Math.round(k * 1500);
-      return Math.round(k * 1050);
-    }
-    if (room.gameType === 'gomoku' || room.gameType === 'xiangqi') {
-      // 五子棋 / 中国象棋: a short think before each move; answers to undo or draw requests come quickly.
-      const st = room.rawGameState as { request: unknown };
-      const k = this.botDelayMs / 650;
-      return Math.round(k * (st.request ? 700 : 900));
-    }
-    if (room.gameType === 'holdem') {
-      // 德州扑克: crisp betting tempo; give showdown a readable pause when bots auto-advance.
-      const k = this.botDelayMs / 650;
-      return Math.round(k * (phase === 'hand_over' ? 1600 : 850));
-    }
-    if (room.gameType === 'doudizhu' || room.gameType === 'guandan') {
-      // 斗地主 / 掼蛋: a card player's rhythm; a longer look at the result between hands.
-      const k = this.botDelayMs / 650;
-      return Math.round(k * (phase === 'round_over' || phase === 'hand_over' ? 1600 : phase === 'bidding' || phase === 'tribute' ? 900 : 800));
-    }
-    if (room.gameType === 'dengyan') {
-      // 干瞪眼: brisk card-shedding rhythm; brief pause on round settlement.
-      const k = this.botDelayMs / 650;
-      return Math.round(k * (phase === 'round_over' ? 1500 : 750));
-    }
-    if (room.gameType === 'railway') return Math.round(this.botDelayMs * (phase === 'second' ? 0.7 : 1.3));
-    if (room.gameType === 'luckybox') {
-      // 超级幸运盒子: everyone plays at once — give a fresh number a beat, then let the rest follow quickly.
-      const st = room.rawGameState as { players: Array<{ status: string }> };
-      if (phase === 'draft') return Math.round(this.botDelayMs * 1.6);
-      const someoneDone = st.players.some((p) => p.status === 'done');
-      return Math.round(this.botDelayMs * (someoneDone ? 0.4 : 1.6));
-    }
-    if (phase === 'discard') return Math.round(this.botDelayMs * 0.8); // 宝石工坊: returning extra gems
-    return phase === 'roll' ? Math.round(this.botDelayMs * 2.2) : Math.round(this.botDelayMs * 2);
-  }
-
   private scheduleBotTurnIfNeeded(room: InternalRoom): void {
     this.clearBotTimer(room.code);
     if (this.disposed || room.status !== 'playing' || !room.rawGameState) return;
@@ -779,7 +465,7 @@ export class RoomManager {
     if (!engine) return;
     this.scheduleClock(room);
 
-    if (!this.activeSeats(room, engine).some((s) => s.isBot)) {
+    if (!activeSeats(room).some((s) => s.isBot)) {
       this.scheduleAwayPlay(room, engine);
       return;
     }
@@ -790,26 +476,16 @@ export class RoomManager {
         const live = this.rooms.get(room.code);
         if (live !== room || room.status !== 'playing' || !room.rawGameState) return;
         // Bots act one at a time. One may have nothing to do until a human answers: try the next.
-        for (const seat of this.activeSeats(room, engine)) {
+        for (const seat of activeSeats(room)) {
           if (seat.isBot && this.playFor(room, engine, seat, seat.botLevel ?? 'normal')) return;
         }
         this.scheduleAwayPlay(room, engine);
       } catch (err) {
         this.logError(err, `bot ${room.gameType} ${room.code}`);
       }
-    }, this.botDelayFor(room));
+    }, botDelayFor(room,this.botDelayMs));
 
     this.botTimers.set(room.code, timer);
-  }
-
-  /** Seats that still have to act. Simultaneous games list several. */
-  private activeSeats(room: InternalRoom, engine: GameEngine<any, any, any, any>): RoomSeat[] {
-    const state = room.rawGameState;
-    const turn = engine.getActiveSeats ? null : engine.getCurrentTurnSeat(state);
-    const indexes = engine.getActiveSeats ? engine.getActiveSeats(state) : turn === null ? [] : [turn];
-    return indexes
-      .map((idx) => room.seats.find((s) => s.seatIndex === idx))
-      .filter((s): s is RoomSeat => s !== undefined);
   }
 
   /** Lets the bot logic play one step for a seat. False when there was nothing it could do. */
@@ -850,21 +526,16 @@ export class RoomManager {
    * Only when another human is waiting: a solo game simply stays where it was.
    */
   private scheduleAwayPlay(room: InternalRoom, engine: GameEngine<any, any, any, any>): void {
-    const dueAt = (seat: RoomSeat): number => {
-      const someoneWaits = room.seats.some((s) => !s.isBot && s.connected && s !== seat);
-      if (seat.isBot || !someoneWaits) return Infinity;
-      if (!seat.connected) return (seat.disconnectedAt ?? 0) + this.awayMs;
-      return this.idleMs > 0 ? (room.lastActionAt ?? room.updatedAt) + this.idleMs : Infinity;
-    };
-    const due = Math.min(...this.activeSeats(room, engine).map(dueAt));
+    const dueAt = (seat: RoomSeat) => actionDue(room,seat,this.awayMs,this.idleMs);
+    const due = Math.min(...activeSeats(room).map(dueAt));
     if (!Number.isFinite(due)) return;
 
-    const wait = Math.max(due - Date.now(), this.botDelayFor(room));
+    const wait = Math.max(due - Date.now(), botDelayFor(room,this.botDelayMs));
     const timer = setTimeout(() => {
       this.awayTimers.delete(room.code);
       try {
         if (this.rooms.get(room.code) !== room || room.status !== 'playing' || !room.rawGameState) return;
-        for (const seat of this.activeSeats(room, engine)) {
+        for (const seat of activeSeats(room)) {
           if (dueAt(seat) > Date.now()) continue;
           const away = !seat.connected;
           const firstTime = away && !seat.autoPlay;
@@ -899,7 +570,18 @@ export class RoomManager {
     this.io.to(code).emit('room:notice', { code, text });
   }
 
-  private executeActionInternal(room: InternalRoom, seatIndex: number, action: unknown): void {
+  private addCheer(room:InternalRoom,id:string){
+    if(!room.seats.some(s=>s.userId===id)) return;
+    const p=room.party.report.players.find(row=>row.id===id);
+    if(p && room.status==='finished'){
+      p.cheers++;
+      this.db.parties.save(room.gatheringId,room.party.report);
+      this.persistRoom(room);
+      this.broadcastRoom(room);
+    } else activityFor(room,id).cheers++;
+  }
+
+  private executeActionInternal(room: InternalRoom, seatIndex: number, action: unknown, manual=false): void {
     const engine = this.getEngine(room.gameType);
     const outcome = engine.applyAction(room.rawGameState, seatIndex, action);
     // Prove the new state can be shown before committing to it: a bad one would break the room for everyone.
@@ -907,9 +589,17 @@ export class RoomManager {
       engine.projectStateForViewer(outcome.state, viewer);
     }
     const finalResult = outcome.finished ? engine.extractMatchResult(outcome.state) : null;
+    const acting=room.seats.find(s=>s.seatIndex===seatIndex);
+    if(manual && acting && room.actingSince?.[acting.userId]!==undefined){
+      const a=activityFor(room,acting.userId);
+      a.seconds+=Math.min(300,thinkingMs(room,acting,Date.now())/1000);
+      a.actions++;
+    }
     room.rawGameState = outcome.state;
     room.updatedAt = Date.now();
     room.lastActionAt = room.updatedAt;
+    if (!finalResult) advanceClocks(room,room.updatedAt,seatIndex);
+    else delete room.actingSince;
 
     if (finalResult) {
       this.clearBotTimer(room.code);
@@ -930,7 +620,9 @@ export class RoomManager {
       const treatUserId = room.treat?.userId ?? null;
       room.treat = null;
       try {
-        this.db.saveMatchResult(room.code, result, treatUserId);
+        settleParty(room,id=>this.db.getUser(id));
+        this.db.saveMatchResult(room.code, result, treatUserId, {id:room.gatheringId,report:room.party.report});
+        this.membership.refresh(room);
       } catch (err) {
         // Players should still see who won.
         this.logError(err, `save result ${room.code}`);
@@ -963,7 +655,11 @@ export class RoomManager {
       if (this.io.sockets.sockets.get(sid)?.data.user?.id === userId) return;
     }
     const seat = room.seats.find((s) => s.userId === userId);
-    if (seat) this.markDisconnected(seat);
+    if (seat) {
+      this.markDisconnected(seat);
+      if(room.status==='waiting' && !seat.isHost) seat.ready=false;
+    }
+    clearVotes(room);
     room.spectators = room.spectators.filter((sp) => sp.userId !== userId);
     this.persistRoom(room);
     this.broadcastRoom(room);
@@ -976,7 +672,7 @@ export class RoomManager {
       s.seatIndex = idx;
     });
     if (!room.seats.some((s) => s.isHost)) {
-      const firstHuman = room.seats.find((s) => !s.isBot);
+      const firstHuman = room.seats.find((s) => !s.isBot && s.connected) ?? room.seats.find((s) => !s.isBot);
       if (firstHuman) {
         firstHuman.isHost = true;
         firstHuman.ready = true;
@@ -1059,12 +755,15 @@ export class RoomManager {
         }
         const code = this.generateRoomCode();
         const now = Date.now();
+        const picking=payload.gathering===true;
         const room: InternalRoom = {
+          gatheringId:crypto.randomUUID(),
+          party:{picking,votes:[],report:emptyReport(now),practice:!picking&&payload.practice===true},
           code,
           gameType: payload.gameType,
           visibility: payload.visibility === 'public' ? 'public' : 'private',
           status: 'waiting',
-          maxSeats: defaultSeats(payload.gameType),
+          maxSeats: picking?PARTY_CAPACITY:defaultSeats(payload.gameType),
           config: engine.normalizeConfig(payload.config),
           seats: [
             {
@@ -1086,9 +785,22 @@ export class RoomManager {
           updatedAt: now,
         };
 
-        this.refreshRoomMembership(room);
+        this.membership.refresh(room);
+        if(room.party.practice){
+          if(!gameAllowsBots(room.gameType)) throw new Error('这款游戏需要真人好友');
+          // Include the hidden roles and simultaneous planning; computers hold the secret roles, never the learner.
+          const target = room.gameType === 'skylift' ? 4
+            : ['beacon', 'undertow', 'express'].includes(room.gameType) ? 3
+            : Math.max(2, seatLimits(room.gameType).min);
+          while(room.seats.length<target) addComputer(room,engine.supportsBotLevels?'easy':'normal');
+          room.rawGameState=dealForLearner(engine,room.seats,room.config,room.seats.find((s)=>!s.isBot)!.seatIndex);
+          room.status='playing';
+          room.startedAt=room.lastActionAt=now;
+          advanceClocks(room,now);
+        }
         this.rooms.set(code, room);
         this.persistRoom(room);
+        if(room.party.practice) this.scheduleBotTurnIfNeeded(room);
         this.joinSocketRoom(socket, code);
         cb({ ok: true, data: { room: this.projectRoomForViewer(room, user.id) } });
       } catch (err) {
@@ -1118,7 +830,7 @@ export class RoomManager {
         this.markConnected(existingSeat);
         existingSeat.nickname = user.nickname;
         existingSeat.avatarId = user.avatarId;
-        this.refreshRoomMembership(room);
+        this.membership.refresh(room);
         this.joinSocketRoom(socket, code);
         this.persistRoom(room);
         this.broadcastRoom(room);
@@ -1131,7 +843,8 @@ export class RoomManager {
       }
 
       // If waiting and space available, join as player
-      if (room.status === 'waiting' && room.seats.length < room.maxSeats) {
+      if (room.status === 'waiting' && room.seats.length < room.maxSeats && !room.paused?.includes(user.id)) {
+        room.spectators=room.spectators.filter(s=>s.userId!==user.id);
         room.seats.push({
           seatIndex: room.seats.length,
           userId: user.id,
@@ -1143,7 +856,7 @@ export class RoomManager {
           connected: true,
         });
         room.updatedAt = Date.now();
-        this.refreshRoomMembership(room);
+        this.membership.refresh(room);
         this.joinSocketRoom(socket, code);
         this.persistRoom(room);
         this.broadcastRoom(room);
@@ -1191,6 +904,7 @@ export class RoomManager {
       }
 
       room.spectators = room.spectators.filter((sp) => sp.userId !== user.id);
+      room.paused=room.paused?.filter(uid=>uid!==user.id);
 
       const seatIdx = room.seats.findIndex((s) => s.userId === user.id);
       if (seatIdx !== -1) {
@@ -1209,7 +923,7 @@ export class RoomManager {
       }
 
       room.updatedAt = Date.now();
-      this.refreshRoomMembership(room);
+      this.membership.refresh(room);
       this.persistRoom(room);
       this.broadcastRoom(room);
       this.rescheduleAfterPresence(room);
@@ -1236,7 +950,7 @@ export class RoomManager {
 
     on('room:update_config', (payload, cb) => {
       const room = this.rooms.get(normalizeRoomCode(payload.code));
-      if (!room || room.status !== 'waiting') {
+      if (!room || room.status !== 'waiting' || room.party.picking) {
         cb({ ok: false, error: '仅在等待阶段可修改房规' });
         return;
       }
@@ -1246,7 +960,11 @@ export class RoomManager {
         return;
       }
       const engine = this.getEngine(room.gameType);
-      room.config = engine.normalizeConfig(payload.config);
+      const normalized=engine.normalizeConfig(payload.config);
+      if(JSON.stringify(normalized)!==JSON.stringify(room.config)){
+        for(const s of room.seats) if(!s.isBot&&!s.isHost)s.ready=false;
+      }
+      room.config = normalized;
       room.updatedAt = Date.now();
       this.persistRoom(room);
       this.broadcastRoom(room);
@@ -1255,7 +973,7 @@ export class RoomManager {
 
     on('room:add_bot', (payload, cb) => {
       const room = this.rooms.get(normalizeRoomCode(payload.code));
-      if (!room || room.status !== 'waiting') {
+      if (!room || room.status !== 'waiting' || room.party.picking) {
         cb({ ok: false, error: '仅在等待阶段可添加人机' });
         return;
       }
@@ -1277,8 +995,8 @@ export class RoomManager {
         cb({ ok: false, error: '该游戏不支持调整人机水平' });
         return;
       }
-      if (level === 'hard' && this.hardBotMembersOnly && !isSupporter(user)) {
-        cb({ ok: false, error: '高手 AI 为桌友会员房主专属权益，开通会员即可全桌畅玩', code: 'MEMBER_REQUIRED' });
+      if (level === 'hard' && !this.membership.hardAvailable(room)) {
+        cb({ ok: false, error: '桌上任一好友激活会员即可添加高手电脑', code: 'MEMBER_REQUIRED' });
         return;
       }
       if (room.seats.length >= room.maxSeats) {
@@ -1289,24 +1007,7 @@ export class RoomManager {
         }
         room.maxSeats += 1;
       }
-      // Random name not already used at this table (no numeric suffixes)
-      const taken = new Set(room.seats.map((s) => s.nickname));
-      const free = BOT_NAMES.filter((n) => !taken.has(n));
-      const pool = free.length > 0 ? free : BOT_NAMES;
-      const botName = pool[Math.floor(Math.random() * pool.length)];
-      const botAvatar = AVATARS[(room.seats.length + 2) % AVATARS.length].id;
-
-      room.seats.push({
-        seatIndex: room.seats.length,
-        userId: `bot_${crypto.randomUUID().slice(0, 8)}`,
-        nickname: botName,
-        avatarId: botAvatar,
-        isBot: true,
-        botLevel: level,
-        isHost: false,
-        ready: true,
-        connected: true,
-      });
+      addComputer(room,level);
       room.updatedAt = Date.now();
       this.persistRoom(room);
       this.broadcastRoom(room);
@@ -1315,7 +1016,7 @@ export class RoomManager {
 
     on('room:set_seats', (payload, cb) => {
       const room = this.rooms.get(normalizeRoomCode(payload.code));
-      if (!room || room.status !== 'waiting') {
+      if (!room || room.status !== 'waiting' || room.party.picking) {
         cb({ ok: false, error: '仅在等待阶段可调整座位' });
         return;
       }
@@ -1342,7 +1043,7 @@ export class RoomManager {
 
     on('room:set_bot_level', (payload, cb) => {
       const room = this.rooms.get(normalizeRoomCode(payload.code));
-      if (!room || room.status !== 'waiting') {
+      if (!room || room.status !== 'waiting' || room.party.picking) {
         cb({ ok: false, error: '仅在等待阶段可修改人机水平' });
         return;
       }
@@ -1358,8 +1059,8 @@ export class RoomManager {
         cb({ ok: false, error: '该游戏不支持调整人机水平' });
         return;
       }
-      if (payload.level === 'hard' && this.hardBotMembersOnly && !isSupporter(user)) {
-        cb({ ok: false, error: '高手 AI 为桌友会员房主专属权益，开通会员即可全桌畅玩', code: 'MEMBER_REQUIRED' });
+      if (payload.level === 'hard' && !this.membership.hardAvailable(room)) {
+        cb({ ok: false, error: '桌上任一好友激活会员即可添加高手电脑', code: 'MEMBER_REQUIRED' });
         return;
       }
       const bot = room.seats.find((s) => s.seatIndex === payload.seatIndex && s.isBot);
@@ -1409,36 +1110,21 @@ export class RoomManager {
         cb({ ok: false, error: '只有房主可以开始游戏' });
         return;
       }
-      const minPlayers = GAME_CATALOG.find((g) => g.id === room.gameType)?.minPlayers ?? 2;
-      if (room.seats.length < minPlayers) {
-        cb({ ok: false, error: gameAllowsBots(room.gameType) ? `至少需要 ${minPlayers} 位玩家（可添加人机补位）` : `至少需要 ${minPlayers} 位玩家，快去邀请好友` });
-        return;
-      }
-      if (!room.seats.every((s) => s.ready || s.isHost || s.isBot)) {
-        cb({ ok: false, error: '还有玩家未准备' });
-        return;
-      }
-
+      if(this.disabledGames.has(room.gameType)){cb({ok:false,error:'这款游戏已暂停开放，请换一款'});return;}
+      this.membership.refresh(room);
+      const block=startBlock(room);
+      if(block){ cb({ok:false,error:block});return; }
       const engine = this.getEngine(room.gameType);
       const initialState = engine.createInitialState(room.seats, room.config);
-      const humanSeats = room.seats.filter((s) => !s.isBot);
-      if (humanSeats.length >= 2 && this.freeDailyFriendMatches > 0) {
-        const now = Date.now();
-        const anyMember = humanSeats.some((s) => isSupporter(this.db.getUser(s.userId), now));
-        if (!anyMember) {
-          const quota = this.db.consumeDailyFriendMatch(host.userId, this.freeDailyFriendMatches, now);
-          if (!quota.allowed) {
-            this.refreshRoomMembership(room);
-            cb({
-              ok: false,
-              error: `今日免费好友开局已用完（${quota.used}/${quota.limit} 局），房主开通 ¥6/月 桌友会员即可全桌无限畅玩`,
-              code: 'QUOTA_EXCEEDED',
-            });
-            return;
-          }
+      if(room.seats.filter(s=>!s.isBot).length>=2 && !room.tableHasMember){
+        const pass=this.membership.tablePass(room,true);
+        if(pass && pass.limit>0 && !pass.remaining && !pass.covered){
+          this.broadcastRoom(room);
+          cb({ok:false,error:'本桌免费额度已用完，任一位桌友激活会员即可继续。单人陪练不限次数。',code:'QUOTA_EXCEEDED'});
+          return;
         }
       }
-
+      room.party.votes=[];
       room.rawGameState = initialState;
       room.status = 'playing';
       room.result = null;
@@ -1446,7 +1132,8 @@ export class RoomManager {
       room.startedAt = Date.now();
       room.updatedAt = Date.now();
       room.lastActionAt = room.updatedAt;
-      this.refreshRoomMembership(room);
+      advanceClocks(room,room.updatedAt);
+      this.membership.refresh(room);
       this.persistRoom(room);
       this.broadcastRoom(room);
       this.scheduleBotTurnIfNeeded(room);
@@ -1464,17 +1151,11 @@ export class RoomManager {
         cb({ ok: false, error: '仅局内玩家可发起再来一局' });
         return;
       }
+      if(!seat.connected || !socket.rooms.has(room.code)){cb({ok:false,error:'请先回到本桌'});return;}
       this.clearBotTimer(room.code);
-      room.status = 'waiting';
-      room.rawGameState = null;
-      room.result = null;
-      room.startedAt = null;
-      room.seats = room.seats.map((s) => ({
-        ...s,
-        ready: s.isHost || s.isBot,
-      }));
+      readyForAnother(room,true);
       room.updatedAt = Date.now();
-      this.refreshRoomMembership(room);
+      this.membership.refresh(room);
       this.persistRoom(room);
       this.broadcastRoom(room);
       cb({ ok: true });
@@ -1505,11 +1186,45 @@ export class RoomManager {
         if (room.gameType === 'draw' && action.type === 'guess' && typeof action.text === 'string') {
           action.text = cleanSpeech(action.text, 30, this.textRules);
         }
-        this.executeActionInternal(room, seat.seatIndex, action);
+        this.executeActionInternal(room, seat.seatIndex, action, true);
         cb({ ok: true });
       } catch (err) {
         cb({ ok: false, error: err instanceof Error ? err.message : '操作失败' });
       }
+    });
+
+    on('room:party',(payload,cb)=>{
+      const code=normalizeRoomCode(payload.code);
+      const room=this.rooms.get(code);
+      if(!room || !socket.rooms.has(code)){cb({ok:false,error:'请先进入房间'});return;}
+      const a=payload.action;
+      if(!a || !isPlainPayload(a)){cb({ok:false,error:'无效操作'});return;}
+      const now=Date.now();
+      try{
+        if(a.type==='react'){
+          const reaction=reactionFor(room,user,a,now);
+          const key='hurry:'+code+':'+reaction.to;
+          const since=room.actingSince?.[reaction.to??'']??room.lastActionAt??now;
+          if(a.kind==='hurry' && (this.reactionAt.get(key)??-1)>=since){
+            cb({ok:false,error:'这一步已经提醒过了，给桌友一点时间吧'});return;
+          }
+          if(now-(this.reactionAt.get(user.id)??0)<1000){
+            cb({ok:false,error:'让大家歇一秒再互动吧'});return;
+          }
+          this.reactionAt.set(user.id,now);
+          if(a.kind==='hurry') this.reactionAt.set(key,now);
+          this.addCheer(room,user.id);
+          this.io.to(code).emit('room:reaction',reaction);
+        } else {
+          if(a.type==='rules')this.membership.refresh(room);
+          changeParty(room,user,a,this.disabledGames);
+          room.updatedAt=now;
+          if(a.type!=='vote') this.membership.refresh(room);
+          this.persistRoom(room);
+          this.broadcastRoom(room);
+        }
+        cb({ok:true});
+      }catch(err){cb({ok:false,error:err instanceof Error?err.message:'聚会操作失败'});}
     });
 
     on('room:emote', (payload, cb) => {
@@ -1519,6 +1234,7 @@ export class RoomManager {
         cb({ ok: false, error: '房间不存在' });
         return;
       }
+      if(!socket.rooms.has(code)){cb({ok:false,error:'请先进入房间'});return;}
       const emote = QUICK_EMOTES.find((e) => e.id === payload.emoteId);
       if (!emote) {
         cb({ ok: false, error: '无效表情' });
@@ -1543,6 +1259,9 @@ export class RoomManager {
         text: emote.text,
         createdAt: now,
       };
+      this.addCheer(room,user.id);
+      const voice = user.voicePack;
+      if (voice) broadcast.voice = voice;
       this.io.to(code).emit('room:emote', broadcast);
       cb({ ok: true });
     });
@@ -1657,6 +1376,8 @@ export class RoomManager {
         return;
       }
       this.prankLast.set(user.id, now);
+      if(item==='tomato') room.party.report.tomatoes++;
+      this.addCheer(room,user.id);
       if (free) {
         room.freeTomatoBy.push(user.id);
         this.persistRoom(room);

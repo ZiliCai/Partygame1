@@ -215,10 +215,12 @@ export interface GrowthFrame {
   /** Ring colour; a second colour draws a double ring. */
   color: string;
   color2?: string;
+  member?: boolean;
 }
 
 /** Plain rings only, so they never compete with the members' table themes. */
 export const GROWTH_FRAMES: readonly GrowthFrame[] = [
+  { id:'moon', name:'月桂',level:1,color:'#FFDC8C',color2:'#35595B',member:true },
   { id: 'f3', name: '细铜', level: 3, color: '#B87333' },
   { id: 'f10', name: '暖金', level: 10, color: '#D97706' },
   { id: 'f20', name: '松针', level: 20, color: '#3F6B4A' },

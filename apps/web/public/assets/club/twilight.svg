@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" width="100" height="150">
+<defs>
+  <linearGradient id="g" x1="0" x2=".75" y1="0" y2="1"><stop stop-color="#752c3c"/><stop offset=".5" stop-color="#c85b36"/><stop offset="1" stop-color="#752c3c"/></linearGradient>
+  <pattern id="p" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 7 7 0l7 7-7 7z" fill="none" stroke="#fba364" stroke-width=".8" opacity=".5"/></pattern>
+</defs>
+<rect width="100" height="150" rx="8" fill="#fff8e1"/>
+<rect x="4" y="4" width="92" height="142" rx="6" fill="url(#g)"/>
+<rect x="8" y="8" width="84" height="134" rx="4" fill="url(#p)" stroke="#ffe69a" stroke-width="1.4"/>
+<path d="M50 14 88 75l-38 61L12 75Z" fill="url(#g)" stroke="#ffe69a" stroke-width="1.4"/>
+<path d="m50 23 32 52-32 52-32-52Z" fill="none" stroke="#ffe69a" stroke-width=".6"/>
+<circle cx="50" cy="75" r="19" fill="#ffd27e"/><g stroke="#ffe69a" stroke-width="2"><path id="r" d="M50 49v-8 m0 68v-8 m26-26h8 m-68 0h8"/><use href="#r" transform="rotate(22.5 50 75)"/><use href="#r" transform="rotate(45 50 75)"/><use href="#r" transform="rotate(67.5 50 75)"/></g>
+</svg>

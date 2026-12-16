@@ -31,6 +31,11 @@ export interface GameEngine<TState, TAction, TConfig, TView = TState> {
    * or null when nothing is waiting on the clock. Clients can never send `tick` (it has no action schema).
    */
   getNextDeadline?(state: TState): number | null;
+  /**
+   * Hidden-role games: whether this seat got a role that suits a first game (on the majority side, no
+   * secret agenda). Practice tables deal again until the learner gets one. Omit when every role is fine.
+   */
+  isBeginnerRole?(state: TState, seatIndex: number): boolean;
   projectStateForViewer(state: TState, viewerSeatIndex: number | null): TView;
   extractMatchResult(state: TState): {
     winnerSeatIndex: number;

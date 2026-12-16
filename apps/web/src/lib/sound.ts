@@ -1,4 +1,5 @@
 const MUTE_KEY = 'partygame_sound_muted';
+const VOICE_MUTE_KEY = 'partygame_voice_muted';
 
 /** Recorded effects in public/assets/sfx (CC0, see reviews/sfx/README.md). Several takes = picked at random. */
 const SAMPLES = {
@@ -24,6 +25,9 @@ class SoundManager {
   private ctx: AudioContext | null = null;
   private buffers = new Map<string, AudioBuffer | 'loading' | 'failed'>();
   private muted = localStorage.getItem(MUTE_KEY) === '1';
+  private voiceMuted = localStorage.getItem(VOICE_MUTE_KEY) === '1';
+  private voiceNow: AudioBufferSourceNode | null = null;
+  private voiceAsk = 0;
 
   isMuted(): boolean {
     return this.muted;
@@ -31,6 +35,7 @@ class SoundManager {
 
   setMuted(next: boolean): void {
     this.muted = next;
+    if(next){this.voiceAsk++;this.stopVoice();}
     localStorage.setItem(MUTE_KEY, next ? '1' : '0');
   }
 
@@ -88,6 +93,66 @@ class SoundManager {
     src.connect(g);
     g.connect(ctx.destination);
     src.start(ctx.currentTime + delay);
+    return true;
+  }
+
+  /** Whether other players' voice packs are heard (sound itself can still be on). */
+  private ownVoicePlaying = false;
+
+  isVoiceMuted(): boolean {
+    return this.voiceMuted;
+  }
+
+  setVoiceMuted(next: boolean): void {
+    this.voiceMuted = next;
+    localStorage.setItem(VOICE_MUTE_KEY, next ? '1' : '0');
+    if (next && !this.ownVoicePlaying) this.stopVoice();
+  }
+
+  private stopVoice(): void {
+    try {
+      this.voiceNow?.stop();
+    } catch {
+      /* already ended */
+    }
+    this.voiceNow = null;
+  }
+
+  /**
+   * Speaks a voice-pack clip, loading it first if needed. A newer line cuts the one playing, so a burst
+   * of quick phrases never piles up. Resolves false when it can't be played (muted, or the clip is missing).
+   * `force` plays even with voices muted: a shop preview or the sender’s own phrase.
+   */
+  async voice(url: string, { force = false }: { force?: boolean } = {}): Promise<boolean> {
+    if (this.voiceMuted && !force) return false;
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+    const ask = ++this.voiceAsk;
+    let buf = this.buffers.get(url);
+    if (!buf || buf === 'loading') {
+      try {
+        const data = await fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))));
+        buf = await ctx.decodeAudioData(data);
+        this.buffers.set(url, buf);
+      } catch {
+        this.buffers.set(url, 'failed');
+        return false;
+      }
+    }
+    if (this.muted || buf === 'failed' || ask !== this.voiceAsk || (this.voiceMuted && !force)) return false;
+    this.stopVoice();
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.value = 0.95;
+    src.connect(g);
+    g.connect(ctx.destination);
+    src.onended = () => {
+      if (this.voiceNow === src) this.voiceNow = null;
+    };
+    src.start();
+    this.ownVoicePlaying=force;
+    this.voiceNow = src;
     return true;
   }
 

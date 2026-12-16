@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check, ChevronRight, Pencil, ShieldCheck, Trophy, UserPlus } from 'lucide-react';
 import { MemberMark } from '../components/MemberMark';
 import { GAME_CATALOG, gameMastery, isSupporter, type UserStats } from '@partygame/shared';
@@ -16,13 +16,19 @@ import { GrowthCard } from '../components/GrowthCard';
 export function ProfilePage() {
   const { user, updateProfile } = useAuth();
   const navigate = useNavigate();
-
   const [nickname, setNickname] = useState(user?.nickname ?? '');
   const [saving, setSaving] = useState(false);
   const [savedTip, setSavedTip] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [stats, setStats] = useState<UserStats | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
+
+  const {hash}=useLocation();
+  useEffect(()=>{
+    if(hash!=='#membership'||!user)return;
+    const id=requestAnimationFrame(()=>document.getElementById('membership')?.scrollIntoView({block:'start'}));
+    return ()=>cancelAnimationFrame(id);
+  },[hash,user?.id,!!stats]);
 
   useEffect(() => {
     if (user) {
@@ -165,7 +171,8 @@ export function ProfilePage() {
       {stats && <GrowthCard growth={stats.growth} items={user?.items ?? {}} coins={user?.coins ?? 0} />}
 
       {/* Supporter Themes & Redeem Code */}
-      <SupporterPanel />
+      <Link to="/reports" className="club-btn w-full mb-4"><Trophy size={17}/>聚会战报与常玩桌友<ChevronRight size={16}/></Link>
+      <SupporterPanel bind={()=>setAuthOpen(true)}/>
 
       {/* Overall Stats */}
       <section className="rounded-3xl bg-[#FFFDF9] border border-[#E7DFD1] p-4 shadow-xs mb-5">
@@ -249,7 +256,7 @@ export function ProfilePage() {
                         m.rank === 1 ? 'text-amber-700' : 'text-[#574C41]'
                       }`}
                     >
-                      {m.rank === 1 ? '🏆 冠军' : `第 ${m.rank} 名`}
+                      {(m.gameType==='gomoku'||m.gameType==='xiangqi') && m.details.draw===1 ? '平局' : m.rank === 1 ? '🏆 冠军' : `第 ${m.rank} 名`}
                     </span>
                     <p className="text-[10px] text-[#8C7E6F]">
                       {new Date(m.finishedAt).toLocaleDateString('zh-CN')}

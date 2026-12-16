@@ -1,3 +1,4 @@
+import {RoundExtras} from '../room/RoundExtras';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MapPin, Ticket, X } from 'lucide-react';
 import {
@@ -491,7 +492,8 @@ export function RailwayGameView({
             <h2>终局计分</h2>
             {me && <button onClick={onRematch}>再来一局</button>}
           </div>
-          <p className="rw-winners">
+          <RoundExtras/>
+        <p className="rw-winners">
             {result?.participants
               .filter((p) => p.rank === 1)
               .map((p) => p.nickname)
