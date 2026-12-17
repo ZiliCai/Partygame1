@@ -211,6 +211,8 @@ export function ArkNovaGameView({
     setBusy(true);
     try {
       await onAction(a);
+    } catch {
+      // The room page already shows the reason.
     } finally {
       setBusy(false);
     }

@@ -45,7 +45,7 @@ export function EmoteButton({
   const ref = useRef<HTMLDivElement>(null);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative shrink-0">
       <button
         type="button"
         onClick={() => {
@@ -58,7 +58,7 @@ export function EmoteButton({
         }}
         className={
           toolClassName ??
-          'flex items-center gap-1.5 rounded-xl border border-[#E7DFD1] bg-white px-3 py-2.5 text-xs font-semibold text-[#2C241D] active:scale-95 transition shadow-xs'
+          'flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E7DFD1] bg-white px-3 py-2.5 text-xs font-semibold text-[#2C241D] active:scale-95 transition shadow-xs'
         }
         aria-label="快捷短语"
       >

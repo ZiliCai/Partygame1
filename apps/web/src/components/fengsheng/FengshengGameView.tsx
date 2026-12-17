@@ -626,7 +626,7 @@ export function FengshengGameView({ state, mySeatIndex, onAction, onEmote }: Pro
     <div className={wide ? '' : 'sticky bottom-0 z-30 mt-auto pt-2 safe-bottom'}>
       <div className={`game-bar flex flex-col justify-center gap-1.5 px-3 py-2 ${myPrompt ? 'ring-2 ring-[#E0A100]/70' : ''}`}>
         <p className="text-[12px] font-bold leading-[17px] text-[#3D3228]"><Named text={promptLine} players={s.players} me={me} /></p>
-        <div className="flex items-center gap-2 overflow-x-auto">
+        <div className="flex flex-wrap items-center gap-2">
           {barButtons}
           <span className="ml-auto" />
           <button type="button" onClick={() => setShowRules(true)} className="shrink-0 flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F3EDE2] text-[#786B5D]" aria-label="规则">
