@@ -456,6 +456,7 @@
 /* Playing Cards */
 .dy-card {
   position: relative;
+  isolation: isolate; /* a covered card's corner must not show through the card on top */
   display: inline-flex;
   flex-direction: column;
   justify-content: space-between;
@@ -538,6 +539,29 @@
 
 .dy-card-xs .dy-card-center {
   font-size: 12px;
+  line-height: 1;
+  align-self: flex-end;
+}
+
+.dy-card-sm {
+  width: 32px;
+  height: 45px;
+  border-radius: 6px;
+  padding: 2px 3px;
+}
+
+.dy-card-sm .dy-card-rank {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.dy-card-sm .dy-card-suit-sm {
+  font-size: 9.5px;
+  line-height: 1;
+}
+
+.dy-card-sm .dy-card-center {
+  font-size: 15px;
   line-height: 1;
   align-self: flex-end;
 }
@@ -1105,8 +1129,13 @@
   .dy-table-stage {
     width: 100%;
     min-width: 0;
-    height: clamp(300px, calc(100dvh - 300px), 150cqw);
+    height: clamp(300px, calc(100dvh - 312px - var(--guide-h, 0px)), 150cqw);
     aspect-ratio: auto;
+  }
+
+  /* The shedding games' hands stack same-rank cards, so they need more height below the table. */
+  .climb-wrap .dy-table-stage {
+    height: clamp(300px, calc(100dvh - 344px - var(--guide-h, 0px)), 150cqw);
   }
 
   .dy-table-bg-mobile {
@@ -1226,5 +1255,14 @@
   .dy-count-pill.is-alert,
   .dy-badge-act {
     animation: none;
+  }
+}
+
+/* Phones: 出牌 stays on screen even when a deep hand or a short screen pushes it past the bottom. */
+@media (max-width: 640px) {
+  .dy-dock {
+    position: sticky;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    z-index: 20;
   }
 }

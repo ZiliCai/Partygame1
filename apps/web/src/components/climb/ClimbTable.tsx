@@ -5,6 +5,7 @@ import { AvatarBadge } from '../AvatarBadge';
 import { AiLevelChip, AiMark } from '../AiMark';
 import { DetailSheet } from '../GrowthArt';
 import { MemberMark } from '../MemberMark';
+import { PlayPile, TableSeat, usePlayPile, type TableDiscard } from './TableParts';
 import { TableTurnPointer } from '../TableTurnPointer';
 import { DyCard } from '../dengyan/DengyanCards';
 import '../dengyan/dengyan.css';
@@ -33,6 +34,8 @@ export interface ClimbSeat {
   details: Array<{ label: string; value: string }>;
 }
 
+export type ClimbDiscard = TableDiscard;
+
 export interface ClimbTrick {
   cards: number[];
   label: string;
@@ -49,14 +52,15 @@ const DESKTOP: Record<number, Array<{ x: number; y: number }>> = {
   ],
   3: [
     { x: 12.7, y: 44 },
-    { x: 50, y: 14 },
+    { x: 50, y: 11 },
     { x: 87.3, y: 44 },
   ],
 };
 const MOBILE: Record<number, Array<{ x: number; y: number }>> = {
+  // Low enough to leave the top of the felt to 斗地主's bottom cards.
   2: [
-    { x: 0, y: 26 },
-    { x: 100, y: 26 },
+    { x: 0, y: 33 },
+    { x: 100, y: 33 },
   ],
   3: [
     { x: 0, y: 46 },
@@ -88,6 +92,8 @@ export function ClimbTable({
   currentSeat,
   turnActive,
   trick,
+  discards = [],
+  topSlot,
   emptyText,
   centerChips,
   board,
@@ -109,8 +115,12 @@ export function ClimbTable({
   currentSeat: number | null;
   turnActive: boolean;
   trick: ClimbTrick | null;
+  /** Every play this hand. All but the live trick lie scattered on the felt. */
+  discards?: ClimbDiscard[];
+  /** Pinned at the top of the felt, e.g. 斗地主's bottom cards. */
+  topSlot?: ReactNode;
   emptyText: string;
-  centerChips: ReactNode;
+  centerChips?: ReactNode;
   /** Shown in the middle instead of the trick (between hands). */
   board: ReactNode | null;
   renderCard: (card: number, opts: { size: 'xs' | 'sm' | 'md' | 'lg'; selected?: boolean; onClick?: () => void; animate?: boolean; delayMs?: number; className?: string }) => ReactNode;
@@ -152,6 +162,14 @@ export function ClimbTable({
     m.set(anchor, { x: 50, y: 100 });
     return { d, m };
   }, [opponents, desk, mob, anchor]);
+
+  const pile = usePlayPile({
+    discards,
+    liveSeq: trick && !board ? trick.seq : null,
+    desktop: coords.d,
+    mobile: coords.m,
+    topSeat: opponents.length >= 3,
+  });
 
   // Played cards fly in from the seat that played them; bombs shake the table.
   const lastSeq = useRef(trick?.seq ?? -1);
@@ -209,6 +227,10 @@ export function ClimbTable({
             label={actor ? `轮到 ${actor.nickname}` : undefined}
           />
 
+          <PlayPile {...pile} renderCard={(c) => renderCard(c, { size: 'sm' })} />
+
+          {topSlot && <div className="climb-top-slot">{topSlot}</div>}
+
           {flights.length > 0 && (
             <div className="dy-flight-layer" aria-hidden="true">
               {flights.map((f) => (
@@ -231,7 +253,7 @@ export function ClimbTable({
           )}
 
           <div className="dy-center-zone" style={{ '--center-y': '43%', '--m-center-y': '49%' } as CSSProperties}>
-            <div className="dy-deck-bar">{centerChips}</div>
+            {centerChips && <div className="dy-deck-bar">{centerChips}</div>}
             {board ? (
               board
             ) : trick ? (
@@ -261,55 +283,29 @@ export function ClimbTable({
             const isTurn = turnActive && currentSeat === p.seatIndex;
             const low = turnActive && p.handCount > 0 && p.handCount <= 2;
             return (
-              <button
+              <TableSeat
                 key={p.seatIndex}
-                type="button"
-                onClick={() => setInspect(p.seatIndex)}
-                className={`dy-seat ${isTurn ? 'is-turn' : ''} ${p.passed ? 'is-passed' : ''}`}
-                data-side={side(mPos)}
-                style={{ '--sx': `${pos.x}%`, '--sy': `${pos.y}%`, '--mx': `${mPos.x}%`, '--my': `${mPos.y}%` } as CSSProperties}
-                aria-label={`${p.nickname}，剩 ${p.handCount} 张`}
-              >
-                {p.revealedHand && p.revealedHand.length > 0 ? (
-                  <div className="dy-seat-reveal">
-                    {p.revealedHand.slice(0, 6).map((card) => (
-                      <span key={card} className="-ml-2 first:ml-0">
-                        {renderCard(card, { size: 'xs' })}
-                      </span>
-                    ))}
-                    {p.revealedHand.length > 6 && <span className="ml-1 text-[10px] font-extrabold text-[#FDE68A]">+{p.revealedHand.length - 6}</span>}
-                  </div>
-                ) : (
-                  p.handCount > 0 && (
-                    <div className="dy-seat-fan" aria-hidden="true">
-                      {Array.from({ length: Math.min(4, p.handCount) }, (_, k) => (
-                        <DyCard key={k} faceDown size="xs" className="-ml-4 first:ml-0" />
-                      ))}
-                      <span className={`dy-count-pill ${low ? 'is-alert' : ''}`}>{p.handCount}</span>
-                    </div>
-                  )
-                )}
-                <div className="dy-seat-plate">
-                  {p.tag && <span className={`climb-tag is-${p.tag.tone}`}>{p.tag.text}</span>}
-                  <span className="dy-seat-name-row">
-                    <span className="dy-seat-name">{p.nickname}</span>
-                    {p.isBot && <AiMark size={12} />}
-                    {!p.isBot && seat?.isMember && <MemberMark height={11} />}
-                  </span>
-                  <span className="dy-seat-sub-row">
-                    <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} frameId={seat?.frameId} size="sm" className="!h-6 !w-6 shrink-0" />
-                    <span className="whitespace-nowrap text-[13px] font-extrabold leading-none tabular-nums text-[#FDE68A]">{p.score}</span>
-                  </span>
-                </div>
-                <div className="dy-seat-badges">
-                  {low && <span className="dy-badge-alert">{p.handCount === 1 ? '报单!' : '报双!'}</span>}
-                  {p.lastAction && (
-                    <span key={`a-${p.seatIndex}-${p.lastAction}`} className={`dy-badge-act ${p.passed ? 'is-pass' : ''}`}>
-                      {p.lastAction}
-                    </span>
-                  )}
-                </div>
-              </button>
+                seatIndex={p.seatIndex}
+                nickname={p.nickname}
+                avatarId={p.avatarId}
+                isBot={p.isBot}
+                roomSeat={seat}
+                handCount={p.handCount}
+                revealedHand={p.revealedHand}
+                score={p.score}
+                tag={p.tag}
+                // The live trick's owner is named in the middle already, and the score board replaces it all at the end.
+                said={p.lastAction && !board && trick?.ownerSeat !== p.seatIndex ? p.lastAction : null}
+                passed={p.passed}
+                turn={isTurn}
+                low={low ? (p.handCount === 1 ? '报单' : '报双') : null}
+                side={side(mPos)}
+                pos={pos}
+                mPos={mPos}
+                label={`${p.nickname}，剩 ${p.handCount} 张`}
+                onOpen={() => setInspect(p.seatIndex)}
+                renderCard={(c) => renderCard(c, { size: 'xs' })}
+              />
             );
           })}
         </div>
@@ -334,8 +330,8 @@ export function ClimbTable({
                   columns.map((col, ci) => (
                     <div
                       key={`${ci}-${col[0]}`}
-                      className="climb-col"
-                      style={{ '--depth': col.length, '--dy': `${Math.min(18, Math.floor(96 / Math.max(1, col.length - 1)))}px` } as CSSProperties}
+                      className={`climb-col ${col.length > 3 ? 'is-deep' : ''}`}
+                      style={{ '--depth': col.length, '--dy': `${col.length > 3 ? Math.min(18, Math.floor(96 / (col.length - 1))) : 31}px` } as CSSProperties}
                     >
                       {col.map((card, k) => (
                         <div key={card} className={`climb-slot ${selected.includes(card) ? 'is-up' : ''}`} style={{ '--k': k } as CSSProperties}>

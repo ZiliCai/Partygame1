@@ -1078,3 +1078,8 @@ html:is([data-theme='ocean'], [data-theme='twilight']) [data-club-game] .gem-bac
 .party-handbook summary { min-height: 44px; padding: 11px 13px; font-weight: 700; cursor: pointer; }
 .party-handbook[open] summary { border-bottom: 1px solid #efe5d3; }
 .party-handbook > :not(summary) { padding: 0 13px 12px; }
+
+/* Tables sized to the screen leave room for the guide strip while it is open. */
+.app-shell:has(> .party-coach) {
+  --guide-h: 28px;
+}

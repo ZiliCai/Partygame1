@@ -99,15 +99,17 @@ export function DdzGameView({ room, view, mySeatIndex, onAction, onEmote }: Prop
     <DyCard card={c} jokerTag={null} size={o.size} selected={o.selected} onClick={o.onClick} animate={o.animate} delayMs={o.delayMs} className={o.className} />
   );
 
-  const chips = (
-    <>
-      <span className={`dy-mult-pill ${view.multiplier > 1 ? 'is-hot' : ''}`}>×{view.multiplier}</span>
-      <span className="dy-deck-pill" title="底牌">
+  // The three bottom cards sit apart at the top of the felt: face down while bidding, turned up for everyone
+  // once the landlord takes them.
+  const bottom = (
+    <div className="climb-bottom" aria-label={view.bottom.length ? '底牌已亮出' : '底牌'}>
+      <span className="climb-bottom-label">{view.bottom.length ? '底牌 · 归地主' : '底牌'}</span>
+      <span className="climb-bottom-cards">
         {view.bottom.length
-          ? view.bottom.map((c) => <DyCard key={c} card={c} jokerTag={null} size="xs" />)
-          : [0, 1, 2].map((k) => <DyCard key={k} faceDown size="xs" />)}
+          ? view.bottom.map((c, i) => <DyCard key={c} card={c} jokerTag={null} size="sm" animate delayMs={i * 90} />)
+          : [0, 1, 2].map((k) => <DyCard key={k} faceDown size="sm" />)}
       </span>
-    </>
+    </div>
   );
 
   const board =
@@ -182,7 +184,8 @@ export function DdzGameView({ room, view, mySeatIndex, onAction, onEmote }: Prop
             : null
         }
         emptyText={myTurn ? '你先出，任意牌型都行' : `等 ${actor?.nickname ?? ''} 出牌…`}
-        centerChips={chips}
+        discards={view.discards ?? []}
+        topSlot={bottom}
         board={board}
         renderCard={card}
         hand={view.myHand}
