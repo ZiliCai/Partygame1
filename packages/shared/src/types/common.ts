@@ -1,6 +1,8 @@
+import type { Companion, PartyAction, PartyReport, PartyState, PlayAllowance, Reaction } from './party.js';
 import type { PrankItemId } from '../constants/growth.js';
+import type { VoicePackId } from '../constants/voice.js';
 
-export type GameType = 'ludo' | 'gems' | 'valley' | 'talisman' | 'fengsheng' | 'luckybox' | 'railway' | 'sixth' | 'isle' | 'avalon' | 'lastcard' | 'citadels' | 'arknova' | 'greed' | 'codenames' | 'monopoly' | 'mosaic' | 'duel' | 'foundry' | 'drift' | 'gomoku' | 'xiangqi' | 'holdem' | 'dengyan' | 'draw' | 'doudizhu' | 'guandan';
+export type GameType = 'ludo' | 'gems' | 'valley' | 'talisman' | 'fengsheng' | 'luckybox' | 'railway' | 'sixth' | 'isle' | 'avalon' | 'lastcard' | 'citadels' | 'arknova' | 'greed' | 'codenames' | 'monopoly' | 'mosaic' | 'duel' | 'foundry' | 'drift' | 'gomoku' | 'xiangqi' | 'holdem' | 'dengyan' | 'draw' | 'doudizhu' | 'guandan' | import('../games/story/ids.js').StoryId;
 
 export type BotLevel = 'easy' | 'normal' | 'hard';
 
@@ -22,11 +24,12 @@ export type RoomVisibility = 'private' | 'public';
 
 export type RoomStatus = 'waiting' | 'playing' | 'finished';
 
-export type TableThemeId = 'classic' | 'walnut' | 'forest' | 'celadon';
+export type TableThemeId = 'classic' | 'walnut' | 'forest' | 'celadon' | 'twilight' | 'ocean';
 
-export const DEFAULT_FREE_DAILY_FRIEND_MATCHES = 2;
+export const DEFAULT_FREE_DAILY_FRIEND_MATCHES = 5;
 
 export interface DailyFriendQuota {
+  allowance?: PlayAllowance;
   used: number;
   limit: number;
 }
@@ -53,6 +56,12 @@ export interface UserProfile {
   items?: Partial<Record<string, number>>;
   /** Coins to spend in the shop; earned by playing only. */
   coins?: number;
+  /** Voice packs owned, and the one quick phrases are spoken in (null = text only). */
+  voicePacks?: VoicePackId[];
+  voicePack?: VoicePackId | null;
+  hideAwards?: boolean;
+  trialUsed?: boolean;
+  entrance?: boolean;
 }
 
 export function isSupporter(
@@ -97,6 +106,8 @@ export interface UserStats {
   winRate: number;
   byGame: Record<GameType, GameStatsEntry>;
   recentMatches: MatchHistoryItem[];
+  companions?: Companion[];
+  parties?: PartyReport[];
   growth: GrowthSummary;
 }
 
@@ -150,6 +161,7 @@ export interface RoomSeat {
   level?: number;
   /** Holds active 桌友会员. */
   isMember?: boolean;
+  entrance?: boolean;
 }
 
 export interface RoomSpectator {
@@ -201,6 +213,11 @@ export interface RoomState<TGameView = unknown, TConfig = unknown> {
   seats: RoomSeat[];
   spectators: RoomSpectator[];
   game: TGameView | null;
+  party?: PartyState;
+  myTurn?: boolean;
+  /** Relative to the time of dispatch, so the phone need not agree with the server clock. */
+  turnClock?: { elapsedMs: number; idleInMs?: number; reminderInMs?: number };
+  allowance?: PlayAllowance;
   result: MatchResult | null;
   /** Tabletop theme active for this room (shared from a member host). */
   tableTheme?: TableThemeId;
@@ -227,6 +244,8 @@ export interface EmoteBroadcast {
   emoteId: string;
   emoji: string;
   text: string;
+  /** The sender's voice pack: listeners play that clip. */
+  voice?: VoicePackId;
   createdAt: number;
 }
 
@@ -260,9 +279,10 @@ export interface ClientAck<T = unknown> {
 
 export interface ClientToServerEvents {
   'room:create': (
-    payload: { gameType: GameType; visibility?: RoomVisibility; config?: unknown },
+    payload: { gameType: GameType; visibility?: RoomVisibility; config?: unknown; gathering?: boolean; practice?: boolean },
     cb: (ack: ClientAck<{ room: RoomState }>) => void,
   ) => void;
+  'room:party': (payload: { code: string; action: PartyAction }, cb?: (ack: ClientAck) => void) => void;
   'room:join': (
     payload: { code: string },
     cb: (ack: ClientAck<{ room: RoomState; role: 'player' | 'spectator' }>) => void,
@@ -339,6 +359,7 @@ export interface ClientToServerEvents {
 }
 
 export interface ServerToClientEvents {
+  'room:reaction': (reaction: Reaction) => void;
   'room:state': (room: RoomState) => void;
   'room:emote': (emote: EmoteBroadcast) => void;
   'room:confetti': (c: ConfettiBroadcast) => void;

@@ -657,6 +657,7 @@ export const avalonEngine: GameEngine<AvState, AvAction, AvConfig, AvView> = {
   getDefaultConfig: getDefaultAvConfig,
   normalizeConfig: normalizeAvConfig,
   createInitialState: createAvState,
+  isBeginnerRole: (s, seat) => s.players.find((p) => p.seatIndex === seat)?.faction === 'good',
   getLegalActions: avLegalActions,
   applyAction(state, seatIndex, action, rng = Math.random) {
     const next = applyAv(state, seatIndex, action, rng);

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check, Lock } from 'lucide-react';
 import {
   AVATARS,
-  GROWTH_FRAMES,
+  GROWTH_FRAMES, isSupporter,
   GROWTH_TITLES,
   LEVEL_TIERS,
   getAvatarById,
@@ -125,11 +125,11 @@ export function LookPage() {
         <p className="text-[11px] text-[#786B5D] mb-3">升级解锁，牌桌座位、排行榜和结算里都看得到。</p>
         <div className="grid grid-cols-4 gap-2">
           <FrameCell on={frameId === null} name="不使用" onClick={() => setFrameId(null)} avatarId={avatarId} frameId={null} />
-          {GROWTH_FRAMES.map((f) => (
+          {GROWTH_FRAMES.filter(f=>!f.member||isSupporter(user)).map((f) => (
             <FrameCell
               key={f.id}
               on={frameId === f.id}
-              name={f.name}
+              name={f.member?'会员 · '+f.name:f.name}
               lockedAt={locked(f.level) ? f.level : undefined}
               onClick={() => setFrameId(f.id)}
               avatarId={avatarId}

@@ -1,0 +1,449 @@
+/* Page layout, banner, sheets and each game's scenery. The repeated pieces (tiles, choices, confirm bar) are in modules.css. */
+.tale {
+  --paper: #fffdf6;
+  --wash: color-mix(in srgb, var(--ink) 8%, #fffcf5);
+  --rule: #dfd6c6;
+  --muted: #695d50;
+  --serif: "Songti SC", STSong, "Noto Serif CJK SC", Georgia, serif;
+  --gap: 10px;
+  --pad: 14px;
+  width: min(100%, 1080px);
+  margin: 2px auto 16px;
+  color: #302820;
+  line-height: 1.48;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.tale *, .tale-notebook * { min-width: 0; }
+/* Phone-width Chinese: no last line of one or two characters, and titles split into even lines.
+   Words are kept whole by keepWords (.pg-kw). */
+.tale, .tale-notebook { text-wrap-style: pretty; }
+.tale-caption h2, .tale-notebook h3 { text-wrap-style: balance; }
+.tale button, .tale-notebook button { cursor: pointer; transition: background-color .15s, color .15s, transform .15s, box-shadow .15s; }
+.tale button:disabled { cursor: default; }
+.tale button:enabled:active, .tale-notebook button:active { transform: scale(.975); }
+.tale :focus-visible, .tale-notebook :focus-visible { outline: 3px solid #d18b24; outline-offset: 2px; }
+.tale svg, .tale-notebook svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+.tale-layout { display: grid; gap: var(--gap); align-items: start; }
+.tale-book, .tale-playing {
+  background: var(--paper);
+  border: 1px solid #fff9ea;
+  border-radius: 21px;
+  box-shadow: 0 3px 1px #7358362b, 0 10px 24px #34231120, inset 0 0 0 1px #d3b78630;
+}
+.tale-hero {
+  border-radius: 20px 20px 0 0;
+  background: var(--ink);
+  overflow: hidden;
+  height: clamp(100px, 14.6dvh, 162px);
+  position: relative;
+  isolation: isolate;
+  color: white;
+}
+.tale-hero > img, .tale-vignette {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 43%; z-index: -2;
+}
+.tale-vignette {
+  z-index: -1;
+  background: linear-gradient(to top, #160d04c9 0, #100d0826 65%, transparent), linear-gradient(70deg, #100c0666, transparent 68%);
+}
+.tale-caption { position: absolute; inset: auto 13px 10px; text-shadow: 0 1px 6px #120e08a8; pointer-events: none; }
+.tale-caption h2 { font-family: var(--serif); font-weight: 850; font-size: clamp(19px, 5.6vw, 29px); line-height: 1.22; margin-top: 2px; }
+.tale-stage, .tale-operations { display: flex; flex-direction: column; gap: var(--gap); padding: var(--pad); }
+.tale-operations:empty { display: none; }
+.tale-prose { font: 600 15px/1.75 var(--serif); color: #392f25; letter-spacing: .015em; }
+.tale-note { font-size: 13px; color: var(--muted); }
+.tale-note b { color: #44352b; }
+.tale-resolution, .tale-waiting, .tale-latest, .tale-person {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.tale-resolution > span { color: var(--muted); font-size: 13px; }
+.tale-link, .tale-primary, .tale-person strong {
+  display: inline-flex; align-items: center; gap: 4px; justify-content: center; flex: none;
+}
+.tale-link { border-radius: 10px; padding: 7px 9px; font-size: 12px; font-weight: 680; background: var(--wash); min-height: 36px; color: var(--ink); }
+.tale-link:disabled { opacity: .48; }
+.tale-primary, .tale-logic button {
+  border-radius: 13px; min-height: 46px; padding: 8px 15px; font-size: 15px; font-weight: 760;
+  background: var(--ink); color: #fff; box-shadow: inset 0 1px 0 #fff3, 0 3px 0 #0002;
+}
+.tale-primary:disabled { background: #ebe5da; color: #786b59; box-shadow: none; }
+.tale-waiting small { display: block; }
+.tale-waiting small { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.tale-waiting { padding: 15px; color: var(--ink); }
+.tale-waiting > span { flex: 1; }
+.tale-latest {
+  margin: 10px auto 0; border-radius: 12px; padding: 8px 11px; width: 100%;
+  text-align: left; background: #fffcf0ed; font-size: 13px; color: #544436; min-height: 39px;
+}
+.tale-latest > span { flex: 1; }
+.tale-latest > span, .tale-log > span, .tale-waiting > span { min-width: 0; overflow-wrap: anywhere; }
+.tale-choices { display: grid; gap: 8px; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); grid-auto-rows: 1fr; }
+.tale-dialogue button, .tale-accuse {
+  position: relative;
+  border-radius: 13px;
+  border: 1px solid #ddd1be;
+  background: linear-gradient(#fffefa, #f9f3e8);
+  box-shadow: 0 2px 0 #59443013;
+  text-align: left; padding: 11px; min-height: 46px;
+}
+.tale-choices.compact .tale-tick { display: none; }
+.tale-tick { position: absolute; right: 7px; top: 9px; }
+.tale-dialogue button[aria-pressed=true] {
+  color: var(--ink); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--wash);
+}
+.tale-segments { display: flex; border-radius: 12px; padding: 4px; gap: 3px; background: #efe9dd; }
+.tale-segments button { flex: 1; border-radius: 9px; min-height: 36px; padding: 5px 1px; font-size: 13px; font-weight: 680; color: #645342; }
+.tale-segments button[aria-pressed=true] { color: white; background: var(--ink); box-shadow: 0 2px 5px #0002; }
+.tale-pawn {
+  display: inline-grid; place-items: center; width: 19px; height: 19px; border: 1px solid #fff8d7; border-radius: 50%;
+  background: #594c3b; color: white; font-size: 12px; font-weight: 750; line-height: 1; box-shadow: 0 1px 3px #39240b42;
+}
+.tale-pawn.is-mine { color: #4e2a0b; background: #ffd46b; border-color: #7c411b; }
+.tale-details { border: 1px dashed #cbbfa9; background: #fbf6eb; padding: 0 11px; border-radius: 12px; }
+.tale-details summary { padding: 9px 0; font-size: 13px; color: var(--ink); font-weight: 670; cursor: pointer; min-height: 37px; }
+.tale-details p { font-size: 13px; margin-bottom: 8px; }
+.tale-notebook { --ink: #1f594a; font-size: 14px; line-height: 1.68; padding: 0 0 6px; overflow-wrap: anywhere; }
+.tale-notebook h3 { font: 800 20px/1.55 "Songti SC", STSong, serif; margin: 13px 0 6px; }
+.tale-notebook section { margin-top: 10px; padding: 12px; border-radius: 12px; background: #f6f1e7; }
+.tale-notebook section b { color: var(--ink); }
+.tale-notebook p { margin-top: 4px; }
+.tale-artwork { width: 100%; border-radius: 14px; }
+.tale-log { display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; border-top: 1px solid #e2d7c8; }
+.tale-log b { color: #876130; min-width: 23px; font: 700 17px/1.4 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+.tale-person { gap: 10px; border-bottom: 1px solid #eee5d6; padding: 10px 0; }
+.tale-person > div { flex: 1; }
+.tale-person p, .tale-person small { color: #665b4f; font-size: 13px; line-height: 1.55; margin: 2px 0 0; }
+.tale-person strong { font-size: 13px; color: var(--ink); }
+.tale-end { max-width: 620px; margin: 0 auto; }
+.tale-hero.finale { height: clamp(167px, 26dvh, 290px); }
+.tale-resolution b { color: var(--ink); font-size: 19px; }
+.tale-end-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.tale-end-actions .tale-primary { flex: 1; padding: 7px; }
+.tale-end-actions .tale-link { min-height: 42px; padding-inline: 7px; }
+
+/* Three ferries, a wall of miniatures and a postal journal. */
+.tale-fleet { display: grid; gap: 6px; }
+.tale-lane { position: relative; padding-top: 18px; }
+.tale-line {
+  margin: 0 15px; display: block; height: 4px; position: relative; border-radius: 4px;
+  background: repeating-linear-gradient(90deg, #bb9973 0, #bb9973 2px, #d9bea0 2px, #d9bea0 10%);
+}
+.tale-line:before, .tale-line:after {
+  position: absolute; top: -2px; border-radius: 50%; width: 8px; height: 8px; background: #b98744; content: "";
+}
+.tale-line:before { left: -4px; }
+.tale-line:after { right: -4px; }
+.tale-line > i { position: absolute; z-index: 1; top: 1px; transition: left .8s cubic-bezier(.24,.77,.2,1); }
+.tale-lantern { position: absolute; left: -18px; top: -24px; width: 36px; height: 32px; filter: drop-shadow(1px 2px 2px #6320034a); }
+.tale-riders { display: flex; gap: 2px; flex-wrap: wrap; color: #79614d; font-size: 12px; min-height: 18px; margin-top: 4px; justify-content: center; }
+.tale-riders .tale-pawn { width: 17px; height: 17px; }
+.tale-pilgrim .tale-hero, .tale-duet .tale-hero { height: clamp(124px, 18dvh, 205px); }
+.tale-program, .tale-replay {
+  display: flex; gap: 5px; align-items: center; justify-content: space-between; font-size: 13px;
+}
+.tale-portrait { position: relative; }
+
+/* Soundings and rail routes. */
+.tale-ocean {
+  isolation: isolate; position: relative; min-height: 194px; padding: 11px 8px; display: grid;
+  grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr minmax(40px, auto) 1fr; gap: 4px 6px;
+  background: radial-gradient(ellipse at 50% 45%, #286f79, #0b3b53 68%, #0b2d3e);
+  border-radius: 17px; overflow: hidden; box-shadow: inset 0 2px 15px #061c2b6b;
+}
+.tale-sonar { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; z-index: -1; }
+.tale-scanner { transform-origin: 160px 101px; animation: tale-sonar 7s linear infinite; }
+@keyframes tale-sonar { to { transform: rotate(360deg); } }
+.tale-reef {
+  background: #e9ffffed; color: #0a454d; border-radius: 13px; min-height: 55px;
+  border: 1px solid #aeebea; display: grid; align-content: center; padding: 4px 2px; gap: 3px;
+}
+.tale-reef b { font-size: 13px; }
+.tale-reef strong { font-size: 14px; }
+.tale-reef span { color: #194f55; font-size: 12px; }
+.tale-reef.glow { background: #ffe6a9; border-color: #dec280; }
+.tale-reef[aria-pressed=true] { outline: 2px solid #fff2bf; outline-offset: 1px; background: #ffd683; color: #422c19; }
+.tale-reef:disabled:not([aria-pressed=true]) { background: #103d53d9; color: #d2e6ea; border: 1px dashed #91bdc8; }
+.tale-reef:disabled span { color: #bedcdf; }
+.tale-reef.site-0 { grid-area: 1 / 1; transform: translateY(14px); }
+.tale-reef.site-1 { grid-area: 1 / 2; }
+.tale-reef.site-2 { grid-area: 1 / 3; transform: translateY(14px); }
+.tale-reef.site-3 { grid-area: 3 / 3; transform: translateY(-14px); }
+.tale-reef.site-4 { grid-area: 3 / 2; }
+.tale-reef.site-5 { grid-area: 3 / 1; transform: translateY(-14px); }
+/* 云轨快递: Astra's five cars on one baseline (roof 22% down, windows 36–64%, wheels on the bottom edge)
+   over a soft cloud sky; each car's nameplate and next parcel sit on a cream platform under the rail. */
+.tale-railroad {
+  --platform: 76px;
+  display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; gap: 3px;
+  border-radius: 14px; overflow: hidden; padding: 26px 5px 0; position: relative; isolation: isolate;
+  background:
+    linear-gradient(transparent calc(100% - var(--platform)), #fff3dc 0),
+    url(/assets/express/train/sky.webp) center 35% / cover no-repeat, #f3dcc0;
+}
+.tale-wagon { width: 100%; padding: 0; display: grid; align-items: end; background: none; border: 0; color: inherit; }
+.tale-car { position: relative; display: block; }
+.tale-car > img { display: block; width: 100%; height: auto; aspect-ratio: 10 / 9; filter: drop-shadow(0 2px 1px #2b1d1238); transition: filter .2s, transform .15s; }
+.tale-car::after {
+  content: ''; position: absolute; left: -2px; right: -2px; bottom: -4px; height: 4px; z-index: -1;
+  background: linear-gradient(#b58448, #6d4526); box-shadow: 0 1px #4a2e1a;
+}
+/* Riders never wrap into a second row: a crowded car overlaps its faces a little more and may spill over its ends. */
+.tale-roof, .tale-cabin { position: absolute; left: 6%; right: 6%; display: flex; justify-content: center; }
+.tale-roof { bottom: 73%; align-items: end; }
+.tale-cabin { top: 24%; height: 50%; align-items: center; }
+/* The locomotive's window is its cab on the right, the greenhouse's glass roof stands above the rest,
+   and the tail car's window stops short of its open back platform. */
+.tale-wagon:nth-child(1) .tale-roof, .tale-wagon:nth-child(1) .tale-cabin { left: 36%; right: 0; }
+.tale-wagon:nth-child(3) .tale-roof { bottom: 89%; }
+.tale-wagon:nth-child(5) .tale-roof, .tale-wagon:nth-child(5) .tale-cabin { right: 24%; }
+/* A face is a white-ringed token half as tall as its car, so it stands out from the busy paint; yours is ringed in gold.
+   Each face keeps most of itself in view: a crowded spot shrinks its faces instead of piling them deeper. */
+.tale-wagon { --pawn: 28px; --overlap: -8px; }
+.tale-roof:has(> :nth-child(3)), .tale-cabin:has(> :nth-child(3)) { --pawn: 24px; }
+.tale-roof:has(> :nth-child(4)), .tale-cabin:has(> :nth-child(4)) { --pawn: 21px; --overlap: -7px; }
+.tale-wagon .tale-pawn {
+  width: var(--pawn); height: var(--pawn); flex-shrink: 0; position: relative; border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #3b2a1c70, 0 2px 5px #1d120a8c;
+}
+.tale-wagon .tale-pawn + .tale-pawn { margin-left: var(--overlap); }
+.tale-wagon .tale-pawn.is-mine { border-color: #ffc94a; box-shadow: 0 0 0 1.5px #8a4a17, 0 2px 6px #1d120a99; }
+.tale-wagon.current .tale-car > img { filter: drop-shadow(0 0 1.5px #fff6cf) drop-shadow(0 0 5px #f0a640); }
+.tale-plate { height: var(--platform); padding: 4px 1px 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+/* Each car owns a colour: its nameplate hanging from the rail, and every parcel or contract bound for it. */
+.tale [data-car='0'] { --hue: #a63d26; }
+.tale [data-car='1'] { --hue: #8a5906; }
+.tale [data-car='2'] { --hue: #1f6b4c; }
+.tale [data-car='3'] { --hue: #6a4694; }
+.tale [data-car='4'] { --hue: #23597f; }
+.tale-plate > b {
+  padding: 1px 8px 2px; border-radius: 0 0 8px 8px; background: var(--hue); color: #fff; white-space: nowrap;
+  font-size: 12px; font-weight: 750; line-height: 1.35; box-shadow: inset 0 1px #0003, 0 1px 2px #39240b40;
+}
+.tale-wagon.current .tale-plate > b { box-shadow: 0 0 0 2px #ffc94a, 0 2px 5px #39240b66; }
+
+.tale-express:has(.tale-replay[data-replaying=true]) .tale-latest { display: none; }
+.tale-replay[data-replaying=true] { padding: 4px; border-radius: 12px; background: var(--wash); }
+.tale-replay { color: var(--muted); font-size: 12px; }
+.tale-replay button { min-width: 36px; }
+.tale-replay > div { flex: 1; }
+.tale-program button { background: var(--wash); color: var(--ink); flex: 1; border-radius: 10px; font-weight: 650; min-height: 39px; }
+.tale-program button:last-child { max-width: 38px; }
+.tale-program button:disabled { border: 1px dashed #cdbfae; color: #6b6053; background: transparent; }
+@media (max-width: 400px) {
+  .tale-program .pg-rt-ico { display: none; }
+}
+
+.tale-dialogue { display: grid; gap: 7px; grid-auto-rows: 1fr; }
+.tale-dialogue button { display: grid; grid-template-columns: 6.2em 1fr; align-items: center; gap: 6px; font-size: 13px; }
+.tale-dialogue b { color: var(--ink); }
+.tale-dialogue button > span { font-family: var(--serif); font-size: 14px; font-weight: 600; }
+
+/* Polar station, city clock and case notes. */
+
+.tale-traces { font-weight: 640; font-size: 12px; color: #943e23; }
+.tale-city {
+  background: radial-gradient(ellipse at center, #ab8158 0, #433055 47%, #241d3b);
+  border-radius: 16px; padding: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 26px;
+  position: relative; isolation: isolate; color: #fff6e1; overflow: hidden;
+}
+.tale-city-clock { position: absolute; inset: calc(50% - 32px); width: 64px; height: 64px; opacity: .45; z-index: -1; }
+.tale-city button {
+  background: #382648f5; border: 1px solid #bda47b; border-radius: 10px;
+  padding: 7px 4px; min-height: 52px; display: grid; justify-content: center; gap: 6px;
+}
+.tale-city button[aria-pressed=true] { background: #ffe3a6; color: #41283f; border-color: #ffe4af; box-shadow: 0 0 10px #ffc9667a; }
+.tale-city button span { font-size: 12px; }
+.tale-city button span b { font-size: 14px; }
+.tale-pressures { display: flex; gap: 3px; align-items: center; justify-content: center; }
+.tale-pressures i { width: 10px; height: 10px; border: 1px solid #ad9e8f; border-radius: 50%; }
+.tale-pressures i.active { background: #f9bc5a; border-color: #eb9855; }
+.tale-pressures b { padding-left: 4px; }
+.tale-days { display: flex; gap: 3px; font-size: 12px; }
+.tale-days b { padding: 5px 4px; border-radius: 7px; background: var(--wash); color: var(--ink); }
+.tale-days .lit { color: #aa4926; background: #fae1cf; }
+.tale-days .now { color: white; background: var(--ink); }
+.tale-accuse { display: flex; gap: 6px; align-items: center; justify-content: center; color: var(--ink); font-weight: 680; }
+.tale-files { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.tale-files button { padding: 7px 8px; }
+.tale-files button b { padding: 0; font-size: 13px; }
+.tale-files button > span { margin-top: 1px; font-size: 12px; }
+.tale-files .pg-rt { padding-inline: 2px; border-radius: 4px; }
+@media (max-width: 767px) {
+  .tale-files .pg-rt-ico { display: none; }
+}
+.tale-notations { display: grid; gap: 5px; position: sticky; top: 66px; z-index: 1; background: #fffcf4; padding: 5px 0 10px; }
+.tale-notation-tools, .tale-index, .tale-logic { display: flex; gap: 4px; align-items: center; }
+.tale-index b { width: 3.2em; flex: none; font-size: 12px; }
+.tale-notation-tools button, .tale-index button {
+  flex: 1; background: #f1ebdf; border-radius: 9px; padding: 5px 1px; min-height: 39px;
+  font-size: 12px; font-weight: 640; display: flex; justify-content: center; align-items: center;
+}
+.tale-notation-tools button[aria-pressed=true], .tale-index button[aria-pressed=true] { background: #79414a; color: white; }
+.tale-index button.crossed { text-decoration: line-through 2px; color: #8e7868; background: #f6e7e2; }
+.tale-logic { justify-content: space-between; gap: 10px; padding-top: 5px; font-size: 13px; }
+.tale-logic button { font-size: 13px; background: #79414a; min-height: 40px; flex: none; }
+@media (max-height: 610px) { .tale-notations { position: static; } }
+
+@media (min-width: 768px) {
+  .tale { --gap: 14px; --pad: 18px; font-size: 15px; margin-top: 10px; }
+  .tale-layout { grid-template-columns: minmax(0,1.27fr) minmax(320px,1fr); gap: 16px; }
+  .tale-hero { height: clamp(166px, 28dvh, 276px); }
+  .tale-pilgrim .tale-hero, .tale-duet .tale-hero { height: clamp(206px, 36dvh, 350px); }
+  .tale-caption { inset: auto 20px 17px; }
+  .tale-playing { position: sticky; top: 20px; }
+  .tale-reef span { font-size: 13px; }
+  .tale-reef b, .tale-dialogue button { font-size: 15px; }
+  .tale-dialogue button { padding-block: 17px; }
+  .tale-prose { font-size: 17px; }
+  .tale-latest { max-width: 96%; }
+  .tale-ocean { min-height: 243px; }
+  .tale-lantern { width: 44px; height: 39px; top: -30px; left: -22px; }
+  .tale-riders .tale-pawn { width: 22px; height: 22px; font-size: 13px; }
+  .tale-wagon { --pawn: 38px; --overlap: -11px; }
+  .tale-roof:has(> :nth-child(3)), .tale-cabin:has(> :nth-child(3)) { --pawn: 33px; --overlap: -10px; }
+  .tale-roof:has(> :nth-child(4)), .tale-cabin:has(> :nth-child(4)) { --pawn: 29px; --overlap: -9px; }
+  .tale-wagon .tale-pawn { border-width: 2.5px; }
+  .tale-plate > b { font-size: 13px; }
+  .tale-railroad { padding: 36px 10px 0; --platform: 84px; }
+}
+@media (max-width: 767px) {
+  .app-shell:has(.tale) { max-width: 560px; }
+  .tale { --gap: 8px; --pad: 11px; }
+  .tale-caption h2 { font-size: 20px; }
+  .tale-book, .tale-playing { border-radius: 17px; }
+  .tale-hero { border-radius: 16px 16px 0 0; }
+  .tale-gallery .tale-stage, .tale-beacon .tale-stage, .tale-archive .tale-stage { gap: 6px; }
+  .tale-duet .tale-prose, .tale-beacon .tale-prose, .tale-rewind .tale-prose { font-size: 14px; line-height: 1.6; }
+}
+@media (max-width: 767px) and (max-height: 735px), (max-width: 355px) {
+  .tale { --gap: 6px; --pad: 9px; margin-top: 0; }
+  .tale .tale-hero:not(.finale) { height: 79px; }
+  .tale-caption { inset: auto 10px 7px; }
+  .tale-caption h2 { font-size: 18px; }
+  .tale-note, .tale-dialogue button { font-size: 12px; }
+  .tale-choices { gap: 6px; }
+  .tale-primary { font-size: 14px; padding-inline: 12px; min-height: 44px; }
+  .tale-riders { font-size: 12px; }
+  .tale-lane { padding-top: 15px; }
+  .tale-ocean { min-height: 168px; padding: 6px; gap: 4px; }
+  .tale-reef { min-height: 49px; }
+  .tale-reef span { font-size: 12px; }
+  .tale-prose, .tale-duet .tale-prose, .tale-beacon .tale-prose, .tale-rewind .tale-prose { font-size: 13px; line-height: 1.5; }
+  .tale-dialogue button { padding: 7px; }
+  .tale-dialogue button > span { font-size: 13px; }
+  .tale-end-actions .tale-link { padding-inline: 5px; }
+  .tale-city { gap: 10px 18px; padding: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tale *, .tale-notebook * { animation: none !important; transition: none !important; }
+}
+
+/* A single reachable toolbar, separate from the faces in the cover art. */
+.tale-read-hero { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tale-caption { right: 128px; }
+.tale-caption h2 { font-size: clamp(17px, 4.9vw, 22px); }
+.tale-pilgrim .tale-hero > img { object-position: 50% 21%; }
+.tale-gallery .tale-hero > img, .tale-duet .tale-hero > img { object-position: 50% 34%; }
+
+@media (min-width: 768px) {
+  .tale-caption { right: 156px; }
+  .tale-caption h2 { font-size: clamp(21px,2.4vw,30px); }
+  .tale-side { display: grid; gap: 15px; position: sticky; top: 15px; }
+  .tale-playing { position: relative; top: 0; }
+}
+@media (max-width: 767px) and (max-height: 750px) {
+  .tale-express .tale-replay { gap: 4px; }
+}
+@media (max-width: 767px) and (max-height: 615px) {
+  .tale { --pad: 7px; --gap: 5px; }
+  .tale .tale-hero:not(.finale) { height: 52px; }
+  .tale-caption { inset: 0 124px 0 9px; display: flex; align-items: center; }
+  .tale-caption h2 { font-size: 16px; }
+  .tale-ocean { min-height: 153px; grid-template-rows: 1fr 32px 1fr; }
+  .tale-reef { min-height: 45px; padding-block: 2px; }
+  .tale-express .tale-note { font-size: 12px; }
+  .tale-express .tale-program button { min-height: 36px; }
+  .tale-railroad { padding-inline: 2px; }
+  .tale-pressures { gap: 2px; }
+  .tale-rewind .tale-city button { gap: 3px; min-height: 47px; padding: 4px; }
+  .tale-rewind .tale-stage { gap: 4px; }
+}
+@media (max-width: 390px) {
+  .tale-rewind .tale-caption h2, .tale-starlit .tale-caption h2 { font-size: 16px; }
+  .tale-caption { left: 10px; right: 121px; }
+  .tale-end .tale-caption h2 { font-size: 18px; }
+}
+@media (max-width: 767px) and (max-height: 615px) {
+  .tale-rewind .tale-caption h2, .tale-starlit .tale-caption h2 { font-size: 15px; }
+  .tale-duet .tale-prose { line-height: 1.45; }
+  .tale-archive .tale-notation-tools button { min-height: 36px; }
+}
+
+/* Keep small screens usable without letting the action panel cover the table. */
+.tale-express .tale-hero > img { object-position: 50% 25%; }
+@media (max-width: 767px) and (max-height: 855px) {
+  .tale-skylift .tale-operations, .tale-gallery .tale-operations { padding-block: 8px; }
+  .tale:is(.tale-gallery, .tale-skylift, .tale-express, .tale-rewind, .tale-archive, .tale-beacon) .tale-hero:not(.finale) { height: clamp(76px, 12dvh, 102px); }
+  .tale-skylift .tale-choices { gap: 5px; }
+  .tale-skylift .tale-choices.compact button { min-height: 41px; }
+  .tale-skylift .tale-fleet { gap: 4px; }
+}
+@media (max-width: 767px) and (max-height: 690px) {
+  .tale-skylift, .tale-gallery { --gap: 5px; --pad: 7px; }
+  .tale-skylift .tale-operations, .tale-gallery .tale-operations { padding-block: 5px; }
+  .tale-gallery .tale-stage { gap: 4px; }
+  .tale-skylift .tale-choices.compact button { min-height: 38px; }
+  .tale:is(.tale-gallery, .tale-skylift, .tale-express, .tale-rewind, .tale-archive, .tale-beacon) .tale-hero:not(.finale) { height: clamp(44px, calc(35dvh - 155px), 74px); }
+  .tale-skylift .tale-hero > img, .tale-rewind .tale-hero > img { object-position: 50% 25%; }
+}
+
+/* Everyone at the table stays in view: face, full name underneath, and whether they have chosen yet.
+   Five fit across a phone; larger tables scroll sideways, with a fade on the edge that has more. */
+.tale-seats { display: flex; align-items: center; gap: 6px; padding: 8px var(--pad) 0; }
+.tale-seat-list {
+  flex: 1; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.tale-seat-list.has-more { mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent); }
+.tale-seat-list::-webkit-scrollbar { display: none; }
+.tale-seat {
+  flex: none; min-width: 50px; max-width: 78px; padding: 0 2px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 12px; line-height: 1.25; font-weight: 650; color: #44352b; text-align: center;
+}
+.tale-seat-face { position: relative; display: inline-flex; }
+.tale-seat-face > img { width: 32px; height: 32px; }
+.tale-seat.is-mine .tale-seat-face > img { box-shadow: 0 0 0 2px #fffdf6, 0 0 0 4px #e2a93a; }
+.tale-seat.is-mine .tale-seat-name { color: #8a4a12; }
+.tale-seat-name { overflow-wrap: anywhere; }
+.tale-seat-state {
+  position: absolute; right: -6px; bottom: -3px; display: grid; place-items: center; width: 17px; height: 17px;
+  border-radius: 50%; background: #efe6d4; color: #7d6c57; border: 1.5px solid var(--paper);
+}
+.tale-seat-state.done { background: #2f7a5c; color: #fff; }
+.tale-seat.is-thinking .tale-seat-state svg { animation: tale-turn 1.6s ease-in-out infinite; }
+@keyframes tale-turn { 50% { transform: rotate(180deg); } }
+.tale-emote {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-width: 40px; height: 40px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 680;
+  background: #fff; border: 1px solid #e2d6c2; color: #44352b; box-shadow: 0 1px 2px #5944301a;
+}
+.tale-emote svg { width: 19px !important; height: 19px !important; }
+.tale-end .tale-seats { padding-bottom: 2px; }
+
+.tale-pawn { object-fit: cover; padding: 0; display: inline-block; vertical-align: middle; }
+@media (max-width: 767px) {
+  .tale-riders .tale-pawn { width: 21px; height: 21px; }
+}
+@media (max-width: 767px) and (max-height: 735px), (max-width: 355px) {
+  .tale-seats { padding-top: 6px; }
+  .tale-seat-face > img { width: 28px; height: 28px; }
+}
+
+.tale-wagon:active .tale-car > img { transform: translateY(1px); }
+
+/* Chapter pictures: the subject sits in the middle band, and each new chapter fades in. */
+.tale-hero > img.is-scene { object-position: 50% 46%; }
+.tale-hero > img { animation: tale-art-in .55s ease-out; }
+@keyframes tale-art-in { from { opacity: .35; } }

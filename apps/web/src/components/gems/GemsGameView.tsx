@@ -498,6 +498,8 @@ export function GemsGameView({
             <button
               key={c}
               type="button"
+              data-coach={isMyTurn&&state.phase==="action"&&c!=="gold"&&state.bank[c]>0&&legal.some(a=>a.type==='take'&&a.colors.includes(c))||undefined}
+              data-coach-reason={c==="gold"?"黄金不能直接拿。先保留一张牌，有库存时就能获得黄金。":state.bank[c]===0?"供应区暂时没有这种宝石。":undefined}
               onClick={() => tapBank(c)}
               className={`relative rounded-full transition ${selectedCount ? "-translate-y-1" : ""} ${
                 isMyTurn && state.phase === "action" && c !== "gold"
@@ -662,6 +664,8 @@ export function GemsGameView({
           (selection.length > 0 || onlyPass) && (
             <button
               type="button"
+              data-coach={canTake||onlyPass||undefined}
+              data-coach-reason={!canTake&&!onlyPass?'通常选三种不同颜色；同色拿两颗时，原库存至少要有四颗。':undefined}
               disabled={busy || (!canTake && !onlyPass)}
               onClick={() =>
                 void act(

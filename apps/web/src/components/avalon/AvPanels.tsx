@@ -1,3 +1,4 @@
+import {RoundExtras} from '../room/RoundExtras';
 import { useState } from 'react';
 import {
   Check,
@@ -653,6 +654,7 @@ export function AvSettlementModal({
           </div>
         </div>
 
+        <RoundExtras/>
         <div className="grid grid-cols-2 gap-2.5">
           <button type="button" onClick={onDismiss} className="av-btn av-btn-ghost">
             查看票型复盘

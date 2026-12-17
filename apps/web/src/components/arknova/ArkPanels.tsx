@@ -1,3 +1,4 @@
+import {RoundExtras} from '../room/RoundExtras';
 import { ARK_HEX_BONUS_HELP, ARK_HEX_BONUS_LABEL, arkEffectsText, arkProjectSlotCondition, arkSlotRewardText } from './arkText';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -120,6 +121,7 @@ export function ArkPromptSheet({
     return (
       <div className="ark-modal-backdrop">
         <div className="ark-modal ark-sheet" role="dialog" aria-label="起手 8 选 4">
+          <p className="guide-only">先留容易入园的小动物，再找图标相配的项目。点已选牌可取消。</p>
           <Header kicker="开局选牌" title={`从 8 张起手牌中选择 4 张保留（已选 ${pickedCards.length}/4）`} />
           <div className="ark-endgame-hint">
             <span>你的终局计分牌（参考配合方向）：</span>
@@ -1413,6 +1415,7 @@ export function ArkSettlementModal({
           </div>
         )}
 
+        <RoundExtras/>
         <div className="ark-result-foot">
           {!isSpectator ? (
             <button type="button" onClick={onRematch} className="ark-btn ark-btn-primary">

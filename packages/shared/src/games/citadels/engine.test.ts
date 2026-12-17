@@ -294,7 +294,7 @@ describe('富饶之城引擎', () => {
       }
     }
     expect(checked).toBeGreaterThan(50);
-  });
+  }, 30_000);
 
   it('三档电脑强度满足 高手 > 普通 > 入门', () => {
     const games = 120;

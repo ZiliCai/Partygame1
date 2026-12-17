@@ -68,7 +68,8 @@ export function registerApiRoutes(
     }
     if (!limits.guest.hit(req.ip)) return tooMany(reply);
     try {
-      return db.createGuest(body.nickname, body.avatarId, inviteRequired ? { code: body.invite } : undefined);
+      const guest=db.createGuest(body.nickname, body.avatarId, inviteRequired ? { code: body.invite } : undefined);
+      return {...guest,quota:roomManager.profileQuota(guest.user.id)};
     } catch (err) {
       if (err instanceof InviteError) return sendInviteError(reply, req, err.message);
       return reply.code(400).send({ error: err instanceof Error ? err.message : '创建游客失败' });
@@ -135,10 +136,7 @@ export function registerApiRoutes(
     }
     return {
       user,
-      quota: {
-        used: db.getDailyFriendMatchCount(user.id),
-        limit: freeDailyFriendMatches,
-      },
+      quota: roomManager.profileQuota(user.id),
     };
   });
 
@@ -178,6 +176,31 @@ export function registerApiRoutes(
     return { ok: true };
   });
 
+  app.post('/api/account/trial', async (req,reply)=>{
+    const user=db.getUserByToken(extractBearerToken(req));
+    if(!user) return reply.code(401).send({error:'未登录'});
+    try{
+      const updated=db.tryMembership(user.id);
+      roomManager.syncUserInRooms(user.id);
+      return {user:updated};
+    }catch(err){ return reply.code(400).send({error:err instanceof Error?err.message:'暂时无法体验'}); }
+  });
+
+  // The host can attach a known, unspent site code. Never mint one or reveal stored codes here.
+  app.post('/api/rooms/invite', async(req,reply)=>{
+    const user=db.getUserByToken(extractBearerToken(req));
+    if(!user) return reply.code(401).send({error:'未登录'});
+    if(limits.inviteMiss.blocked(req.ip)) return tooMany(reply);
+    const body=bodyOf(req);
+    const room=roomManager.getRoomSummary(normalizeRoomCode(body.code),user.id);
+    if(!room?.seats.some(s=>s.userId===user.id && s.isHost && s.connected)) return reply.code(403).send({error:'请房主分享含邀请码的链接'});
+    if(!db.inviteUsable(body.invite)){
+      limits.inviteMiss.hit(req.ip);
+      return reply.code(400).send({error:'邀请码无效、已用完或过期'});
+    }
+    return {ok:true};
+  });
+
   app.post('/api/account/redeem', async (req, reply) => {
     const token = extractBearerToken(req);
     const user = db.getUserByToken(token);
@@ -190,10 +213,7 @@ export function registerApiRoutes(
       roomManager.syncUserInRooms(user.id);
       return {
         user: updated,
-        quota: {
-          used: db.getDailyFriendMatchCount(user.id),
-          limit: freeDailyFriendMatches,
-        },
+        quota: roomManager.profileQuota(user.id),
       };
     } catch (err) {
       if (err instanceof RedeemError) {
@@ -216,6 +236,28 @@ export function registerApiRoutes(
     }
   });
 
+  app.post('/api/shop/voice', async (req, reply) => {
+    const user = db.getUserByToken(extractBearerToken(req));
+    if (!user) return reply.code(401).send({ error: '未登录' });
+    try {
+      return { user: db.buyVoicePack(user.id, bodyOf(req).packId) };
+    } catch (err) {
+      if (err instanceof ShopError) return reply.code(400).send({ error: err.message });
+      throw err;
+    }
+  });
+
+  app.post('/api/voice/use', async (req, reply) => {
+    const user = db.getUserByToken(extractBearerToken(req));
+    if (!user) return reply.code(401).send({ error: '未登录' });
+    try {
+      return { user: db.setVoicePack(user.id, bodyOf(req).packId ?? null) };
+    } catch (err) {
+      if (err instanceof ShopError) return reply.code(400).send({ error: err.message });
+      throw err;
+    }
+  });
+
   app.patch('/api/profile', async (req, reply) => {
     const token = extractBearerToken(req);
     const user = db.getUserByToken(token);
@@ -231,6 +273,8 @@ export function registerApiRoutes(
         titleId: body.titleId,
         frameId: body.frameId,
         leaderboardHidden: body.leaderboardHidden,
+        hideAwards: body.hideAwards,
+        entrance: body.entrance,
       });
       roomManager.syncUserInRooms(user.id);
       return { user: updated };

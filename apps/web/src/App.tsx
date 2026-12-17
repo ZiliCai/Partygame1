@@ -1,11 +1,12 @@
 import { Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { InviteGate } from './components/InviteGate';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { lazyPage } from './lib/lazyPage';
 import { HomePage } from './pages/HomePage';
 
+const ReportsPage = lazyPage(() => import('./pages/ReportsPage'), 'ReportsPage');
 const ProfilePage = lazyPage(() => import('./pages/ProfilePage'), 'ProfilePage');
 const LookPage = lazyPage(() => import('./pages/LookPage'), 'LookPage');
 const LeaderboardPage = lazyPage(() => import('./pages/LeaderboardPage'), 'LeaderboardPage');
@@ -29,6 +30,7 @@ function Pages() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/reports" element={<ReportsPage />} />
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/profile/look" element={<LookPage />} />
       <Route path="/leaderboard" element={<LeaderboardPage />} />
@@ -40,15 +42,23 @@ function Pages() {
   );
 }
 
+// A data router lets the room protect browser back and in-app links with the same leave dialog.
+const router = createBrowserRouter([
+  {
+    path: '*',
+    element: (
+      <Suspense fallback={<Loading />}>
+        <Pages />
+      </Suspense>
+    ),
+  },
+]);
+
 export function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <BrowserRouter>
-          <Suspense fallback={<Loading />}>
-            <Pages />
-          </Suspense>
-        </BrowserRouter>
+        <RouterProvider router={router} />
       </AuthProvider>
     </ErrorBoundary>
   );

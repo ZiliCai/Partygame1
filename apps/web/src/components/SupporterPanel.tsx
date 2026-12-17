@@ -1,194 +1,215 @@
-import React, { useState } from 'react';
-import { Bot, Check, Gift, Lock, Palette, Users } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { Check, Gift, Lock, Sparkles } from 'lucide-react';
+import { allowanceText, isSupporter, TABLE_THEMES, type TableThemeId } from '@partygame/shared';
 import { MemberMark } from './MemberMark';
-import { isSupporter, TABLE_THEMES, type TableThemeId } from '@partygame/shared';
 import { useAuth } from '../context/AuthContext';
 
-const MEMBER_PLANS = [
-  { label: '月卡', price: '¥6' },
-  { label: '季卡', price: '¥15' },
-  { label: '年卡', price: '¥48' },
-  { label: '创始永久', price: '¥98' },
-] as const;
-
-/** Member perks (quota info, hard bot access, tabletop themes) unlocked via admin-issued redeem codes. */
-export function SupporterPanel() {
-  const { user, updateProfile, redeemCode, friendQuota, freeDailyFriendMatches } = useAuth();
+export function SupporterPanel({
+  inRoom = false,
+  onActivated,
+  bind,
+}: {
+  inRoom?: boolean;
+  onActivated?: () => void;
+  bind?: () => void;
+}) {
+  const { user, updateProfile, redeemCode, tryMembership, friendQuota, freeDailyFriendMatches } = useAuth();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const [savingTheme, setSavingTheme] = useState<TableThemeId | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [okMsg, setOkMsg] = useState<string | null>(null);
-
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   if (!user) return null;
-
   const active = isSupporter(user);
-  const currentTheme: TableThemeId = active && user.tableTheme ? user.tableTheme : 'classic';
   const limit = friendQuota?.limit ?? freeDailyFriendMatches;
-  const used = friendQuota?.used ?? 0;
-  const remaining = Math.max(0, limit - used);
+  const status = active
+    ? user.supporterUntil === -1
+      ? '创始桌友 · 永久有效'
+      : '已激活 · 有效期至 ' + new Date(user.supporterUntil!).toLocaleDateString('zh-CN')
+    : allowanceText(
+        friendQuota?.allowance ?? {
+          mode: 'daily',
+          limit,
+          remaining: Math.max(0, limit - (friendQuota?.used ?? 0)),
+        },
+      );
 
-  const statusText = !active
-    ? limit > 0
-      ? `免费玩家 · 今日好友开局剩余 ${remaining}/${limit} 局（单人 AI 试玩不限）`
-      : '普通玩家（全部游戏玩法均可免费公平游玩）'
-    : user.supporterUntil === -1
-      ? '创始桌友会员 · 全桌无限开局 & 永久权益已激活'
-      : `桌友会员 · 有效期至 ${new Date(user.supporterUntil!).toLocaleDateString('zh-CN')}`;
-
-  const handleRedeem = async (e: React.FormEvent) => {
-    e.preventDefault();
+  async function save(fn: () => Promise<void>, message: string, activate = false) {
+    if (busy) return;
     setBusy(true);
-    setError(null);
-    setOkMsg(null);
+    setError('');
+    setSuccess('');
     try {
-      await redeemCode(code);
-      setCode('');
-      setOkMsg('激活成功！已为你解锁全桌无限好友开局、高手 AI 与原创桌布皮肤');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '兑换失败，请重试');
+      await fn();
+      setSuccess(message);
+      if (activate) {
+        setCode('');
+        onActivated?.();
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '暂时无法保存，请稍后再试');
     } finally {
       setBusy(false);
     }
+  }
+  const redeem = (e: FormEvent) => {
+    e.preventDefault();
+    if (code.length >= 6) void save(() => redeemCode(code), '兑换成功，全桌都能一起玩了。', true);
   };
-
-  const handleSelectTheme = async (themeId: TableThemeId, locked: boolean) => {
-    if (locked || themeId === currentTheme || savingTheme) return;
-    setError(null);
-    setOkMsg(null);
-    setSavingTheme(themeId);
-    try {
-      await updateProfile({ tableTheme: themeId });
-      setOkMsg('桌面主题已切换，你开房时将全桌共享该桌布');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '切换失败，请重试');
-    } finally {
-      setSavingTheme(null);
-    }
-  };
-
+  const theme: TableThemeId = active && user.tableTheme ? user.tableTheme : 'classic';
   return (
-    <section className="rounded-3xl bg-[#FFFDF9] border border-[#E7DFD1] p-4 shadow-xs mb-5 space-y-4">
-      <div className="flex items-start justify-between gap-3">
+    <section
+      id="membership"
+      className={'member-benefits space-y-4 ' + (inRoom ? '' : 'party-panel mb-5 scroll-mt-4')}
+    >
+      {!inRoom && (
         <div>
-          <h2 className="text-sm font-bold text-[#2C241D] flex items-center gap-1.5">
-            <MemberMark height={16} dim={!active} />
-            <span>桌友会员 · 服务器维护权益</span>
-          </h2>
-          <p className="text-[11px] text-[#786B5D] mt-0.5">{statusText}</p>
+          <h3>
+            <MemberMark height={17} dim={!active} />
+            桌友会员
+          </h3>
+          <p className="party-hint">{status}</p>
         </div>
-        {active && (
-          <span className="shrink-0 rounded-full bg-amber-100 border border-amber-300 text-amber-900 px-2.5 py-0.5 text-[11px] font-bold">
-            已激活
-          </span>
-        )}
+      )}
+      <div className="member-summary">
+        <strong>一位会员入座，全桌共享</strong>
+        <p>不限局数、高手电脑、主题桌布和牌背、房规模板、交手记录与进阶战报。</p>
+        <p>个人装扮还有月桂头像框、星光入场和「深夜电台」语音包。</p>
+        <small>全游戏开放，单人陪练不限量。当前提供免费体验和兑换码。</small>
       </div>
-
-      {/* Membership Perks Summary */}
-      <div className="rounded-2xl bg-[#FAF6EE] border border-[#E7DFD1] p-3 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold text-[#2C241D]">
-          <span>一人付费，全桌好友免激活蹭玩（全部游戏平等开放）</span>
-        </div>
-        <div className="grid grid-cols-3 gap-1.5 text-[10.5px] text-[#574C41]">
-          <div className="flex items-center gap-1 rounded-xl bg-white/80 px-2 py-1.5 border border-[#EFE7D8]">
-            <Users className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
-            <span>无限好友开局</span>
+      {!active &&
+        !user.trialUsed &&
+        (user.isGuest ? (
+          bind ? (
+            <button className="club-btn w-full" onClick={bind}>
+              绑定账号，领取 3 天体验
+            </button>
+          ) : (
+            <Link className="club-btn w-full" to="/profile#membership">
+              去绑定账号，领取 3 天体验
+            </Link>
+          )
+        ) : (
+          <div>
+            <button
+              className="club-btn w-full"
+              disabled={busy}
+              onClick={() => void save(tryMembership, '3 天体验已开启，全桌都能一起玩了。', true)}
+            >
+              <Sparkles size={17} />
+              免费体验 3 天
+            </button>
+            <p className="party-hint">点击即开始，每个账号一次，到期自动结束。</p>
           </div>
-          <div className="flex items-center gap-1 rounded-xl bg-white/80 px-2 py-1.5 border border-[#EFE7D8]">
-            <Bot className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
-            <span>高手 AI 房主</span>
-          </div>
-          <div className="flex items-center gap-1 rounded-xl bg-white/80 px-2 py-1.5 border border-[#EFE7D8]">
-            <Palette className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
-            <span>桌布全桌共享</span>
-          </div>
-        </div>
-        <div className="grid grid-cols-4 gap-1.5 pt-0.5">
-          {MEMBER_PLANS.map((plan) => (
-            <div key={plan.label} className="rounded-xl bg-white border border-[#EFE7D8] py-1 text-center">
-              <span className="block text-[10px] text-[#786B5D]">{plan.label}</span>
-              <span className="block text-xs font-extrabold text-[#B45309]">{plan.price}</span>
+        ))}
+      {error && (
+        <p role="alert" className="club-warn">
+          {error}
+        </p>
+      )}
+      {success && (
+        <p role="status" className="text-sm font-bold text-emerald-800">
+          {success}
+        </p>
+      )}
+      {!inRoom && (
+        <>
+          <div>
+            <h4 className="text-sm font-bold mb-2">常用桌布和牌背</h4>
+            <div className="grid grid-cols-2 gap-2">
+              {TABLE_THEMES.map((t) => {
+                const locked = t.supporterOnly && !active;
+                return (
+                  <button
+                    className="party-theme"
+                    type="button"
+                    key={t.id}
+                    disabled={locked || busy}
+                    onClick={() =>
+                      void save(() => updateProfile({ tableTheme: t.id }), '已保存，下次入座时自动共享。')
+                    }
+                    aria-pressed={t.id === theme}
+                  >
+                    <ThemeSample theme={t.id} color={t.swatch} />
+                    <b>
+                      {t.name}
+                      {locked ? <Lock size={13} /> : t.id === theme ? <Check size={15} /> : null}
+                    </b>
+                    <small>{t.desc}</small>
+                  </button>
+                );
+              })}
             </div>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <p className="text-xs font-medium text-[#786B5D] mb-2">选择聚会桌面外观（开房时全桌好友共享，不影响对战公平）</p>
-        <div className="grid grid-cols-2 gap-2">
-          {TABLE_THEMES.map((t) => {
-            const locked = t.supporterOnly && !active;
-            const selected = currentTheme === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                disabled={locked || savingTheme !== null}
-                onClick={() => void handleSelectTheme(t.id, locked)}
-                className={`flex items-center gap-2.5 rounded-2xl border p-2.5 text-left transition ${
-                  selected
-                    ? 'border-[#D97706] bg-amber-50'
-                    : locked
-                      ? 'border-[#E7DFD1] bg-[#FAF6EE]/40 opacity-65'
-                      : 'border-[#E7DFD1] bg-white hover:bg-[#FAF6EE]'
-                }`}
-              >
-                <span
-                  className="w-7 h-7 rounded-xl shrink-0 border border-black/10 shadow-inner"
-                  style={{ backgroundColor: t.swatch }}
+          </div>
+          {active && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="member-opt">
+                <input
+                  type="checkbox"
+                  checked={!!user.entrance}
+                  disabled={busy}
+                  onChange={(e) => {
+                    const entrance = e.target.checked;
+                    void save(() => updateProfile({ entrance }), '已更新入场特效。');
+                  }}
                 />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1">
-                    <span className="text-xs font-bold text-[#2C241D]">{t.name}</span>
-                    {selected && <Check className="w-3.5 h-3.5 text-amber-700 shrink-0" />}
-                    {locked && <Lock className="w-3 h-3 text-[#8C7E6F] shrink-0" />}
-                  </div>
-                  <p className="text-[10px] text-[#786B5D] leading-snug mt-0.5">{t.desc}</p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <form onSubmit={handleRedeem} className="pt-1 border-t border-[#EFE7D8] space-y-2">
-        <label className="block text-xs font-medium text-[#786B5D]">
-          <span className="inline-flex items-center gap-1">
-            <Gift className="w-3.5 h-3.5 text-[#D97706]" />
-            <span>兑换服务器维护会员码（用于分担主机与带宽成本）</span>
-          </span>
+                星光入场特效
+              </label>
+              <Link className="party-link" to="/profile/look">
+                选择月桂头像框
+              </Link>
+            </div>
+          )}
+          <label className="member-opt">
+            <input
+              type="checkbox"
+              checked={!user.hideAwards}
+              disabled={busy}
+              onChange={(e) => {
+                const hideAwards = !e.target.checked;
+                void save(() => updateProfile({ hideAwards }), '已更新趣味评选偏好。');
+              }}
+            />
+            参与聚会战报中的趣味评选
+          </label>
+        </>
+      )}
+      <form onSubmit={redeem} className="space-y-2">
+        <label htmlFor="redeem-code" className="flex gap-1 items-center text-sm font-medium">
+          <Gift size={15} />
+          已有兑换码
         </label>
         <div className="flex gap-2">
           <input
-            type="text"
+            id="redeem-code"
             value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12))}
-            placeholder="输入 6–12 位兑换码"
+            placeholder="6–12 位会员兑换码"
             autoCapitalize="characters"
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
-            className="min-w-0 flex-1 rounded-xl border border-[#E7DFD1] bg-white px-3 py-2 text-xs font-mono font-semibold tracking-wider outline-none focus:border-[#D97706]"
+            onChange={(e) =>
+              setCode(
+                e.target.value
+                  .toUpperCase()
+                  .replace(/[^A-Z0-9]/g, '')
+                  .slice(0, 12),
+              )
+            }
+            className="min-w-0 flex-1 rounded-xl border border-[#e0d5c3] bg-white px-3 py-2 text-sm"
           />
-          <button
-            type="submit"
-            disabled={busy || code.length < 6}
-            className="shrink-0 rounded-xl bg-[#D97706] hover:bg-[#B45309] disabled:opacity-55 text-white px-3.5 py-2 text-xs font-semibold transition"
-          >
-            {busy ? '兑换中…' : '激活'}
+          <button className="club-btn" disabled={busy || code.length < 6} type="submit">
+            兑换
           </button>
         </div>
-        {error && (
-          <p role="alert" className="text-xs font-medium text-red-600 bg-red-50 rounded-xl px-3 py-2">
-            {error}
-          </p>
-        )}
-        {okMsg && (
-          <p role="status" className="text-xs font-medium text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2">
-            {okMsg}
-          </p>
-        )}
       </form>
     </section>
+  );
+}
+export function ThemeSample({ theme, color }: { theme: TableThemeId; color: string }) {
+  return (
+    <span data-sample={theme} style={{ backgroundColor: color }}>
+      {(theme === 'twilight' || theme === 'ocean') && <i aria-hidden="true" />}
+    </span>
   );
 }

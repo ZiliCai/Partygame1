@@ -7,6 +7,8 @@ export interface ProfileUpdate {
   titleId?: string | null;
   frameId?: string | null;
   leaderboardHidden?: boolean;
+  hideAwards?: boolean;
+  entrance?: boolean;
 }
 
 const TOKEN_KEY = 'partygame_session_token';
@@ -52,7 +54,9 @@ const INVITE_KEY = 'partygame_invite';
 /** Takes `?invite=XXXX` off the address bar and keeps it for this tab until it has been used. */
 export function captureInviteFromUrl(): void {
   const url = new URL(window.location.href);
-  const code = url.searchParams.get('invite');
+  const fragment = new URLSearchParams(url.hash.slice(1));
+  const code = fragment.get('invite') ?? url.searchParams.get('invite');
+  if(fragment.has('invite')){fragment.delete('invite');url.hash=fragment.toString();}
   if (code === null) return;
   try {
     sessionStorage.setItem(INVITE_KEY, code.slice(0, 64));
@@ -117,7 +121,7 @@ export const api = {
     }>('/api/config');
   },
   createGuest(invite?: string) {
-    return request<{ token: string; user: UserProfile }>('/api/auth/guest', {
+    return request<{ token: string; user: UserProfile; quota?:DailyFriendQuota }>('/api/auth/guest', {
       method: 'POST',
       body: JSON.stringify({ invite }),
     });
@@ -149,6 +153,12 @@ export const api = {
   buyItem(itemId: string) {
     return request<{ user: UserProfile }>('/api/shop/buy', { method: 'POST', body: JSON.stringify({ itemId }) });
   },
+  buyVoicePack(packId: string) {
+    return request<{ user: UserProfile }>('/api/shop/voice', { method: 'POST', body: JSON.stringify({ packId }) });
+  },
+  chooseVoicePack(packId: string | null) {
+    return request<{ user: UserProfile }>('/api/voice/use', { method: 'POST', body: JSON.stringify({ packId }) });
+  },
   redeemCode(code: string) {
     return request<{ user: UserProfile; quota?: DailyFriendQuota }>('/api/account/redeem', {
       method: 'POST',
@@ -166,6 +176,12 @@ export const api = {
   },
   getStats() {
     return request<{ stats: UserStats }>('/api/profile/stats');
+  },
+  trial(){
+    return request<{user:UserProfile}>('/api/account/trial',{method:'POST',body:'{}'});
+  },
+  checkInvite(code:string,invite:string){
+    return request<{ok:true}>('/api/rooms/invite',{method:'POST',body:JSON.stringify({code,invite})});
   },
   getLeaderboard() {
     return request<{ board: WeeklyLeaderboard }>('/api/leaderboard');

@@ -1,0 +1,290 @@
+/* The story games' building blocks. One fact is one object, always drawn the same way: a tinted head that
+   names it and the value in the body. Explanations are not on the table; they appear with the thing you pick. */
+.tale {
+  --line: #e3d8c5;
+  --lift: 0 1px 2px #39240b24;
+}
+
+/* ---------- tiles ---------- */
+.tale-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.tale-tile {
+  --c: var(--hue, var(--ink));
+  position: relative; display: flex; flex-direction: column; overflow: hidden; width: 100%; padding: 0;
+  border: 1px solid color-mix(in srgb, var(--c) 30%, #fff); border-radius: 10px; background: #fffefa; box-shadow: var(--lift);
+  color: #3a2a1c; font-size: 12px; font-weight: 700; line-height: 1.35; text-align: center; white-space: nowrap;
+}
+.tale-tile.danger { --hue: #a5371f; }
+.tale-tile.rust { --hue: #a63d26; }
+.tale-tile.amber { --hue: #855706; }
+.tale-tile.pine { --hue: #1f6b4c; }
+.tale-tile.blue { --hue: #23597f; }
+.tale-tile.plum { --hue: #6a4694; }
+.tale-tile-head {
+  display: flex; align-items: center; justify-content: center; gap: 3px; padding: 2px 3px;
+  background: color-mix(in srgb, var(--c) 12%, #fff); color: var(--c);
+}
+.tale-tile-body {
+  display: flex; align-items: center; justify-content: center; gap: 3px; flex: 1; min-height: 27px; padding: 2px 4px;
+  color: #5b4836; white-space: normal; font-size: 13px; line-height: 1.2;
+}
+.tale-tile-body b { color: #2f2116; font-size: 17px; font-weight: 800; font-variant-numeric: lining-nums tabular-nums; }
+.tale-tile-body em { padding: 1px 6px 2px; border-radius: 6px; background: var(--hue); color: #fff; font-size: 12px; font-style: normal; white-space: nowrap; }
+.tale-tile-body .tale-pawn { width: 20px; height: 20px; }
+.tale-tile-bar { height: 4px; background: color-mix(in srgb, var(--c) 14%, #fff); }
+.tale-tile-bar i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--c); transition: width .45s ease-out; }
+button.tale-tile { box-shadow: 0 2px 0 color-mix(in srgb, var(--c) 26%, #fff), var(--lift); }
+.tale-none { color: #8a7a66; font-weight: 600; }
+.tale-pips { display: inline-flex; gap: 4px; }
+.tale-pips i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .38; }
+.tale-pips i.on { background: currentColor; opacity: 1; }
+.tale-tile .tale-pips { color: var(--c); }
+.tale-mark { display: inline-flex; align-items: center; gap: 1px; margin-left: 3px; color: var(--c); font-size: 12px; }
+.tale-mark[data-none] { opacity: .4; }
+
+/* A secret goal, read when you open it. */
+.tale-goal { display: grid; gap: 2px; padding: 8px 11px; border-radius: 10px; background: #f3edfa; color: #4b3766; font-size: 13px; }
+.tale-goal b { font-size: 14px; }
+
+/* This chapter's event, and icon-and-number effects set side by side instead of joined by dots. */
+.tale-event {
+  display: flex; align-items: center; gap: 10px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 12px;
+  background: #fffaf0; font-size: 13px; line-height: 1.5; color: #5b4836;
+}
+.tale-event > div { flex: 1; }
+.tale-event > div > b { display: block; color: var(--ink); font-size: 14px; }
+.tale-event p { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 5px; }
+.tale-event p + p { margin-top: 5px; border-top: 1px solid #efe5d3; }
+.tale-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.tale-parts i { font-style: normal; white-space: nowrap; }
+.tale-parts .pg-rt { margin: 0; }
+.tale-event .tale-parts[role=group] { margin-top: 5px; }
+.tale-more summary { cursor: pointer; }
+.tale-more p { display: block; }
+.tale-round {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--wash); color: var(--ink);
+}
+
+/* ---------- picking and confirming ---------- */
+.tale-option, .tale-commands button, .tale-stock button, .tale-boat, .tale-piece {
+  position: relative; border: 1px solid var(--line); border-radius: 12px; background: #fffefa; color: inherit;
+  box-shadow: 0 2px 0 #5944301a;
+}
+.tale-option { min-height: 46px; padding: 10px 11px; text-align: left; }
+.tale-option > b, .tale-option > span { display: block; }
+.tale-option > b { padding-right: 14px; font-size: 14px; }
+.tale-option > span { margin-top: 4px; color: var(--muted); font-size: 13px; }
+.tale-option > .tale-parts { display: flex; }
+.tale-choices.compact .tale-option, .tale-commands button { padding: 8px 3px; text-align: center; }
+.tale-choices.compact .tale-option > b { padding: 0; font-size: 14px; }
+.tale-choices.compact .tale-option .pg-rt, .tale-commands .pg-rt { background: none !important; margin: 0; padding: 0; }
+/* An action you take is its icon over its name. */
+.tale-commands { display: grid; gap: 6px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tale-commands button { font-size: 13px; }
+.tale-commands .pg-rt, :is(.tale-skylift, .tale-undertow) .tale-choices.compact .pg-rt { display: grid; justify-items: center; gap: 3px; }
+.tale-commands .pg-rt-ico, :is(.tale-skylift, .tale-undertow) .tale-choices.compact .pg-rt-ico { width: 22px; height: 22px; margin: 0; }
+.tale-commands button:disabled { opacity: .5; }
+:is(.tale-option, .tale-boat, .tale-piece, .tale-trial, .tale-stock button)[aria-pressed=true] {
+  border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink), 0 2px 0 var(--ink); background: var(--wash);
+}
+.tale-commit { display: flex; align-items: center; gap: 11px; padding: 0 var(--pad) max(12px, env(safe-area-inset-bottom)); }
+.tale-playing:has(> .tale-operations:empty) .tale-commit { padding-top: 12px; }
+.tale-commit > div { flex: 1; }
+.tale-commit > div:empty { display: none; }
+.tale-commit b, .tale-commit > div > span { display: block; }
+.tale-commit b { color: var(--ink); font-size: 14px; }
+.tale-commit > div > span { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.tale-commit[data-selected=false] .tale-primary { flex: 1; }
+.tale-commit .tale-primary:disabled { background: #f1ebdf; color: #6f614e; font-weight: 680; }
+.tale-latest { box-shadow: var(--lift); }
+.tale-latest i { white-space: normal; }
+.tale-latest .pg-log-name { white-space: nowrap; }
+
+/* ---------- banner and seats ---------- */
+.tale-tools { position: absolute; right: 9px; bottom: 9px; display: flex; gap: 5px; }
+.tale-tools button {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: #1a110a8c; color: #fff8e6; backdrop-filter: blur(5px);
+}
+.tale-caption small { color: #fff2cb; font-size: 12px; font-weight: 680; letter-spacing: .1em; }
+.tale-caption h2 { display: flex; flex-wrap: wrap; gap: 0 .6em; }
+.tale-caption h2 > span + span { color: #ffe2ae; }
+.tale-seat-tag { padding: 0 6px 1px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.35; white-space: nowrap; }
+.tale-seat-list { align-items: flex-start; }
+.tale-mode { display: block; margin-top: 10px; color: #7a6a57; font-size: 12px; }
+
+/* ---------- 浮灯渡 ---------- */
+.tale-boat { display: grid; grid-template-columns: 52px minmax(0, 1fr) 50px; align-items: center; gap: 8px; min-height: 64px; padding: 6px 10px 6px 8px; }
+.tale-boat[data-boat='0'] { --hue: #b03c1c; }
+.tale-boat[data-boat='1'] { --hue: #11685f; }
+.tale-boat[data-boat='2'] { --hue: #8f5c0c; }
+.tale-lane-name { display: grid; justify-items: center; gap: 3px; }
+.tale-lane-name b { padding: 1px 9px 2px; border-radius: 8px; background: var(--hue); color: #fff; font-size: 14px; white-space: nowrap; }
+.tale-lane-name small { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 680; white-space: nowrap; }
+.tale-lane-name .wind { color: #15543e; }
+.tale-lane-name .fog { color: #5a3982; }
+.tale-lane .tale-riders { min-height: 14px; margin-top: 5px; }
+.tale-distance { color: var(--muted); font-size: 12px; text-align: right; white-space: nowrap; }
+.tale-distance b { color: #2f2116; font-size: 19px; font-variant-numeric: lining-nums tabular-nums; }
+.tale-distance small { display: block; color: #1f6b4c; font-size: 12px; font-weight: 750; }
+.tale-boat:disabled { opacity: .75; }
+
+/* ---------- 失色画廊 ---------- */
+.tale-museum-bar { display: flex; align-items: center; gap: 6px; }
+.tale-museum-bar .tale-link { padding-inline: 9px; white-space: nowrap; }
+.tale-clues { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; font-size: 13px; }
+.tale-pager { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.tale-pager b { font-size: 12px; white-space: nowrap; }
+.tale-pager .tale-link { min-width: 36px; }
+.tale-museum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.tale-piece { display: grid; justify-items: center; gap: 4px; width: 100%; height: 100%; padding: 9px 3px 7px; }
+.tale-piece > b { font-size: 13px; line-height: 1.3; white-space: nowrap; }
+.tale-canvas { position: relative; display: block; width: 56%; max-width: 96px; }
+.tale-mini { display: block !important; width: 100%; height: auto; filter: drop-shadow(0 2px 2px #3b240f38); }
+.tale-canvas .tale-pawn { position: absolute; left: -11px; bottom: -3px; width: 22px; height: 22px; border: 2px solid #fff; box-shadow: 0 1px 3px #1d120a80; }
+.tale-canvas .tale-pawn.is-mine { border-color: #ffc94a; box-shadow: 0 0 0 1px #8a4a17, 0 1px 3px #1d120a80; }
+.tale-canvas em {
+  position: absolute; right: -12px; bottom: -2px; display: inline-flex; align-items: center; gap: 2px; padding: 0 5px;
+  border-radius: 999px; background: #4b3a2a; color: #fff; font-size: 12px; font-style: normal; font-weight: 700; line-height: 1.5;
+}
+.tale-prints { display: flex; gap: 2px; font-size: 13px; line-height: 1; }
+.tale-prints .pg-rt { display: block; margin: 0; padding: 1px; border-radius: 4px; }
+.tale-prints .pg-rt-ico { display: block; }
+.tale-prints .is-match .pg-rt { box-shadow: 0 0 0 2px #1e6d56; }
+.tale-piece.ruled-out { opacity: .5; }
+.tale-pin { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 34px; height: 34px; color: #b3a489; }
+.tale-pin[aria-pressed=true] { color: var(--ink); }
+.tale-pin[aria-pressed=true] svg { fill: currentColor; }
+.tale-preview { display: flex; align-items: center; gap: 14px; margin-top: 9px; }
+.tale-preview > .tale-mini { width: 30%; max-width: 76px; flex: none; }
+.tale-preview b { display: block; }
+.tale-preview small { display: block; margin-top: 3px; font-size: 14px; }
+.tale-owner { display: block; color: var(--muted); font-size: 12px; font-style: normal; font-weight: 650; line-height: 1.3; }
+
+/* ---------- 深海回声 ---------- */
+.tale-undertow .tale-ocean { min-height: 186px; grid-template-rows: 1fr 26px 1fr; }
+.tale-reef b { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 14px; }
+.tale-reef > span { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; }
+.tale-reef > span i { display: inline-flex; align-items: center; gap: 2px; font-style: normal; }
+.tale-reef .tale-riders { min-height: 0; margin: 0; }
+
+/* ---------- 云轨快递 ---------- */
+.tale-plate .tale-tile { max-width: 76px; border-radius: 8px; }
+.tale-plate .tale-tile-head { padding: 1px 2px; }
+.tale-plate .tale-tile-body { min-height: 21px; padding: 0 2px 1px; font-size: 12px; }
+.tale-plate .tale-tile-body b { font-size: 16px; }
+.tale-tile.stacked { box-shadow: 0 3px 0 -1px #fffdf8, 0 3px 0 0 color-mix(in srgb, var(--c) 42%, #fff), 0 4px 3px #39240b33; }
+.tale-tile.empty { justify-content: center; min-height: 39px; border-style: dashed; border-color: #cdb995; background: none; color: #78624b; box-shadow: none; }
+
+/* ---------- 铸星行纪 ---------- */
+.tale-trials { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.tale-trial {
+  --sigil: #ebbd5c;
+  display: grid; justify-items: center; align-content: center; gap: 5px; padding: 14px 2px 11px; color: #fff3d2;
+  background: radial-gradient(ellipse at top, #75568a, #342850); border: 2px solid #f9ebcd; outline: 1px solid #baaa8d;
+  border-radius: 45px 45px 12px 12px;
+}
+.tale-trial.sigil-1 { --sigil: #c8d8ff; }
+.tale-trial.sigil-2 { --sigil: #91ffde; }
+.tale-trial > svg { color: var(--sigil); }
+.tale-trial b { font: 800 14px/1.4 var(--serif); }
+.tale-trial span { font-size: 12px; opacity: .9; }
+.tale-trial strong { display: inline-flex; align-items: center; gap: 2px; padding: 1px 8px; border-radius: 999px; background: #ffffff24; font-size: 13px; }
+.tale-trial[aria-pressed=true] { background: #fff1cd; color: var(--ink); }
+.tale-trial[aria-pressed=true] > svg { color: var(--ink); }
+.tale-trial[aria-pressed=true] strong { background: #ffffffa6; }
+
+/* ---------- 两盏灯 ---------- */
+.tale-couple { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tale-couple > div {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; padding: 6px 9px; border: 1px solid var(--line);
+  border-radius: 12px; background: #fffefa; font-size: 13px; font-weight: 750; box-shadow: var(--lift);
+}
+.tale-couple .tale-pawn { width: 24px; height: 24px; }
+.tale-couple span { display: inline-flex; align-items: center; gap: 3px; color: #5a3982; }
+.tale-couple span + span { color: #15543e; }
+.tale-couple q { flex-basis: 100%; padding: 3px 9px; border-radius: 4px 10px 10px; background: var(--wash); color: #4a3a2e; font: 600 13px/1.5 var(--serif); quotes: none; }
+
+/* ---------- 极夜灯塔 ---------- */
+.tale-stock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tale-stock button { display: grid; justify-items: center; gap: 3px; padding: 7px 4px 6px; color: #214b63; }
+.tale-stock button.risk { border-color: #e5aa7a; background: #fff3e6; color: #933b20; }
+.tale-stock button > span { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.tale-stock b { font-size: 23px; line-height: 1.05; }
+.tale-stock small { font-size: 12px; font-weight: 550; opacity: .75; }
+.tale-stock button > .tale-use { padding: 0 7px; border-radius: 999px; background: #0000000d; font-size: 12px; }
+.tale-stock strong {
+  width: 100%; margin-top: 3px; padding: 4px 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px;
+}
+.tale-stock button:disabled strong { opacity: .5; }
+.tale-stock button.risk strong { background: #933b20; }
+.tale-stock button[aria-pressed=true] strong { box-shadow: 0 0 0 2px #ffc94a; }
+
+/* ---------- 午夜失谱 ---------- */
+.tale-evidence { padding: 10px 11px; border: 1px solid #e6d6b8; border-radius: 12px; background: #fbf4e3; }
+.tale-evidence header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tale-evidence b { color: #73462f; font-size: 13px; }
+.tale-evidence p { margin-top: 6px; font: 650 15px/1.75 var(--serif, "Songti SC", STSong, serif); }
+.tale-evidence .agree, .tale-evidence .conflict { padding-right: 6px; color: #256547; font-size: 12px; }
+.tale-evidence .conflict { color: #ab392c; }
+.tale-files .tale-option { padding: 8px 10px; }
+
+/* ---------- 回环钟楼 ---------- */
+.tale-loopbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tale-loopbar > span, .tale-days b { white-space: nowrap; }
+.tale-loopbar > span { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); font-size: 13px; font-weight: 700; }
+.tale-days { gap: 4px; }
+.tale-days b { padding: 5px 11px; border-radius: 999px; font-size: 13px; }
+
+@media (min-width: 768px) {
+  .tale-tile { font-size: 13px; }
+  .tale-tile-body { min-height: 34px; font-size: 15px; }
+  .tale-tile-body b { font-size: 20px; }
+  .tale-tiles, .tale-stock, .tale-trials, .tale-museum, .tale-couple { gap: 10px; }
+  .tale-event, .tale-goal { padding: 11px 14px; font-size: 14px; }
+  .tale-option > b, .tale-choices.compact .tale-option > b, .tale-commands button { font-size: 15px; }
+  .tale-choices.compact .tale-option, .tale-commands button { padding-block: 13px; }
+  .tale-commit { padding-bottom: 18px; }
+  .tale-tools { right: 16px; bottom: 16px; }
+  .tale-boat { grid-template-columns: 64px minmax(0, 1fr) 62px; padding: 10px 14px; }
+  .tale-plate .tale-tile { font-size: 13px; }
+  .tale-undertow .tale-ocean { min-height: 250px; grid-template-rows: 1fr 36px 1fr; }
+  .tale-piece { gap: 7px; padding-block: 14px 11px; }
+  .tale-piece > b { font-size: 15px; }
+  .tale-canvas .tale-pawn { width: 30px; height: 30px; left: -15px; }
+  .tale-trial { padding-block: 24px 18px; gap: 8px; }
+  .tale-trial b { font-size: 16px; }
+  .tale-latest { max-width: none; margin: 0; }
+  .tale-gallery .tale-hero:not(.finale) { height: clamp(120px, 18dvh, 200px); }
+  .tale-canvas { width: 50%; }
+}
+@media (min-width: 1100px) {
+  .tale-prints { gap: 4px; font-size: 18px; }
+}
+@media (max-width: 767px) {
+  .tale .tale-caption { right: 136px; }
+}
+@media (max-width: 767px) and (max-height: 855px) {
+  .tale-canvas { width: 50%; }
+  .tale-piece { gap: 3px; padding: 7px 3px 6px; }
+  .tale-pilgrim .tale-hero:not(.finale) { height: 118px; }
+}
+/* Small phones: the same objects, a little closer together. */
+@media (max-width: 767px) and (max-height: 735px), (max-width: 355px) {
+  .tale-tile-body { min-height: 24px; }
+  .tale-option { padding: 7px 9px; }
+  .tale-commit { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .tale-boat { min-height: 56px; padding-block: 3px; }
+  .tale-piece { padding-block: 7px 5px; gap: 3px; }
+  .tale-canvas { width: 50%; }
+  .tale-piece > b { font-size: 12px; }
+  .tale-event { padding: 6px 9px; }
+  .tale-trial { padding-block: 10px 8px; gap: 3px; }
+}
+@media (max-width: 355px) {
+  .tale-days b { padding-inline: 7px; }
+  .tale-prints { gap: 1px; font-size: 11px; }
+}
+@media (max-width: 767px) and (max-height: 615px) {
+  .tale-tools { bottom: 8px; }
+}

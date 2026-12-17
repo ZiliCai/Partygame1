@@ -1,18 +1,42 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ChevronRight, Clock, Dices, Medal, Plus, Search, Sparkles, Trophy, Users, X } from 'lucide-react';
-import { MemberMark } from '../components/MemberMark';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  ArrowRight,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Clock3,
+  Dices,
+  DoorOpen,
+  Gamepad2,
+  History,
+  Medal,
+  Plus,
+  Search,
+  ShoppingBag,
+  SlidersHorizontal,
+  Sparkles,
+  Users,
+  X,
+} from 'lucide-react';
 import {
   GAME_CATALOG,
   GAME_CATEGORIES,
   GAME_CATEGORY,
+  MOODS,
+  PARTY_CAPACITY,
+  allowanceText,
   isSupporter,
-  type GameCategoryId,
   isValidRoomCode,
   normalizeRoomCode,
+  recommendations,
+  type GameCategoryId,
   type GameCatalogEntry,
   type GameType,
   type RoomState,
+  type DiscoveryFilter,
+  type Mood,
 } from '@partygame/shared';
 import { useAuth } from '../context/AuthContext';
 import { api, getStoredLastRoom, setStoredLastRoom } from '../lib/api';
@@ -22,381 +46,431 @@ import { AvatarBadge } from '../components/AvatarBadge';
 import { AuthModal } from '../components/AuthModal';
 import { GameCoverArt } from '../components/GameCoverArt';
 import { GamePicker } from '../components/GamePicker';
+import { GameIntro, GameInfo } from '../components/club/GameIntro';
+import { Brand, Sheet } from '../components/club/Sheet';
+import { lazyPage } from '../lib/lazyPage';
 import { SITE_ICP, SITE_POLICE } from '../lib/site';
 import { recentGames } from '../lib/recentGames';
+import { Suspense } from 'react';
+const ShopSheet = lazyPage(() => import('../components/Pranks'), 'ShopSheet');
+
+const highlights: GameType[] = [
+  'skylift',
+  'draw',
+  'beacon',
+  'doudizhu',
+  'isle',
+  'undertow',
+  'avalon',
+  'guandan',
+  'arknova',
+  'drift',
+  'talisman',
+  'mosaic',
+  'lastcard',
+  'gomoku',
+  'duel',
+];
+const counts = Array.from({ length: PARTY_CAPACITY }, (_, i) => i + 1);
+
+function Tile({ game, open, small = false }: { game: GameCatalogEntry; open: () => void; small?: boolean }) {
+  return (
+    <button className={'club-tile' + (small ? ' mini-tile' : '')} onClick={open}>
+      <span className="club-art">
+        <GameCoverArt gameId={game.id} isAvailable />
+        {game.isNew && !small && <span className="club-new">新上线</span>}
+      </span>
+      <span className="club-copy">
+        <strong>{game.name}</strong>
+        {!small && (
+          <>
+            <span>{game.subtitle}</span>
+            <GameInfo game={game} />
+          </>
+        )}
+      </span>
+    </button>
+  );
+}
 
 export function HomePage() {
   const { user, loading, ensureAuth, disabledGames, friendQuota, freeDailyFriendMatches } = useAuth();
   const navigate = useNavigate();
-  const visibleGames = GAME_CATALOG.filter((g) => !disabledGames.includes(g.id));
-  const isMember = isSupporter(user);
-  const quotaLimit = friendQuota?.limit ?? freeDailyFriendMatches;
-  const quotaRemaining = Math.max(0, quotaLimit - (friendQuota?.used ?? 0));
-
-  const [joinCode, setJoinCode] = useState('');
-  const [busyGame, setBusyGame] = useState<GameType | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [join, setJoin] = useState(false);
+  const [shop, setShop] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
-  const [rejoinRoom, setRejoinRoom] = useState<RoomState | null>(null);
-  const [picked, setPicked] = useState<GameCatalogEntry | null>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const [code, setCode] = useState('');
+  const [rejoin, setRejoin] = useState<RoomState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [pool, draw] = useState<GameCatalogEntry[]>([]);
+  const [params, setParams] = useSearchParams();
+  const linkedGame = GAME_CATALOG.find((g) => g.id === params.get('game') && g.status === 'available');
+  const [picked, setPicked] = useState<GameCatalogEntry | null>(linkedGame ?? null);
   const [query, setQuery] = useState('');
-  const [shelf, setShelf] = useState<GameCategoryId | 'all'>('all');
-  const [players, setPlayers] = useState<number | null>(null);
-  const [recent] = useState(() => recentGames().filter((id) => visibleGames.some((g) => g.id === id)));
-  const q = query.trim();
-  const filtering = q !== '' || shelf !== 'all' || players !== null;
-  const shownGames = visibleGames.filter(
-    (g) =>
-      (shelf === 'all' || GAME_CATEGORY[g.id] === shelf) &&
-      (players === null || (players >= 5 ? g.maxPlayers >= 5 : g.minPlayers <= players && players <= g.maxPlayers)) &&
-      (q === '' || g.name.includes(q) || g.subtitle.includes(q) || GAME_CATEGORIES.find((c) => c.id === GAME_CATEGORY[g.id])!.name.includes(q)),
+  const category = GAME_CATEGORIES.find((c) => c.id === params.get('category'))?.id
+    ?? (linkedGame ? GAME_CATEGORY[linkedGame.id] : 'all');
+  const setCategory = (id: GameCategoryId | 'all') => {
+    const next = new URLSearchParams(params);
+    next.delete('game');
+    if (id === 'all') next.delete('category');
+    else next.set('category', id);
+    setParams(next, { replace: true, preventScrollReset: true });
+  };
+  const [jumpToLibrary] = useState(category !== 'all' || window.location.hash === '#library');
+  useEffect(() => {
+    if (!jumpToLibrary || loading) return;
+    const frame = requestAnimationFrame(() => document.getElementById('library')?.scrollIntoView({ behavior: 'instant' }));
+    return () => cancelAnimationFrame(frame);
+  }, [jumpToLibrary, loading]);
+  const [prefs, setPrefs] = useState<DiscoveryFilter>({});
+  const [recent] = useState(recentGames);
+  const limit = friendQuota?.limit ?? freeDailyFriendMatches;
+  const left = Math.max(0, limit - (friendQuota?.used ?? 0));
+  const filtered = !!(
+    prefs.count ||
+    prefs.minutes ||
+    prefs.beginner ||
+    prefs.mood ||
+    prefs.difficulty ||
+    query.trim() ||
+    category !== 'all'
   );
-
+  const visible = GAME_CATALOG.filter((g) => !disabledGames.includes(g.id) && g.status === 'available');
+  const byId = (id: GameType) => visible.find((g) => g.id === id);
+  const history = recent.map(byId).filter((g): g is GameCatalogEntry => !!g);
+  const candidates = recommendations(prefs, visible);
+  const games = candidates.filter(
+    (g) =>
+      (category === 'all' || GAME_CATEGORY[g.id] === category) &&
+      [g.name, g.subtitle, GAME_CATEGORIES.find((c) => c.id === GAME_CATEGORY[g.id])?.name ?? ''].some((t) =>
+        t.includes(query.trim()),
+      ),
+  );
+  const [rotation, setRotation] = useState(0);
+  const featured = highlights.map(byId).filter((g): g is GameCatalogEntry => !!g);
+  const picks = featured.length ? featured : candidates;
+  const featuredRow = [...picks.slice(rotation), ...picks.slice(0, rotation)].slice(0, 4);
+  const update = (v: DiscoveryFilter) => {
+    setRotation(0);
+    setPrefs(v);
+  };
+  const clear = () => {
+    update({});
+    setQuery('');
+    setCategory('all');
+  };
+  const recommend = () => {
+    sound.unlock();
+    sound.playDice();
+    draw(games);
+  };
   useEffect(() => {
     if (!user) return;
-    const lastCode = getStoredLastRoom();
-    if (!lastCode) return;
+    const last = getStoredLastRoom();
+    if (!last) return;
+    let live = true;
     api
-      .getRoom(lastCode)
-      .then((res) => {
-        if (res.room.status !== 'finished') {
-          setRejoinRoom(res.room);
-        } else {
-          setStoredLastRoom(null);
-        }
+      .getRoom(last)
+      .then(({ room }) => {
+        if (
+          live &&
+          (room.seats.some((s) => s.userId === user.id) || room.spectators.some((s) => s.userId === user.id))
+        )
+          setRejoin(room);
       })
-      .catch(() => {
-        setStoredLastRoom(null);
-      });
-  }, [user]);
-
-  const handleCreateRoom = async (gameType: GameType) => {
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [user?.id]);
+  async function create(game?: GameType, practice = false) {
+    if (busy) return;
+    const gameType = game ?? visible[0]?.id;
+    if (!gameType) {
+      setError('当前没有可用的游戏');
+      return;
+    }
     sound.unlock();
-    setError(null);
-    setBusyGame(gameType);
+    setError('');
+    setBusy(true);
     try {
       await ensureAuth();
       const socket = getSocket();
       await ensureConnected(socket);
       const { room } = await emitAck<{ room: RoomState }>((cb) =>
-        socket.emit('room:create', { gameType, visibility: 'private' }, cb),
+        socket.emit('room:create', { gameType, visibility: 'private', gathering: !game, practice }, cb),
       );
       setStoredLastRoom(room.code);
-      navigate(`/room/${room.code}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '创建房间失败');
-      // The reason is shown on the page, behind these sheets
+      navigate('/room/' + room.code);
+    } catch (e) {
+      draw([]);
       setPicked(null);
-      setPickerOpen(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (linkedGame) setCategory(category);
+      setError(e instanceof Error ? e.message : '创建失败，请重试');
+      window.scrollTo(0, 0);
     } finally {
-      setBusyGame(null);
+      setBusy(false);
     }
-  };
-
-  const handleJoinRoom = (e: React.FormEvent) => {
-    e.preventDefault();
-    sound.unlock();
-    const cleaned = normalizeRoomCode(joinCode);
-    if (!isValidRoomCode(cleaned)) {
-      setError('请输入 6 位房间码（字母或数字）');
-      return;
-    }
-    setError(null);
-    navigate(`/room/${cleaned}`);
-  };
-
+  }
+  const actDisabled = busy || loading;
   return (
-    <div className="app-shell flex flex-col max-w-lg md:max-w-3xl lg:max-w-5xl mx-auto px-4 pt-4 pb-8">
-      {/* Header */}
-      <header className="flex items-center justify-between mb-5">
-        <div className="on-table flex items-center gap-2.5 rounded-2xl pl-1.5 pr-3 py-1.5">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#EA580C] to-[#D97706] text-white flex items-center justify-center shadow-sm">
-            <Dices className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-lg font-extrabold tracking-tight text-[#2C241D] leading-tight">
-              partygame
-            </h1>
-            <p className="text-[11px] text-[#786B5D]">点开链接 · 好友随时开一局</p>
-          </div>
-        </div>
-
-        {user && (
+    <main className="club-home">
+      <div className="club-wrap">
+        <header className="club-head">
+          <Brand />
+          <nav>
+            <a href="#library">
+              <Gamepad2 />
+              全部游戏
+            </a>
+            <Link to="/leaderboard">
+              <Medal />
+              本周榜
+            </Link>
+            <Link to="/reports">
+              <CalendarDays />
+              聚会战报
+            </Link>
+            <Link to="/profile">
+              <History />
+              我的战绩
+            </Link>
+          </nav>
           <button
-            type="button"
-            onClick={() => navigate('/profile')}
-            className="flex items-center gap-2 rounded-full bg-[#FFFDF9] border border-[#E7DFD1] pl-1.5 pr-3 py-1 shadow-xs active:scale-95 transition"
+            className="club-wallet"
+            onClick={() => setShop(true)}
+            aria-label={'金币商店，余额 ' + (user?.coins ?? 0)}
           >
-            <AvatarBadge avatarId={user.avatarId} frameId={user.frameId} size="sm" />
-            <div className="text-left">
-              <p className="text-xs font-semibold leading-tight text-[#2C241D] max-w-[110px] [overflow-wrap:anywhere]">
-                {user.nickname}
-              </p>
-              <p className="flex items-center gap-1 text-[10px] text-[#786B5D]">
-                {isSupporter(user) && <MemberMark height={12} />}
-                <span>{user.isGuest ? '游客 · 战绩' : '个人中心'}</span>
-              </p>
-            </div>
+            <ShoppingBag size={17} />
+            <b>{user?.coins ?? 0}</b>
           </button>
-        )}
-      </header>
-
-      {/* Random pick by head count */}
-      <button
-        type="button"
-        onClick={() => {
-          sound.unlock();
-          setPickerOpen(true);
-        }}
-        className="mb-4 md:max-w-lg w-full flex items-center gap-3 rounded-3xl bg-gradient-to-r from-[#EA580C] to-[#D97706] text-white px-4 py-3 shadow-md text-left active:scale-[0.98] transition fx-ripple"
-      >
-        <span className="w-10 h-10 shrink-0 rounded-2xl bg-white/20 flex items-center justify-center">
-          <Dices className="w-5 h-5" />
-        </span>
-        <span className="flex-1 min-w-0">
-          <span className="block text-base font-extrabold leading-tight">不知道玩啥？</span>
-          <span className="block text-[11.5px] text-white/85 mt-0.5">说几个人，随机摇一款适合的桌游</span>
-        </span>
-        <ChevronRight className="w-5 h-5 shrink-0 opacity-80" />
-      </button>
-
-      {/* Rejoin Active Room Banner */}
-      {rejoinRoom && (
-        <div className="mb-4 rounded-2xl bg-amber-50 border border-amber-200 p-3.5 flex items-center justify-between shadow-xs">
-          <div>
-            <p className="text-xs font-bold text-amber-900">
-              检测到进行中的房间 #{rejoinRoom.code}
-            </p>
-            <p className="text-[11px] text-amber-700 mt-0.5">
-              当前 {rejoinRoom.seats.length} 位玩家 · 点击一键回到牌桌
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate(`/room/${rejoinRoom.code}`)}
-            className="rounded-xl bg-[#D97706] text-white text-xs font-semibold px-3.5 py-2 shrink-0 active:scale-95 transition fx-ripple"
-          >
-            重连回房
-          </button>
-        </div>
-      )}
-
-      {/* Join by Room Code */}
-      <section className="rounded-3xl bg-[#FFFDF9] border border-[#E7DFD1] p-4 shadow-xs mb-5 md:max-w-lg">
-        <div className="flex items-center justify-between mb-2.5">
-          <h2 className="text-sm font-bold text-[#2C241D] flex items-center gap-1.5">
-            <Users className="w-4 h-4 text-[#D97706]" />
-            <span>加入好友房间</span>
-          </h2>
-          {user?.isGuest && (
+          {user && (
             <button
-              type="button"
-              onClick={() => setAuthOpen(true)}
-              className="text-[11px] font-semibold text-[#D97706] hover:underline"
+              className="club-account"
+              aria-label={'个人中心 ' + user.nickname}
+              onClick={() => navigate('/profile')}
             >
-              登录 / 绑定账号
+              <AvatarBadge avatarId={user.avatarId} frameId={user.frameId} size="md" />
+              <span>{user.nickname}</span>
             </button>
           )}
-        </div>
-
-        <form onSubmit={handleJoinRoom} className="flex gap-2">
-          <input
-            type="text"
-            inputMode="text"
-            autoCapitalize="characters"
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            value={joinCode}
-            onChange={(e) => setJoinCode(normalizeRoomCode(e.target.value))}
-            placeholder="输入 6 位房间码"
-            className="min-w-0 uppercase font-mono flex-1 rounded-xl border border-[#E7DFD1] bg-[#F7F3EC]/60 px-3.5 py-2.5 text-sm font-semibold tracking-widest outline-none focus:border-[#D97706] focus:bg-white"
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex items-center gap-1 rounded-xl bg-[#2C241D] hover:bg-black text-white px-4 py-2.5 text-sm font-semibold active:scale-95 transition shrink-0 fx-ripple"
-          >
-            <span>进房</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </form>
-
-        {error && <p className="mt-2 text-xs text-red-600 font-medium">{error}</p>}
-
-        {user && quotaLimit > 0 && (
-          <Link
-            to="/profile"
-            className="@container mt-2.5 block rounded-xl bg-[#FAF6EE] border border-[#EFE7D8] px-3 py-1.5 text-[11px] leading-[16px] text-[#574C41] hover:bg-[#FEF3C7]/60 transition"
-          >
-            <span className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 min-w-0">
-                <MemberMark height={14} dim={!isMember} />
-                {/* One line when it fits (about 315px); otherwise two whole phrases, never a break mid-phrase. */}
-                <span className="flex flex-col @min-[320px]:flex-row @min-[320px]:gap-1 whitespace-nowrap">
-                  {isMember ? (
-                    <>
-                      <span>桌友会员生效中</span>
-                      <span className="hidden @min-[320px]:inline">·</span>
-                      <span className="text-[#786B5D] @min-[320px]:text-inherit">全桌无限好友开局</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>
-                        今日免费好友开局剩余 <b className="font-semibold text-[#2C241D] tabular-nums">{quotaRemaining}/{quotaLimit}</b> 局
-                      </span>
-                      <span className="hidden @min-[320px]:inline">·</span>
-                      <span className="text-[#786B5D] @min-[320px]:text-inherit">单人 AI 不限</span>
-                    </>
-                  )}
-                </span>
-              </span>
-              <span className="shrink-0 whitespace-nowrap font-semibold text-[#D97706]">
-                {isMember ? '查看权益' : '¥6/月 畅玩'}
-              </span>
-            </span>
-          </Link>
+        </header>
+        {error && (
+          <p role="alert" className="club-warn">
+            {error}
+          </p>
         )}
-      </section>
-
-      {/* Game Catalog: a compact grid; tap a game for details and to open a room */}
-      <section className="flex-1">
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <h2 className="on-table rounded-full px-2.5 min-[360px]:px-3 py-1.5 text-sm font-bold text-[#2C241D] flex items-center gap-1.5 whitespace-nowrap shrink-0">
-            <Sparkles className="hidden min-[360px]:block w-4 h-4 text-[#D97706]" />
-            <span>选择桌游开黑</span>
-          </h2>
-          {/* One pill, two halves: the weekly board and my record. */}
-          <nav className="on-table flex items-center rounded-full p-0.5 text-xs font-semibold text-[#574C41] whitespace-nowrap shrink-0">
-            <button
-              type="button"
-              onClick={() => navigate('/leaderboard')}
-              className="flex items-center gap-1 rounded-full px-2 min-[360px]:px-2.5 py-1 hover:bg-white/70 hover:text-[#2C241D] transition"
-            >
-              <Medal className="hidden min-[360px]:block w-3.5 h-3.5 text-amber-600" />
-              <span>本周榜</span>
-            </button>
-            <span className="h-3.5 w-px bg-[#D8CCB8]" aria-hidden />
-            <button
-              type="button"
-              onClick={() => navigate('/profile')}
-              className="flex items-center gap-1 rounded-full px-2 min-[360px]:px-2.5 py-1 hover:bg-white/70 hover:text-[#2C241D] transition"
-            >
-              <Trophy className="hidden min-[360px]:block w-3.5 h-3.5 text-amber-600" />
-              <span>我的战绩</span>
-            </button>
-          </nav>
-        </div>
-
-        {/* Finding a game: search, shelves, and how many are playing. */}
-        <div className="mb-3 space-y-2">
-          <label className="on-table flex items-center gap-2 rounded-2xl px-3 py-2">
-            <Search className="w-4 h-4 shrink-0 text-[#8C7E6F]" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜游戏名，比如 斗地主"
-              className="min-w-0 flex-1 bg-transparent text-sm text-[#2C241D] placeholder:text-[#A89A88] outline-none"
-            />
-            {query && (
-              <button type="button" aria-label="清空" onClick={() => setQuery('')} className="grid size-6 place-items-center rounded-full text-[#8C7E6F]">
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </label>
-          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 no-scrollbar">
-            {[{ id: 'all' as const, name: '全部' }, ...GAME_CATEGORIES].map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setShelf(c.id)}
-                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                  shelf === c.id ? 'bg-[#2C241D] text-[#FDE68A] shadow-sm' : 'on-table text-[#574C41]'
-                }`}
-              >
-                {c.name}
-                <span className="ml-1 font-semibold opacity-60 tabular-nums">
-                  {c.id === 'all' ? visibleGames.length : visibleGames.filter((g) => GAME_CATEGORY[g.id] === c.id).length}
-                </span>
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="on-table shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold text-[#786B5D]">
-              <Users className="mr-0.5 inline w-3 h-3 -mt-0.5" />几个人
+        {rejoin && (
+          <button className="club-return" onClick={() => navigate('/room/' + rejoin.code)}>
+            <History size={18} />
+            <span>
+              回到 {rejoin.party?.picking ? '聚会' : byId(rejoin.gameType)?.name} · {rejoin.code}
             </span>
-            {[2, 3, 4, 5].map((n) => (
-              <button
-                key={n}
-                type="button"
-                onClick={() => setPlayers((p) => (p === n ? null : n))}
-                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums transition ${
-                  players === n ? 'bg-[#D97706] text-white shadow-sm' : 'on-table text-[#574C41]'
-                }`}
-              >
-                {n === 5 ? '5+' : n}
+            <ChevronRight size={17} />
+          </button>
+        )}
+        <section className="club-hero">
+          <div>
+            <p className="club-kicker">
+              <span /> 好友桌游俱乐部
+            </p>
+            <h1>
+              今晚，<em>凑一桌</em>
+              <i>！</i>
+            </h1>
+            <p className="club-desc">一个房间，{visible.length} 款桌游。邀上好友，边玩边换。</p>
+            <div className="club-cta">
+              <button className="club-btn" disabled={actDisabled} onClick={() => void create()}>
+                <Plus size={20} />
+                创建聚会
               </button>
-            ))}
-          </div>
-        </div>
-
-        {!filtering && recent.length > 0 && (
-          <div className="mb-3">
-            <p className="on-table mb-1.5 inline-block rounded-full px-2.5 py-1 text-[11px] font-bold text-[#786B5D]">最近玩过</p>
-            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 no-scrollbar">
-              {recent.map((id) => {
-                const g = visibleGames.find((x) => x.id === id)!;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setPicked(g)}
-                    className="w-[104px] shrink-0 overflow-hidden rounded-2xl border border-[#E7DFD1] bg-[#FFFDF9] text-left shadow-xs active:scale-[0.97] transition"
-                  >
-                    <span className="relative block aspect-[16/10] w-full overflow-hidden">
-                      <GameCoverArt gameId={g.id} isAvailable />
-                    </span>
-                    <span className="block px-2 py-1.5 text-xs font-bold text-[#2C241D]">{g.name}</span>
-                  </button>
-                );
-              })}
+              <button className="club-btn subtle" onClick={() => setJoin(true)}>
+                <DoorOpen size={19} />
+                加入房间
+              </button>
             </div>
           </div>
-        )}
-
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {shownGames.map((game) => (
-            <GameTile key={game.id} game={game} busy={busyGame === game.id} onOpen={() => setPicked(game)} />
-          ))}
+        </section>
+        <div className="club-context">
+          <Link to="/profile#membership">
+            {isSupporter(user)
+              ? '桌友会员 · 全桌畅玩'
+              : friendQuota?.allowance
+                ? allowanceText(friendQuota.allowance)
+                : limit
+                  ? '今日好友局剩余 ' + left + '/' + limit + ' 局 · 单人陪练不限'
+                  : '好友局不限次数'}
+            <ChevronRight size={15} />
+          </Link>
+          {user?.isGuest && <button onClick={() => setAuthOpen(true)}>登录 / 绑定账号</button>}
         </div>
-        {shownGames.length === 0 && (
-          <div className="on-table rounded-2xl px-4 py-6 text-center text-sm text-[#786B5D]">
-            没有符合条件的游戏。
+        {history.length > 0 && !filtered && (
+          <section className="recent-row">
+            <h2>
+              <History size={17} />
+              最近玩过
+            </h2>
+            <div>
+              {history.map((g) => (
+                <Tile key={g.id} small game={g} open={() => setPicked(g)} />
+              ))}
+            </div>
+          </section>
+        )}
+        <section className="club-discover" aria-label="场景推荐">
+          <div className="club-title">
+            <h2>
+              <Sparkles />
+              {filtered ? '适合这一桌' : '今晚玩什么？'}
+              {prefs.difficulty && <small>{prefs.difficulty} 星</small>}
+            </h2>
+            {filtered && (
+              <button onClick={clear}>
+                重置筛选
+                <X size={15} />
+              </button>
+            )}
+            {!filtered && picks.length > 4 && (
+              <button onClick={() => setRotation((rotation + 4) % picks.length)}>
+                换一批
+                <ArrowRight size={16} />
+              </button>
+            )}
+          </div>
+          <div className="club-filters">
+            <label>
+              <Users />
+              <select
+                aria-label="参与人数"
+                value={prefs.count ?? ''}
+                onChange={(e) => update({ ...prefs, count: Number(e.target.value) || undefined })}
+              >
+                <option value="">几个人</option>
+                {counts.map((n) => (
+                  <option key={n} value={n}>
+                    {n} 人
+                  </option>
+                ))}
+              </select>
+              <ChevronDown />
+            </label>
+            <label>
+              <Clock3 />
+              <select
+                aria-label="可用时间"
+                value={prefs.minutes ?? ''}
+                onChange={(e) => update({ ...prefs, minutes: Number(e.target.value) || undefined })}
+              >
+                <option value="">多长时间</option>
+                {[10, 15, 20, 30, 45, 60, 90].map((n) => (
+                  <option key={n} value={n}>
+                    {n} 分钟
+                  </option>
+                ))}
+              </select>
+              <ChevronDown />
+            </label>
+            <label>
+              <SlidersHorizontal />
+              <select
+                aria-label="聚会场景"
+                value={prefs.mood ?? ''}
+                onChange={(e) => update({ ...prefs, mood: (e.target.value || undefined) as Mood | undefined })}
+              >
+                <option value="">想玩哪种</option>
+                {Object.entries(MOODS).map(([id, t]) => (
+                  <option key={id} value={id}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown />
+            </label>
             <button
-              type="button"
-              onClick={() => {
-                setQuery('');
-                setShelf('all');
-                setPlayers(null);
-              }}
-              className="ml-1 font-bold text-[#B45309] underline underline-offset-2"
+              className="club-easy"
+              aria-pressed={!!prefs.beginner}
+              onClick={() => update({ ...prefs, difficulty: undefined, beginner: !prefs.beginner })}
             >
-              看全部
+              <span>{prefs.beginner && <Check size={13} />}</span>新手友好
+            </button>
+            <button className="club-btn shuffle" disabled={!games.length} onClick={recommend}>
+              <Dices size={19} />
+              帮我选一款
             </button>
           </div>
-        )}
-      </section>
-
-      {/* Footer; filing numbers appear only when configured */}
-      <footer className="mt-8 pt-4 border-t border-[#E7DFD1]/80 text-center text-[11px] text-[#9A8E80] space-y-1">
-        <p>partygame · 好友聚会桌游空间（无广告 · 全部玩法平等开放）</p>
-        <p className="flex flex-wrap items-center justify-center gap-x-3">
-          <Link to="/privacy" className="underline underline-offset-2">
-            隐私说明
-          </Link>
+          {prefs.minutes && (
+            <p className="text-xs mb-3 text-[#716554]">按预计最短时长筛选，优先推荐时间更充裕的游戏。</p>
+          )}
+          {!filtered && (
+            <div className="club-grid">
+              {featuredRow.map((g) => (
+                <Tile key={g.id} game={g} open={() => setPicked(g)} />
+              ))}
+            </div>
+          )}
+        </section>
+        <section id="library" className={filtered ? 'club-results' : undefined}>
+          <div className="club-title">
+            <h2 aria-live="polite">
+              <Gamepad2 />
+              {filtered ? '匹配游戏' : '全部游戏'} <small>{games.length}</small>
+            </h2>
+            <label className="club-search">
+              <Search size={17} />
+              <input
+                type="search"
+                aria-label="搜索桌游"
+                placeholder="搜索游戏"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+          </div>
+          <div className="club-tabs">
+            {[{ id: 'all' as const, name: '全部' }, ...GAME_CATEGORIES].map((c) => (
+              <button key={c.id} aria-pressed={category === c.id} onClick={() => setCategory(c.id)}>
+                {c.name}
+              </button>
+            ))}
+            <label className="club-difficulty">
+              <select
+                aria-label="游戏难度"
+                value={prefs.beginner ? 'beginner' : (prefs.difficulty ?? '')}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  update({
+                    ...prefs,
+                    beginner: value === 'beginner',
+                    difficulty: (Number(value) || undefined) as DiscoveryFilter['difficulty'],
+                  });
+                }}
+              >
+                <option value="">全部难度</option>
+                <option value="beginner">新手友好</option>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <option value={star} key={star}>
+                    难度 {star} 星
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={15} />
+            </label>
+          </div>
+          <div className="club-grid">
+            {games.map((g) => (
+              <Tile key={g.id} game={g} open={() => setPicked(g)} />
+            ))}
+          </div>
+          {!games.length && (
+            <div className="club-blank">
+              没有找到合适的桌游。<button onClick={clear}>查看全部</button>
+            </div>
+          )}
+        </section>
+        <footer className="club-footer">
+          <Brand />
+          <Link to="/privacy">隐私说明</Link>
           {SITE_ICP && (
             <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">
               {SITE_ICP}
@@ -407,157 +481,65 @@ export function HomePage() {
               {SITE_POLICE}
             </a>
           )}
-        </p>
-      </footer>
-
-      {picked && (
-        <GameSheet
-          game={picked}
-          busy={busyGame === picked.id}
-          disabled={loading}
-          onClose={() => setPicked(null)}
-          onCreate={() => void handleCreateRoom(picked.id)}
-        />
-      )}
-
-      {pickerOpen && (
+        </footer>
+      </div>
+      {!!pool.length && (
         <GamePicker
-          busyGame={busyGame}
-          disabled={loading}
-          disabledGames={disabledGames}
-          onClose={() => setPickerOpen(false)}
-          onCreate={(id) => void handleCreateRoom(id)}
+          pool={pool}
+          close={() => draw([])}
+          busy={actDisabled}
+          launch={(g, practice) => void create(g.id, practice)}
         />
       )}
-
-      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
-    </div>
-  );
-}
-
-function GameMeta({ game, size = 'sm' }: { game: GameCatalogEntry; size?: 'sm' | 'md' }) {
-  const text = size === 'sm' ? 'text-[11px]' : 'text-xs';
-  const icon = size === 'sm' ? 'w-3 h-3' : 'w-3.5 h-3.5';
-  return (
-    <span className={`flex items-center gap-2 ${text} text-[#8C7E6F] font-medium`}>
-      <span className="inline-flex items-center gap-0.5">
-        <Users className={icon} />
-        {game.minPlayers === game.maxPlayers ? game.minPlayers : `${game.minPlayers}–${game.maxPlayers}`} 人
-      </span>
-      <span className="inline-flex items-center gap-0.5">
-        <Clock className={icon} />
-        {game.estimatedMinutes.replace(' 分钟', ' 分')}
-      </span>
-    </span>
-  );
-}
-
-/** One game in the catalog grid: cover, name, one-line pitch, players and length. */
-function GameTile({ game, busy, onOpen }: { game: GameCatalogEntry; busy: boolean; onOpen: () => void }) {
-  const isAvailable = game.status === 'available';
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className={`group text-left rounded-2xl border overflow-hidden transition active:scale-[0.97] hover:-translate-y-0.5 hover:shadow-md ${
-        isAvailable ? 'bg-[#FFFDF9] border-[#E7DFD1] shadow-sm' : 'bg-[#FAF6EE]/90 border-[#E7DFD1]/80'
-      }`}
-    >
-      <div className="relative aspect-[3/2] overflow-hidden bg-[#EFE7D8]">
-        <GameCoverArt gameId={game.id} isAvailable={isAvailable} />
-        {isAvailable && game.isNew && (
-          <span className="absolute top-1.5 left-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold shadow-xs bg-emerald-500 text-white">
-            新上线
-          </span>
-        )}
-        {busy && (
-          <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-xs font-bold text-white">建房中…</span>
-        )}
-      </div>
-      <div className="px-2.5 pt-2 pb-2.5">
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: game.accentColor }} />
-          <h3 className={`text-[15px] font-bold leading-tight truncate ${isAvailable ? 'text-[#2C241D]' : 'text-[#786B5D]'}`}>{game.name}</h3>
-        </div>
-        <p className="mt-0.5 text-[11px] leading-4 text-[#786B5D] truncate">{game.subtitle}</p>
-        <div className="mt-1.5">
-          <GameMeta game={game} />
-        </div>
-      </div>
-    </button>
-  );
-}
-
-/** Game details: the full pitch and the button that opens a room. */
-function GameSheet({
-  game,
-  busy,
-  disabled,
-  onClose,
-  onCreate,
-}: {
-  game: GameCatalogEntry;
-  busy: boolean;
-  disabled: boolean;
-  onClose: () => void;
-  onCreate: () => void;
-}) {
-  const isAvailable = game.status === 'available';
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] md:items-center md:p-6"
-      onClick={onClose}
-    >
-      <div
-        className="relative w-full max-w-lg overflow-hidden rounded-t-3xl md:rounded-3xl bg-[#FFFDF9] shadow-2xl animate-sheet-up"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="relative aspect-[3/2] max-h-64 w-full bg-[#EFE7D8]">
-          <GameCoverArt gameId={game.id} isAvailable={isAvailable} />
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/40 text-white flex items-center justify-center backdrop-blur-sm"
-          aria-label="关闭"
-        >
-          <X className="w-4 h-4" />
-        </button>
-        <div className="p-4 pb-5 safe-bottom">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: game.accentColor }} />
-            <h3 className="text-lg font-extrabold text-[#2C241D]">{game.name}</h3>
-            {isAvailable && game.isNew && (
-              <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[11px] font-bold text-white">新上线</span>
-            )}
-          </div>
-          <p className="mt-0.5 text-xs font-medium text-[#786B5D]">{game.subtitle}</p>
-          <p className="mt-3 text-[13px] leading-relaxed text-[#3B2F25]">{game.description}</p>
-          <div className="mt-3">
-            <GameMeta game={game} size="md" />
-          </div>
-          {isAvailable ? (
-            <button
-              type="button"
-              disabled={disabled || busy}
-              onClick={onCreate}
-              className="mt-4 w-full flex items-center justify-center gap-1.5 rounded-2xl bg-[#D97706] hover:bg-[#B45309] disabled:opacity-60 text-white h-12 text-sm font-bold shadow-sm active:scale-[0.98] transition fx-ripple"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{busy ? '建房中…' : '创建房间，邀请好友'}</span>
+      {picked && !disabledGames.includes(picked.id) && (
+        <GameIntro
+          game={picked}
+          close={() => {
+            setPicked(null);
+            if (linkedGame) setCategory(category);
+          }}
+          busy={actDisabled}
+          launch={(practice) => void create(picked.id, practice)}
+        />
+      )}
+      {join && (
+        <Sheet title="加入好友房间" onClose={() => setJoin(false)}>
+          <form
+            className="club-join"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (isValidRoomCode(code)) {
+                sound.unlock();
+                navigate('/room/' + code);
+              }
+            }}
+          >
+            <label>
+              输入好友发来的 6 位房间码
+              <input
+                aria-label="房间码"
+                value={code}
+                placeholder="房间码"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                onChange={(e) =>
+                  setCode(normalizeRoomCode(e.target.value.match(/\/room\/([a-z0-9]{6})/i)?.[1] ?? e.target.value))
+                }
+              />
+            </label>
+            <button className="club-btn" disabled={loading || !isValidRoomCode(code)}>
+              进房 <ArrowRight size={17} />
             </button>
-          ) : (
-            <div className="mt-4 w-full rounded-2xl bg-[#EDE6D8] text-[#786B5D] h-12 flex items-center justify-center text-sm font-semibold">
-              敬请期待
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+          </form>
+        </Sheet>
+      )}
+      {shop && (
+        <Suspense fallback={null}>
+          <ShopSheet onClose={() => setShop(false)} />
+        </Suspense>
+      )}
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+    </main>
   );
 }

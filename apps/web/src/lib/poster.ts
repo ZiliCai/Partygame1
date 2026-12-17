@@ -1,5 +1,5 @@
 import { matchStatLine } from './matchStats';
-import { AVATARS, getAvatarById, GAME_CATALOG, type MatchResult } from '@partygame/shared';
+import { AVATARS, getAvatarById, GAME_CATALOG, isStoryGame, type MatchResult } from '@partygame/shared';
 
 /** Portraits are drawn onto the canvas, so load them ahead of time. */
 const avatarImages = new Map<string, HTMLImageElement>();
@@ -28,9 +28,11 @@ function drawRoundRect(
   ctx.closePath();
 }
 
-export function generateSettlementPoster(roomCode: string, result: MatchResult): string {
+export function generateSettlementPoster(roomCode: string, result: MatchResult, ending?: string): string {
   const width = 750;
-  const height = 1040;
+  const story = isStoryGame(result.gameType);
+  const team = story && !['starlit', 'express'].includes(result.gameType);
+  const height = 472 + 142 * Math.max(story ? 1 : 4, result.participants.length);
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -58,7 +60,7 @@ export function generateSettlementPoster(roomCode: string, result: MatchResult):
 
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '700 48px "PingFang SC", sans-serif';
-  ctx.fillText(`${gameTitle} · 战局结算`, 68, 156);
+  ctx.fillText(gameTitle + ' · ' + (ending ?? '战局结算'), 68, 156, width - 136);
 
   const mins = Math.floor(result.durationSec / 60);
   const secs = result.durationSec % 60;
@@ -78,7 +80,7 @@ export function generateSettlementPoster(roomCode: string, result: MatchResult):
 
   // Rankings container
   ctx.fillStyle = '#FFFDF9';
-  drawRoundRect(ctx, 32, 272, width - 64, 620, 28);
+  drawRoundRect(ctx, 32, 272, width - 64, height - 420, 28);
   ctx.fill();
   ctx.strokeStyle = '#E7DFD1';
   ctx.lineWidth = 2;
@@ -96,7 +98,8 @@ export function generateSettlementPoster(roomCode: string, result: MatchResult):
 
     const avatar = getAvatarById(p.avatarId);
     ctx.font = '44px sans-serif';
-    ctx.fillText(medals[idx] ?? `#${p.rank}`, 82, rowY + 74);
+    ctx.fillStyle = isWinner ? '#B45309' : '#77624E';
+    ctx.fillText(team ? (isWinner ? '✦' : '◇') : medals[p.rank - 1] ?? '#' + p.rank, 82, rowY + 74, 56);
 
     ctx.fillStyle = avatar.bg;
     ctx.beginPath();
@@ -122,16 +125,16 @@ export function generateSettlementPoster(roomCode: string, result: MatchResult):
     ctx.fillStyle = '#2C241D';
     ctx.font = '700 28px "PingFang SC", sans-serif';
     const nameStr = p.isBot ? `${p.nickname} (AI)` : p.nickname;
-    ctx.fillText(nameStr, 240, rowY + 52);
+    ctx.fillText(nameStr, 240, rowY + 52, width - 450);
 
     ctx.fillStyle = '#786B5D';
     ctx.font = '500 21px "PingFang SC", sans-serif';
-    ctx.fillText(matchStatLine(result.gameType, p.stats), 240, rowY + 90);
+    ctx.fillText(matchStatLine(result.gameType, p.stats), 240, rowY + 90, width - 448);
 
     ctx.fillStyle = isWinner ? '#B45309' : '#574C41';
     ctx.font = '700 26px "PingFang SC", sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(`第 ${p.rank} 名`, width - 84, rowY + 68);
+    ctx.fillText(team ? (isWinner ? '获胜' : '未胜') : '第 ' + p.rank + ' 名', width - 84, rowY + 68);
     ctx.textAlign = 'left';
   });
 
@@ -139,10 +142,10 @@ export function generateSettlementPoster(roomCode: string, result: MatchResult):
   ctx.fillStyle = '#786B5D';
   ctx.font = '500 22px "PingFang SC", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('长按保存战绩海报，发到好友群一起开黑！', width / 2, 952);
+  ctx.fillText('长按保存战绩海报，发到好友群一起开黑！', width / 2, height - 88);
   ctx.fillStyle = '#A89B8C';
   ctx.font = '500 18px "PingFang SC", sans-serif';
-  ctx.fillText('partygame · 手机点开即玩的好友桌游空间', width / 2, 990);
+  ctx.fillText('partygame · 手机点开即玩的好友桌游空间', width / 2, height - 50);
   ctx.textAlign = 'left';
 
   return canvas.toDataURL('image/png');

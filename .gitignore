@@ -4,6 +4,7 @@ dist
 *.log
 .env
 .env.*
+!deploy/.env.example
 data/*.db
 data/*.db-wal
 data/*.db-shm

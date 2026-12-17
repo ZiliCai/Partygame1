@@ -168,6 +168,27 @@ describe('awarding experience', () => {
     expect(db.useItem(b.id, 'egg')).toBe(false);
   });
 
+  it('sells voice packs once each, and only owned packs can be used', async () => {
+    const db = freshDb();
+    const a = (await db.registerUser({ username: 'voice1', password: 'secret123' })).user;
+    expect(a.voicePacks).toEqual([]);
+    expect(a.voicePack).toBeNull();
+    expect(() => db.setVoicePack(a.id, 'ceo')).toThrow('还没有');
+    setCoins(db, a.id, 100);
+    expect(() => db.buyVoicePack(a.id, 'ceo')).toThrow('金币不够');
+    setCoins(db, a.id, 400);
+    const u = db.buyVoicePack(a.id, 'ceo');
+    expect(u.voicePacks).toEqual(['ceo']);
+    expect(u.voicePack).toBe('ceo');
+    expect(u.coins).toBe(250);
+    expect(() => db.buyVoicePack(a.id, 'ceo')).toThrow('已经有');
+    expect(() => db.buyVoicePack(a.id, 'nonsense')).toThrow('没有这个语音包');
+    expect(db.buyVoicePack(a.id, 'yinyang').voicePacks).toEqual(['yinyang', 'ceo']);
+    expect(db.setVoicePack(a.id, 'ceo').voicePack).toBe('ceo');
+    expect(db.setVoicePack(a.id, null).voicePack).toBeNull();
+    expect(() => db.setVoicePack(a.id, 'sweet')).toThrow('还没有');
+  });
+
   it('pays practice coins for the first few practice matches a day only', async () => {
     const db = freshDb();
     const a = (await db.registerUser({ username: 'prac11', password: 'secret123' })).user;

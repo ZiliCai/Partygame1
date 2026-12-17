@@ -1,4 +1,4 @@
-import type { GameType } from '@partygame/shared';
+import { STORY_LIBRARY, storyMap, type GameType } from '@partygame/shared';
 
 interface GameCoverArtProps {
   gameId: GameType;
@@ -7,6 +7,7 @@ interface GameCoverArtProps {
 
 /** Cover illustrations (generated with codex, see apps/web/public/assets). */
 const COVERS: Record<GameType, { src: string; alt: string; position?: string }> = {
+  ...storyMap((id) => ({ src: '/assets/' + id + '/cover.webp', alt: STORY_LIBRARY[id].alt })),
   ludo: { src: '/assets/cover-ludo.jpg', alt: '飞行棋封面：四色玩具飞机飞过棋盘' },
   valley: { src: '/assets/valley/cover.jpg', alt: '山谷集市封面：山坡上的风车、石拱桥和小镇' },
   talisman: { src: '/assets/talisman/cover.jpg', alt: '糊涂符师封面：三个小道童坐在桌后，符架面朝外' },
@@ -44,6 +45,7 @@ export function GameCoverArt({ gameId, isAvailable }: GameCoverArtProps) {
   const cover = COVERS[gameId];
   return (
     <img
+      decoding="async" loading="lazy"
       src={cover.src}
       alt={cover.alt}
       draggable={false}

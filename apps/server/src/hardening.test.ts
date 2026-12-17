@@ -6,7 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, describe, expect, it } from 'vitest';
 import { io as ioClient, type Socket } from 'socket.io-client';
 import {
-  GAME_CATALOG, gameSupportsBotLevels, arknovaEngine, avalonEngine, citadelsEngine, codenamesEngine, duelEngine, fengshengEngine, foundryEngine, driftEngine, gomokuEngine, xiangqiEngine, holdemEngine, dengyanEngine, drawEngine, doudizhuEngine, guandanEngine, gemsEngine, greedEngine, isleEngine,
+  GAME_CATALOG, STORY_ENGINES, gameSupportsBotLevels, arknovaEngine, avalonEngine, citadelsEngine, codenamesEngine, duelEngine, fengshengEngine, foundryEngine, driftEngine, gomokuEngine, xiangqiEngine, holdemEngine, dengyanEngine, drawEngine, doudizhuEngine, guandanEngine, gemsEngine, greedEngine, isleEngine,
   lastcardEngine, luckyboxEngine, ludoEngine, monopolyEngine, mosaicEngine, railwayEngine, sixthEngine, talismanEngine, valleyEngine,
   type GameEngine, type RoomSeat, type RoomState,
 } from '@partygame/shared';
@@ -21,6 +21,7 @@ type App = Awaited<ReturnType<typeof createApp>>;
 type Ack<T = any> = { ok: boolean; data?: T; error?: string; code?: string };
 
 const ENGINES: Record<string, GameEngine<any, any, any, any>> = {
+  ...STORY_ENGINES,
   arknova: arknovaEngine, avalon: avalonEngine, citadels: citadelsEngine, codenames: codenamesEngine, duel: duelEngine,
   drift: driftEngine, fengsheng: fengshengEngine, foundry: foundryEngine, gems: gemsEngine, greed: greedEngine, isle: isleEngine, lastcard: lastcardEngine,
   luckybox: luckyboxEngine, ludo: ludoEngine, monopoly: monopolyEngine, mosaic: mosaicEngine, railway: railwayEngine, sixth: sixthEngine,
@@ -64,7 +65,7 @@ async function start(options: CreateAppOptions = {}) {
 }
 
 const EVENTS = ['room:create', 'room:join', 'room:sync', 'room:leave', 'room:ready', 'room:update_config', 'room:add_bot',
-  'room:set_seats', 'room:set_bot_level', 'room:remove_bot', 'room:start', 'room:rematch', 'game:action', 'room:emote',
+  'room:set_seats', 'room:set_bot_level', 'room:remove_bot', 'room:start', 'room:rematch', 'room:party', 'game:action', 'room:emote',
   'room:treat', 'room:confetti', 'room:prank', 'game:stroke'];
 
 describe('malformed messages', () => {
@@ -242,7 +243,7 @@ describe('invites', () => {
     expect((await api('/api/config')).body).toEqual({
       inviteRequired: true,
       disabledGames: [],
-      freeDailyFriendMatches: 2,
+      freeDailyFriendMatches: 5,
       hardBotMembersOnly: true,
     });
     expect((await api('/api/auth/guest', {})).body.code).toBe('INVITE_REQUIRED');
@@ -717,7 +718,7 @@ describe('Plan A membership gates, quota & theme share', () => {
   });
 
   it('allows unlimited solo+AI starts, caps non-member multi-human starts at 2/day, and unblocks when any seated friend activates membership', async () => {
-    const { app, api, guest, connect, call } = await start();
+    const { app, api, guest, connect, call } = await start({freeDailyFriendMatches:2});
     const host = await guest();
     const friend = await guest();
     const sHost = await connect(host.token);

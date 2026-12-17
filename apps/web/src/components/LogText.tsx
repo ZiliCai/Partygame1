@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { Fragment, useMemo, type ReactNode } from 'react';
 
 /**
  * One look for every game's log: player names and game items stand out the same way everywhere.
@@ -13,7 +13,9 @@ export type LogMarker = (text: string) => ReactNode;
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-export function makeLogMarker(names: readonly LogName[], terms: readonly string[] = []): LogMarker {
+export function makeLogMarker(
+  names: readonly LogName[], terms: readonly string[] = [], renderText?: (text: string) => ReactNode,
+): LogMarker {
   const nameMap = new Map<string, LogName>();
   for (const n of names) if (n.name.trim()) nameMap.set(n.name, n);
   const termSet = new Set(terms.filter((t) => t.trim() && !nameMap.has(t)));
@@ -21,12 +23,14 @@ export function makeLogMarker(names: readonly LogName[], terms: readonly string[
   const tokens = [...nameMap.keys(), ...termSet].sort((a, b) => b.length - a.length);
   // Anything an engine already set off in 【】 or 「」 is an item too; the brackets are dropped.
   const re = new RegExp(['【[^】]{1,24}】', '「[^」]{1,24}」', ...tokens.map(escape)].join('|'), 'g');
+  // Only decorate the text between existing markers. Never split a name into rule terms.
+  const plain = (text: string, at: number) => renderText ? <Fragment key={at}>{renderText(text)}</Fragment> : text;
   return (text) => {
     const out: ReactNode[] = [];
     let last = 0;
     for (const m of text.matchAll(re)) {
       const at = m.index ?? 0;
-      if (at > last) out.push(text.slice(last, at));
+      if (at > last) out.push(plain(text.slice(last, at), last));
       const bracketed = /^[【「]/.test(m[0]);
       const name = bracketed ? undefined : nameMap.get(m[0]);
       out.push(
@@ -40,8 +44,8 @@ export function makeLogMarker(names: readonly LogName[], terms: readonly string[
       );
       last = at + m[0].length;
     }
-    if (last === 0) return text;
-    if (last < text.length) out.push(text.slice(last));
+    if (last === 0) return plain(text, 0);
+    if (last < text.length) out.push(plain(text.slice(last), last));
     return <>{out}</>;
   };
 }

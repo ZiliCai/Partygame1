@@ -1,5 +1,6 @@
 import {
   ARK_BONUS_TILE_INFO, ARK_CONTINENTS, ARK_UNIVERSITY_INFO, BUILDING_KINDS, GEM_COLORS, ISLE_RES, LANDMARKS, LC_COLORS, RAIL_COLORS, TOKEN_COLORS,
+  storyMap,
   type GameType,
 } from '@partygame/shared';
 
@@ -57,6 +58,7 @@ const continent = oneOf(...ARK_CONTINENTS);
 const NONE: Shape = {};
 
 export const ACTION_SCHEMAS: Record<GameType, GameSchema> = {
+  ...storyMap(() => ({ decide: { step: int(1, 200), key: id } })),
   ludo: { roll: NONE, move: { pieceId: int(0, 3) } },
   gems: {
     take: { colors: list(oneOf(...GEM_COLORS), 3) },

@@ -1,3 +1,4 @@
+import { PartyStore } from './partyStore.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -5,6 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { promisify } from 'node:util';
 import {
   AVATARS,
+  storyMap,
   BADGES,
   WEEKLY_GOALS,
   WEEKLY_GOAL_XP,
@@ -46,6 +48,10 @@ import {
   type UserProfile,
   type UserStats,
   ROOM_CODE_ALPHABET,
+  VOICE_PACKS,
+  getVoicePack,
+  isVoicePackId,
+  type VoicePackId,
 } from '@partygame/shared';
 import { checkPassword, cleanNickname, cleanUsername, type NicknameRules } from '../lib/validate.js';
 
@@ -64,6 +70,11 @@ interface UserRow {
   leaderboard_hidden: number | null;
   items_json: string | null;
   coins: number | null;
+  voice_packs_json: string | null;
+  voice_pack: string | null;
+  hide_awards: number;
+  trial_used: number;
+  entrance: number;
   created_at: number;
   updated_at: number;
 }
@@ -154,6 +165,15 @@ function parseItems(json: string | null | undefined): GrowthItems {
   }
 }
 
+function parseVoicePacks(raw: string | null): VoicePackId[] {
+  try {
+    const list = JSON.parse(raw ?? '[]');
+    return Array.isArray(list) ? VOICE_PACKS.map((p) => p.id).filter((id) => list.includes(id)) : [];
+  } catch {
+    return [];
+  }
+}
+
 function rowToProfile(row: UserRow): UserProfile {
   const supporterUntil = row.supporter_until ?? null;
   const theme: TableThemeId = isTableThemeId(row.table_theme) ? row.table_theme : 'classic';
@@ -167,16 +187,22 @@ function rowToProfile(row: UserRow): UserProfile {
     tableTheme: theme,
     xp: row.xp ?? 0,
     titleId: row.title_id ?? null,
-    frameId: row.frame_id ?? null,
+    frameId: getGrowthFrame(row.frame_id)?.member && !isSupporter({supporterUntil}) ? null : row.frame_id ?? null,
     leaderboardHidden: row.leaderboard_hidden === 1,
     items: parseItems(row.items_json),
     coins: row.coins ?? COINS_START,
+    voicePacks: parseVoicePacks(row.voice_packs_json),
+    voicePack: isVoicePackId(row.voice_pack) && (!getVoicePack(row.voice_pack)?.member || isSupporter({supporterUntil})) ? row.voice_pack : null,
+    trialUsed: !!row.trial_used,
+    hideAwards: !!row.hide_awards,
+    entrance: !!row.entrance && isSupporter({supporterUntil}),
     createdAt: row.created_at,
   };
 }
 
 export class AppDatabase {
   private readonly db: DatabaseSync;
+  readonly parties:PartyStore;
 
   constructor(
     dbPath = path.resolve(process.cwd(), 'data/partygame.db'),
@@ -191,6 +217,7 @@ export class AppDatabase {
     // The admin tool writes from another process while the server runs.
     this.db.exec('PRAGMA busy_timeout = 5000;');
     this.initSchema();
+    this.parties = new PartyStore(this.db);
   }
 
   private initSchema(): void {
@@ -296,6 +323,11 @@ export class AppDatabase {
     if (!cols.has('leaderboard_hidden')) this.db.exec('ALTER TABLE users ADD COLUMN leaderboard_hidden INTEGER NOT NULL DEFAULT 0;');
     if (!cols.has('items_json')) this.db.exec("ALTER TABLE users ADD COLUMN items_json TEXT NOT NULL DEFAULT '{}';");
     if (!cols.has('treats_used')) this.db.exec('ALTER TABLE users ADD COLUMN treats_used INTEGER NOT NULL DEFAULT 0;');
+    for(const setting of ['hide_awards','trial_used','entrance']) {
+      if(!cols.has(setting)) this.db.exec('ALTER TABLE users ADD COLUMN '+setting+' INTEGER NOT NULL DEFAULT 0');
+    }
+    if (!cols.has('voice_packs_json')) this.db.exec("ALTER TABLE users ADD COLUMN voice_packs_json TEXT NOT NULL DEFAULT '[]';");
+    if (!cols.has('voice_pack')) this.db.exec('ALTER TABLE users ADD COLUMN voice_pack TEXT;');
     if (!cols.has('coins')) this.db.exec(`ALTER TABLE users ADD COLUMN coins INTEGER NOT NULL DEFAULT ${COINS_START};`);
 
     // Growth ledger: one row per human per finished match (constants/growth.ts has the rules).
@@ -453,6 +485,7 @@ export class AppDatabase {
           )
           .run(now - 86_400_000).changes,
       );
+      this.parties.purge(now);
       return { sessions, guests };
     });
   }
@@ -675,6 +708,13 @@ export class AppDatabase {
     return rowToProfile(row);
   }
 
+  tryMembership(userId:string):UserProfile {
+    const now=Date.now();
+    const res=this.db.prepare('UPDATE users SET trial_used=1,supporter_until=? WHERE id=? AND is_guest=0 AND trial_used=0 AND COALESCE(supporter_until,0) BETWEEN 0 AND ?').run(now+3*86400000,userId,now);
+    if(!res.changes) throw new Error('需要已绑定的非会员账号，每个账号限体验一次');
+    return this.getUser(userId)!;
+  }
+
   updateProfile(
     userId: string,
     updates: {
@@ -684,6 +724,8 @@ export class AppDatabase {
       titleId?: unknown;
       frameId?: unknown;
       leaderboardHidden?: unknown;
+      hideAwards?: unknown;
+      entrance?: unknown;
     },
   ): UserProfile {
     const current = this.db
@@ -726,26 +768,30 @@ export class AppDatabase {
       else {
         const f = getGrowthFrame(typeof updates.frameId === 'string' ? updates.frameId : null);
         if (!f) throw new Error('头像框无效');
+        if (f.member && !isSupporter(rowToProfile(current))) throw new Error('月桂头像框是会员装扮');
         if (level < f.level) throw new Error(`头像框「${f.name}」需要 Lv.${f.level}`);
         frameId = f.id;
       }
     }
+    const hideAwards = typeof updates.hideAwards === 'boolean' ? Number(updates.hideAwards) : current.hide_awards;
+    if(updates.entrance===true && !isSupporter(rowToProfile(current))) throw new Error('入场特效是会员装扮');
+    const entrance = typeof updates.entrance === 'boolean' ? Number(updates.entrance) : current.entrance;
     const hidden =
       typeof updates.leaderboardHidden === 'boolean' ? (updates.leaderboardHidden ? 1 : 0) : (current.leaderboard_hidden ?? 0);
 
     this.db
       .prepare(
         `UPDATE users SET nickname = ?, avatar_id = ?, table_theme = ?, title_id = ?, frame_id = ?,
-         leaderboard_hidden = ?, updated_at = ? WHERE id = ?`,
+         leaderboard_hidden = ?, hide_awards = ?, entrance = ?, updated_at = ? WHERE id = ?`,
       )
-      .run(nickname, avatarId, tableTheme, titleId, frameId, hidden, Date.now(), userId);
+      .run(nickname, avatarId, tableTheme, titleId, frameId, hidden, hideAwards, entrance, Date.now(), userId);
 
     const row = this.db.prepare('SELECT * FROM users WHERE id = ?').get(userId) as unknown as UserRow;
     return rowToProfile(row);
   }
 
   /** `treatUserId`: the host who put a treat card on this match; the card is used here if it applies. */
-  saveMatchResult(roomCode: string, result: MatchResult, treatUserId?: string | null): string {
+  saveMatchResult(roomCode: string, result: MatchResult, treatUserId?: string | null, party?:{id:string;report:import('@partygame/shared').PartyReport}): string {
     const matchId = `m_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
     const winner = result.participants.find((p) => p.seatIndex === result.winnerSeatIndex);
 
@@ -785,6 +831,7 @@ export class AppDatabase {
         );
       }
       this.awardGrowth(matchId, result, treatUserId ?? null);
+      if (party) this.parties.save(party.id,party.report);
       this.db.exec('COMMIT');
     } catch (err) {
       this.db.exec('ROLLBACK');
@@ -803,7 +850,7 @@ export class AppDatabase {
          JOIN matches m ON m.id = mp.match_id
          WHERE mp.user_id = ? AND mp.is_bot = 0
          ORDER BY m.finished_at DESC
-         LIMIT 100`,
+         LIMIT 20`,
       )
       .all(userId) as Array<{
       match_id: string;
@@ -845,6 +892,7 @@ export class AppDatabase {
       mosaic: emptyGameEntry('mosaic'),
       duel: emptyGameEntry('duel'),
       foundry: emptyGameEntry('foundry'),
+      ...storyMap(emptyGameEntry),
       drift: emptyGameEntry('drift'),
       gomoku: emptyGameEntry('gomoku'),
       xiangqi: emptyGameEntry('xiangqi'),
@@ -858,16 +906,18 @@ export class AppDatabase {
     let totalMatches = 0;
     let totalWins = 0;
 
-    for (const row of rows) {
+    // Stream lifetime results independently of the short recent-history page.
+    const all = this.db.prepare(`SELECT m.game_type,mp.rank,mp.stats_json FROM match_participants mp
+      JOIN matches m ON m.id=mp.match_id WHERE mp.user_id=? AND mp.is_bot=0`).iterate(userId);
+    for (const row of all as unknown as Iterable<Pick<typeof rows[number],'game_type'|'rank'|'stats_json'>>) {
       totalMatches += 1;
-      if (row.rank === 1) totalWins += 1;
 
       const entry = byGame[row.game_type] ?? emptyGameEntry(row.game_type);
       entry.matches += 1;
-      if (row.rank === 1) entry.wins += 1;
-
+      let won=row.rank===1;
       try {
         const parsed = JSON.parse(row.stats_json) as Record<string, unknown>;
+        if((row.game_type==='gomoku'||row.game_type==='xiangqi')&&parsed.draw===1)won=false;
         for (const [key, val] of Object.entries(parsed)) {
           if (typeof val === 'number') {
             entry.highlights[key] = (entry.highlights[key] ?? 0) + val;
@@ -876,6 +926,7 @@ export class AppDatabase {
       } catch {
         // ignore malformed stats json
       }
+      if(won){totalWins++;entry.wins++;}
     }
 
     for (const entry of Object.values(byGame)) {
@@ -927,6 +978,10 @@ export class AppDatabase {
       winRate: totalMatches > 0 ? Math.round((totalWins / totalMatches) * 100) : 0,
       byGame,
       recentMatches,
+      companions:isSupporter(this.getUser(userId))
+        ?this.parties.companions(userId)
+        :this.parties.companions(userId).map(({id,nickname,avatarId,games,last})=>({id,nickname,avatarId,games,last})),
+      parties:this.parties.recent(userId),
       growth: this.getGrowth(userId),
     };
   }
@@ -1055,6 +1110,36 @@ export class AppDatabase {
       this.db.prepare('UPDATE users SET coins = ? WHERE id = ?').run(coins - def.price, userId);
       return this.getUser(userId)!;
     });
+  }
+
+  /** Buys a voice pack for good and starts using it. Throws ShopError when owned already or coins are short. */
+  buyVoicePack(userId: string, packId: unknown): UserProfile {
+    const def = getVoicePack(packId);
+    if (!def) throw new ShopError('没有这个语音包');
+    if (def.member) throw new ShopError('这套声音属于会员权益，请直接使用');
+    return this.transaction(() => {
+      const row = this.db.prepare('SELECT coins, voice_packs_json FROM users WHERE id = ?').get(userId) as
+        | { coins: number | null; voice_packs_json: string | null }
+        | undefined;
+      if (!row) throw new ShopError('账号不存在');
+      const owned = parseVoicePacks(row.voice_packs_json);
+      if (owned.includes(def.id)) throw new ShopError('已经有这个语音包了');
+      const coins = row.coins ?? COINS_START;
+      if (coins < def.price) throw new ShopError(`金币不够，还差 ${def.price - coins}`);
+      this.db
+        .prepare('UPDATE users SET coins = ?, voice_packs_json = ?, voice_pack = ? WHERE id = ?')
+        .run(coins - def.price, JSON.stringify([...owned, def.id]), def.id, userId);
+      return this.getUser(userId)!;
+    });
+  }
+
+  /** Picks the voice pack quick phrases are spoken in; null for text only. Only packs owned. */
+  setVoicePack(userId: string, packId: unknown): UserProfile {
+    const user = this.getUser(userId);
+    if (!user) throw new ShopError('账号不存在');
+    if (packId !== null && !(isVoicePackId(packId) && (getVoicePack(packId)?.member ? isSupporter(user) : user.voicePacks?.includes(packId)))) throw new ShopError('还没有这个语音包');
+    this.db.prepare('UPDATE users SET voice_pack = ? WHERE id = ?').run(packId, userId);
+    return this.getUser(userId)!;
   }
 
   /** Uses one item now. False when the player has none left. */
@@ -1247,6 +1332,7 @@ export class AppDatabase {
         `INSERT INTO room_snapshots (code, game_type, status, snapshot_json, updated_at)
          VALUES (?, ?, ?, ?, ?)
          ON CONFLICT(code) DO UPDATE SET
+           game_type = excluded.game_type,
            status = excluded.status,
            snapshot_json = excluded.snapshot_json,
            updated_at = excluded.updated_at`,
@@ -1262,7 +1348,7 @@ export class AppDatabase {
     const cutoff = Date.now() - 1000 * 60 * 60 * 12; // 12 hours
     this.db.prepare('DELETE FROM room_snapshots WHERE updated_at < ?').run(cutoff);
     const rows = this.db
-      .prepare("SELECT code, snapshot_json FROM room_snapshots WHERE status IN ('waiting', 'playing')")
+      .prepare("SELECT code, snapshot_json FROM room_snapshots WHERE status IN ('waiting', 'playing', 'finished')")
       .all() as Array<{ code: string; snapshot_json: string }>;
 
     const result: Array<{ code: string; snapshot: unknown }> = [];

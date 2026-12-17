@@ -310,7 +310,7 @@ export function IsleGameView({ room, view: v, mySeatIndex, onAction, onEmote }: 
   /* ---------- dice ---------- */
   const canRoll = myTurn && v.phase === 'roll' && !freeRoads && !busy;
   const diceEl = (
-    <div className="isle-dice" data-live={canRoll || undefined}>
+    <div className="isle-dice" data-coach={canRoll||undefined} data-live={canRoll || undefined}>
       {[0, 1].map((i) => (
         <Dice3D
           key={i}

@@ -373,7 +373,7 @@ export function CardBack({
 }) {
   return (
     <div
-      className="relative rounded-[6px] flex flex-col items-center justify-center gap-0.5 select-none"
+      className="gem-back relative rounded-[6px] flex flex-col items-center justify-center gap-0.5 select-none"
       style={{
         width,
         height: height ?? width * CARD_RATIO,

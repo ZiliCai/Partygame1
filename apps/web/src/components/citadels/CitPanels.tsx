@@ -1,3 +1,4 @@
+import {RoundExtras} from '../room/RoundExtras';
 import { useEffect, useState } from 'react';
 import {
   Archive,
@@ -790,6 +791,7 @@ export function CitSettlementModal({
           </p>
         )}
 
+        <RoundExtras/>
         <div className="cit-result-foot">
           <button type="button" onClick={onDismiss} className="cit-btn cit-btn-ghost">
             <Eye className="w-4 h-4" />
