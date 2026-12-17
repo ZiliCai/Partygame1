@@ -1036,3 +1036,22 @@ html:is([data-theme='ocean'], [data-theme='twilight']) [data-club-game] .gem-bac
   background: #ffe6cc;
   color: #8f3017;
 }
+
+/* A hint already seen on an earlier turn shrinks to one line; tapping it shows it in full again. */
+.party-coach .coach-text {
+  flex: 1;
+  min-width: 0;
+  text-wrap-style: pretty;
+}
+.party-coach.is-brief .coach-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: pointer;
+}
+/* The full rulebook folds away under the 30-second version. */
+.party-handbook { margin: 12px 0; border: 1px solid #e3d8c5; border-radius: 12px; background: #fffefa; font-size: 14px; }
+.party-handbook summary { min-height: 44px; padding: 11px 13px; font-weight: 700; cursor: pointer; }
+.party-handbook[open] summary { border-bottom: 1px solid #efe5d3; }
+.party-handbook > :not(summary) { padding: 0 13px 12px; }

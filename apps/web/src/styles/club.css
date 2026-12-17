@@ -708,6 +708,7 @@ body:has(.club-home)::before {
 .primer li {
   display: flex;
   gap: 8px;
+  text-wrap-style: pretty;
 }
 .primer b {
   border-radius: 50%;

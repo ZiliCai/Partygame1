@@ -9,7 +9,8 @@ const causes = [
   ['涨潮', '四处压力总和达到 8', '每一个人的片刻迟疑，汇在一起就成了逆行的潮水。'],
   ['断弦', '最高与最低压力相差至少 3', '城市的两端绷成一根弦，只差一点就会断开。'],
 ];
-const times = ['第一日 · 名字', '第二日 · 地点', '第三日 · 回拨'];
+// Each day's event, named in full so a title never reads like a blank to fill in.
+const times = ['第一日 · 有人忘名', '第二日 · 倒影消失', '第三日 · 齿轮反转'];
 const prose = [
   '清晨七时，报童扔来一份三天后的报纸。有人将忘记自己的名字，所在地点压力达到 2 就会触发。',
   '中午十二时，整座城的钟声少了一下。某座地标的倒影将会消失，压力达到 3 就会触发。',
@@ -96,7 +97,7 @@ export const rewindEngine = storyEngine<Clock, RewindBoard>({
     const { keeper, key, route, pressure, day, loop, limit, possible, charged, wax, research, hits, trace } = s.data;
     const truth = s.phase === 'truth';
     return {
-      heading: truth ? '终局 · 还原因果' : '第' + loop + '/' + limit + '轮 · ' + times[day].replace(' · ', ' '),
+      heading: truth ? '终局 · 还原因果' : '第 ' + loop + ' / ' + limit + ' 轮 · ' + times[day].split(' · ')[0],
       excerpt: truth ? '最后一次回拨之前，拼出完整的因果链。每一项都按多数票决定，平票从守钟人下家起顺位决定。' : prose[day],
       prompt: truth ? (i === keeper ? '等待追时人最后一次还原。' : '依次确定人物、地标和条件。三项全对才能赢。')
         : i === keeper ? '推动至少两天的事件。你的剧本只对自己可见。'

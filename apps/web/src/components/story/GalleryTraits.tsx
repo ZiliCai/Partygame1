@@ -105,11 +105,17 @@ export const galleryTerms: RuleTerm[] = GALLERY_FEATURES.flatMap(({ values }) =>
 
 // The larger card keeps the printed ink. Its paper and checkmark show selection.
 const cardTerms = galleryTerms.map((term) => ({ ...term, bg: 'transparent' }));
+const iconTerms = galleryTerms.map((term) => ({ ...term, iconOnly: true }));
 export function TraitFace({ field, word }: { field: number; word: string }) {
   return <>
     <small>{GALLERY_FEATURES[field].name}</small>
     <RuleText text={word} terms={cardTerms} />
   </>;
+}
+
+/** The print alone, for the wall. Its word is the accessible name. */
+export function TraitIcon({ word }: { word: string }) {
+  return <RuleText text={word} terms={iconTerms} />;
 }
 
 export function GalleryLegend() {

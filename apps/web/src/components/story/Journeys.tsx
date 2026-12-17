@@ -1,11 +1,11 @@
-import { Fragment, useState } from 'react';
-import { ArrowLeft, ArrowRight, Backpack, Check, ChevronRight, Clock3, CloudFog, Eye, Pin, Scale, Wind } from 'lucide-react';
+import { Fragment, useId, useState } from 'react';
+import { ArrowLeft, ArrowRight, Backpack, Check, ChevronRight, Clock3, CloudFog, Eye, Package, Pin, Scale, Wind } from 'lucide-react';
 import type { GalleryBoard, PilgrimBoard, SkyliftBoard } from '@partygame/shared';
 import { Sheet } from '../club/Sheet';
 import { Table } from './Table';
-import { TraitFace } from './GalleryTraits';
+import { TraitFace, TraitIcon } from './GalleryTraits';
 import { storyText } from './StoryText';
-import { Choices, Copy, DecisionTitle, namedGroup, Pawn, Secret, type TableProps } from './common';
+import { Choices, Copy, namedGroup, Pawn, Pips, Tile, Tiles, type TableProps } from './common';
 
 function Lantern({ color }: { color: string }) {
   return (
@@ -25,66 +25,100 @@ export function Skylift({ v, c }: TableProps<SkyliftBoard>) {
   const b = v.body, p = b.mine;
   const g = namedGroup(v, c, b.lanes[b.wind].name);
   return (
-    <Table v={v} c={c} verb="登船" tip={'已选' + (g.name ?? '') + '号。再选一项船上的行动。'}
+    <Table v={v} c={c} verb="登船" tip="选一项船上的行动"
       board={<>
-        <DecisionTitle tip={'抵岸 ' + b.seals + '/2 · 目标 ' + b.goal + ' 里'}>渡口航线</DecisionTitle>
+        <Tiles>
+          {p && <Tile label="身份" lock tone={p.shade ? 'danger' : undefined}>{p.shade ? '雾灵' : '引灯人'}</Tile>}
+          {p && !p.shade && <Tile label="雾痕" tone="blue"><Pips n={p.mist} max={3} /></Tile>}
+          {p && <Tile label="放焰" tone="rust">{p.boost ? '可用' : <span className="tale-none">已用</span>}</Tile>}
+          <Tile label="抵岸" tone="amber"><Pips n={b.seals} max={2} /></Tile>
+        </Tiles>
         <div className="tale-fleet">
           {b.lanes.map((boat, l) => {
             const docked = boat.travel >= b.goal;
             const selected = g.name === boat.name;
             return (
-              <button className="tale-boat" key={boat.name} disabled={!v.choices.length || docked}
+              <button className="tale-boat" data-boat={l} key={boat.name} disabled={!v.choices.length || docked}
                 data-coach-reason={docked ? '这艘船已送达灯种，换一艘船接力。' : undefined}
                 aria-pressed={selected} onClick={() => c.group([boat.name])}>
-                <span className="tale-lane-name"><b>{boat.name}</b><small>
-                  {docked ? '已到岸' : b.fog === l ? <><CloudFog size={13} />雾区</> : b.wind === l ? <><Wind size={13} />借风</> : '平流'}
-                </small></span>
+                <span className="tale-lane-name"><b>{boat.name}</b>
+                  {!docked && b.wind === l && <small className="wind"><Wind size={12} />借风</small>}
+                  {!docked && b.fog === l && <small className="fog"><CloudFog size={12} />雾区</small>}
+                </span>
                 <span className="tale-lane">
                   <span className="tale-line">
                     <i style={{ left: boat.travel * 100 / b.goal + '%' }}><Lantern color={['#de4d28', '#13847b', '#d1841d'][l]} /></i>
                   </span>
-                  <span className="tale-riders">{boat.riders.length ? boat.riders.map((i) => <Pawn v={v} i={i} key={i} />) : '空船'}</span>
+                  <span className="tale-riders">{boat.riders.length ? boat.riders.map((i) => <Pawn v={v} i={i} key={i} />) : null}</span>
                 </span>
-                <span className="tale-distance"><b>{boat.travel}</b> 里<small>上夜 +{boat.last}</small></span>
+                <span className="tale-distance">{docked ? <b>到岸</b> : <><b>{boat.travel}</b>/{b.goal}</>}{!!boat.last && <small>+{boat.last}</small>}</span>
               </button>
             );
           })}
         </div>
-        {p && <Secret title={p.shade ? '雾灵' : '引灯人'} danger={p.shade}>
-          {p.shade ? '让两艘船无法同时抵岸' : '雾痕 ' + p.mist + '/3 · ' + (p.boost ? '焰火可用' : '焰火已用')}
-        </Secret>}
         {p?.watch && <div className="tale-note">{storyText(v.id, p.watch)}</div>}
       </>}
-      actions={<>
-        <DecisionTitle tip={b.traitors ? '四人起有雾灵' : '全员合作'}>{g.name}号 · 选行动</DecisionTitle>
-        <Choices id={v.id} choices={g.choices} c={c} columns={g.choices.length > 3 ? 2 : 3} compact />
-      </>}
+      actions={<Choices id={v.id} choices={g.choices} c={c} columns={Math.min(4, g.choices.length)} compact />}
     />
   );
 }
 
 type Piece = GalleryBoard['pictures'][number];
+/**
+ * A framed painting that still shows all five traits at a glance: frame metal, silk or paper ground,
+ * pigment colour, motif and seal. The wash and the hanging cord only make it read as a painting.
+ */
 function Miniature({ p }: { p: Piece }) {
   const [color, print, paper, seal, frame] = p.traits;
+  const id = useId().replace(/:/g, '');
+  const ink = color === '朱砂' ? '#b74730' : '#1b6e88';
+  const [rim, edge] = frame === '银框' ? ['#8c9ea6', '#c9d6db'] : ['#7a472f', '#b47b4f'];
   return (
-    <svg className="tale-mini" viewBox="0 0 65 74" aria-hidden>
-      <rect x="1" y="1" width="63" height="72" rx="4" fill={frame === '银框' ? '#84969e' : '#814e35'} />
-      <rect x="5" y="5" width="55" height="64" rx="2" fill={paper === '绢本' ? '#f2cd86' : '#fef4de'} stroke="#f8dfae" strokeWidth="2" />
-      <g fill="none" stroke={color === '朱砂' ? '#b74730' : '#1b6e88'} strokeWidth="3.5" strokeLinecap="round">
+    <svg className="tale-mini" viewBox="0 0 65 78" aria-hidden>
+      <defs>
+        <linearGradient id={id + 'g'} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={paper === '绢本' ? '#f6d898' : '#fffaf0'} />
+          <stop offset="1" stopColor={paper === '绢本' ? '#e9bf74' : '#f3e7cf'} />
+        </linearGradient>
+      </defs>
+      <path d="M20 6 32.5 0 45 6" fill="none" stroke="#6b5440" strokeWidth="1.2" />
+      <rect x="1" y="5" width="63" height="72" rx="4" fill={rim} />
+      <rect x="2.5" y="6.5" width="60" height="69" rx="3" fill="none" stroke={edge} strokeWidth="1.4" />
+      <rect x="6" y="10" width="53" height="62" rx="1.5" fill={`url(#${id}g)`} stroke="#00000022" strokeWidth=".8" />
+      <path d="M6 58q12-9 22-4t31-6v24H6Z" fill={ink} opacity=".13" />
+      <g fill="none" stroke={ink} strokeWidth="3.5" strokeLinecap="round" transform="translate(0 4)">
         {print === '流云' ? <path d="M10 49h27q16-2 13-13T36 28Q33 12 21 18T22 35q10 0 6-10M14 56h27m-15-15h11q7 0 5-6" /> :
         <><path d="M14 60q24-15 25-40M27 48l-5-17m13 6 13-4" />
           <circle cx="38" cy="20" r="7" /><circle cx="21" cy="30" r="6" /><circle cx="48" cy="32" r="5" /></>}
       </g>
-      <path fill="#b34828" d={seal === '月印' ? 'M50 53a6 6 0 1 0 4 9q-8 1-4-9' : 'm48 51 2 5 6 1-5 3 1 6-4-4-5 3 2-5-5-4 6-1z'} />
+      <path fill="#b34828" transform="translate(0 4)" d={seal === '月印' ? 'M50 53a6 6 0 1 0 4 9q-8 1-4-9' : 'm48 51 2 5 6 1-5 3 1 6-4-4-5 3 2-5-5-4 6-1z'} />
     </svg>
   );
 }
+/** A painting on the wall: the picture, its title and five trait prints. The words appear once it is picked. */
+function Hanging({ p, v, preview }: { p: Piece; v: TableProps<GalleryBoard>['v']; preview?: string }) {
+  const seen = v.body.recent.filter((a) => a === p.id).length;
+  return (
+    <>
+      <span className="tale-canvas">
+        <Miniature p={p} />
+        <Pawn v={v} i={p.owner} />
+        {!!seen && <em aria-label={'上轮 ' + seen + ' 人查过'}><Eye size={11} />{seen}</em>}
+      </span>
+      <b>{p.title}</b>
+      <span className="tale-prints">
+        {p.traits.map((trait) => <span key={trait} className={trait === preview ? 'is-match' : ''}><TraitIcon word={trait} /></span>)}
+      </span>
+    </>
+  );
+}
+/** The same painting up close, with every trait in words. */
 function Work({ p, v, preview }: { p: Piece; v: TableProps<GalleryBoard>['v']; preview?: string }) {
   return (
     <>
       <Miniature p={p} />
       <span>
-        <b>{p.owner + 1}号 · {p.title}</b>
+        <b><i className="tale-owner">{v.players[p.owner].nickname}</i><span className="pg-kw">{p.title}</span></b>
         <small className="tale-traits">
           {p.traits.map((trait, i) => (
             <Fragment key={trait}>
@@ -93,7 +127,6 @@ function Work({ p, v, preview }: { p: Piece; v: TableProps<GalleryBoard>['v']; p
             </Fragment>
           ))}
         </small>
-        {!!v.body.recent.includes(p.id) && <em>上轮 {v.body.recent.filter((a) => a === p.id).length} 人查过</em>}
       </span>
     </>
   );
@@ -112,51 +145,56 @@ export function Gallery({ v, c }: TableProps<GalleryBoard>) {
   const preview = revealing && v.choices.some((a) => a.key === c.key) ? hidden.traits[Number(c.key)] : undefined;
   const valid = b.pictures.filter((p) => all || p.fits);
   const subset = fade && b.role === '取色人' ? valid.filter((p) => p.owner === v.me) : valid;
-  const pages = Math.ceil(subset.length / 4), page = Math.min(index, pages - 1);
+  // Two rows of three hold a table of four; larger tables turn the page.
+  const per = 6;
+  const pages = Math.ceil(subset.length / per), page = Math.min(index, pages - 1);
   const focus = b.pictures.find((p) => p.id === zoom);
   const picking = !keeper && !!v.choices.length;
-  const checked = b.checks.map((check) => b.pictures.find((p) => p.id === check.id)?.title + ' ' + (check.match ?? '泼墨') + (check.match === null ? '' : '/5'));
   return (
     <Table v={v} c={c} verb={preview ? '公开「' + preview + '」' : vote ? '指认' : fade ? '藏色' : keeper ? '显影' : b.role === '取色人' ? '泼墨' : '送检'}
-      tip={keeper ? '点词卡预览，确认后只公开这一项。' : '点画选择，点右下角的图钉可把两幅画放在一起比较。'}
+      tip={keeper ? '选一项特征公开' : fade ? '选一幅自己的画' : '选一幅画'}
       board={<>
-        {b.role && <Secret title={b.role} danger={b.role === '取色人'}>{hidden ? '藏色画 · ' + (hidden.owner + 1) + '号 ' + hidden.title : '修复师是 ' + (b.keeper + 1) + ' 号'}</Secret>}
-        <div className="tale-clues">
-          {b.clues.length ? b.clues.map((x) => <b key={x.field}>{storyText(v.id, x.label)}</b>) : <span className="tale-no-clue">等待第一束显影光</span>}
-        </div>
-        <div className="tale-museum-bar">
-          <button className="tale-link" aria-pressed={all} onClick={() => { setAll(!all); setIndex(0); }}>
-            <Eye size={14} />{all ? '全部' : '相符'} {subset.length}
-          </button>
-          <button className="tale-link" onClick={() => setCompare(true)}><Scale size={15} />对照 {pins.length}/2</button>
-          {pages > 1 && <div>
+        {b.role && <Tiles>
+          <Tile label="身份" lock tone={b.role === '取色人' ? 'danger' : undefined}>{b.role}</Tile>
+          {hidden && <Tile label="藏色画" lock tone="amber"><Pawn v={v} i={hidden.owner} />{hidden.title}</Tile>}
+          {b.checks.map((check, i) => <Tile key={i} label={b.pictures.find((p) => p.id === check.id)?.title} lock tone="blue">
+            {check.match === null ? '泼墨' : <><b>{check.match}</b>/5</>}</Tile>)}
+        </Tiles>}
+        {(b.clues.length > 0 || pins.length > 0 || pages > 1) && <div className="tale-museum-bar">
+          {b.clues.length > 0 && <>
+            <div className="tale-clues">{b.clues.map((x) => <b key={x.field}>{storyText(v.id, x.label.split(' · ')[1])}</b>)}</div>
+            <button className="tale-link" aria-pressed={all} onClick={() => { setAll(!all); setIndex(0); }}>
+              <Eye size={14} />{all ? '全部' : '相符'} {subset.length}
+            </button>
+          </>}
+          {pins.length > 0 && <button className="tale-link" onClick={() => setCompare(true)} aria-label={'并排对比，已钉 ' + pins.length + ' 幅'}><Scale size={14} />对比 {pins.length}/2</button>}
+          {pages > 1 && <div className="tale-pager">
             <button className="tale-link" disabled={!page} aria-label="上一组画" onClick={() => setIndex(page - 1)}><ArrowLeft size={15} /></button>
             <b>{page + 1}/{pages}</b>
             <button className="tale-link" disabled={page === pages - 1} aria-label="下一组画" onClick={() => setIndex(page + 1)}><ArrowRight size={15} /></button>
           </div>}
-        </div>
+        </div>}
         <div className="tale-museum">
-          {subset.slice(page * 4, page * 4 + 4).map((p) => {
+          {subset.slice(page * per, page * per + per).map((p) => {
             const canPick = picking && v.choices.some((a) => a.key === String(p.id));
             return (
               <div key={p.id} className="tale-portrait">
                 <button aria-pressed={canPick ? c.key === String(p.id) : undefined} type="button" className={'tale-piece' + (!p.fits ? ' ruled-out' : '')}
                   data-choice={canPick ? p.id : undefined} onClick={() => canPick ? c.pick(String(p.id)) : setZoom(p.id)}>
-                  <Work p={p} v={v} preview={p.fits ? preview : undefined} />
+                  <Hanging p={p} v={v} preview={p.fits ? preview : undefined} />
                 </button>
                 <button className="tale-pin" aria-pressed={pins.includes(p.id)} aria-label={'对照' + p.title}
-                  onClick={() => setPins(pins.includes(p.id) ? pins.filter((id) => id !== p.id) : [...pins.slice(-1), p.id])}><Pin size={14} /></button>
+                  onClick={() => setPins(pins.includes(p.id) ? pins.filter((id) => id !== p.id) : [...pins.slice(-1), p.id])}><Pin size={13} /></button>
               </div>
             );
           })}
         </div>
-        {!!checked.length && <div className="tale-note">{storyText(v.id, '私检 · ' + checked.join('，'))}</div>}
         {(compare || focus) && <Sheet title={focus ? focus.title : '展品对照'} onClose={() => { setCompare(false); setZoom(null); }}>
           <div className="tale-notebook">
-            {!focus && pins.length === 0 && <p>点展品右下角的图钉，选出想对照的两幅画。再点一次取消。</p>}
+            {!focus && pins.length === 0 && <p>点展品右上角的图钉，选出想对照的两幅画。再点一次取消。</p>}
             {(focus ? [focus] : b.pictures.filter((x) => pins.includes(x.id))).map((p) => (
               <section key={p.id}>
-                <b>{p.owner + 1}号 · {v.players[p.owner].nickname}</b>
+                <b>{v.players[p.owner].nickname}</b>
                 <div className="tale-preview"><Work p={p} v={v} preview={p.fits ? preview : undefined} /></div>
                 <p>{!p.fits ? '这幅画与显影结果不符。' : p.owner === v.me && b.role === '鉴藏家' ? '这是你的藏画，无需私检。' : '符合当前公开的特征。'}</p>
               </section>
@@ -184,15 +222,14 @@ export function Gallery({ v, c }: TableProps<GalleryBoard>) {
 export function Pilgrim({ v, c }: TableProps<PilgrimBoard>) {
   const b = v.body;
   return (
-    <Table v={v} c={c} verb={v.players.length > 1 ? '投票' : '出发'}
+    <Table v={v} c={c} verb={v.players.length > 1 ? '投票' : '出发'} tip="选一条路"
       board={<>
-        <div className="tale-bag">
-          <div><Backpack size={16} />口粮 <b>{b.supplies}</b></div>
-          <div><Clock3 size={16} /><b>{b.hours}</b>/ 13 小时</div>
-          <button className="tale-link" onClick={() => c.open('journal')}>行囊 {b.items.length} <ChevronRight size={14} /></button>
-        </div>
+        <Tiles>
+          <Tile label="口粮" icon={<Backpack size={12} />} tone={b.supplies > 1 ? 'amber' : 'danger'}><b>{b.supplies}</b>份</Tile>
+          <Tile label="天亮前" icon={<Clock3 size={12} />} tone="blue" bar={b.hours / 13}><b>{b.hours}</b>/13 时</Tile>
+          <Tile label="行囊" icon={<Package size={12} />} tone="pine" onClick={() => c.open('journal')}><b>{b.items.length}</b>件<ChevronRight size={13} /></Tile>
+        </Tiles>
         <Copy>{v.excerpt}</Copy>
-        {v.players.length > 1 && <div className="tale-note"><Pawn v={v} i={b.lead} /> 本段领队 · {v.players[b.lead].nickname}</div>}
         {!!b.locked.length && <details className="tale-details"><summary>还有 {b.locked.length} 条路未解锁</summary>
           {b.locked.map((r) => <p key={r}>{storyText(v.id, r)}</p>)}</details>}
       </>}

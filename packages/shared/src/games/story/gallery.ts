@@ -64,7 +64,7 @@ export const galleryEngine = storyEngine<Gallery, GalleryBoard>({
     return d.walls.flatMap((wall, j) => j === i && i !== d.thief ? [] : wall.flatMap((a) => {
       const p = paint(a, j, d.clues);
       if (vote && !p.fits) return [];
-      return [option(String(a), p.title, p.traits.join(' · '), (j + 1) + ' 号 · ' + actorName(s, j))];
+      return [option(String(a), p.title, p.traits.join(' · '), actorName(s, j))];
     }));
   },
   scene(s, i) {
@@ -102,7 +102,7 @@ export const galleryEngine = storyEngine<Gallery, GalleryBoard>({
       d.recent.forEach((id, i) => {
         if (i !== d.keeper && i !== d.thief) d.checks[i].push({ id, match: id === blot ? null : 5 - distance(id, d.secret) });
       });
-      log(s, '显影 ' + s.round + ' · ' + clue.label + '。' + d.recent.map((a, i) => a < 0 ? '' : (i + 1) + '号查「' + title(a) + '」').filter(Boolean).join('，'));
+      log(s, '显影 ' + s.round + ' · ' + clue.label + '。' + d.recent.map((a, i) => a < 0 ? '' : actorName(s, i) + '查「' + title(a) + '」').filter(Boolean).join('，'));
       if (s.round >= d.scans) s.phase = 'vote';
       else s.round++;
       return;

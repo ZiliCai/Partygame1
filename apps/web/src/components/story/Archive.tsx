@@ -1,18 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { BookOpen, Check, FileSearch, RotateCcw, X } from 'lucide-react';
 import {
   ARCHIVE_FIELDS, ARCHIVE_FILES, ARCHIVE_OPTIONS, agrees, caseName, countMatches, testimony,
   type ArchiveBoard, type Dossier,
 } from '@partygame/shared';
 import { Sheet } from '../club/Sheet';
-import { Choices, DecisionTitle, namedGroup, Segments, type TableProps } from './common';
+import { Choices, namedGroup, Segments, Tile, Tiles, type TableProps } from './common';
 import { Table } from './Table';
 import { storyText } from './StoryText';
 
-function Evidence({ file, theory }: { file: Dossier; theory?: number[] }) {
+function Evidence({ file, theory, aside }: { file: Dossier; theory?: number[]; aside?: ReactNode }) {
   return (
     <section className="tale-evidence">
-      <b>卷 {file.id} · {ARCHIVE_FILES[file.id]}</b>
+      <header><b>卷 {file.id} · {ARCHIVE_FILES[file.id]}</b>{aside}</header>
       {file.details.map((clue, i) => {
         const yes = theory && agrees(clue, theory);
         return (
@@ -61,21 +61,20 @@ export function Archive({ v, c }: TableProps<ArchiveBoard>) {
     setNotes({ guess: next, marked });
   };
   const notebook = (
-    <button className="tale-link" onClick={() => setNotesOpen(true)}><BookOpen size={15} />推理本 · {inHand.length}/7</button>
+    <button className="tale-link" onClick={() => setNotesOpen(true)}><BookOpen size={14} />推理本 {inHand.length}/7</button>
   );
   return (
     <Table v={v} c={c} verb={accusation ? '结案' : g.name === '交换' ? '交换' : '调阅'}
-      tip={accusation ? '在推理本里试填三项，带回桌面后再确认。' : '档案会收入你的推理本，其他人只能看到卷号。'}
+      tip={accusation ? '先在推理本填满三项' : g.name === '交换' ? '选一位桌友' : '选一份档案'}
       board={<>
-        <DecisionTitle tip={notebook}>{last ? '最后一次指认' : '调查桌'}</DecisionTitle>
-        <Evidence file={inHand.at(-1)!} theory={full ? guess : undefined} />
-        <div className="tale-case-strip">
-          {ARCHIVE_FIELDS.map((f, j) => (
-            <button type="button" key={f} onClick={() => setNotesOpen(true)}>
-              <small>{f}</small><b>{ARCHIVE_OPTIONS[j][accusation && candidate[j] >= 0 ? candidate[j] : guess[j]] ?? '待推断'}</b>
-            </button>
-          ))}
-        </div>
+        <Evidence file={inHand.at(-1)!} theory={full ? guess : undefined} aside={notebook} />
+        <Tiles>
+          {ARCHIVE_FIELDS.map((f, j) => {
+            const name = ARCHIVE_OPTIONS[j][accusation && candidate[j] >= 0 ? candidate[j] : guess[j]];
+            return <Tile key={f} label={f} tone={(['rust', 'pine', 'blue'] as const)[j]} onClick={() => setNotesOpen(true)}>
+              {name ?? <span className="tale-none" aria-label="待推断">？</span>}</Tile>;
+          })}
+        </Tiles>
         {b.report && <div className="tale-note">{storyText(v.id, b.report)}</div>}
         {notesOpen && <Sheet title="推理本 · 本机私记" onClose={() => setNotesOpen(false)}>
           <div className="tale-notebook">

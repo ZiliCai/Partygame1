@@ -6,6 +6,13 @@ type Route = {
   label: string; next: string; cost: number; hours: number; item?: string; need?: string[]; before?: number;
 };
 interface Page { title: string; text: string; routes: Route[] }
+/** Scenes share eight chapter pictures by place; the opening letter uses the cover. */
+const SCENE_ART: Record<string, string> = {
+  river: 'river', deer: 'river', house: 'village', choir: 'village', ridge: 'cable', cable: 'cable',
+  mill: 'mill', relay: 'mill', tunnel: 'tunnel', chimney: 'tunnel', radio: 'windpass', camp: 'windpass', pass: 'windpass',
+  freight: 'underground', garden: 'underground', platform: 'underground', night: 'underground',
+  studio: 'studio', sort: 'studio', family: 'studio', pillow: 'studio', tower: 'studio',
+};
 const way = (label: string, next: string, cost = 1, hours = 1, item?: string, need?: string[], before?: number): Route =>
   ({ label, next, cost, hours, item, need, before });
 const book: Record<string, Page> = {
@@ -202,6 +209,7 @@ export const pilgrimEngine = storyEngine<Trek, PilgrimBoard>({
     const { page, supplies, hours, items, path, lead } = s.data, p = book[page];
     return {
       heading: p.title, excerpt: p.text,
+      art: SCENE_ART[page],
       prompt: s.players.length === 1 ? '选下一段路。口粮不能低于零，日出在第 13 小时末。' : '一起投票选路，平票从领队起顺位裁决。少于零份口粮就得折返。',
       body: { supplies, hours, items, path, lead, locked: p.routes.filter((r) => block(s.data, r)).map((r) => r.label + ' · ' + block(s.data, r)) },
     };

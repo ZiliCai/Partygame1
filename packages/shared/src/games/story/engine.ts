@@ -19,7 +19,11 @@ export function best<T>(list: readonly T[], value: (x: T) => number, rng: Random
 export function option(key: string, label: string, hint: string, ...path: string[]): StoryChoice {
   return path.length ? { key, label, hint, path } : { key, label, hint };
 }
-export const actorName = <S>(s: StoryState<S>, i: number) => s.players[i].nickname;
+/** Players are named in logs and labels. Two players with the same nickname get their seat added to tell them apart. */
+export function actorName<S>(s: Pick<StoryState<S>, 'players'>, i: number) {
+  const name = s.players[i].nickname;
+  return s.players.some((p, j) => j !== i && p.nickname === name) ? name + '（' + (i + 1) + '号）' : name;
+}
 export function log<S>(s: StoryState<S>, text: string) {
   s.events.push({ seq: (s.events.at(-1)?.seq ?? 0) + 1, round: s.round, text });
   s.events = s.events.slice(-60);

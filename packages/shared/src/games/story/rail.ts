@@ -39,7 +39,9 @@ export function wind(train: Train, weather: number) {
     if (weather === 3 && !p.roof) shift(p, -1);
   }
 }
-export function executeRail(t: Train, i: number, k: string, contract: number, weather: number) {
+export function executeRail(
+  t: Train, i: number, k: string, contract: number, weather: number, name: (i: number) => string = () => '对手',
+) {
   const p = t.riders[i];
   if (k === 'L' || k === 'R') {
     shift(p, (k === 'L' ? -1 : 1) * (p.roof ? 2 : 1));
@@ -55,7 +57,7 @@ export function executeRail(t: Train, i: number, k: string, contract: number, we
     if (!victim) return '截了个空';
     p.bag = victim.bag;
     victim.bag = null;
-    return '截到 ' + (t.riders.indexOf(victim) + 1) + ' 号的包裹';
+    return '截到' + name(t.riders.indexOf(victim)) + '的包裹';
   }
   if (p.roof) return '车顶不能收发';
   if (!p.bag) {
@@ -71,13 +73,33 @@ export function executeRail(t: Train, i: number, k: string, contract: number, we
   p.bag = null;
   return '投递 +' + gain + ' 分';
 }
-/** Personal rehearsal ignores opponents' unsubmitted moves. */
-export function rehearseRail(b: ExpressBoard, i: number, plan: string) {
+/** What the station event did to each courier, for the log, the replay and the rehearsal. */
+export function windMoves(before: Train, after: Train, name: (i: number) => string) {
+  return after.riders.flatMap((p, i) => {
+    const q = before.riders[i];
+    if (q.roof && !p.roof) return [name(i) + '被赶回车内'];
+    if (q.car !== p.car) return [name(i) + '滑到' + RAIL_CARS[p.car]];
+    return [];
+  });
+}
+/**
+ * Personal rehearsal ignores opponents' unsubmitted moves. `notes` holds one result per beat;
+ * `steps` also says where the station event moved you, between the first and second beat.
+ */
+export function rehearseRail(b: ExpressBoard, i: number, plan: string, name: (i: number) => string = () => '对手') {
   const t = structuredClone({ stock: b.stock, riders: b.riders });
+  const steps: string[] = [];
   const notes = [...plan].map((k, j) => {
-    const note = executeRail(t, i, k, b.contract!, b.weather);
-    if (j === 0) wind(t, b.weather);
+    const note = executeRail(t, i, k, b.contract!, b.weather, name);
+    steps.push(note);
+    if (j === 0) {
+      const me = structuredClone(t.riders[i]);
+      wind(t, b.weather);
+      const now = t.riders[i];
+      if (me.roof && !now.roof) steps.push(RAIL_WEATHER[b.weather].name + '，被赶回车内');
+      else if (me.car !== now.car) steps.push(RAIL_WEATHER[b.weather].name + '，滑到' + RAIL_CARS[now.car]);
+    }
     return note;
   });
-  return { rider: t.riders[i], notes };
+  return { rider: t.riders[i], notes, steps };
 }

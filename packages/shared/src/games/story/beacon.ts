@@ -121,7 +121,7 @@ export const beaconEngine = storyEngine<Winter, BeaconBoard>({
     if (s.phase === 'audit') return [
       option('pass', '暂不查验', '不够半数以上同意就不查。'),
       ...d.crew.flatMap((_, j) => j === i || d.checked.includes(j) ? [] : [
-        option(String(j), '查 ' + (j + 1) + ' 号', actorName(s, j) + ' · 查错士气 −1，查中封锁暗耗。'),
+        option(String(j), '查' + actorName(s, j), '查错士气 −1，查中封锁暗耗。'),
       ]),
     ];
     const actions = jobs.map((name, j) => option(String(j), name, supplies[j] + ' +2，同班重复的人各 +1。' + (p.vow === j ? '履约 +1。' : '')));
@@ -161,7 +161,7 @@ export const beaconEngine = storyEngine<Winter, BeaconBoard>({
           delta[a - 4] -= 2;
           const pair = [i, one(range(picks.length).filter((j) => j !== i), rng)].sort((x, y) => x - y);
           d.trail.push(pair);
-          log(s, supplies[a - 4] + '少了两份。仓门有 ' + pair.map((j) => j + 1).join(' 和 ') + ' 号的脚印。');
+          log(s, supplies[a - 4] + '少了两份。仓门有' + pair.map((j) => actorName(s, j)).join('和') + '的脚印。');
         }
       });
       d.trace = delta;

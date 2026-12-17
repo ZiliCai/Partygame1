@@ -4,13 +4,12 @@ import { RAIL_CARS, STORY_LIBRARY, type RoomState } from '@partygame/shared';
 import { sound } from '../../lib/sound';
 import { matchStatLine } from '../../lib/matchStats';
 import { generateSettlementPoster } from '../../lib/poster';
+import { keepWords } from '../../lib/keepWords';
 import { AvatarBadge } from '../AvatarBadge';
-import { coverOf } from '../GameCoverArt';
 import { Sheet } from '../club/Sheet';
 import { RoundExtras } from '../room/RoundExtras';
-import { Hero } from './Table';
-import { type Chapter, type Controls, type Page } from './common';
-import { StoryHandbook } from './StoryRules';
+import { Hero, useSceneArt } from './Table';
+import { Seats, type Chapter, type Controls, type Page } from './common';
 import { storyText, useStoryLog } from './StoryText';
 import { Skylift, Gallery, Pilgrim } from './Journeys';
 import { Undertow, Express, TrainTable } from './Routes';
@@ -19,10 +18,11 @@ import { Beacon, Rewind } from './Crises';
 import { Archive } from './Archive';
 import { Album } from './Album';
 import './story.css';
+import './modules.css';
 
 interface Props {
   room: RoomState; coaching: boolean; onAction: (a: unknown) => Promise<void>;
-  onRematch: () => void; onLeave: () => void;
+  onRematch: () => void; onLeave: () => void; onEmote?: (emoteId: string) => void;
 }
 function ChapterTable({ v, c }: { v: Chapter; c: Controls }) {
   switch (v.id) {
@@ -59,27 +59,26 @@ function detailsFor(v: Chapter, i: number) {
   if (v.id === 'archive') return '已阅卷号 · ' + v.body.sources[i].join('、');
   return i === v.body.keeper ? '守钟人' : '追时人 · ' + (v.body.wax[i] ? '可封锁' : '已封锁') + ' · ' + (v.body.research[i] ? '可调查' : '已调查');
 }
-const pageTitles = { journal: '本局记录', people: '同桌与进度', guide: '详细规则', scene: '本局故事' };
+const pageTitles = { journal: '本局记录', people: '同桌与进度', scene: '本局故事' };
 function Notebook({ v, page, close }: { v: Chapter; page: Page; close: () => void }) {
   const meta = STORY_LIBRARY[v.id];
+  const art = useSceneArt(v, !!v.ending);
   const mark = useStoryLog(v);
   return (
     <Sheet title={pageTitles[page]} onClose={close}>
       <div className="tale-notebook" data-story={v.id}>
         {page === 'scene' && <>
-          <img className="tale-artwork" src={coverOf(v.id).src} alt={meta.alt} />
+          <img className="tale-artwork" src={art.src} alt={art.scene ? art.alt : meta.alt} onError={art.fail} />
           <h3>{v.ending?.title ?? v.heading}</h3>
-          <p>{v.ending?.text ?? v.excerpt}</p><p>{meta.listing.description}</p>
-        </>}
-        {page === 'guide' && <>
-          <h3>{meta.listing.name} · {meta.mode[Number(v.challenge)]}</h3>
-          <StoryHandbook id={v.id} />
+          <p>{keepWords(v.ending?.text ?? v.excerpt)}</p>
+          {v.id === 'duet' && v.body.letter && <p>{v.body.letter}</p>}
+          <small className="tale-mode">{meta.listing.name} · {meta.mode[Number(v.challenge)]}</small>
         </>}
         {page === 'people' && v.players.map((p, i) => (
           <div key={i} className="tale-person">
             <AvatarBadge avatarId={p.avatarId} seat={p.seatIndex} size="sm" />
             <div>
-              <b>{i + 1}号 · {p.nickname}{i === v.me ? '（你）' : p.isBot ? '（电脑）' : ''}</b>
+              <b>{p.nickname}{i === v.me ? '（你）' : p.isBot ? '（电脑）' : ''}</b>
               <p>{storyText(v.id, detailsFor(v, i))}</p>
             </div>
             {!v.ending && <small>{v.waiting.includes(i) ? '在思考' : '已就绪'}</small>}
@@ -87,11 +86,11 @@ function Notebook({ v, page, close }: { v: Chapter; page: Page; close: () => voi
         ))}
         {page === 'journal' && <>
           {v.id === 'duet' && v.body.recall < 0 && v.body.history.map((d) =>
-            <section key={d.name}><b>{d.name}</b><p>{d.lines.map((a, i) => (i + 1) + '号「' + a + '」').join('　')}</p></section>)}
+            <section key={d.name}><b>{d.name}</b><p>{d.lines.map((a, i) => v.players[i].nickname + '「' + a + '」').join('　')}</p></section>)}
           {v.id === 'starlit' && v.body.people.map((p, j) => p.origin >= 0 &&
             <section key={j}><b>{v.players[j].nickname}的行纪</b><p>{p.story.join('。')}。</p></section>)}
           {v.id === 'pilgrim' && <p>已获物品 · {storyText(v.id, v.body.items.join('、') || '暂无')}</p>}
-          {!v.events.length && <p>序幕刚刚拉开，做出选择后会留下记录。</p>}
+          {!v.events.length && <p>{keepWords('序幕刚刚拉开，做出选择后会留下记录。')}</p>}
           {v.events.slice().reverse().map((e) => <div className="tale-log" key={e.seq}><b>{e.seq}</b><span>{mark(e.text)}</span></div>)}
         </>}
       </div>
@@ -108,12 +107,13 @@ function Finale({ v, c, room, onLeave, onRematch }: Props & { v: Chapter; c: Con
   return (
     <article className="tale-book tale-end">
       <Hero v={v} c={c} end />
+      <Seats v={v} onEmote={c.emote} />
       <div className="tale-stage">
         <div className="tale-resolution">
           <b>{mine ? mine.rank === 1 ? '你赢了' : '本局未胜' : '故事落幕'}</b>
           <span>共 {v.round} 轮 · 房间 {room.code}</span>
         </div>
-        <p className="tale-prose">{end.text}</p>
+        <p className="tale-prose">{keepWords(end.text)}</p>
         {v.me !== null && <Album key={v.id} id={v.id} title={end.title} />}
         <details className="tale-details" open={end.reveal.length <= 5}>
           <summary>结局揭秘</summary>
@@ -183,7 +183,7 @@ export function StoryGameView(props: Props) {
       sound.playStep();
     },
     group: (path) => { setDraft({ step: v.step, path, key: '' }); sound.playStep(); },
-    open: setPanel, busy, coaching: props.coaching,
+    open: setPanel, busy, coaching: props.coaching, emote: props.onEmote,
     commit: () => {
       if (pending.current || !fresh || !v.choices.some((a) => a.key === draft.key)) return;
       pending.current = true;

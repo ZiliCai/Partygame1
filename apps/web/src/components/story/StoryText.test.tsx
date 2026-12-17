@@ -59,12 +59,26 @@ describe('story vocabulary', () => {
   });
 
   it('keeps terms local to a game and signed changes inside a single chip', () => {
-    expect(render(storyText('starlit', '朱砂'))).toBe('朱砂');
-    expect(render(storyText('ludo', '朱砂 星火'))).toBe('朱砂 星火');
+    // Words outside a game's vocabulary stay plain text, only kept whole across line breaks.
+    const plain = (html: string) => html.replace(/<span class="pg-kw">([^<]*)<\/span>/g, '$1');
+    expect(render(storyText('starlit', '朱砂'))).toBe('<span class="pg-kw">朱砂</span>');
+    expect(plain(render(storyText('ludo', '朱砂 星火')))).toBe('朱砂 星火');
+    expect(render(storyText('ludo', '朱砂 星火'))).not.toContain('pg-rt');
     const changes = render(storyText('beacon', '灯油 −2，士气 +1'));
     expect(changes).toContain('title="灯油 −2"');
     expect(changes).toContain('title="士气 +1"');
     expect(render(storyText('starlit', '太阳印'))).toContain('title="太阳印"');
+  });
+
+  it('keeps Chinese words, counts and a chip with its word on one line', () => {
+    const html = render(storyText('duet', '结局时店资至少 5，最后选留下或两地生活。'));
+    expect(html).toContain('<span class="pg-kw">至少</span>\u00a05，');
+    expect(html).toContain('<span class="pg-kw">生活</span>。');
+    // A chip at the end travels with the word before it, so it is never alone on the last line.
+    expect(render(storyText('duet', '答对一次对方的回忆。'))).toMatch(/<span class="pg-kw">的<span class="pg-rt"[^>]*title="回忆"/);
+    // Words the dictionary misses still keep together before a comma, and a count keeps its measure word.
+    expect(render(storyText('starlit', '修补星帆，'))).toContain('<span class="pg-kw">星帆</span>，');
+    expect(render(storyText('duet', '两盏灯'))).toContain('<span class="pg-kw">两盏</span>');
   });
 
   it('preserves nicknames, item titles and the default non-story log renderer', () => {

@@ -39,6 +39,8 @@ export interface Scene<B> {
   excerpt: string;
   prompt: string;
   body: B;
+  /** Chapter picture, a file name under assets/<game>/scenes/ without the extension. Absent: the cover. */
+  art?: string;
 }
 export interface StoryView<B = unknown> extends Progress, Scene<B> {
   players: StoryPlayer[];

@@ -21,7 +21,7 @@ import { AuthModal } from '../components/AuthModal';
 import { MembershipSheet, type MembershipSheetProps } from '../components/MembershipSheet';
 import { SettlementModal } from '../components/SettlementModal';
 import { ConfettiOverlay } from '../components/GrowthItems';
-import { rememberGame } from '../lib/recentGames';
+import { practiceGameOf, rememberGame, rememberPracticeRoom } from '../lib/recentGames';
 import { PrankContext, ShopSheet, ThrowLayer, ThrowTaps, type PrankApi } from '../components/Pranks';
 import { Board } from '../components/room/Board';
 import { Lobby } from '../components/room/Lobby';
@@ -312,6 +312,7 @@ export function RoomPage() {
     setToast(null);
     if (room.status === 'playing') {
       rememberGame(room.gameType);
+      if (room.party?.practice) rememberPracticeRoom(code, room.gameType);
       setCoach(!!room.party?.practice || localStorage.getItem(guideKey) !== 'seen');
     }
     if (room.status === 'finished') localStorage.setItem(guideKey, 'seen');
@@ -349,17 +350,39 @@ export function RoomPage() {
   }
 
   if (error || !room) {
+    // A 教我玩 room closes when the learner leaves: say so, and offer another round of the same game.
+    const practiced = practiceGameOf(code);
+    const practicedName = practiced && GAME_CATALOG.find((g) => g.id === practiced)?.name;
     return (
       <div className="app-shell max-w-md mx-auto px-4 flex flex-col items-center justify-center text-center">
-        <p className="text-base font-bold text-[#2C241D] mb-2">{error ?? '房间不存在'}</p>
-        <p className="text-xs text-[#786B5D] mb-5">请确认房间号是否正确，或返回大厅重新开房。</p>
-        <button
-          type="button"
-          onClick={() => navigate('/')}
-          className="rounded-xl bg-[#D97706] text-white px-5 py-2.5 text-sm font-semibold fx-ripple"
-        >
-          返回首页
-        </button>
+        <p className="text-base font-bold text-[#2C241D] mb-2">
+          {practicedName ? `这局「${practicedName}」练习已经结束` : error ?? '房间不存在'}
+        </p>
+        <p className="text-xs text-[#786B5D] mb-5">
+          {practicedName ? '练习局在你离开后会自动收起，可以马上再练一局。' : '请确认房间号是否正确，或返回大厅重新开房。'}
+        </p>
+        <div className="flex gap-2">
+          {practiced && (
+            <button
+              type="button"
+              onClick={() => navigate('/?game=' + practiced)}
+              className="rounded-xl bg-[#D97706] text-white px-5 py-2.5 text-sm font-semibold fx-ripple"
+            >
+              再练一局
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className={
+              practiced
+                ? 'rounded-xl bg-white border border-[#E7DFD1] text-[#2C241D] px-5 py-2.5 text-sm font-semibold'
+                : 'rounded-xl bg-[#D97706] text-white px-5 py-2.5 text-sm font-semibold fx-ripple'
+            }
+          >
+            返回首页
+          </button>
+        </div>
       </div>
     );
   }

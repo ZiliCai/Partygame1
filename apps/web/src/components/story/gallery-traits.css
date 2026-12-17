@@ -83,37 +83,22 @@
 
 /* Two descriptive rows at table size. In the inspection sheet all ten prints
    use the regular, larger RuleText treatment. */
-.tale-museum { container: museum / inline-size; }
+
 .tale-traits > span { display: inline-block; vertical-align: baseline; }
 .tale-traits .is-match .pg-rt { outline: 1.5px solid #1e6d56; outline-offset: 0; }
-.tale-piece .tale-traits { line-height: 1.56; }
-.tale-piece .tale-traits .pg-rt {
-  font-weight: 650;
-  padding: 1px 3px;
-  border-radius: 4px;
-  margin: 0 1px;
-}
-.tale-piece .tale-traits > span:nth-of-type(n+3) .pg-rt-ico { display: none; }
 .tale-preview .tale-traits { line-height: 1.95; }
-.tale-preview .tale-mini { align-self: center; }
-@container museum (max-width: 310px) {
-  .tale-piece .tale-traits .pg-rt { padding-inline: 2px; }
-}
-@container museum (max-width: 270px) {
-  .tale-piece .tale-traits .pg-rt-ico { display: none; }
-}
-@container museum (min-width: 500px) {
-  .tale-piece .tale-traits > span:nth-of-type(n+3) .pg-rt-ico { display: inline-block; }
-}
+
+
+
 @container (max-width: 315px) {
-  .tale-trait-card small { font-size: 11px; }
+  .tale-trait-card small { font-size: 12px; }
   .tale-trait-check { top: 1px; right: 1px; width: 13px; height: 13px; }
 }
 @media (max-width: 767px) and (max-height: 690px) {
   .tale-trait-card { min-height: 77px; padding-block: 10px 5px; gap: 2px; }
   .tale-trait-card .pg-rt { gap: 1px; font-size: 16px; }
   .tale-trait-card .pg-rt-ico { width: 26px; }
-  .tale-trait-card small { font-size: 11px; }
+  .tale-trait-card small { font-size: 12px; }
 }
 @media (hover: hover) {
   .tale-trait-card:hover { border-color: var(--ink); }

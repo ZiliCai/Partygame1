@@ -113,7 +113,8 @@ export const starlitEngine = storyEngine<Forge, StarlitBoard>({
     const d = s.data, act = Math.floor((s.round - 1) / 2);
     const id = i !== null ? d.people[i].fate : -1;
     return {
-      heading: s.phase === 'origin' ? '序 · 星火的来处' : '第 ' + (act + 1) + ' 幕 · ' + acts[act] + ' ' + ((s.round - 1) % 2 + 1) + '/2',
+      heading: s.phase === 'origin' ? '序 · 星火的来处' : '第 ' + (act + 1) + ' 幕 · ' + acts[act] + ' ' + ((s.round - 1) % 2 + 1) + ' / 2',
+      art: s.phase === 'origin' ? undefined : 'act' + (act + 1),
       excerpt: tales[act],
       prompt: s.phase === 'origin' ? '先看私密星命，再选出身。出身决定起始能力。' :
         '选试炼再投星火。能力＋星火＋六面骰达到门槛就成功，同路加一。',

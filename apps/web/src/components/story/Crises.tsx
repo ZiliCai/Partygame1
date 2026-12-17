@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Clock3, Fish, Flame, Footprints, HeartPulse, House, LockKeyhole, Route } from 'lucide-react';
+import { Clock3, Fish, Flame, Footprints, HeartPulse, House, MoonStar, Route } from 'lucide-react';
 import type { BeaconBoard, RewindBoard } from '@partygame/shared';
 import { Sheet } from '../club/Sheet';
 import { Table } from './Table';
 import { storyText } from './StoryText';
-import { Choices, Copy, DecisionTitle, namedGroup, Secret, Segments, type TableProps } from './common';
+import { Choices, Copy, EventCard, namedGroup, Pips, Segments, Tile, Tiles, type TableProps } from './common';
 
 const stores = [Fish, Flame, House, HeartPulse];
 export function Beacon({ v, c }: TableProps<BeaconBoard>) {
@@ -13,13 +13,13 @@ export function Beacon({ v, c }: TableProps<BeaconBoard>) {
   const plans = b.crisis.plans;
   return (
     <Table v={v} c={c} verb={shift ? '值班' : audit ? '查验' : '投票'}
-      tip={shift ? '点一格物资安排本班。第二班后投票处理危机。' : '平票从值班长起顺位决定危机选项。'}
+      tip={shift ? '选一项工作' : audit ? '选择查谁' : '选一个办法'}
       board={<>
-        {p && <Secret title={p.name} danger={p.id === 4}>
-          {p.id === 4 ? (p.isolated ? '暗耗已封锁' : '让灯塔失守 · 暗耗 ' + p.leaks + '/3') :
-            b.jobs[p.id] + ' ' + p.progress + '/3 · 守满六夜'}
-        </Secret>}
-        <DecisionTitle tip={'值班长 ' + (b.captain + 1) + ' 号'}>物资与每夜消耗</DecisionTitle>
+        {p && <Tiles>
+          <Tile label="身份" lock tone={p.id === 4 ? 'danger' : undefined}>{p.name}</Tile>
+          {p.id === 4 ? <Tile label="暗耗" tone="danger">{p.isolated ? '已封锁' : <Pips n={p.leaks} max={3} />}</Tile>
+            : <Tile label={'履约 · ' + b.jobs[p.id]}><Pips n={p.progress} max={3} /></Tile>}
+        </Tiles>}
         <div className="tale-stock">
           {b.names.map((name, j) => {
             const Icon = stores[j], left = b.stores[j] - b.use[j];
@@ -28,21 +28,21 @@ export function Beacon({ v, c }: TableProps<BeaconBoard>) {
                 aria-pressed={c.key === String(j) && shift} disabled={!shift || !v.choices.length}
                 onClick={() => c.pick(String(j))} data-choice={shift ? j : undefined}>
                 <span><Icon size={15} />{name}</span>
-                <b>{b.stores[j]}<small> / {b.caps[j]}</small></b>
-                <span>夜耗 {b.use[j]}</span>
+                <b>{b.stores[j]}<small>/{b.caps[j]}</small></b>
+                <span className="tale-use"><MoonStar size={12} aria-label="每夜消耗" />−{b.use[j]}</span>
                 {shift && <strong>{b.jobs[j]}</strong>}
               </button>
             );
           })}
         </div>
-        <Copy>{v.excerpt}</Copy>
-        {shift && <div className="tale-forecast">{plans.map(([name, d]) => <p key={name}>
-          <b>{name}</b>
-          <span>{storyText(v.id, d.flatMap((x, j) => x ? [b.names[j] + (x > 0 ? ' +' : ' −') + Math.abs(x)] : []).join(' '))}</span>
-        </p>)}</div>}
+        {shift ? <EventCard name={b.crisis.name}>
+          {plans.map(([name, d]) => <p key={name}>
+            <span>{name}</span>
+            <span className="tale-parts">{d.flatMap((x, j) => x ? [<i key={j}>{storyText(v.id, b.names[j] + (x > 0 ? ' +' : ' −') + Math.abs(x))}</i>] : [])}</span>
+          </p>)}
+        </EventCard> : !audit && <Copy>{b.crisis.text}</Copy>}
         {b.trail.length > 0 && <div className="tale-traces"><Footprints size={15} />
-          仓门脚印　{b.trail.map(([a, d]) => (a + 1) + '、' + (d + 1) + ' 号').join(' / ')}
-          {b.exposed !== null && <b>　离岸者 {b.exposed + 1} 号</b>}
+          仓门脚印　{b.trail.map(([a, d]) => v.players[a].nickname + '和' + v.players[d].nickname).join(' / ')}
         </div>}
       </>}
       actions={shift ? <>
@@ -65,19 +65,19 @@ export function Rewind({ v, c }: TableProps<RewindBoard>) {
   const days = ['人物', '地标', '条件'];
   return (
     <Table v={v} c={c} verb={truth ? '还原' : '干预'}
-      tip={truth ? '先选人物与地标，再选最后的回拨条件。' : !selectable ? '点选具体目标后再确认。' : '先选干预方式，再点地标。每轮三天，场上压力会累积。'}
+      tip={truth ? '选出三项因果' : g.name === '调查' ? '选一个猜想' : g.name === '共振' ? '选两处地标' : '点一处地标'}
       board={<>
         <div className="tale-loopbar">
-          <span><Clock3 size={15} />回拨 {b.hits}/2</span>
+          <span><Clock3 size={14} />回拨<Pips n={b.hits} max={2} /></span>
           <div className="tale-days">
             {days.map((name, i) => {
               const m = b.trace.find((t) => t.loop === b.loop && t.day === i);
               return <b className={m?.hit ? 'lit' : !m && b.day === i ? 'now' : ''} key={name}>{name}{m ? m.hit ? '●' : '○' : ''}</b>;
             })}
           </div>
-          <button type="button" className="tale-link" onClick={() => setShow(true)}><Route size={15} />时间线</button>
+          <button type="button" className="tale-round" aria-label="时间线" onClick={() => setShow(true)}><Route size={16} /></button>
         </div>
-        {b.key && <Secret title="守钟人">{storyText(v.id, b.key.map((x, j) => names[j][x]).join(' → ') + ' · ' + b.causes[b.key[2]][1])}</Secret>}
+        {b.key && <Tiles>{b.key.map((x, j) => <Tile key={j} label={days[j]} lock tone="plum">{names[j][x]}</Tile>)}</Tiles>}
         {!truth && <div className="tale-city">
           <div className="tale-city-clock" aria-hidden><Clock3 size={64} /></div>
           {b.places.map((p, l) => {
@@ -95,18 +95,12 @@ export function Rewind({ v, c }: TableProps<RewindBoard>) {
             );
           })}
         </div>}
-        <div className="tale-clock-prose"><Copy>{v.excerpt}</Copy></div>
-        <p className="tale-clock-short tale-note">{truth ? '每项分别表决，三项全对才能赢。' : storyText(v.id, [
-          '目标人物所在处压力 ≥ 2，忘记名字。',
-          '目标地标压力 ≥ 3，倒影消失。',
-          '四种条件中只有一种会触发回拨。',
-        ][b.day])}</p>
-        {!truth && <div className="tale-note">
-          <b>尚有可能 · </b>{storyText(v.id, b.possible[b.day].map((j) => names[b.day][j]).join('、'))}
-        </div>}
-        {!truth && !master && b.day === 2 && <details className="tale-details">
-          <summary>查看回拨条件</summary>{b.causes.map(([title, text]) => <p key={title}>{storyText(v.id, title + ' · ' + text)}</p>)}
-        </details>}
+        {truth ? <Copy>每项分别表决，三项全对才能赢。</Copy> : <EventCard name={['今天 · 有人忘名', '今天 · 倒影消失', '今天 · 齿轮反转'][b.day]}>
+          {b.day === 2 ? <details className="tale-more">
+            <summary>四种条件只有一种是真的</summary>{b.causes.map(([title, text]) => <p key={title}>{storyText(v.id, title + ' · ' + text)}</p>)}
+          </details> : <span>{storyText(v.id, ['那个人所在处压力 ≥ 2 就触发', '那座地标压力 ≥ 3 就触发'][b.day])}</span>}
+          <div className="tale-parts" role="group" aria-label="尚有可能">{b.possible[b.day].map((j) => <i key={j}>{storyText(v.id, names[b.day][j])}</i>)}</div>
+        </EventCard>}
         {show && <Sheet title="记忆时间线" onClose={() => setShow(false)}>
           <div className="tale-notebook">
             <section><b>仍成立的可能</b>{days.map((title, j) => (
@@ -128,8 +122,7 @@ export function Rewind({ v, c }: TableProps<RewindBoard>) {
       actions={<>
         <Segments labels={g.labels} selected={g.name} change={(name) => c.group([name])} />
         {truth && <Segments labels={alternatives} selected={site} change={(l) => c.group([g.name, l])} />}
-        {selectable && g.choices.length > 0 ? <div className="tale-note">{storyText(v.id, g.name + ' · ' + g.choices[0].hint.replace('钟楼', '所选地点'))}</div>
-          : <Choices id={v.id} c={c} choices={truth ? g.choices.filter((a) => a.path?.[1] === site) : g.choices} compact={!truth} />}
+        {!(selectable && g.choices.length > 0) && <Choices id={v.id} c={c} choices={truth ? g.choices.filter((a) => a.path?.[1] === site) : g.choices} compact={!truth} columns={g.name === '共振' ? 3 : 2} />}
       </>}
     />
   );

@@ -161,6 +161,7 @@ export const duetEngine = storyEngine<Couple, DuetBoard>({
     const m = moments[page(d)], recalling = s.phase === 'recall', wish = s.phase === 'wish';
     return {
       heading: wish ? '序 · 没有说出口的心愿' : recalling ? '回忆 · ' + moments[d.days[d.recall].page].name : '第 ' + s.round + ' 幕 · ' + m.name,
+      art: wish ? undefined : recalling ? d.days[d.recall].page : page(d),
       excerpt: wish ? '入夏的第一场雨里，你们盘下了河边的茶馆。两盏灯，一本账，一张没写日期的车票。你最想留住什么？'
         : recalling ? '那天，对方说了哪一句话？各自凭记忆回答。每答对一人，亲密就增加一点。' : m.text,
       prompt: wish ? '给角色选一个秘密心愿。结局既要继续同行，也要达成心愿。'

@@ -330,7 +330,9 @@ body::before {
     radial-gradient(ellipse 120% 100% at 50% 50%, rgba(40, 22, 8, 0) 55%, rgba(40, 22, 8, 0.32) 100%),
     url('/assets/table-portrait.jpg');
   background-size: cover, cover, cover;
-  background-position: center;
+  /* Narrow phones crop the picture's sides. Anchor it left so the cup in its top-right corner is either
+     whole or gone, never a stray sliver behind the top bar. */
+  background-position: center, center, left center;
 }
 
 @media (min-aspect-ratio: 4/5) {
@@ -339,6 +341,7 @@ body::before {
       radial-gradient(ellipse 70% 80% at 50% 45%, rgba(255, 236, 200, 0.28), rgba(255, 236, 200, 0) 60%),
       radial-gradient(ellipse 110% 110% at 50% 50%, rgba(40, 22, 8, 0) 55%, rgba(40, 22, 8, 0.32) 100%),
       url('/assets/table-landscape.jpg');
+    background-position: center;
   }
 }
 
@@ -983,6 +986,8 @@ button.press-soft:not(:disabled):active {
   height: 100% !important;
   object-fit: contain;
 }
+/* a Chinese word that must not break across lines (lib/keepWords.tsx) */
+.pg-kw { white-space: nowrap; }
 /* inside clamped one-line card text: flatter so line heights stay put */
 .pg-rt-flat .pg-rt { padding-top: 0; padding-bottom: 0; margin: 0; line-height: inherit; }
 

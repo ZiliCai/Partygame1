@@ -1,4 +1,4 @@
-import { GAME_CATALOG, GUIDES, TABLE_THEMES, isSupporter } from '@partygame/shared';
+import { GAME_CATALOG, GUIDES, TABLE_THEMES, isStoryGame, isSupporter } from '@partygame/shared';
 import { ThemeSample } from '../SupporterPanel';
 import { Check, DoorOpen } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -10,6 +10,7 @@ import { Choices } from './Choices';
 import { Invitation } from './Invitation';
 import { RoomSettings } from './Lobby';
 import { Social } from './Social';
+import { StoryHandbook } from '../story/StoryRules';
 
 function Appearance() {
   const { room, act, me } = useParty();
@@ -107,6 +108,12 @@ export function RoomDialogs({
           <h3 className="text-lg font-extrabold">{game.name}</h3>
           <Primer game={game} />
           <p className="party-hint">{GUIDES[game.id].hint}</p>
+          {isStoryGame(game.id) && (
+            <details className="party-handbook">
+              <summary>完整规则</summary>
+              <StoryHandbook id={game.id} />
+            </details>
+          )}
           {me && (
             <button
               className="club-btn w-full"

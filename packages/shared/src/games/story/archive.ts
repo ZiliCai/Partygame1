@@ -125,17 +125,17 @@ export const archiveEngine = storyEngine<Investigation, ArchiveBoard>({
         d.reports[i] = '提交的三项中有 ' + right + ' 项正确。';
         d.past[i].push(key);
         if (right !== 3) { d.cooling[i] = true; d.mistakes[i]++; }
-        summaries.push((i + 1) + ' 号提交推断');
+        summaries.push(actorName(s, i) + '提交推断');
       } else if (op === 'file') {
         add(i, [Number(x)]);
         d.reports[i] = '已收入「' + ARCHIVE_FILES[Number(x)] + '」。';
-        summaries.push((i + 1) + ' 号调阅 ' + x + ' 卷');
+        summaries.push(actorName(s, i) + '调阅 ' + x + ' 卷');
       } else if (op === 'swap') {
         const j = Number(x), incoming = exchanges(prior, i, j).slice(0, 2);
         add(i, incoming);
         add(j, exchanges(prior, j, i).slice(0, 1));
         d.reports[i] = '交换收到' + incoming.map((k) => '「' + ARCHIVE_FILES[k] + '」').join('、') + '。';
-        summaries.push((i + 1) + ' 与 ' + (j + 1) + ' 号交换');
+        summaries.push(actorName(s, i) + '与' + actorName(s, j) + '交换');
       } else d.reports[i] = '重新核对完毕，现在可以再次提交。';
     }
     log(s, '第 ' + s.round + ' 轮 · ' + summaries.join('，'));

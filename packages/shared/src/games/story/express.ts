@@ -1,5 +1,5 @@
 import { actorName, best, finish, log, one, range, rankByScore, shuffle, storyEngine } from './engine.js';
-import { RAIL_CARS, RAIL_WEATHER, executeRail, railMoves, rehearseRail, wind } from './rail.js';
+import { RAIL_CARS, RAIL_WEATHER, executeRail, railMoves, rehearseRail, wind, windMoves } from './rail.js';
 import type { ExpressBoard, Frame, Train } from './rail.js';
 import type { Random } from './types.js';
 
@@ -52,16 +52,21 @@ export const expressEngine = storyEngine<Route, ExpressBoard>({
     for (const beat of range(d.beats)) {
       const notes: string[] = [];
       for (const i of order) {
-        const result = executeRail(d, i, plans[i][beat], d.contracts[i], weather);
-        notes.push((i + 1) + '号' + result);
+        const result = executeRail(d, i, plans[i][beat], d.contracts[i], weather, (j) => actorName(s, j));
+        notes.push(actorName(s, i) + result);
       }
       const label = '第 ' + (beat + 1) + ' 拍';
       d.replay.push(snap(d, label, notes));
       log(s, label + ' · ' + notes.join('，'));
       if (!beat) {
         if (weather === 4) order.reverse();
+        const before = snap(d, '', []);
         wind(d, weather);
-        d.replay.push(snap(d, RAIL_WEATHER[weather].name, [RAIL_WEATHER[weather].text]));
+        // Say who the event moved, so a courier who "arrived" in beat one is not a mystery in beat two.
+        const moved = windMoves(before, d, (j) => actorName(s, j));
+        const said = moved.length ? moved : [RAIL_WEATHER[weather].text.replace(/。$/, '')];
+        d.replay.push(snap(d, RAIL_WEATHER[weather].name, said));
+        log(s, RAIL_WEATHER[weather].name + ' · ' + said.join('，'));
       }
     }
     if (s.round === d.limit) {

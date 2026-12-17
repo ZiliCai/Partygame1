@@ -7,6 +7,7 @@ import {
   Wallet, Waves, Wind, Zap, type LucideIcon,
 } from 'lucide-react';
 import { ARCHIVE_FIELDS, ARCHIVE_OPTIONS, isStoryGame, type GameType, type StoryId, type StoryView } from '@partygame/shared';
+import { keepWords } from '../../lib/keepWords';
 import { makeLogMarker } from '../LogText';
 import { RuleText, type RuleTerm } from '../RuleText';
 import { galleryTerms } from './GalleryTraits';
@@ -100,8 +101,11 @@ const terms: Record<StoryId, readonly RuleTerm[]> = {
   ],
 };
 
-export function storyText(id: GameType, text: string) {
-  return isStoryGame(id) ? <RuleText text={text} terms={terms[id]} /> : text;
+/** Game words as chips, and Chinese words kept whole across line breaks on a narrow phone. */
+export function storyText(id: GameType, raw: string) {
+  // Losses are written with a real minus sign everywhere, whichever way the engine spelled them.
+  const text = raw.replace(/(^|[\s\u4e00-\u9fff])-(?=\d)/g, '$1−');
+  return isStoryGame(id) ? <RuleText text={text} terms={terms[id]} keep /> : keepWords(text);
 }
 
 /** Player names and quoted item titles in the public feed keep the site's log styling. */
@@ -110,8 +114,13 @@ export function useStoryLog({ id, players }: StoryView) {
     const render = (text: string) => storyText(id, text);
     const named = makeLogMarker(players.map(({ nickname }) => ({ name: nickname })), [], render);
     if (id !== 'gallery') return named;
-    // Scan announcements use seat numbers. Even a player named 朱砂 must not hide the pigment.
+    // A scan announcement opens with the revealed trait, then who checked what. Even a player named
+    // 朱砂 must not hide the pigment, so names are only marked after the first full stop.
     const scan = makeLogMarker([], [], render);
-    return (text: string) => text.startsWith('显影 ') ? scan(text) : named(text);
+    return (text: string) => {
+      if (!text.startsWith('显影 ')) return named(text);
+      const cut = text.indexOf('。') + 1;
+      return cut > 0 ? <>{scan(text.slice(0, cut))}{named(text.slice(cut))}</> : scan(text);
+    };
   }, [id, players]);
 }

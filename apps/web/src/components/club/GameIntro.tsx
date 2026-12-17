@@ -3,6 +3,7 @@ import { GUIDES, isStoryGame, gameAllowsBots, type GameCatalogEntry } from '@par
 import { Sheet } from './Sheet';
 import { Album } from '../story/Album';
 import { storyText } from '../story/StoryText';
+import { keepWords } from '../../lib/keepWords';
 import { coverOf } from '../GameCoverArt';
 
 export function GameInfo({ game }: { game: GameCatalogEntry }) {
@@ -45,7 +46,7 @@ export function Primer({ game }: { game: GameCatalogEntry }) {
         {guide.steps.map((s, i) => (
           <li key={i}>
             <b>{i + 1}</b>
-            {isStoryGame(game.id) ? <span className="min-w-0">{storyText(game.id, s)}</span> : s}
+            <span className="min-w-0">{storyText(game.id, s)}</span>
           </li>
         ))}
       </ol>
@@ -78,12 +79,12 @@ export function GameIntro({
         <b>{game.subtitle}</b>
         <GameInfo game={game} />
       </div>
-      {isStoryGame(game.id) && <p className="mt-3 text-sm leading-relaxed text-[#554334]">{game.description}</p>}
+      {isStoryGame(game.id) && <p className="mt-3 text-sm leading-relaxed text-[#554334] [text-wrap:pretty]">{keepWords(game.description)}</p>}
       <Primer game={game} />
       {isStoryGame(game.id) && <Album key={game.id} id={game.id} />}
       {!isStoryGame(game.id) && <details className="text-[13px] leading-6 text-[#625746] mb-3">
         <summary className="cursor-pointer font-semibold">更多玩法介绍</summary>
-        {game.description}
+        {keepWords(game.description)}
       </details>}
       {reroll && (
         <button className="party-link mb-3" disabled={busy} onClick={reroll}>

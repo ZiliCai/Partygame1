@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { keepWords, lastWord } from '../lib/keepWords';
 
 /**
  * Rule / card / skill text with the game's own words marked up: a word that has an icon gets
@@ -55,8 +56,18 @@ export function RuleChip({ term, word }: { term: RuleTerm; word: string }) {
   );
 }
 
-export function RuleText({ text, terms }: { text: string; terms: readonly RuleTerm[] }) {
-  if (!terms.length) return <>{text}</>;
+/**
+ * `keep` keeps Chinese words whole across line breaks (see keepWords), and holds a number to the chip
+ * beside it, so 「损失 2 士气」 never leaves the 2 at the end of a line.
+ */
+export function RuleText({ text, terms, keep = false }: { text: string; terms: readonly RuleTerm[]; keep?: boolean }) {
+  const plain = (s: string, before: boolean, after: boolean) => {
+    if (!keep) return s;
+    if (after) s = s.replace(/(\d) $/, '$1 ');
+    if (before) s = s.replace(/^ (?=[+−-]?\d)/, ' ');
+    return keepWords(s);
+  };
+  if (!terms.length) return <>{plain(text, false, false)}</>;
   const src = tidy(text);
   const re = compile(terms);
   const out: ReactNode[] = [];
@@ -65,11 +76,13 @@ export function RuleText({ text, terms }: { text: string; terms: readonly RuleTe
   for (const m of src.matchAll(re)) {
     const at = m.index ?? 0;
     if (!m[0]) continue;
-    if (at > last) out.push(<Fragment key={key++}>{src.slice(last, at)}</Fragment>);
     const i = m.slice(1).findIndex((g) => g !== undefined);
-    out.push(<RuleChip key={key++} term={terms[i]} word={m[0]} />);
+    const chip = <RuleChip key={key++} term={terms[i]} word={m[0]} />;
+    const [head, tail] = keep ? lastWord(src.slice(last, at)) : [src.slice(last, at), ''];
+    if (head) out.push(<Fragment key={key++}>{plain(head, last > 0, true)}</Fragment>);
+    out.push(tail ? <span className="pg-kw" key={key++}>{tail}{chip}</span> : chip);
     last = at + m[0].length;
   }
-  if (last < src.length) out.push(<Fragment key={key++}>{src.slice(last)}</Fragment>);
+  if (last < src.length) out.push(<Fragment key={key++}>{plain(src.slice(last), last > 0, false)}</Fragment>);
   return <>{out}</>;
 }

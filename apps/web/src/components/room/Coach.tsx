@@ -1,5 +1,5 @@
 import { TurnClock } from './TurnClock';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BookOpenCheck, X } from 'lucide-react';
 import { GUIDES, isStoryGame, type StoryView, type RoomState, type ArkView, type IsleView } from '@partygame/shared';
 import { useParty } from './partyContext';
@@ -46,6 +46,13 @@ function prompt(room: RoomState) {
 export function Coach({ enabled, stop }: { enabled: boolean; stop: () => void }) {
   const { room, me, open } = useParty();
   const [explanation, setExplanation] = useState('');
+  // A hint seen on an earlier turn shrinks to one line so it stops pushing the table down; tap to reread.
+  const seen = useRef(new Map<string, number>());
+  const [expanded, setExpanded] = useState('');
+  const text = room.status === 'playing' && me ? prompt(room) : '';
+  const turn = isStoryGame(room.gameType) && room.game ? (room.game as StoryView).step : 0;
+  if (text && !seen.current.has(text)) seen.current.set(text, turn);
+  const brief = !!text && turn > (seen.current.get(text) ?? turn) && expanded !== text;
   useEffect(() => {
     if (!enabled || !me || room.status !== 'playing') return;
     const tap = (event: PointerEvent) => {
@@ -70,12 +77,12 @@ export function Coach({ enabled, stop }: { enabled: boolean; stop: () => void })
   if (room.status !== 'playing' || !me) return null;
   if (!enabled) return <TurnClock />;
   return (
-    <div className="party-coach" role="status">
+    <div className={'party-coach' + (brief ? ' is-brief' : '')} role="status">
       <button onClick={() => open('guide')} aria-label="查看完整教学">
         <BookOpenCheck size={19} />
       </button>
-      <div>
-        <b>{room.party?.practice ? '电脑陪练' : room.myTurn ? '轮到你了' : '首局引导'}</b> · {storyText(room.gameType, prompt(room))}{' '}
+      <div className="coach-text" onClick={() => setExpanded(brief ? text : '')}>
+        <b>{room.party?.practice ? '电脑陪练' : room.myTurn ? '轮到你了' : '首局引导'}</b> · {storyText(room.gameType, text)}{' '}
         <TurnClock compact />
       </div>
       <button onClick={stop} aria-label="关闭引导">
