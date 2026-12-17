@@ -17,8 +17,12 @@ function seats(n: number): RoomSeat[] {
   }));
 }
 describe('story collection', () => {
-  it('keeps seat counts, server ids and the 30/40/30 shelf aligned', () => {
-    expect(GAME_CATALOG.filter((g) => GAME_CATEGORY[g.id] === 'story').map((g) => g.id)).toEqual(STORY_IDS);
+  it('keeps seat counts, server ids and the 30/40/30 difficulty split aligned', () => {
+    expect(GAME_CATALOG.filter((g) => (STORY_IDS as readonly string[]).includes(g.id)).map((g) => g.id)).toEqual(STORY_IDS);
+    // Shelved by how they play: only the narrative ones are 剧情冒险.
+    expect(GAME_CATALOG.filter((g) => GAME_CATEGORY[g.id] === 'story').map((g) => g.id)).toEqual(['pilgrim', 'starlit', 'duet']);
+    expect(STORY_IDS.filter((id) => GAME_CATEGORY[id] === 'party')).toEqual(['skylift', 'gallery', 'beacon', 'archive', 'rewind']);
+    expect(STORY_IDS.filter((id) => GAME_CATEGORY[id] === 'strategy')).toEqual(['undertow', 'express']);
     expect([0, 1, 2].map((k) => STORY_IDS.filter((id) => {
       const d = GUIDES[id].difficulty;
       return (d < 3 ? 0 : d === 3 ? 1 : 2) === k;

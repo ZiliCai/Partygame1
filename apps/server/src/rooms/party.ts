@@ -275,7 +275,7 @@ export function settleParty(room: InternalRoom, getUser: (id: string) => UserPro
     stat.seconds += match.durationSec;
     if (p.rank === 1 && match.winnerSeatIndex !== -1) {
       stat.wins++;
-      if (GAME_CATEGORY[match.gameType] === 'strategy' || ['undertow', 'starlit', 'archive', 'beacon', 'rewind'].includes(match.gameType)) stat.strategyWins++;
+      if (GAME_CATEGORY[match.gameType] === 'strategy' || ['starlit', 'archive', 'beacon', 'rewind'].includes(match.gameType)) stat.strategyWins++;
       if (GAME_CATEGORY[match.gameType] === 'casual') stat.luckWins++;
       if (['avalon', 'fengsheng', 'drift', 'citadels', 'skylift', 'gallery', 'beacon'].includes(match.gameType)) stat.secretWins++;
     }

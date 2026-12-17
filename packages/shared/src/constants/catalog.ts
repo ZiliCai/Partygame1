@@ -1,4 +1,4 @@
-import { STORY_IDS, storyMap } from '../games/story/ids.js';
+import { STORY_IDS } from '../games/story/ids.js';
 import { STORY_LIBRARY } from '../games/story/library.js';
 import type { GameType, TableThemeId } from '../types/common.js';
 
@@ -49,7 +49,17 @@ export const GAME_CATEGORIES: ReadonlyArray<{ id: GameCategoryId; name: string }
 ];
 
 export const GAME_CATEGORY: Readonly<Record<GameType, GameCategoryId>> = {
-  ...storyMap(() => 'story' as const),
+  // The story-engine games sit on the shelf their play belongs to; only the narrative ones are 剧情冒险.
+  pilgrim: 'story',
+  starlit: 'story',
+  duet: 'story',
+  skylift: 'party',
+  gallery: 'party',
+  beacon: 'party',
+  archive: 'party',
+  rewind: 'party',
+  express: 'strategy',
+  undertow: 'strategy',
   gomoku: 'classic',
   xiangqi: 'classic',
   holdem: 'classic',
