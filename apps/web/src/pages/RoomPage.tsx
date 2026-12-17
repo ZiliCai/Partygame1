@@ -14,7 +14,7 @@ import {
 } from '@partygame/shared';
 import { useAuth } from '../context/AuthContext';
 import { api, isAuthRejected, setStoredLastRoom } from '../lib/api';
-import { emitAck, getSocket, SocketAckError } from '../lib/socket';
+import { ConnectionError, emitAck, getSocket, SocketAckError } from '../lib/socket';
 import { sound } from '../lib/sound';
 import { EmoteOverlay } from '../components/EmoteBar';
 import { AuthModal } from '../components/AuthModal';
@@ -95,22 +95,28 @@ export function RoomPage() {
     }, 2400);
   }, []);
 
-  const syncRoom = useCallback(async () => {
+  const syncRoom = useCallback(async (timeoutMs?: number) => {
     if (!code || !userId) return;
+    const socket = getSocket();
     try {
-      const socket = getSocket();
       const res = await emitAck<{ room: RoomState; role: 'player' | 'spectator' }>((cb) =>
         socket.emit('room:join', { code }, cb),
+        timeoutMs,
       );
       setRoom(res.room);
 
       setRole(res.role);
       setStoredLastRoom(res.room.code);
       setError(null);
+      setLoading(false);
     } catch (err) {
+      // A shaky network says nothing about the room: keep the table, and join again on reconnect.
+      if (err instanceof ConnectionError) {
+        setOffline(!socket.connected);
+        return;
+      }
       setError(err instanceof Error ? err.message : '无法加入该房间');
       setStoredLastRoom(null);
-    } finally {
       setLoading(false);
     }
   }, [code, userId]);
@@ -201,7 +207,8 @@ export function RoomPage() {
     const onVisibility = () => {
       if (document.visibilityState === 'visible') {
         if (!socket.connected) socket.connect();
-        void syncRoom();
+        // Back from another app the connection is often dead without knowing it: find out quickly.
+        void syncRoom(3500);
       }
     };
 
@@ -344,7 +351,20 @@ export function RoomPage() {
   if (loading || authLoading) {
     return (
       <div className="app-shell flex items-center justify-center text-sm text-[#574C41]">
-        <span className="on-table rounded-full px-4 py-2">正在进入房间 #{code}...</span>
+        <div className="flex flex-col items-center gap-3 px-4 text-center">
+          <span className="on-table rounded-full px-4 py-2" role="status">
+            {offline ? '网络不太稳，正在重新连接…' : `正在进入房间 #${code}...`}
+          </span>
+          {offline && (
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="rounded-xl bg-white border border-[#E7DFD1] text-[#2C241D] px-5 py-2.5 text-sm font-semibold"
+            >
+              返回首页
+            </button>
+          )}
+        </div>
       </div>
     );
   }
