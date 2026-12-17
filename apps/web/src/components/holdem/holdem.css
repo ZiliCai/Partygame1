@@ -1139,7 +1139,7 @@
   .hm-table-stage {
     width: 100%;
     min-width: 0;
-    height: clamp(318px, calc(100dvh - 262px), 150cqw);
+    height: clamp(318px, calc(100dvh - 274px - var(--guide-h, 0px)), 150cqw);
     aspect-ratio: auto;
   }
 
@@ -1307,5 +1307,14 @@
   .hm-badge-pop,
   .hm-fold-toss {
     animation: none;
+  }
+}
+
+/* Phones: the betting buttons stay on screen when the page is taller than it. */
+@media (max-width: 640px) {
+  .hm-dock {
+    position: sticky;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    z-index: 20;
   }
 }

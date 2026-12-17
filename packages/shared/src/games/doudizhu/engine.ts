@@ -38,6 +38,7 @@ export function createDdzState(seats: RoomSeat[], config: DdzConfig, rng: () => 
     bombsThisRound: 0,
     spring: null,
     lastPlay: null,
+    discards: [],
     lastRoundRows: [],
     lastRoundWinners: [],
     readyNext: [],

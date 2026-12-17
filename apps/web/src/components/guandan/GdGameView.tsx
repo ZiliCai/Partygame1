@@ -227,6 +227,7 @@ export function GdGameView({ room, view, mySeatIndex, onAction, onEmote }: Props
         }
         emptyText={myTurn ? '你先出，任意牌型都行' : `等 ${actor?.nickname ?? ''} 出牌…`}
         centerChips={chips}
+        discards={view.discards ?? []}
         board={board}
         renderCard={card}
         hand={hand}

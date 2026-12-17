@@ -170,7 +170,12 @@ describe('dengyan (干瞪眼) combos, wildcards & engine', () => {
         const level: BotLevel = seat % 3 === 0 ? 'hard' : seat % 3 === 1 ? 'normal' : 'easy';
         const action = dengyanEngine.chooseBotAction(state, seat, rng, level);
         expect(action).not.toBeNull();
+        const round = state.roundNumber;
         state = dengyanEngine.applyAction(state, seat, action!, rng).state;
+        // The table holds every play this round, newest last, and is cleared for the next.
+        if (state.roundNumber !== round) expect(state.discards).toEqual([]);
+        if (action!.type === 'play') expect(state.discards.at(-1)).toMatchObject({ seatIndex: seat, seq: state.lastPlay!.seq });
+        expect(dengyanEngine.projectStateForViewer(state, seat).discards).toEqual(state.discards);
         steps++;
       }
 

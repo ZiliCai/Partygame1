@@ -56,6 +56,7 @@ export function startDengyanRound(s: DengyanState, dealerSeat: number, rng: () =
   s.bombsThisRound = 0;
   s.lastDraw = null;
   s.lastPlay = null;
+  s.discards = [];
   s.lastRoundWinner = null;
   s.lastRoundRows = [];
   s.readyNext = [];
@@ -274,6 +275,7 @@ export function applyDengyanAction(
     const orderedPlayed = sortDengyanHand(cards);
     s.trick = { seatIndex, cards: orderedPlayed, combo: chosen };
     s.lastPlay = { seatIndex, cards: orderedPlayed, combo: chosen, seq: s.seq };
+    (s.discards ??= []).push({ seatIndex, cards: orderedPlayed, seq: s.seq });
 
     if (isBombKind(chosen.kind)) {
       actor.bombsPlayed += 1;

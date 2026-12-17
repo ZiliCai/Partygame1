@@ -11,6 +11,7 @@
     "test": "pnpm --filter @partygame/shared test && pnpm --filter @partygame/server test && pnpm --filter @partygame/web test",
     "start": "pnpm --filter @partygame/server start",
     "preview:club": "node scripts/club-preview.mjs",
+    "preview:phone": "node scripts/club-preview.mjs --lan",
     "admin": "pnpm --filter @partygame/server admin"
   },
   "devDependencies": {

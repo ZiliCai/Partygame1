@@ -124,7 +124,11 @@ docker compose logs --tail 100 caddy
 - 服务端反复重启，日志里有 `unable to open database file` 或 `readonly database`：重新执行 `chown 1000:1000 data backups`。
 - 所有人都提示「操作太频繁」：检查 `TRUST_PROXY` 是不是 1。前面如果又加了一层 CDN，就在 `.env` 里加一行 `TRUST_PROXY=2`，并让服务器只接受来自该 CDN 的请求。
 
-## 9. 上线后
+## 9. 真机测试
+
+邀请朋友之前，用真手机和微信按 [真机测试清单](./PHONE-TEST.md) 走一遍。
+
+## 10. 上线后
 
 - 用云厂商的监控或其他可用性监控，定时访问 `/api/health`。
 - 内地能访问的网站，要在开通后 30 天内做公安联网备案；拿到的备案号填进 `.env` 的 `SITE_POLICE`，再重新构建。

@@ -3,9 +3,8 @@
 /* Role tag over a seat plate: 地主 / 农民 / 队友 / 头游. */
 .climb-tag {
   position: absolute;
-  top: -9px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: -15px; /* clear of the nickname under it and the card count on the right */
+  left: 2px;
   z-index: 2;
   border-radius: 999px;
   padding: 1px 7px;
@@ -60,6 +59,15 @@
   transition: transform 0.12s ease-out;
 }
 
+/* Four or more of a rank: the visible strip is too thin for two lines, so the suit sits beside the rank. */
+.climb-col.is-deep .dy-card-corner {
+  flex-direction: row;
+  gap: 1px;
+}
+.climb-col.is-deep .dy-card-corner .dy-card-suit-sm {
+  font-size: 10px;
+}
+
 .climb-slot.is-up {
   transform: translateY(-12px);
 }
@@ -84,5 +92,392 @@
   .climb-hand {
     --cw: 46px;
     --ch: 66px;
+  }
+}
+
+/* ---------- Played cards on the felt ----------
+ * Each finished play lies as a loose fan, turned at random, under the live trick and the seats. */
+.climb-pile {
+  --cx: 50%;
+  --cy: 43%;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.climb-pile-play {
+  position: absolute;
+  left: var(--dx);
+  top: var(--dy);
+  display: flex;
+  transform: translate(-50%, -50%) rotate(var(--turn));
+}
+
+.climb-pile-play > span {
+  display: block;
+  transform: rotate(var(--tilt));
+}
+
+.climb-pile-play > span + span {
+  margin-left: calc(var(--step) - 32px);
+}
+
+.climb-pile .dy-card {
+  filter: brightness(0.84) saturate(0.8);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.climb-pile-play.is-new {
+  animation: climbPileIn 0.42s cubic-bezier(0.22, 0.9, 0.32, 1) both;
+}
+
+@keyframes climbPileIn {
+  from {
+    left: var(--cx);
+    top: var(--cy);
+    transform: translate(-50%, -50%) rotate(0deg) scale(1.3);
+  }
+}
+
+/* The live trick sits over the pile and must stand out from it. */
+.climb-wrap .dy-trick-cards .dy-card {
+  box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.55), 0 8px 16px rgba(0, 0, 0, 0.55);
+}
+
+/* The score board at the end of a hand covers the hands shown under the seats. */
+.climb-wrap .dy-center-zone:has(.dy-round-board) {
+  z-index: 9;
+}
+
+/* The waiting note sits over the pile, so it needs a solid back. */
+.climb-wrap .dy-empty-trick {
+  background: rgba(15, 25, 34, 0.78);
+}
+
+/* ---------- 斗地主 bottom cards ---------- */
+.climb-top-slot {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  z-index: 7;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.climb-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.climb-bottom-label {
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgba(15, 25, 34, 0.8);
+  color: #fde68a;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.climb-bottom-cards {
+  display: flex;
+  gap: 4px;
+}
+
+.climb-top-slot .dy-card-sm {
+  width: 40px;
+  height: 56px;
+}
+
+/* ---------- Opponent seats ----------
+ * Avatar with the role ribbon, the full name and score under it; the hand as a small card stack with the
+ * count on it, on the side facing the middle. What the player just did hangs under the stack. */
+/* Doubled class: the shared .dy-seat rules may come later in the bundle. */
+.dy-seat.climb-seat,
+.dy-seat.climb-seat[data-side] {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.dy-seat.climb-seat[data-side='r'] {
+  flex-direction: row-reverse;
+}
+
+.climb-seat-who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 76px;
+  gap: 3px;
+}
+
+.climb-seat-face {
+  position: relative;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(15, 25, 34, 0.72);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+  transition: box-shadow 0.2s ease;
+}
+
+.climb-seat-face [data-seat-avatar] {
+  width: 46px;
+  height: 46px;
+}
+
+.climb-seat.is-turn .climb-seat-face {
+  box-shadow: 0 0 0 2.5px #fbbf24, 0 0 16px rgba(251, 191, 36, 0.65);
+}
+
+.dy-seat.climb-seat.is-passed {
+  opacity: 1;
+}
+
+.climb-seat.is-passed .climb-seat-face {
+  filter: grayscale(0.4) brightness(0.85);
+}
+
+.climb-seat-bot {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.climb-seat-corner {
+  position: absolute;
+  top: -6px;
+  left: -8px;
+  display: inline-flex;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.dy-seat.climb-seat.is-winner .climb-seat-face {
+  box-shadow: 0 0 0 2.5px #4ade80, 0 0 14px rgba(74, 222, 128, 0.6);
+}
+
+.climb-seat .climb-seat-role {
+  top: auto;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.climb-seat-name {
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: rgba(15, 25, 34, 0.8);
+  color: #fffdf9;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.climb-seat-name > :is(img, svg, span) {
+  display: inline-block;
+  margin-left: 2px;
+  vertical-align: -1px;
+}
+
+.climb-seat-score {
+  color: #fde68a;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  white-space: nowrap;
+}
+
+.climb-seat-hand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 3px;
+}
+
+.climb-seat[data-side='r'] .climb-seat-hand {
+  align-items: flex-end;
+}
+
+.climb-seat-stack {
+  position: relative;
+  display: inline-flex;
+}
+
+.climb-seat-stack > .dy-card + .dy-card {
+  margin-left: -28px;
+  transform: translate(0, -3px);
+}
+
+.climb-seat-stack > b {
+  position: absolute;
+  inset: 0 0 0 4px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #000, 0 0 2px #000;
+}
+
+.climb-seat-stack > i {
+  position: absolute;
+  top: -9px;
+  right: -14px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #b91c1c;
+  color: #fff;
+  font-size: 9.5px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 16px;
+  white-space: nowrap;
+  animation: dyAlertPulse 1s ease-in-out infinite;
+}
+
+.climb-seat[data-side='r'] .climb-seat-stack > i {
+  right: auto;
+  left: -14px;
+}
+
+/* A hand shown at the end hangs under the seat, along the edge of the felt. */
+.climb-seat-reveal {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  align-items: center;
+}
+
+.climb-seat[data-side='r'] .climb-seat-reveal {
+  left: auto;
+  right: 0;
+}
+
+.climb-seat[data-side='t'] .climb-seat-reveal {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.climb-seat-reveal > span + span {
+  margin-left: -17px;
+}
+
+.climb-seat-reveal > b {
+  margin-left: 3px;
+  color: #fde68a;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.climb-seat-say {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #fffdf9;
+  color: #2c241d;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+  animation: dyBadgePop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.climb-seat[data-side='r'] .climb-seat-say {
+  left: auto;
+  right: 0;
+}
+
+.climb-seat-say.is-pass {
+  background: rgba(24, 34, 44, 0.86);
+  color: #cbd5e1;
+}
+
+@container dy-stage (max-width: 640px) {
+  .climb-pile {
+    --cy: 49%;
+  }
+
+  .climb-pile-play {
+    left: var(--mx);
+    top: var(--my);
+  }
+
+  .climb-top-slot {
+    top: 8px;
+  }
+
+  .climb-top-slot .dy-card-sm {
+    width: 32px;
+    height: 45px;
+  }
+
+  .climb-seat-who {
+    width: 70px;
+  }
+
+  .climb-seat-face [data-seat-avatar] {
+    width: 42px;
+    height: 42px;
+  }
+
+  /* The partner across the table (掼蛋) sits in one row along the top edge, clear of the middle. */
+  .dy-seat.climb-seat[data-side='t'] {
+    top: 8px;
+    align-items: center;
+  }
+
+  .climb-seat[data-side='t'] .climb-seat-who {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-items: start;
+    width: auto;
+    column-gap: 5px;
+    row-gap: 3px;
+  }
+
+  .climb-seat[data-side='t'] .climb-seat-face {
+    grid-row: span 2;
+  }
+
+  .climb-seat[data-side='t'] .climb-seat-name {
+    max-width: 84px;
+    margin-top: 0;
+  }
+
+  .climb-seat[data-side='t'] .climb-seat-face [data-seat-avatar] {
+    width: 38px;
+    height: 38px;
+  }
+
+  .climb-seat[data-side='t'] .climb-seat-say {
+    top: 2px;
+    left: calc(100% + 5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .climb-pile-play.is-new,
+  .climb-seat-stack > i,
+  .climb-seat-say {
+    animation: none;
   }
 }

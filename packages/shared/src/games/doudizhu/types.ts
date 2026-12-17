@@ -117,6 +117,8 @@ export interface DdzState {
   bombsThisRound: number;
   spring: 'spring' | 'anti' | null;
   lastPlay: { seatIndex: number; cards: DdzCard[]; combo: DdzCombo; seq: number } | null;
+  /** Every play this hand, oldest first: the cards stay on the table once a trick is over. */
+  discards: Array<{ seatIndex: number; cards: DdzCard[]; seq: number }>;
   lastRoundRows: DdzRoundRow[];
   lastRoundWinners: number[];
   readyNext: number[];

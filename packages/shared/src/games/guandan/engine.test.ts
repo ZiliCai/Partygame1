@@ -156,7 +156,11 @@ describe('掼蛋 table', () => {
           const seat = guandanEngine.getActiveSeats!(s)[0];
           const action = guandanEngine.chooseBotAction(s, seat, rng, level);
           expect(action).not.toBeNull();
+          const hand = s.handNumber;
           s = guandanEngine.applyAction(s, seat, action!, rng).state as GdState;
+          // The table holds every play this hand, newest last, and is cleared for the next.
+          if (s.handNumber !== hand) expect(s.discards).toEqual([]);
+          if (action!.type === 'play') expect(s.discards.at(-1)).toMatchObject({ seatIndex: seat, seq: s.lastPlay!.seq });
         }
         expect(s.phase).toBe('finished');
         expect(s.winnerTeam).not.toBeNull();

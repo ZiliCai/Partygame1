@@ -15,20 +15,21 @@ import { DealerButton } from '../holdem/HoldemCards';
 import { MemberMark } from '../MemberMark';
 import { TableTurnPointer } from '../TableTurnPointer';
 import { DyCard } from './DengyanCards';
+import { PlayPile, TableSeat, usePlayPile } from '../climb/TableParts';
 
 /**
  * Desktop (5:3 horizontal cherrywood stadium table) clockwise opponent anchors riding the rail.
  * Calibrated for 2-6 players (1-5 opponents) leaving y=77%-99% clean for the viewer's integrated hand & score.
  */
 const OPPONENT_POSITIONS: Record<number, Array<{ x: number; y: number }>> = {
-  1: [{ x: 50, y: 14 }],
+  1: [{ x: 50, y: 11 }],
   2: [
     { x: 25, y: 16 },
     { x: 75, y: 16 },
   ],
   3: [
     { x: 12.7, y: 44 },
-    { x: 50, y: 14 },
+    { x: 50, y: 11 },
     { x: 87.3, y: 44 },
   ],
   4: [
@@ -40,7 +41,7 @@ const OPPONENT_POSITIONS: Record<number, Array<{ x: number; y: number }>> = {
   5: [
     { x: 14.5, y: 64 },
     { x: 15.5, y: 28 },
-    { x: 50, y: 14 },
+    { x: 50, y: 11 },
     { x: 84.5, y: 28 },
     { x: 85.5, y: 64 },
   ],
@@ -229,6 +230,13 @@ export function DengyanTable({
   const currentActor = view.players.find((p) => p.seatIndex === view.currentSeat) ?? null;
   const pointerDesktopTarget = seatCoordMap.get(view.currentSeat) ?? null;
   const pointerMobileTarget = mobileSeatCoordMap.get(view.currentSeat) ?? null;
+  const pile = usePlayPile({
+    discards: view.discards ?? [],
+    liveSeq: view.phase === 'playing' && view.trick ? (view.lastPlay?.seq ?? null) : null,
+    desktop: seatCoordMap,
+    mobile: mobileSeatCoordMap,
+    topSeat: opponents.length % 2 === 1,
+  });
 
   return (
     <div className="dy-table-wrap">
@@ -260,6 +268,9 @@ export function DengyanTable({
           mobileRadii={{ x: 24.5, y: 24.5 }}
           label={currentActor ? `当前轮到 ${currentActor.nickname} 出牌` : undefined}
         />
+
+        {/* Finished plays left lying on the felt */}
+        <PlayPile {...pile} renderCard={(c) => <DyCard card={c} size="sm" />} />
 
         {/* Flying card animations (play to center / draw from deck) */}
         {flights.length > 0 && (
@@ -394,75 +405,30 @@ export function DengyanTable({
           const isLow = view.phase === 'playing' && p.handCount > 0 && p.handCount <= 2;
 
           return (
-            <button
+            <TableSeat
               key={p.seatIndex}
-              type="button"
-              onClick={() => setInspectSeat(p.seatIndex)}
-              className={`dy-seat ${isTurn ? 'is-turn' : ''} ${p.passedThisTrick ? 'is-passed' : ''} ${isWinner ? 'is-winner' : ''}`}
-              data-side={mobileSide(mPos)}
-              style={
-                {
-                  '--sx': `${pos.x}%`,
-                  '--sy': `${pos.y}%`,
-                  '--mx': `${mPos.x}%`,
-                  '--my': `${mPos.y}%`,
-                } as CSSProperties
-              }
-              aria-label={`${p.nickname}，剩 ${p.handCount} 张牌，积分 ${p.totalScore}`}
-            >
-              {/* Small fan of remaining cards (or revealed hand on round_over) */}
-              {view.phase !== 'playing' && p.revealedHand && p.revealedHand.length > 0 ? (
-                <div className="dy-seat-reveal">
-                  {p.revealedHand.slice(0, 5).map((card) => (
-                    <DyCard key={card} card={card} size="xs" className="-ml-2 first:ml-0" />
-                  ))}
-                  {p.revealedHand.length > 5 && (
-                    <span className="ml-1 text-[10px] font-extrabold text-[#FDE68A]">+{p.revealedHand.length - 5}</span>
-                  )}
-                </div>
-              ) : (
-                p.handCount > 0 && (
-                  <div className="dy-seat-fan" aria-hidden="true">
-                    {Array.from({ length: Math.min(4, p.handCount) }, (_, ci) => (
-                      <DyCard key={ci} faceDown size="xs" className="-ml-4 first:ml-0" />
-                    ))}
-                    <span className={`dy-count-pill ${isLow ? 'is-alert' : ''}`}>{p.handCount}</span>
-                  </div>
-                )
-              )}
-
-              {/* Full unbroken nickname plate */}
-              <div className="dy-seat-plate">
-                {isDealer && (
-                  <span className="dy-seat-dealer-float" title="本局先手庄家">
-                    <DealerButton size={22} />
-                  </span>
-                )}
-                <span className="dy-seat-name-row">
-                  <span className="dy-seat-name">{p.nickname}</span>
-                  {p.isBot && <AiMark size={12} />}
-                  {!p.isBot && seat?.isMember && <MemberMark height={11} />}
-                </span>
-                <span className="dy-seat-sub-row">
-                  <AvatarBadge seat={p.seatIndex} avatarId={p.avatarId} frameId={seat?.frameId} size="sm" className="!h-6 !w-6 shrink-0" />
-                  <span className="whitespace-nowrap text-[13px] font-extrabold leading-none tabular-nums text-[#FDE68A]">
-                    {p.totalScore >= 0 ? `+${p.totalScore}` : p.totalScore} 分
-                  </span>
-                </span>
-              </div>
-
-              <div className="dy-seat-badges">
-                {isLow && <span className="dy-badge-alert">{p.handCount === 1 ? '报单!' : '仅2张'}</span>}
-                {view.phase === 'playing' && p.lastAction && (
-                  <span
-                    key={`dy-act-${p.seatIndex}-${view.seq}`}
-                    className={`dy-badge-act ${p.passedThisTrick ? 'is-pass' : ''}`}
-                  >
-                    {p.lastAction}
-                  </span>
-                )}
-              </div>
-            </button>
+              seatIndex={p.seatIndex}
+              nickname={p.nickname}
+              avatarId={p.avatarId}
+              isBot={p.isBot}
+              roomSeat={seat}
+              handCount={p.handCount}
+              revealedHand={view.phase !== 'playing' ? p.revealedHand : null}
+              score={`${p.totalScore >= 0 ? `+${p.totalScore}` : p.totalScore} 分`}
+              // The live trick's owner is named in the middle already.
+              said={view.phase === 'playing' && view.trick?.seatIndex !== p.seatIndex ? p.lastAction : null}
+              passed={p.passedThisTrick}
+              turn={isTurn}
+              winner={isWinner}
+              low={isLow ? (p.handCount === 1 ? '报单' : '仅2张') : null}
+              corner={isDealer ? <DealerButton size={20} /> : undefined}
+              side={mobileSide(mPos)}
+              pos={pos}
+              mPos={mPos}
+              label={`${p.nickname}，剩 ${p.handCount} 张牌，积分 ${p.totalScore}`}
+              onOpen={() => setInspectSeat(p.seatIndex)}
+              renderCard={(c) => <DyCard card={c} size="xs" />}
+            />
           );
         })}
       </div>
@@ -479,7 +445,7 @@ export function DengyanTable({
                 size="sm"
                 className="!h-6 !w-6 shrink-0"
               />
-              <span className="truncate text-[13px] font-extrabold text-[#FFFDF9]">{me.nickname}</span>
+              <span className="min-w-0 text-[13px] font-extrabold leading-tight text-[#FFFDF9] [overflow-wrap:anywhere]">{me.nickname}</span>
               {isMyDealer && <DealerButton size={19} />}
               <span className="whitespace-nowrap rounded-full bg-[#FDE68A]/20 px-2 py-0.5 text-[15px] font-black leading-none text-[#FDE68A] tabular-nums">
                 {me.totalScore >= 0 ? `+${me.totalScore}` : me.totalScore} 分

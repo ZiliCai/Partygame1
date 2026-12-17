@@ -36,10 +36,12 @@ export function viewerClock(
   const now = Date.now();
   const elapsedMs = thinkingMs(room, seat, now);
   const due = dueAt(room, seat, awayMs, idleMs);
+  // A timed game moves on by its own clock first and shows it: a second, longer countdown would mislead.
+  const engineDue = ENGINES[room.gameType].getNextDeadline?.(room.rawGameState) ?? Infinity;
   const remind = room.party.rules?.remindSeconds;
   return {
     elapsedMs,
-    idleInMs: Number.isFinite(due) ? Math.max(0, due - now) : undefined,
+    idleInMs: Number.isFinite(due) && due < engineDue ? Math.max(0, due - now) : undefined,
     reminderInMs: remind ? Math.max(0, remind * 1000 - elapsedMs) : undefined,
   };
 }

@@ -407,6 +407,8 @@ export function RailwayGameView({
     if (me && me.trains < chosen.length) return '剩余车厢不足';
     if (!me) return '空闲线路';
     if (!myTurn) return '还没轮到你';
+    if (view.phase === 'setup') return '先选好开局车票，再来铺路';
+    if (view.phase === 'choose') return '先选好要保留的车票';
     if (view.phase !== 'turn') return '这回合已经摸过牌了';
     return '手牌不够：需要 ' + chosen.length + ' 张' + (chosen.color === 'gray' ? '同色' : RAIL_INKS[chosen.color].name) + '（机车可代替）';
   }

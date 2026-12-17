@@ -56,6 +56,14 @@ async function table(options: CreateAppOptions = {}) {
 }
 
 describe('你画我猜 on the server', () => {
+  it('does not promise a computer turn later than the round clock allows', async () => {
+    const { app, code, people, raw } = await table();
+    expect(raw().phase).toBe('choose');
+    const clock = app.roomManager.getRoomSummary(code, people[0].user.id)!.turnClock;
+    expect(clock).toBeDefined();
+    expect(clock!.idleInMs).toBeUndefined();
+  });
+
   it('relays strokes to the others only, and keeps them for anyone who syncs', async () => {
     const { sockets, code, call, raw, view } = await table();
     expect(view(0).choices).toHaveLength(3);

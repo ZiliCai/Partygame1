@@ -65,7 +65,7 @@ export function SettlementModal({ roomCode, result, isSpectator, onRematch, onLe
           {result.participants.map((p) => (
             <div
               key={`${p.seatIndex}-${p.userId}`}
-              className={`flex items-center justify-between rounded-2xl px-3.5 py-2.5 border ${
+              className={`flex items-center justify-between gap-2.5 rounded-2xl px-3.5 py-2.5 border ${
                 p.rank === 1 && !isDraw ? 'bg-amber-50/90 border-amber-200' : 'bg-[#F7F3EC]/70 border-[#E7DFD1]'
               }`}
             >
