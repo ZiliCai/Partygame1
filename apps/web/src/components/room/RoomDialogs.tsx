@@ -10,6 +10,7 @@ import { Choices } from './Choices';
 import { Invitation } from './Invitation';
 import { RoomSettings } from './Lobby';
 import { Social } from './Social';
+import { More, type RoomTools } from './More';
 import { StoryHandbook } from '../story/StoryRules';
 
 function Appearance() {
@@ -53,6 +54,7 @@ const titles = {
   appearance: '房间桌布',
   invite: '邀请好友',
   rules: '房规设置',
+  more: '更多',
   guide: '玩法指南',
 };
 export function RoomDialogs({
@@ -61,12 +63,14 @@ export function RoomDialogs({
   toast,
   coaching,
   toggle,
+  tools,
 }: {
   panel: Panel;
   leave: () => void;
   toast: string | null;
   coaching: boolean;
   toggle: () => void;
+  tools: RoomTools;
 }) {
   const { room, me, open } = useParty();
   if (!panel) return null;
@@ -114,7 +118,7 @@ export function RoomDialogs({
               <StoryHandbook id={game.id} />
             </details>
           )}
-          {me && (
+          {me && room.status !== 'waiting' && (
             <button
               className="club-btn w-full"
               onClick={() => {
@@ -127,6 +131,7 @@ export function RoomDialogs({
           )}
         </>
       )}
+      {panel === 'more' && <More {...tools} />}
       {panel === 'choose' && <Choices />}
       {panel === 'rules' && <RoomSettings />}
       {panel === 'invite' && <Invitation />}

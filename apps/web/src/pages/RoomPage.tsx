@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Volume2, VolumeX, Users, ShoppingBag, Trophy } from 'lucide-react';
+import { ArrowLeft, BookOpen, Volume2, VolumeX, Users, Ellipsis, ShoppingBag, Trophy } from 'lucide-react';
 import {
   GAME_CATALOG,
   isStoryGame,
@@ -338,6 +338,11 @@ export function RoomPage() {
     localStorage.setItem(guideKey, coaching ? 'seen' : 'show');
     setCoach(!coaching);
   };
+  const toggleSound = () => {
+    sound.setMuted(!muted);
+    if (muted) sound.unlock();
+    setMuted(!muted);
+  };
   const act = async (action: PartyAction) => {
     sound.unlock();
     try {
@@ -483,7 +488,8 @@ export function RoomPage() {
               离开
             </button>
             <b>
-              {gameName} · {room.code}
+              {gameName}
+              {room.status !== 'waiting' && ' · ' + room.code}
               {role === 'spectator' ? ' · 旁观' : ''}
             </b>
             {room.status !== 'waiting' && (
@@ -501,20 +507,21 @@ export function RoomPage() {
                 <Trophy size={17} />
               </button>
             )}
-            <button aria-label="商店" onClick={() => setShopOpen(true)}>
-              <ShoppingBag size={17} />
-            </button>
-            <button
-              onClick={() => {
-                sound.setMuted(!muted);
-                if (muted) sound.unlock();
-                setMuted(!muted);
-              }}
-              aria-pressed={!muted}
-              aria-label="音效开关"
-            >
-              {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
-            </button>
+            {room.status === 'waiting' ? (
+              <button onClick={() => open('more')}>
+                <Ellipsis size={17} />
+                更多
+              </button>
+            ) : (
+              <>
+                <button aria-label="商店" onClick={() => setShopOpen(true)}>
+                  <ShoppingBag size={17} />
+                </button>
+                <button onClick={toggleSound} aria-pressed={!muted} aria-label="音效开关">
+                  {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+                </button>
+              </>
+            )}
           </header>
           {offline && (
             <p
@@ -567,6 +574,12 @@ export function RoomPage() {
             toast={toast}
             coaching={coaching}
             toggle={toggle}
+            tools={{
+              shop: () => setShopOpen(true),
+              membership: () => setMemberSheet({ reason: 'info' }),
+              muted,
+              toggleSound,
+            }}
           />
           <MembershipSheet
             open={memberSheet !== null && !binding}

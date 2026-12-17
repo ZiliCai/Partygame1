@@ -9,6 +9,7 @@ export type Panel =
   | 'social'
   | 'appearance'
   | 'rules'
+  | 'more'
   | { player: string }
   | null;
 export type SendCommand = (fn: () => Promise<unknown>) => Promise<void>;
