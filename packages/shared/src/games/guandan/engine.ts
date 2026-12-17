@@ -35,6 +35,7 @@ export function createGdState(seats: RoomSeat[], config: GdConfig, rng: () => nu
     tributes: [],
     resisted: false,
     lastPlay: null,
+    discards: [],
     lastHand: null,
     winnerTeam: null,
     readyNext: [],

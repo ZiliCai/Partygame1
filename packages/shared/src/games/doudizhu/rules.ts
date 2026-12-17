@@ -44,6 +44,7 @@ export function dealDdzHand(s: DdzState, firstSeat: number, rng: () => number, r
   s.bombsThisRound = 0;
   s.spring = null;
   s.lastPlay = null;
+  s.discards = [];
   s.lastRoundRows = [];
   s.lastRoundWinners = [];
   s.readyNext = [];
@@ -247,6 +248,8 @@ export function applyDdzAction(prev: DdzState, seat: number, action: DdzAction, 
     const sorted = ddzSortHand(cards);
     s.trick = { seatIndex: seat, cards: sorted, combo };
     s.lastPlay = { seatIndex: seat, cards: sorted, combo, seq: s.seq };
+    // Rooms saved before this field existed have none yet.
+    (s.discards ??= []).push({ seatIndex: seat, cards: sorted, seq: s.seq });
     if (ddzIsBomb(combo.kind)) {
       me.bombsPlayed += 1;
       s.bombsThisRound += 1;

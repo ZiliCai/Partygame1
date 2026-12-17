@@ -73,6 +73,7 @@ export function startGdHand(s: GdState, rng: () => number): void {
   s.tributes = [];
   s.resisted = false;
   s.lastPlay = null;
+  s.discards = [];
   s.readyNext = [];
   s.seq += 1;
   const lv = GD_LEVEL_NAMES[s.level];
@@ -262,6 +263,8 @@ export function applyGdAction(prev: GdState, seat: number, action: GdAction, rng
     const sorted = gdSortHand(cards, s.level);
     s.trick = { seatIndex: seat, cards: sorted, combo };
     s.lastPlay = { seatIndex: seat, cards: sorted, combo, seq: s.seq };
+    // Rooms saved before this field existed have none yet.
+    (s.discards ??= []).push({ seatIndex: seat, cards: sorted, seq: s.seq });
     if (gdIsBomb(combo.kind)) me.bombsPlayed += 1;
     pushGdLog(s, `${me.nickname} 出 ${combo.label}`);
 

@@ -127,7 +127,15 @@ describe('斗地主 table', () => {
           const seat = doudizhuEngine.getActiveSeats!(s)[0];
           const action = doudizhuEngine.chooseBotAction(s, seat, rng, level);
           expect(action).not.toBeNull();
+          const round = s.roundNumber;
           s = doudizhuEngine.applyAction(s, seat, action!, rng).state as DdzState;
+          // The table holds every card played this hand, and is cleared for the next.
+          const played = s.players.reduce((a, p) => a + p.cardsPlayed, 0);
+          if (s.roundNumber !== round) expect(s.discards).toEqual([]);
+          if (action!.type === 'play') expect(s.discards.at(-1)).toMatchObject({ seatIndex: seat, seq: s.lastPlay!.seq });
+          expect(s.discards.flatMap((d) => d.cards).length).toBeLessThanOrEqual(played);
+          expect(new Set(s.discards.flatMap((d) => d.cards)).size).toBe(s.discards.flatMap((d) => d.cards).length);
+          for (const p of s.players) for (const d of s.discards) expect(d.cards.some((x) => p.hand.includes(x))).toBe(false);
         }
         expect(s.phase).toBe('finished');
         expect(s.roundNumber).toBe(3);

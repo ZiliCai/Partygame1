@@ -98,6 +98,8 @@ export interface DengyanState {
   lastDraw: { seatIndex: number; seq: number } | null;
   /** Latest played cards for table flight animation. */
   lastPlay: { seatIndex: number; cards: DengyanCard[]; combo: DengyanCombo; seq: number } | null;
+  /** Every play this round, oldest first: the cards stay on the table once a trick is over. */
+  discards: Array<{ seatIndex: number; cards: DengyanCard[]; seq: number }>;
   /** Round settlement breakdown shown during round_over / finished. */
   lastRoundWinner: number | null;
   lastRoundRows: DengyanRoundRow[];

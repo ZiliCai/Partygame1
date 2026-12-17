@@ -94,6 +94,8 @@ export interface GdState {
   /** True when the losers held both big jokers and kept their cards (抗贡). */
   resisted: boolean;
   lastPlay: { seatIndex: number; cards: GdCard[]; combo: GdCombo; seq: number } | null;
+  /** Every play this hand, oldest first: the cards stay on the table once a trick is over. */
+  discards: Array<{ seatIndex: number; cards: GdCard[]; seq: number }>;
   /** Result of the hand just finished. */
   lastHand: { winners: 0 | 1; places: number[]; steps: number; levelsAfter: [number, number] } | null;
   winnerTeam: 0 | 1 | null;

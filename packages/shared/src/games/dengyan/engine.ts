@@ -55,6 +55,7 @@ export function createDengyanState(
     bombsThisRound: 0,
     lastDraw: null,
     lastPlay: null,
+    discards: [],
     lastRoundWinner: null,
     lastRoundRows: [],
     readyNext: [],
@@ -106,6 +107,8 @@ export function projectDengyanState(s: DengyanState, viewerSeatIndex: number | n
     lastPlay: s.lastPlay
       ? { ...s.lastPlay, cards: [...s.lastPlay.cards], combo: { ...s.lastPlay.combo } }
       : null,
+    // Rooms saved before this field existed have none yet.
+    discards: (s.discards ?? []).map((d) => ({ ...d, cards: [...d.cards] })),
     lastRoundWinner: s.lastRoundWinner,
     lastRoundRows: s.lastRoundRows.map((r) => ({ ...r })),
     readyNext: [...s.readyNext],
