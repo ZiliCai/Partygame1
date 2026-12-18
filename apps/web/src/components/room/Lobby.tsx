@@ -23,6 +23,7 @@ import {
 } from '@partygame/shared';
 import { AvatarBadge } from '../AvatarBadge';
 import { AiMark } from '../AiMark';
+import { MemberMark } from '../MemberMark';
 import { BotLevelSheet } from '../AddBotButton';
 import { TreatBar } from '../GrowthItems';
 import { EmoteButton } from '../EmoteBar';
@@ -35,6 +36,11 @@ import { useParty } from './partyContext';
 import { BOT_HINTS } from './botHints';
 import { PartyRules } from './PartyRules';
 import { HouseRules } from './HouseRules';
+
+const memberNames = (seats: RoomSeat[]) => {
+  const names = seats.filter((s) => !s.isBot && s.isMember).map((s) => s.nickname);
+  return names.length > 3 ? names.length + ' 位会员' : '会员 ' + names.join('、');
+};
 
 function Seats({ upgrade }: { upgrade: () => void }) {
   const { room, me, act, command, open } = useParty();
@@ -66,6 +72,14 @@ function Seats({ upgrade }: { upgrade: () => void }) {
           </small>
         </h3>
       </div>
+      {room.tableHasMember && (
+        <p className="party-member-note">
+          <MemberMark height={13} />
+          <span>
+            {memberNames(seats)} 在座：全桌不限局数，可以选高手电脑和主题桌布，打到一半能留房 7 天。
+          </span>
+        </p>
+      )}
       <div className="party-people">
         {seats.map((s) => (
           <div
@@ -86,6 +100,7 @@ function Seats({ upgrade }: { upgrade: () => void }) {
               <small className="party-status">
                 {s.isBot ? <AiMark size={13} /> : s.isHost ? <Crown size={12} /> : s.ready && <Check size={12} />}
                 {status(s)}
+                {!s.isBot && s.isMember && <MemberMark height={11} />}
               </small>
             </button>
             {s.isBot && host && (

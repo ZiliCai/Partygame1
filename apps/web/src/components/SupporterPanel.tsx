@@ -6,11 +6,35 @@ import {
   isSupporter,
   TABLE_THEMES,
   type DailyFriendQuota,
+  type PlayAllowance,
   type TableThemeId,
   type UserProfile,
 } from '@partygame/shared';
 import { MemberMark } from './MemberMark';
 import { useAuth } from '../context/AuthContext';
+
+/** How many friend games a free table may start, for the comparison table. */
+function freeLine(a: PlayAllowance | undefined, limit: number): string {
+  if (a?.limit === 0) return '不限';
+  if (a?.mode === 'minutes') return `每天 ${a.limit} 分钟`;
+  if (a?.mode === 'weekly') return `每周 ${a.limit} 场聚会`;
+  return `每天 ${a?.limit ?? limit} 局`;
+}
+const THEMES_FOR_MEMBERS = TABLE_THEMES.filter((t) => t.supporterOnly).length;
+/** Free and member side by side. Only what the site does today. */
+const SHARED = (free: string): Array<[string, string, string]> => [
+  ['和朋友开局', free, '不限'],
+  ['电脑陪练', '入门、普通', '再加高手'],
+  ['桌布和牌背', '暖木经典', `再加 ${THEMES_FOR_MEMBERS} 款`],
+  ['打到一半都走了', '留 12 小时', '留 7 天，首页接着打'],
+  ['聚会战报图', '简版', '长图，含奖项理由和游戏清单'],
+  ['房规', '基本房规', '局数目标、行动提醒、存模板'],
+];
+const PERSONAL: Array<[string, string, string]> = [
+  ['对局记录', '最近 30 天', '全部，加每月走势'],
+  ['桌友交手', '同桌次数', '双方各拿几次第一'],
+  ['装扮', '—', '月桂头像框、星光入场、「深夜电台」语音包'],
+];
 
 /** One line: membership end date, or what is left of today's free play. */
 export function memberStatus(
@@ -87,10 +111,48 @@ export function SupporterPanel({
         </div>
       )}
       <div className="member-summary">
-        <strong>一位会员入座，全桌共享</strong>
-        <p>不限局数、高手电脑、主题桌布和牌背、房规模板、交手记录与进阶战报。</p>
-        <p>个人装扮还有月桂头像框、星光入场和「深夜电台」语音包。</p>
-        <small>全游戏开放，单人陪练不限量。当前提供免费体验和兑换码。</small>
+        <p>
+          <strong>一位会员入座，全桌一起享受</strong>
+          全部游戏和玩法永远免费，会员只管方便和好看。
+        </p>
+        <table className="member-compare">
+          <thead>
+            <tr>
+              <td />
+              <th scope="col">免费</th>
+              <th scope="col">
+                <MemberMark height={14} />
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="member-group">
+              <th colSpan={3} scope="rowgroup">
+                全桌共享 · 桌上有一位会员就行
+              </th>
+            </tr>
+            {SHARED(freeLine(friendQuota?.allowance, friendQuota?.limit ?? freeDailyFriendMatches)).map(([name, free, paid]) => (
+              <tr key={name}>
+                <th scope="row">{name}</th>
+                <td>{free}</td>
+                <td>{paid}</td>
+              </tr>
+            ))}
+            <tr className="member-group">
+              <th colSpan={3} scope="rowgroup">
+                会员自己的
+              </th>
+            </tr>
+            {PERSONAL.map(([name, free, paid]) => (
+              <tr key={name}>
+                <th scope="row">{name}</th>
+                <td>{free}</td>
+                <td>{paid}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <small>单人陪练不限量。目前只发 3 天免费体验和兑换码，不收费。</small>
       </div>
       {!active &&
         !user.trialUsed &&
