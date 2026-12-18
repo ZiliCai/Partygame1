@@ -49,19 +49,13 @@ body:has(.club-home)::before {
 .club-title h2,
 .club-title button,
 .club-search,
-.club-filters,
-.club-filters label,
 .club-tabs,
 .club-tabs button,
 .game-meta,
 .game-meta span,
 .club-footer,
 .club-return,
-.recent-row,
-.recent-row h2,
-.recent-row > div,
-.club-actions,
-.club-easy {
+.club-actions {
   display: flex;
   align-items: center;
 }
@@ -141,7 +135,7 @@ body:has(.club-home)::before {
   overflow: hidden;
   border-radius: 26px;
   background: #fae3b9;
-  min-height: clamp(280px, 27vw, 342px);
+  min-height: clamp(230px, 22vw, 286px);
   box-shadow:
     inset 0 0 0 1px #ab713922,
     0 4px 8px #91613e09;
@@ -310,16 +304,8 @@ body:has(.club-home)::before {
   font-weight: 650;
   min-height: 36px;
 }
-.club-discover {
-  padding-top: 15px;
-}
-.club-filters {
-  gap: 10px;
-  margin-bottom: 18px;
-}
-.club-filters label,
-.club-search,
-.club-easy {
+
+.club-search {
   height: 43px;
   position: relative;
   background: #fffdf8;
@@ -328,125 +314,7 @@ body:has(.club-home)::before {
   gap: 8px;
   color: #484336;
 }
-.club-filters label {
-  min-width: 0;
-  flex: 1;
-}
-.club-filters select {
-  width: 100%;
-  height: 100%;
-  appearance: none;
-  padding: 0 30px 0 40px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-  border-radius: inherit;
-  outline-offset: 0;
-}
-.club-filters select:has(option:checked:not([value=''])) {
-  background: #e1eddd;
-  color: var(--pine);
-}
-.club-filters label svg {
-  pointer-events: none;
-  width: 17px;
-  position: absolute;
-  left: 14px;
-  color: var(--pine);
-}
-.club-filters label svg:last-child {
-  width: 15px;
-  left: auto;
-  right: 12px;
-}
-.club-easy {
-  padding: 0 15px;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 600;
-}
-.club-easy[aria-pressed='true'] {
-  background: #e1eddd;
-  border-color: var(--pine);
-}
-.club-easy span {
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  color: white;
-  border: 1.5px solid #9b9685;
-  border-radius: 5px;
-}
-.club-easy[aria-pressed='true'] span {
-  background: var(--pine);
-  border-color: var(--pine);
-}
-.club-btn.shuffle {
-  padding: 8px 25px;
-  background: var(--paprika);
-  border-color: #9e381f;
-  box-shadow: 0 2px 0 #8c341d;
-}
-.club-btn.shuffle:hover {
-  background: #a73921;
-}
-.club-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
-}
-.club-tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-  min-width: 0;
-  background: #fffef9;
-  overflow: hidden;
-  border-radius: 18px;
-  box-shadow:
-    0 3px 10px #523b2010,
-    0 1px 2px #65492b12,
-    0 0 0 1px #45250213;
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
-}
-.club-art {
-  width: 100%;
-  display: block;
-  position: relative;
-  aspect-ratio: 1.78;
-  background: #e9dec8;
-  overflow: hidden;
-}
-.club-art img {
-  transition: transform 0.35s;
-}
-.club-copy {
-  display: block;
-  padding: 13px 16px 15px;
-  width: 100%;
-}
-.club-copy > strong {
-  display: block;
-  font-size: 18px;
-  font-weight: 800;
-  color: #272c23;
-  line-height: 1.5;
-}
-.club-copy > span:not(.game-meta) {
-  display: block;
-  color: #736955;
-  font-size: 13px;
-  margin-top: 1px;
-}
-.club-copy .game-meta {
-  margin-top: 12px;
-  border-top: 1px dashed var(--rule);
-  padding-top: 10px;
-}
+
 .game-meta {
   gap: 15px;
   font-size: 12px;
@@ -461,29 +329,7 @@ body:has(.club-home)::before {
   width: 14px;
   height: 14px;
 }
-.club-new {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  border-radius: 7px;
-  background: #fff7db;
-  color: #8f2c14;
-  font-size: 10px;
-  padding: 4px 8px;
-  font-weight: 800;
-  box-shadow: 0 1px 5px #40201630;
-}
-@media (hover: hover) {
-  .club-tile:hover {
-    transform: translateY(-3px);
-    box-shadow:
-      0 7px 16px #67422224,
-      0 0 0 1px #63420a25;
-  }
-  .club-tile:hover img {
-    transform: scale(1.04);
-  }
-}
+
 .club-blank,
 .club-return,
 .club-warn {
@@ -511,16 +357,7 @@ body:has(.club-home)::before {
   margin-left: 8px;
   text-decoration: underline;
 }
-#library {
-  margin-top: 42px;
-  padding-top: 32px;
-  border-top: 1px solid var(--rule);
-  scroll-margin-top: 16px;
-}
-#library.club-results {
-  margin-top: 0;
-  padding-top: 14px;
-}
+
 .club-tabs {
   gap: 8px;
   flex-wrap: wrap;
@@ -537,32 +374,7 @@ body:has(.club-home)::before {
   background: var(--pine);
   color: white;
 }
-.club-difficulty {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  color: var(--pine);
-  font-weight: 650;
-  font-size: 14px;
-}
-.club-difficulty select {
-  appearance: none;
-  padding: 8px 30px 8px 13px;
-  min-height: 40px;
-  color: inherit;
-  border-radius: 22px;
-  background: var(--chalk);
-  border: 1px solid #d8d2c5;
-}
-.club-difficulty select:has(option:checked:not([value=''])) {
-  background: #e1eddd;
-  border-color: var(--pine);
-}
-.club-difficulty svg {
-  position: absolute;
-  right: 10px;
-  pointer-events: none;
-}
+
 .club-search {
   padding: 0 13px;
   height: 40px;
@@ -591,41 +403,7 @@ body:has(.club-home)::before {
 .club-footer .club-brand {
   zoom: 0.78;
 }
-.recent-row {
-  gap: 18px;
-  min-width: 0;
-  padding: 4px 0 14px;
-}
-.recent-row h2 {
-  gap: 6px;
-  flex-shrink: 0;
-  font-size: 14px;
-  color: var(--pine);
-  font-weight: 750;
-}
-.recent-row > div {
-  overflow: auto;
-  padding: 6px 3px;
-  gap: 9px;
-  scrollbar-width: none;
-}
-.club-tile.mini-tile {
-  flex-direction: row;
-  align-items: center;
-  border-radius: 12px;
-  flex-shrink: 0;
-}
-.mini-tile .club-art {
-  width: 58px;
-  aspect-ratio: 1.36;
-}
-.mini-tile .club-copy {
-  padding: 0 10px;
-  width: auto;
-}
-.mini-tile .club-copy strong {
-  font-size: 13px;
-}
+
 .club-dialog {
   margin: auto;
   border: none;
@@ -731,12 +509,7 @@ body:has(.club-home)::before {
   .club-account span {
     display: none;
   }
-  .club-grid {
-    gap: 14px;
-  }
-  .club-copy {
-    padding: 11px;
-  }
+
   .game-meta {
     gap: 9px;
     font-size: 11px;
@@ -755,25 +528,7 @@ body:has(.club-home)::before {
   .club-hero:after {
     background: linear-gradient(90deg, #fbe5bd 8%, #ffe7bdcf 30%, transparent 53%);
   }
-  .club-filters {
-    gap: 7px;
-  }
-  .club-filters select {
-    padding: 0 23px 0 32px;
-    font-size: 13px;
-  }
-  .club-filters label svg {
-    left: 9px;
-    width: 15px;
-  }
-  .club-filters label svg:last-child {
-    right: 7px;
-  }
-  .club-btn.shuffle,
-  .club-easy {
-    padding: 8px 12px;
-    font-size: 13px;
-  }
+
 }
 @media (max-width: 760px) {
   .club-wrap {
@@ -786,11 +541,9 @@ body:has(.club-home)::before {
     gap: 4px 10px;
     padding: 13px 0 7px;
   }
+  /* Phones reach the leaderboard and reports from the profile page. */
   .club-head nav {
-    order: 4;
-    width: 100%;
-    justify-content: space-between;
-    gap: 0;
+    display: none;
   }
   .club-head a {
     gap: 5px;
@@ -815,7 +568,7 @@ body:has(.club-home)::before {
     height: 36px;
   }
   .club-hero {
-    min-height: 230px;
+    min-height: 206px;
     align-items: flex-end;
     border-radius: 20px;
   }
@@ -863,16 +616,7 @@ body:has(.club-home)::before {
     font-size: 11px;
     padding: 8px 1px;
   }
-  .club-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 13px;
-  }
-  .club-copy > strong {
-    font-size: 16px;
-  }
-  .club-copy > span:not(.game-meta) {
-    font-size: 12px;
-  }
+
   .club-title {
     margin-bottom: 11px;
   }
@@ -884,39 +628,7 @@ body:has(.club-home)::before {
     width: 20px;
     height: 20px;
   }
-  .club-discover {
-    padding-top: 4px;
-  }
-  .club-filters {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 8px;
-    margin-bottom: 15px;
-  }
-  .club-filters label {
-    grid-column: span 2;
-    height: 39px;
-    border-radius: 10px;
-  }
-  .club-filters select {
-    font-size: 12px;
-    padding-left: 26px;
-    padding-right: 14px;
-  }
-  .club-filters label svg:first-child {
-    width: 14px;
-    left: 7px;
-  }
-  .club-filters label svg:last-child {
-    width: 13px;
-    right: 4px;
-  }
-  .club-filters button {
-    grid-column: span 3;
-    min-height: 38px;
-    height: 38px;
-    border-radius: 10px;
-  }
+
   .club-search {
     width: 43%;
     height: 36px;
@@ -931,18 +643,7 @@ body:has(.club-home)::before {
     font-size: 12px;
     padding: 9px 8px;
   }
-  .club-difficulty {
-    font-size: 12px;
-  }
-  .club-difficulty select {
-    padding-block: 6px;
-    min-height: 36px;
-  }
-  .club-new {
-    top: 6px;
-    left: 6px;
-    padding: 3px 6px;
-  }
+
   .game-meta {
     gap: 7px;
     font-size: 10.5px;
@@ -954,20 +655,7 @@ body:has(.club-home)::before {
   .game-meta span {
     gap: 3px;
   }
-  .club-copy .game-meta {
-    padding-top: 7px;
-    margin-top: 7px;
-  }
-  #library {
-    margin-top: 24px;
-    padding-top: 20px;
-  }
-  .recent-row {
-    gap: 8px;
-  }
-  .recent-row h2 {
-    font-size: 12px;
-  }
+
 }
 @media (max-width: 540px) {
   .club-dialog,
@@ -1010,18 +698,7 @@ body:has(.club-home)::before {
   .club-hero h1 {
     font-size: 28px;
   }
-  .club-filters label svg:first-child {
-    display: none;
-  }
-  .club-filters select {
-    padding-left: 7px;
-  }
-  .club-grid {
-    gap: 10px;
-  }
-  .club-copy {
-    padding: 9px;
-  }
+
   .game-meta {
     gap: 4px;
     font-size: 10px;
