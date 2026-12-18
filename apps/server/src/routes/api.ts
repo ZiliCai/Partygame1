@@ -314,6 +314,12 @@ export function registerApiRoutes(
     return { board: db.getWeeklyLeaderboard(user.id) };
   });
 
+  app.get('/api/rooms/mine', async (req, reply) => {
+    const user = db.getUserByToken(extractBearerToken(req));
+    if (!user) return reply.code(401).send({ error: '未登录' });
+    return { tables: roomManager.openTablesOf(user.id) };
+  });
+
   app.get('/api/rooms/:code', async (req, reply) => {
     const params = req.params as { code: string };
     const user = db.getUserByToken(extractBearerToken(req));

@@ -432,6 +432,33 @@ describe('rooms', () => {
     expect(app.db.loadActiveRoomSnapshots()).toHaveLength(0);
   });
 
+  it("keeps a member's unfinished table for 7 days and lists it for its players", async () => {
+    const { app, api, guest, connect, call } = await start();
+    const hour = 3_600_000;
+    const tables = [];
+    for (const member of [true, false]) {
+      const g = await guest();
+      if (member) app.db.redeemCode(g.user.id, app.db.createRedeemCode(30, 1).code);
+      const s = await connect(g.token);
+      const code = (await call(s, 'room:create', { gameType: 'gomoku' })).data.room.code;
+      expect((await call(s, 'room:add_bot', { code })).ok).toBe(true);
+      expect((await call(s, 'room:start', { code })).ok).toBe(true);
+      s.close();
+      tables.push({ code, token: g.token, id: g.user.id });
+    }
+    await delay(50);
+    const [kept, plain] = tables;
+    const listed = (await api('/api/rooms/mine', undefined, kept.token)).body.tables;
+    expect(listed).toHaveLength(1);
+    expect(listed[0]).toMatchObject({ code: kept.code, gameType: 'gomoku', others: [] });
+    expect(listed[0].keptUntil).toBeGreaterThan(Date.now() + 6 * 24 * hour);
+    app.roomManager.sweep(Date.now() + 13 * hour);
+    expect(app.roomManager.getRoomSummary(plain.code, null)).toBeNull();
+    expect(app.roomManager.getRoomSummary(kept.code, null)).not.toBeNull();
+    app.roomManager.sweep(Date.now() + 7 * 24 * hour + hour);
+    expect(app.roomManager.getRoomSummary(kept.code, null)).toBeNull();
+  });
+
   it('shuts down promptly with players connected, and games continue after the restart', async () => {
     const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pg-')), 't.db');
     const first = await start({ dbPath: file });

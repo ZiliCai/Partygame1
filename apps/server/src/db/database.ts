@@ -47,6 +47,7 @@ import {
   type PlayTrend,
   type TrendPoint,
   FREE_HISTORY_DAYS,
+  MEMBER_ROOM_KEEP_DAYS,
   type MatchResult,
   type TableThemeId,
   type UserProfile,
@@ -1426,7 +1427,8 @@ export class AppDatabase {
   }
 
   loadActiveRoomSnapshots(): Array<{ code: string; snapshot: unknown }> {
-    const cutoff = Date.now() - 1000 * 60 * 60 * 12; // 12 hours
+    // A member's table may wait this long; the room manager drops other old rooms after loading.
+    const cutoff = Date.now() - MEMBER_ROOM_KEEP_DAYS * 86_400_000;
     this.db.prepare('DELETE FROM room_snapshots WHERE updated_at < ?').run(cutoff);
     const rows = this.db
       .prepare("SELECT code, snapshot_json FROM room_snapshots WHERE status IN ('waiting', 'playing', 'finished')")

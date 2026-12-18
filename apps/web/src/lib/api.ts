@@ -2,6 +2,7 @@ import type {
   DailyFriendQuota,
   GameType,
   MatchHistoryPage,
+  OpenTable,
   PlayTrend,
   RoomState,
   TableThemeId,
@@ -201,6 +202,9 @@ export const api = {
   },
   getLeaderboard() {
     return request<{ board: WeeklyLeaderboard }>('/api/leaderboard');
+  },
+  getMyTables() {
+    return request<{ tables: OpenTable[] }>('/api/rooms/mine');
   },
   getRoom(code: string) {
     return request<{ room: RoomState }>(`/api/rooms/${encodeURIComponent(code)}`);

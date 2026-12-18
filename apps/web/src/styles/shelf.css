@@ -457,3 +457,15 @@
     display: none;
   }
 }
+
+/* Unfinished tables on the home page */
+.club-return span {
+  text-align: left;
+}
+.club-return small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #4f6b58;
+}

@@ -29,6 +29,7 @@ import {
   type GameCategoryId,
   type GameCatalogEntry,
   type GameType,
+  type OpenTable,
   type RoomState,
   type DiscoveryFilter,
   type Mood,
@@ -133,6 +134,7 @@ export function HomePage() {
   const [authOpen, setAuthOpen] = useState(false);
   const [code, setCode] = useState('');
   const [rejoin, setRejoin] = useState<RoomState | null>(null);
+  const [tables, setTables] = useState<OpenTable[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [pool, draw] = useState<GameCatalogEntry[]>([]);
@@ -186,6 +188,10 @@ export function HomePage() {
     sound.playDice();
     draw(games);
   };
+  useEffect(() => {
+    if (!user) return;
+    api.getMyTables().then((r) => setTables(r.tables), () => {});
+  }, [user?.id]);
   useEffect(() => {
     if (!user) return;
     const last = getStoredLastRoom();
@@ -278,7 +284,20 @@ export function HomePage() {
             {error}
           </p>
         )}
-        {rejoin && (
+        {tables.map((t) => (
+          <button key={t.code} className="club-return" onClick={() => navigate('/room/' + t.code)}>
+            <History size={18} />
+            <span>
+              接着打 {byId(t.gameType)?.name ?? '这一局'} · {t.code}
+              {t.others.length > 0 && ' · 和 ' + t.others.join('、')}
+              {t.keptUntil && (
+                <small>会员留房，{new Date(t.keptUntil).toLocaleDateString('zh-CN')} 前都能回来接着打</small>
+              )}
+            </span>
+            <ChevronRight size={17} />
+          </button>
+        ))}
+        {rejoin && !tables.some((t) => t.code === rejoin.code) && (
           <button className="club-return" onClick={() => navigate('/room/' + rejoin.code)}>
             <History size={18} />
             <span>

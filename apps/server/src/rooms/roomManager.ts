@@ -20,7 +20,9 @@ import {
   type MatchResult,
   type MonoConfig,
   type RoomSeat,
+  type OpenTable,
   type RoomState,
+  MEMBER_ROOM_KEEP_DAYS,
   type ServerToClientEvents,
   type UserProfile,
   isBotLevel,
@@ -56,6 +58,8 @@ const MAX_SPECTATORS = 30;
 const MIN = 60_000;
 /** Shortest time between two throws by one player: fast enough to pelt someone, not to flood the table. */
 const PRANK_GAP_MS = 350;
+/** A member's table that stopped mid-game waits this long for the same players. */
+const MEMBER_KEEP_MS = MEMBER_ROOM_KEEP_DAYS * 24 * 60 * MIN;
 /** How long a room survives without activity, by whether anyone still has it open. */
 const ROOM_TTL_MS = {
   waiting: { empty: 30 * MIN, open: 12 * 60 * MIN },
@@ -171,6 +175,8 @@ export class RoomManager {
         this.db.deleteRoomSnapshot(code);
       }
     }
+    // Snapshots are kept as long as a member's table may wait; everything older goes now.
+    this.sweep();
   }
 
   private getEngine(gameType: GameType): GameEngine<any, any, any, any> {
@@ -298,11 +304,30 @@ export class RoomManager {
     this.io.in(code).socketsLeave(code);
   }
 
+  private ttl(room: InternalRoom): number {
+    const ttl = ROOM_TTL_MS[room.status][this.roomIsOpen(room.code) ? 'open' : 'empty'];
+    return room.status === 'playing' && room.tableHasMember ? Math.max(ttl, MEMBER_KEEP_MS) : ttl;
+  }
+
+  /** Tables this player sits at that are still mid-game, newest first. */
+  openTablesOf(userId: string): OpenTable[] {
+    return [...this.rooms.values()]
+      .filter((r) => r.status === 'playing' && r.seats.some((s) => !s.isBot && s.userId === userId))
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+      .slice(0, 3)
+      .map((r) => ({
+        code: r.code,
+        gameType: r.gameType,
+        updatedAt: r.updatedAt,
+        others: r.seats.filter((s) => !s.isBot && s.userId !== userId).map((s) => s.nickname),
+        ...(r.tableHasMember && { keptUntil: r.updatedAt + this.ttl(r) }),
+      }));
+  }
+
   /** Drops abandoned rooms and stale bookkeeping. Called every few minutes. */
   sweep(now = Date.now()): void {
     for (const room of [...this.rooms.values()]) {
-      const ttl = ROOM_TTL_MS[room.status][this.roomIsOpen(room.code) ? 'open' : 'empty'];
-      if (now - room.updatedAt > ttl) this.closeRoom(room.code, '房间太久没有动静，已经解散');
+      if (now - room.updatedAt > this.ttl(room)) this.closeRoom(room.code, '房间太久没有动静，已经解散');
     }
     for (const [id,at] of this.reactionAt) if(now-at>(id.startsWith('hurry:')?24*60*MIN:MIN)) this.reactionAt.delete(id);
     for (const [id, at] of this.emoteCooldowns) if (now - at > MIN) this.emoteCooldowns.delete(id);
