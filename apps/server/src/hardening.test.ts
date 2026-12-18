@@ -2,6 +2,7 @@ import { testSocketTransport } from './test/socketTransport.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, describe, expect, it } from 'vitest';
 import { io as ioClient, type Socket } from 'socket.io-client';
@@ -457,6 +458,69 @@ describe('rooms', () => {
     expect(app.roomManager.getRoomSummary(kept.code, null)).not.toBeNull();
     app.roomManager.sweep(Date.now() + 7 * 24 * hour + hour);
     expect(app.roomManager.getRoomSummary(kept.code, null)).toBeNull();
+  });
+
+  it('keeps the table after the membership ends, through a visit and a restart', async () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pg-')), 't.db');
+    const first = await start({ dbPath: file });
+    const g = await first.guest();
+    first.app.db.redeemCode(g.user.id, first.app.db.createRedeemCode(30, 1).code);
+    const s = await first.connect(g.token);
+    const code = (await first.call(s, 'room:create', { gameType: 'gomoku' })).data.room.code;
+    await first.call(s, 'room:add_bot', { code });
+    expect((await first.call(s, 'room:start', { code })).ok).toBe(true);
+    const sql = new DatabaseSync(file);
+    sql.prepare('UPDATE users SET supporter_until = ? WHERE id = ?').run(Date.now() - 1000, g.user.id);
+    sql.close();
+    expect((await first.call(s, 'room:leave', { code })).ok).toBe(true);
+    expect(first.app.roomManager.getRoomSummary(code, null)?.tableHasMember).toBe(false);
+    first.app.roomManager.sweep(Date.now() + 48 * 3_600_000);
+    expect(first.app.roomManager.getRoomSummary(code, null)).not.toBeNull();
+    s.close();
+    await first.app.fastify.close();
+    const second = await start({ dbPath: file });
+    second.app.roomManager.sweep(Date.now() + 48 * 3_600_000);
+    expect(second.app.roomManager.openTablesOf(g.user.id)[0]).toMatchObject({ code, keptUntil: expect.any(Number) });
+  });
+
+  it('gives up a kept game last when a host opens too many tables', async () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pg-')), 't.db');
+    const { app, guest, connect, call } = await start({ dbPath: file });
+    const g = await guest();
+    app.db.redeemCode(g.user.id, app.db.createRedeemCode(30, 1).code);
+    const s = await connect(g.token);
+    const play = async () => {
+      const code = (await call(s, 'room:create', { gameType: 'gomoku' })).data.room.code as string;
+      await call(s, 'room:add_bot', { code });
+      expect((await call(s, 'room:start', { code })).ok).toBe(true);
+      return code;
+    };
+    const kept = await play();
+    const sql = new DatabaseSync(file);
+    sql.prepare('UPDATE users SET supporter_until = ? WHERE id = ?').run(Date.now() - 1000, g.user.id);
+    sql.close();
+    // Three newer games without a member fill the host's four tables; the next one must not cost the kept game.
+    const plain = [await play(), await play(), await play()];
+    await play();
+    expect(app.roomManager.getRoomSummary(kept, null)).not.toBeNull();
+    expect(app.roomManager.getRoomSummary(plain[0], null)).toBeNull();
+  });
+
+  it('does not promise to keep a game that runs on its own clock', async () => {
+    const { app, guest, connect, call } = await start();
+    const people = [await guest(), await guest(), await guest()];
+    app.db.redeemCode(people[0].user.id, app.db.createRedeemCode(30, 1).code);
+    const socks = [];
+    for (const p of people) socks.push(await connect(p.token));
+    const code = (await call(socks[0], 'room:create', { gameType: 'draw' })).data.room.code;
+    for (const s of socks.slice(1)) {
+      await call(s, 'room:join', { code });
+      await call(s, 'room:ready', { code, ready: true });
+    }
+    expect((await call(socks[0], 'room:start', { code })).ok).toBe(true);
+    const [table] = app.roomManager.openTablesOf(people[0].user.id);
+    expect(table.code).toBe(code);
+    expect(table.keptUntil).toBeUndefined();
   });
 
   it('shuts down promptly with players connected, and games continue after the restart', async () => {

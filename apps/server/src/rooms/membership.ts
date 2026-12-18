@@ -101,6 +101,9 @@ export class RoomMembership {
     if (room.treat && hostSeat) room.treat.nickname = hostSeat.nickname;
 
     room.hostIsMember = !!hostSeat?.isMember;
+    // Read the old value too: the membership may have ended since the last refresh.
+    if (room.status !== 'playing') delete room.memberKeep;
+    else if (tableHasMember || room.tableHasMember) room.memberKeep = true;
     room.tableHasMember = tableHasMember;
     if (!tableHasMember && room.status === 'waiting') delete room.party.rules;
     const owner = humanSeats.find((s) => s.userId === room.themeOwner && s.isMember);

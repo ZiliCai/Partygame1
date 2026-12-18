@@ -76,7 +76,9 @@ function Seats({ upgrade }: { upgrade: () => void }) {
         <p className="party-member-note">
           <MemberMark height={13} />
           <span>
-            {memberNames(seats)} 在座：全桌不限局数，可以选高手电脑和主题桌布，打到一半能留房 7 天。
+            {memberNames(seats)} 在座：全桌不限局数，可以选高手电脑和主题桌布
+            {/* 你画我猜 runs on a clock and finishes without its players. */}
+            {gameType !== 'draw' && '，打到一半能留房 7 天'}。
           </span>
         </p>
       )}

@@ -306,7 +306,12 @@ export class RoomManager {
 
   private ttl(room: InternalRoom): number {
     const ttl = ROOM_TTL_MS[room.status][this.roomIsOpen(room.code) ? 'open' : 'empty'];
-    return room.status === 'playing' && room.tableHasMember ? Math.max(ttl, MEMBER_KEEP_MS) : ttl;
+    return this.isKept(room) ? Math.max(ttl, MEMBER_KEEP_MS) : ttl;
+  }
+
+  /** A member's unfinished game waits for its players, unless it runs on a clock and would finish without them. */
+  private isKept(room: InternalRoom): boolean {
+    return room.status === 'playing' && !!(room.memberKeep || room.tableHasMember) && !ENGINES[room.gameType].getNextDeadline;
   }
 
   /** Tables this player sits at that are still mid-game, newest first. */
@@ -320,7 +325,7 @@ export class RoomManager {
         gameType: r.gameType,
         updatedAt: r.updatedAt,
         others: r.seats.filter((s) => !s.isBot && s.userId !== userId).map((s) => s.nickname),
-        ...(r.tableHasMember && { keptUntil: r.updatedAt + this.ttl(r) }),
+        ...(this.isKept(r) && { keptUntil: r.updatedAt + MEMBER_KEEP_MS }),
       }));
   }
 
@@ -767,10 +772,11 @@ export class RoomManager {
           (r) => r.status !== 'finished' && r.seats.some((s) => s.isHost && s.userId === user.id),
         );
         if (hosting.length >= MAX_HOSTED_ROOMS) {
-          // Make room by dropping the oldest one nobody has open, lobbies before games in progress.
+          // Make room by dropping the oldest one nobody has open: lobbies, then games in progress, then kept games.
+          const worth = (r: InternalRoom) => Number(r.status === 'playing') + Number(this.isKept(r));
           const stale = hosting
             .filter((r) => !this.roomIsOpen(r.code))
-            .sort((a, b) => Number(a.status === 'playing') - Number(b.status === 'playing') || a.updatedAt - b.updatedAt)[0];
+            .sort((a, b) => worth(a) - worth(b) || a.updatedAt - b.updatedAt)[0];
           if (!stale) throw new Error(`最多同时开 ${MAX_HOSTED_ROOMS} 个房间，先离开一个再开`);
           this.closeRoom(stale.code, '房主开了新房间，这个房间已经解散');
         }
