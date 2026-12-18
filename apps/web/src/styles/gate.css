@@ -1,0 +1,381 @@
+/* Invite gate: the first page a new friend sees. Same paper, art and brand as the home page. */
+body:has(.gate)::before {
+  display: none;
+}
+html:has(.gate) {
+  background: var(--paper);
+}
+.gate {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(10px, env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 85% 0%, #f7e2b955, transparent 42%),
+    radial-gradient(circle at 5% 100%, #dfe9d955, transparent 46%),
+    var(--paper);
+}
+.gate-top {
+  padding: 4px 0 12px;
+}
+.gate-top .club-brand {
+  zoom: 0.9;
+}
+.gate-card {
+  width: min(440px, 100%);
+  margin: auto 0;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--chalk);
+  box-shadow:
+    0 0 0 1px #ab713922,
+    0 22px 44px -24px #7a4f2a55,
+    0 2px 6px #91613e0f;
+}
+
+/* Picture with the headline on its faded lower edge */
+.gate-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 218px;
+  display: flex;
+  align-items: flex-end;
+  background: #fae3b9;
+}
+.gate-hero:before,
+.gate-hero:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.gate-hero:before {
+  z-index: -2;
+  background: url('/assets/club/friends-small.webp') no-repeat 76% 20% / cover;
+}
+.gate-hero:after {
+  z-index: -1;
+  background: linear-gradient(0deg, var(--chalk) 2%, #fffdf7e8 26%, #fffdf700 64%);
+}
+.gate-hero > div {
+  padding: 18px 22px 2px;
+}
+.gate-hero .club-kicker {
+  display: none;
+  font-size: 12px;
+  gap: 8px;
+}
+.gate-hero .club-kicker span {
+  width: 22px;
+}
+.gate-hero h1 {
+  margin: 7px 0 3px;
+  font-family: var(--display);
+  font-size: 31px;
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  color: #293d2b;
+  -webkit-text-stroke: 1px;
+}
+.gate-hero em,
+.gate-hero i {
+  font-style: normal;
+  color: #ac3e22;
+}
+.gate-hero i {
+  display: inline-block;
+  transform: rotate(7deg);
+}
+.gate-desc {
+  font-size: 13.5px;
+  color: #55472e;
+}
+
+/* Form */
+.gate-form {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 22px 16px;
+}
+.gate-room {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #ebf2e8;
+  color: #2c4438;
+  font-size: 13px;
+}
+.gate-room svg {
+  flex-shrink: 0;
+}
+.gate-room b {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.08em;
+}
+.gate-label {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 750;
+  color: #4b4232;
+}
+.gate-cells {
+  position: relative;
+  display: flex;
+  gap: 9px;
+}
+.gate-group {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.gate-cell {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #e1d6c1;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: inset 0 2px 0 #f4eee3;
+  color: var(--pine-deep);
+  font:
+    750 21px/1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+.gate-cell[data-filled] {
+  background: #fffaf0;
+  border-color: #cbb994;
+  animation: gate-pop 0.16s ease-out;
+}
+.gate-cell[data-active] {
+  border-color: var(--pine);
+  box-shadow: 0 0 0 3px #174a3920;
+}
+.gate-cell[data-active]:empty:after {
+  content: '';
+  width: 2px;
+  height: 22px;
+  border-radius: 1px;
+  background: var(--pine);
+  animation: gate-caret 1s steps(1) infinite;
+}
+.gate-cells[data-error] .gate-cell {
+  border-color: #e4a491;
+}
+/* The real input lies over the boxes, so taps, paste and phone keyboards all work. */
+.gate-cells input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  outline: none;
+}
+.gate-cells input::selection {
+  background: transparent;
+}
+.gate-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #8a7f6c;
+}
+.gate-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #fdeee8;
+  color: #a33a20;
+  font-size: 13px;
+  font-weight: 600;
+}
+.gate-error svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.gate-go {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 16px;
+  border-radius: 14px;
+  font-size: 16px;
+}
+.gate-go:disabled:not([data-ready]) {
+  opacity: 1;
+  background: #efe8da;
+  border-color: #e3d9c5;
+  color: #8f8470;
+}
+.gate-go[data-ready]:disabled {
+  opacity: 0.85;
+}
+.gate-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--rule);
+  font-size: 13px;
+  color: #786e58;
+}
+.gate-links > * {
+  padding: 8px 0;
+}
+.gate-links b {
+  color: var(--paprika);
+  font-weight: 750;
+}
+.gate-links a:hover,
+.gate-links button:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.gate-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin-top: 16px;
+  font-size: 11px;
+  color: #9a8f7b;
+}
+
+@keyframes gate-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes gate-pop {
+  from {
+    transform: scale(0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate-cell[data-filled],
+  .gate-cell[data-active]:empty:after {
+    animation: none;
+  }
+}
+
+@media (max-width: 350px) {
+  .gate-form {
+    padding-inline: 16px;
+  }
+  .gate-cells {
+    gap: 6px;
+  }
+  .gate-group {
+    gap: 3px;
+  }
+  .gate-cell {
+    height: 44px;
+    font-size: 18px;
+  }
+}
+
+/* Wide screens: a full-width banner over a one-row form */
+@media (min-width: 700px) {
+  .gate-top {
+    padding: 14px 0 18px;
+  }
+  .gate-top .club-brand {
+    zoom: 1;
+  }
+  .gate-card {
+    width: min(760px, 100%);
+    border-radius: 28px;
+  }
+  .gate-hero {
+    min-height: 0;
+    aspect-ratio: 3 / 1;
+    align-items: center;
+  }
+  /* Pushed right so the headline sits on the sky, not on the players */
+  .gate-hero:before {
+    background-image: url('/assets/club/friends.webp');
+    background-size: auto 100%;
+    background-position: right -110px center;
+  }
+  .gate-hero:after {
+    background: linear-gradient(90deg, #fbe5bd 0%, #fbe5bd 15%, #ffe8beea 30%, #ffe7bd99 42%, transparent 56%);
+  }
+  .gate-hero > div {
+    padding: 0 34px;
+  }
+  .gate-hero .club-kicker {
+    display: flex;
+  }
+  .gate-hero h1 {
+    font-size: 38px;
+    margin: 10px 0 6px;
+  }
+  .gate-desc {
+    font-size: 15px;
+  }
+  .gate-form {
+    display: grid;
+    grid-template-columns: 1fr 190px;
+    grid-template-areas:
+      'room room'
+      'label label'
+      'cells go'
+      'hint hint'
+      'error error'
+      'links links';
+    column-gap: 14px;
+    padding: 24px 34px 18px;
+  }
+  .gate-room {
+    grid-area: room;
+  }
+  .gate-label {
+    grid-area: label;
+  }
+  .gate-cells {
+    grid-area: cells;
+    gap: 12px;
+  }
+  .gate-group {
+    gap: 7px;
+  }
+  .gate-cell {
+    height: 56px;
+    font-size: 24px;
+  }
+  .gate-hint {
+    grid-area: hint;
+  }
+  .gate-error {
+    grid-area: error;
+  }
+  .gate-go {
+    grid-area: go;
+    margin-top: 0;
+    height: 56px;
+  }
+  .gate-links {
+    grid-area: links;
+    margin-top: 16px;
+  }
+}
