@@ -352,3 +352,231 @@ html:has(.me) {
     font-size: 12px;
   }
 }
+
+/* ---------- Full history: /profile/history ---------- */
+.hist-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: #efe6d5;
+}
+.hist-tabs button {
+  min-height: 38px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #6a604f;
+}
+.hist-tabs button[aria-selected='true'] {
+  background: var(--chalk);
+  color: var(--pine-deep);
+  box-shadow: 0 1px 3px #6b4a2229;
+}
+.hist-panel {
+  padding: 6px 16px 16px;
+  border-radius: 18px;
+  background: var(--chalk);
+  box-shadow: 0 0 0 1px #ab713920;
+}
+.hist-note {
+  padding: 8px 0 4px;
+  font-size: 12px;
+  color: var(--ash);
+}
+.hist-lock {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 18px 14px;
+  border-radius: 16px;
+  background: #f7f0e2;
+  border: 1px dashed #dccdb0;
+  text-align: center;
+  font-size: 12.5px;
+  color: #6a604f;
+}
+.hist-lock svg {
+  color: #b08a4c;
+}
+.hist-lock b {
+  font-size: 14px;
+  color: #3d3a2c;
+}
+.hist-hero {
+  padding: 10px 0 4px;
+  font-size: 13px;
+  color: var(--ash);
+}
+.hist-hero b {
+  font-size: 18px;
+  font-weight: 850;
+  color: var(--pine-deep);
+  font-variant-numeric: tabular-nums;
+}
+.hist-readout {
+  min-height: 22px;
+  margin: 8px 0 6px;
+  font-size: 13px;
+  color: #4b4536;
+}
+.hist-readout b {
+  color: var(--pine-deep);
+}
+.hist-plot {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 132px;
+  border-bottom: 1px solid #ddd2bf;
+}
+.hist-plot button {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 2px;
+}
+.hist-plot i {
+  display: block;
+  width: 100%;
+  max-width: 22px;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: #7d9c8a;
+}
+.hist-plot button[data-on] i,
+.hist-plot button:hover i {
+  background: var(--pine);
+}
+.hist-axis {
+  display: flex;
+  gap: 2px;
+  margin-top: 4px;
+}
+.hist-axis span {
+  flex: 1;
+  font-size: 10.5px;
+  color: #8f8471;
+  text-align: center;
+}
+.hist-bars.is-small .hist-plot {
+  height: 30px;
+  gap: 1px;
+  border-bottom-color: #e7ddcb;
+}
+.hist-bars.is-small .hist-plot button {
+  padding: 0 1px;
+  pointer-events: none;
+}
+.hist-bars.is-small i {
+  border-radius: 2px 2px 0 0;
+  background: var(--pine);
+  opacity: 0.75;
+}
+.hist-sub {
+  margin: 20px 0 4px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.hist-games li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--rule);
+}
+.hist-games li span {
+  display: grid;
+  font-size: 14px;
+}
+.hist-games small {
+  font-size: 12px;
+  color: var(--ash);
+}
+.hist-table {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.hist-table summary {
+  cursor: pointer;
+  color: var(--pine);
+  font-weight: 650;
+}
+.hist-table table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.hist-table th,
+.hist-table td {
+  padding: 5px 4px;
+  border-bottom: 1px solid #eee5d5;
+  text-align: right;
+}
+.hist-table th:first-child,
+.hist-table td:first-child {
+  text-align: left;
+}
+.hist-rivals li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--rule);
+}
+.hist-rivals li > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.hist-rivals li > div > div:first-child {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+}
+.hist-rivals b {
+  overflow-wrap: anywhere;
+}
+.hist-rivals span {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-weight: 700;
+  color: #4b4536;
+}
+.hist-rivals small {
+  font-size: 12px;
+  color: var(--ash);
+}
+/* Two parts of one bar: me (pine) and them (sand), with a 2px gap */
+.hist-vs {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+}
+.hist-vs i {
+  border-radius: 3px;
+  background: var(--pine);
+}
+.hist-vs i + i {
+  background: #d9b779;
+}
+.hist-sample {
+  margin-top: 8px;
+  filter: blur(3px) saturate(0.7);
+  opacity: 0.55;
+  pointer-events: none;
+  user-select: none;
+}
+.hist-sample + .hist-lock {
+  position: relative;
+  margin-top: -150px;
+  background: #f7f0e2e6;
+}

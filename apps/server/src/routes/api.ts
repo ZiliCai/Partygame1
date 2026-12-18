@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { normalizeRoomCode, type GameType } from '@partygame/shared';
+import { isSupporter, normalizeRoomCode, type GameType } from '@partygame/shared';
 import { InviteError, RedeemError, ShopError, type AppDatabase } from '../db/database.js';
 import type { Limits } from '../lib/rateLimit.js';
 import type { RoomManager } from '../rooms/roomManager.js';
@@ -290,6 +290,22 @@ export function registerApiRoutes(
       return reply.code(401).send({ error: '未登录' });
     }
     return { stats: db.getUserStats(user.id) };
+  });
+
+  app.get('/api/profile/matches', async (req, reply) => {
+    const user = db.getUserByToken(extractBearerToken(req));
+    if (!user) return reply.code(401).send({ error: '未登录' });
+    const q = req.query as { before?: string; limit?: string };
+    const before = Number(q.before);
+    const limit = Math.min(50, Math.max(1, Math.floor(Number(q.limit)) || 20));
+    return db.getMatchHistory(user.id, Number.isFinite(before) && before > 0 ? before : undefined, limit);
+  });
+
+  app.get('/api/profile/trend', async (req, reply) => {
+    const user = db.getUserByToken(extractBearerToken(req));
+    if (!user) return reply.code(401).send({ error: '未登录' });
+    if (!isSupporter(user)) return reply.code(403).send({ error: '桌友会员可以看战绩走势', code: 'MEMBERS_ONLY' });
+    return { trend: db.getPlayTrend(user.id) };
   });
 
   app.get('/api/leaderboard', async (req, reply) => {

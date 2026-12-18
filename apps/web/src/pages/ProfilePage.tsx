@@ -284,6 +284,9 @@ export function ProfilePage() {
               })}
             </ul>
           )}
+          <Link to="/profile/history" className="me-more">
+            全部对局、每月走势和桌友交手
+          </Link>
         </Fold>
 
         {stats && (

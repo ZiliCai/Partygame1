@@ -43,6 +43,10 @@ import {
   type GameStatsEntry,
   type GameType,
   type MatchHistoryItem,
+  type MatchHistoryPage,
+  type PlayTrend,
+  type TrendPoint,
+  FREE_HISTORY_DAYS,
   type MatchResult,
   type TableThemeId,
   type UserProfile,
@@ -146,6 +150,18 @@ export function normalizeRedeemCode(raw: unknown): string {
 }
 
 /** Natural calendar day in UTC+8 (Beijing time), formatted as YYYY-MM-DD. */
+interface HistoryRow {
+  match_id: string;
+  room_code: string;
+  game_type: GameType;
+  player_count: number;
+  duration_sec: number;
+  finished_at: number;
+  rank: number;
+  score: number;
+  stats_json: string;
+}
+
 export function beijingDayKey(now = Date.now()): string {
   return new Date(now + 8 * 3_600_000).toISOString().slice(0, 10);
 }
@@ -841,6 +857,118 @@ export class AppDatabase {
     return matchId;
   }
 
+  private toHistory(rows: HistoryRow[], userId: string): MatchHistoryItem[] {
+    const getOpponents = this.db.prepare(
+      `SELECT nickname, avatar_id, is_bot, rank FROM match_participants
+       WHERE match_id = ? AND user_id != ?
+       ORDER BY rank ASC`,
+    );
+    return rows.map((row) => {
+      const oppRows = getOpponents.all(row.match_id, userId) as Array<{
+        nickname: string;
+        avatar_id: string;
+        is_bot: number;
+        rank: number;
+      }>;
+      let details: Record<string, number | string> = {};
+      try {
+        details = JSON.parse(row.stats_json) as Record<string, number | string>;
+      } catch {
+        details = {};
+      }
+      return {
+        matchId: row.match_id,
+        roomCode: row.room_code,
+        gameType: row.game_type,
+        rank: row.rank,
+        playerCount: row.player_count,
+        score: row.score,
+        durationSec: row.duration_sec,
+        finishedAt: row.finished_at,
+        opponents: oppRows.map((o) => ({
+          nickname: o.nickname,
+          avatarId: o.avatar_id,
+          isBot: o.is_bot === 1,
+          rank: o.rank,
+        })),
+        details,
+      };
+    });
+  }
+
+  /** One page of a player's matches, newest first. Free accounts only reach back FREE_HISTORY_DAYS. */
+  getMatchHistory(userId: string, before: number | undefined, limit: number, now = Date.now()): MatchHistoryPage {
+    const member = isSupporter(this.getUser(userId), now);
+    const since = member ? 0 : now - FREE_HISTORY_DAYS * 86_400_000;
+    const rows = this.db
+      .prepare(
+        `SELECT m.id as match_id, m.room_code, m.game_type, m.player_count, m.duration_sec, m.finished_at,
+                mp.rank, mp.score, mp.stats_json
+         FROM match_participants mp
+         JOIN matches m ON m.id = mp.match_id
+         WHERE mp.user_id = ? AND mp.is_bot = 0 AND m.finished_at < ? AND m.finished_at >= ?
+         ORDER BY m.finished_at DESC
+         LIMIT ?`,
+      )
+      .all(userId, before ?? Number.MAX_SAFE_INTEGER, since, limit + 1) as unknown as HistoryRow[];
+    const page: MatchHistoryPage = { matches: this.toHistory(rows.slice(0, limit), userId), hasMore: rows.length > limit };
+    if (!member && !page.hasMore) {
+      const older = this.db
+        .prepare(
+          `SELECT COUNT(*) AS n FROM match_participants mp JOIN matches m ON m.id = mp.match_id
+           WHERE mp.user_id = ? AND mp.is_bot = 0 AND m.finished_at < ?`,
+        )
+        .get(userId, since) as { n: number };
+      page.hiddenOlder = older.n;
+    }
+    return page;
+  }
+
+  /** Matches and wins per Beijing month for the last `months` months, overall and for the five most played games. */
+  getPlayTrend(userId: string, months = 12, now = Date.now()): PlayTrend {
+    const keys: string[] = [];
+    const bj = new Date(now + 8 * 3_600_000);
+    for (let i = months - 1; i >= 0; i--) {
+      const d = new Date(Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth() - i, 1));
+      keys.push(d.toISOString().slice(0, 7));
+    }
+    const start = Date.UTC(Number(keys[0].slice(0, 4)), Number(keys[0].slice(5, 7)) - 1, 1) - 8 * 3_600_000;
+    const blank = () => keys.map((month) => ({ month, matches: 0, wins: 0 }));
+    const overall = blank();
+    const perGame = new Map<GameType, TrendPoint[]>();
+    const rows = this.db
+      .prepare(
+        `SELECT m.game_type, m.finished_at, mp.rank, mp.stats_json FROM match_participants mp
+         JOIN matches m ON m.id = mp.match_id
+         WHERE mp.user_id = ? AND mp.is_bot = 0 AND m.finished_at >= ?`,
+      )
+      .iterate(userId, start) as unknown as Iterable<{ game_type: GameType; finished_at: number; rank: number; stats_json: string }>;
+    for (const row of rows) {
+      const i = keys.indexOf(new Date(row.finished_at + 8 * 3_600_000).toISOString().slice(0, 7));
+      if (i < 0) continue;
+      let won = row.rank === 1;
+      if (won && (row.game_type === 'gomoku' || row.game_type === 'xiangqi')) {
+        try {
+          if ((JSON.parse(row.stats_json) as { draw?: number }).draw === 1) won = false;
+        } catch {
+          // a malformed line counts as played
+        }
+      }
+      const points = perGame.get(row.game_type) ?? blank();
+      perGame.set(row.game_type, points);
+      for (const p of [overall[i], points[i]]) {
+        p.matches += 1;
+        if (won) p.wins += 1;
+      }
+    }
+    const total = (p: TrendPoint[]) => p.reduce((n, x) => n + x.matches, 0);
+    const games = [...perGame.entries()]
+      .sort((a, b) => total(b[1]) - total(a[1]))
+      .slice(0, 5)
+      .map(([gameType, points]) => ({ gameType, points }));
+    return { overall, games };
+  }
+
   getUserStats(userId: string): UserStats {
     const rows = this.db
       .prepare(
@@ -852,17 +980,7 @@ export class AppDatabase {
          ORDER BY m.finished_at DESC
          LIMIT 20`,
       )
-      .all(userId) as Array<{
-      match_id: string;
-      room_code: string;
-      game_type: GameType;
-      player_count: number;
-      duration_sec: number;
-      finished_at: number;
-      rank: number;
-      score: number;
-      stats_json: string;
-    }>;
+      .all(userId) as unknown as HistoryRow[];
 
     const emptyGameEntry = (gameType: GameType): GameStatsEntry => ({
       gameType,
@@ -909,7 +1027,7 @@ export class AppDatabase {
     // Stream lifetime results independently of the short recent-history page.
     const all = this.db.prepare(`SELECT m.game_type,mp.rank,mp.stats_json FROM match_participants mp
       JOIN matches m ON m.id=mp.match_id WHERE mp.user_id=? AND mp.is_bot=0`).iterate(userId);
-    for (const row of all as unknown as Iterable<Pick<typeof rows[number],'game_type'|'rank'|'stats_json'>>) {
+    for (const row of all as unknown as Iterable<Pick<HistoryRow,'game_type'|'rank'|'stats_json'>>) {
       totalMatches += 1;
 
       const entry = byGame[row.game_type] ?? emptyGameEntry(row.game_type);
@@ -933,44 +1051,7 @@ export class AppDatabase {
       entry.winRate = entry.matches > 0 ? Math.round((entry.wins / entry.matches) * 100) : 0;
     }
 
-    const recentRows = rows.slice(0, 20);
-    const getOpponents = this.db.prepare(
-      `SELECT nickname, avatar_id, is_bot, rank FROM match_participants
-       WHERE match_id = ? AND user_id != ?
-       ORDER BY rank ASC`,
-    );
-
-    const recentMatches: MatchHistoryItem[] = recentRows.map((row) => {
-      const oppRows = getOpponents.all(row.match_id, userId) as Array<{
-        nickname: string;
-        avatar_id: string;
-        is_bot: number;
-        rank: number;
-      }>;
-      let details: Record<string, number | string> = {};
-      try {
-        details = JSON.parse(row.stats_json) as Record<string, number | string>;
-      } catch {
-        details = {};
-      }
-      return {
-        matchId: row.match_id,
-        roomCode: row.room_code,
-        gameType: row.game_type,
-        rank: row.rank,
-        playerCount: row.player_count,
-        score: row.score,
-        durationSec: row.duration_sec,
-        finishedAt: row.finished_at,
-        opponents: oppRows.map((o) => ({
-          nickname: o.nickname,
-          avatarId: o.avatar_id,
-          isBot: o.is_bot === 1,
-          rank: o.rank,
-        })),
-        details,
-      };
-    });
+    const recentMatches = this.toHistory(rows, userId);
 
     return {
       totalMatches,

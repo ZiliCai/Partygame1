@@ -100,6 +100,29 @@ export interface MatchHistoryItem {
   details: Record<string, number | string>;
 }
 
+/** Free accounts list this many days of matches; members see all of them. Totals always count everything. */
+export const FREE_HISTORY_DAYS = 30;
+
+export interface MatchHistoryPage {
+  matches: MatchHistoryItem[];
+  hasMore: boolean;
+  /** Set for free accounts: how many older matches the 30-day window hides. */
+  hiddenOlder?: number;
+}
+
+export interface TrendPoint {
+  /** Beijing month, "2026-12". */
+  month: string;
+  matches: number;
+  wins: number;
+}
+
+/** Member only: matches and wins per month, overall and for the most played games. */
+export interface PlayTrend {
+  overall: TrendPoint[];
+  games: Array<{ gameType: GameType; points: TrendPoint[] }>;
+}
+
 export interface UserStats {
   totalMatches: number;
   totalWins: number;
