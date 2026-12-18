@@ -436,7 +436,10 @@ export function LuckyboxGameView({ state, mySeatIndex, onAction, onEmote }: Prop
   const btn = 'shrink-0 rounded-2xl px-4 h-10 text-[13px] font-black active:scale-95 transition disabled:opacity-50';
   if (finished) {
     const top = s.players.filter((p) => s.winnerSeatIndices.includes(p.seatIndex));
-    promptLine = `${top.map((p) => (p.seatIndex === mySeatIndex ? '你' : p.nickname)).join('、')} 获胜！`;
+    promptLine =
+      top.length > 3
+        ? `${top.length} 人并列获胜！`
+        : `${top.map((p) => (p.seatIndex === mySeatIndex ? '你' : p.nickname)).join('、')} 获胜！`;
   } else if (!me) {
     promptLine = s.phase === 'draft' ? '大家在挑盒子…' : `翻出 ${n}，大家在划格子…`;
   } else if (status === 'draft') {

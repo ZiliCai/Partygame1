@@ -367,7 +367,9 @@ export function SixthGameView({ room, view, mySeatIndex, onAction, onEmote }: Pr
       : `等 ${name(v.pickSeat!)} 选一列收走…`;
   else if (!me) prompt = notReady.length ? `等 ${notReady.length} 人出牌` : '翻牌中…';
   else if (v.chosen !== null)
-    prompt = notReady.length ? `已暗出 ${v.chosen}，等 ${notReady.map((p) => p.nickname).join('、')}（还能换）` : '翻牌中…';
+    prompt = notReady.length
+      ? `已暗出 ${v.chosen}，等 ${notReady.length > 3 ? notReady.length + ' 人' : notReady.map((p) => p.nickname).join('、')}（还能换）`
+      : '翻牌中…';
   else if (sel === null) prompt = '挑一张牌暗出，所有人出完后一起翻开';
   else if (preview === -1) prompt = `${sel} 比每列末尾都小：翻开后要选一列收走`;
   else if (previewFull) prompt = `按现在的桌面，${sel} 会成为第 ${preview! + 1} 列的第六张，收走 ${sixSum(v.rows[preview!])} 点`;

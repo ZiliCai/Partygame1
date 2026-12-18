@@ -52,7 +52,9 @@ export function SettlementModal({ roomCode, result, isSpectator, onRematch, onLe
               ? `${winner.nickname} 获胜！`
               : isDraw
                 ? '平局！'
-                : firsts.length > 1
+                : firsts.length > 3
+                  ? `${firsts.length} 人并列第一！`
+                  : firsts.length > 1
                   ? `${firsts.map((p) => p.nickname).join('、')} 并列第一！`
                   : '对局结束'}
           </h2>

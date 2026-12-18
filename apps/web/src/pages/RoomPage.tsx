@@ -537,14 +537,27 @@ export function RoomPage() {
               role="status"
               className="mb-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs font-medium text-amber-900 [overflow-wrap:anywhere]"
             >
-              {awaySeats.map((s) => (
-                <p key={s.seatIndex}>
-                  <b>{s.nickname}</b>
-                  {s.autoPlay
-                    ? ' 掉线了，电脑正在代打，回来就能接着玩'
-                    : ' 掉线了，等一会儿还没回来，就由电脑先代打'}
-                </p>
-              ))}
+              {/* One line per state, so a big table that drops at once stays one or two lines. */}
+              {[true, false].map((auto) => {
+                const group = awaySeats.filter((s) => !!s.autoPlay === auto);
+                if (!group.length) return null;
+                const text = auto ? ' 掉线了，电脑正在代打，回来就能接着玩' : ' 掉线了，等一会儿还没回来，就由电脑先代打';
+                const names = group.map((s) => s.nickname).join('、');
+                return group.length <= 3 ? (
+                  <p key={String(auto)}>
+                    <b>{names}</b>
+                    {text}
+                  </p>
+                ) : (
+                  <details key={String(auto)}>
+                    <summary className="cursor-pointer">
+                      <b>{group.length} 位桌友</b>
+                      {text}
+                    </summary>
+                    <p className="mt-1 text-amber-800">{names}</p>
+                  </details>
+                );
+              })}
             </div>
           )}
 
