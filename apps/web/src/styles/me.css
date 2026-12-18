@@ -1,0 +1,354 @@
+/* Profile page: one summary card, then folded sections. Same paper as the home page. */
+body:has(.me)::before {
+  display: none;
+}
+html:has(.me) {
+  background: var(--paper);
+}
+.me {
+  min-height: 100dvh;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 85% 0%, #f7e2b944, transparent 40%),
+    var(--paper);
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+.me-wrap {
+  width: min(640px, calc(100% - 28px));
+  margin: auto;
+}
+.me-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: max(12px, env(safe-area-inset-top)) 0 12px;
+}
+.me-top h1 {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--pine-deep);
+  letter-spacing: 0.08em;
+}
+.me-back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: #fffcf3;
+  border: 1px solid #e2d9c7;
+  font-size: 13px;
+  font-weight: 650;
+  color: #2c4438;
+}
+.me-guest {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fbeccc;
+  color: #6b4713;
+  font-size: 12.5px;
+}
+.me-guest b {
+  display: block;
+  font-size: 14px;
+  color: #4a300c;
+}
+.me-guest .club-btn {
+  flex-shrink: 0;
+  min-height: 38px;
+  padding: 0 14px;
+  margin-left: auto;
+}
+
+/* Identity card */
+.me-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--chalk);
+  box-shadow:
+    0 0 0 1px #ab713922,
+    0 10px 26px -18px #7a4f2a66;
+}
+.me-avatar {
+  position: relative;
+  flex-shrink: 0;
+  padding: 2px;
+}
+.me-avatar > span {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--pine-deep);
+  color: #fff;
+  border: 2px solid var(--chalk);
+}
+.me-id {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.me-name {
+  display: flex;
+  gap: 6px;
+}
+.me-name input {
+  width: 0;
+  min-width: 0;
+  flex: 1;
+  padding: 4px 8px;
+  margin-left: -8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 19px;
+  font-weight: 850;
+  color: #272c23;
+  outline: none;
+}
+.me-name input:hover,
+.me-name input:focus {
+  border-color: #e1d7c4;
+  background: #fff;
+}
+.me-name button {
+  flex-shrink: 0;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--pine);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.me-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.me-tags:empty {
+  display: none;
+}
+.me-account {
+  font-size: 11.5px;
+  color: var(--ash);
+}
+.me-error {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fdeee8;
+  color: #a33a20;
+  font-size: 12.5px;
+}
+
+/* Four numbers */
+.me-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.me-stats > div {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 11px 4px 9px;
+  border-radius: 16px;
+  background: #fffcf4;
+  box-shadow: inset 0 0 0 1px #e9dfcc;
+}
+.me-stats b {
+  font-size: 19px;
+  font-weight: 850;
+  color: var(--pine-deep);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.me-stats small {
+  font-size: 12px;
+  color: var(--ash);
+  font-weight: 650;
+}
+.me-stats span {
+  font-size: 11.5px;
+  color: var(--ash);
+}
+
+.me-links {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0 18px;
+}
+.me-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 6px;
+  border-radius: 14px;
+  background: #f3ebdc;
+  font-size: 13px;
+  font-weight: 700;
+  color: #3d3a2c;
+  text-align: center;
+}
+.me-links a svg {
+  flex-shrink: 0;
+  color: var(--paprika);
+}
+
+/* Folded sections */
+.me-fold {
+  margin-top: 10px;
+  border-radius: 18px;
+  background: var(--chalk);
+  box-shadow: 0 0 0 1px #ab713920;
+  scroll-margin-top: 12px;
+}
+.me-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 16px;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.me-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.me-fold h2 {
+  flex-shrink: 0;
+  margin-right: auto;
+  font-size: 15px;
+  font-weight: 800;
+  color: #2a2a20;
+}
+.me-meta {
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--ash);
+  text-align: right;
+}
+.me-chev {
+  flex-shrink: 0;
+  color: #a39883;
+  transition: transform 0.2s ease;
+}
+.me-fold[open] .me-chev {
+  transform: rotate(180deg);
+}
+.me-fold-body {
+  padding: 2px 16px 16px;
+}
+/* Panels drawn as their own cards elsewhere sit flat in here. */
+.me-fold-body > section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.me-empty {
+  padding: 14px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ash);
+}
+.me-more {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #f5efe3;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pine);
+  text-align: center;
+}
+.me-games,
+.me-matches {
+  display: grid;
+  gap: 2px;
+}
+.me-games li,
+.me-matches li {
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--rule);
+}
+.me-games li:last-child,
+.me-matches li:last-child {
+  border-bottom: 0;
+}
+.me-games li > div,
+.me-matches li > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.me-games p,
+.me-matches p {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--ash);
+  overflow-wrap: anywhere;
+}
+.me-mastery {
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: #e7f0e3;
+  color: #3f6b4a;
+  font-size: 10.5px;
+  font-weight: 750;
+}
+.me-record,
+.me-matches li > div > span {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #4b4536;
+  font-variant-numeric: tabular-nums;
+}
+.me-matches .me-win {
+  color: #b45309;
+}
+
+@media (max-width: 400px) {
+  .me-stats {
+    gap: 6px;
+  }
+  .me-stats b {
+    font-size: 17px;
+  }
+  .me-links a {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 54px;
+    font-size: 12px;
+  }
+}

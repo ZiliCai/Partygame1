@@ -1,16 +1,42 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Gift, Lock, Sparkles } from 'lucide-react';
-import { allowanceText, isSupporter, TABLE_THEMES, type TableThemeId } from '@partygame/shared';
+import {
+  allowanceText,
+  isSupporter,
+  TABLE_THEMES,
+  type DailyFriendQuota,
+  type TableThemeId,
+  type UserProfile,
+} from '@partygame/shared';
 import { MemberMark } from './MemberMark';
 import { useAuth } from '../context/AuthContext';
 
+/** One line: membership end date, or what is left of today's free play. */
+export function memberStatus(
+  user: UserProfile,
+  friendQuota: DailyFriendQuota | null,
+  freeDailyFriendMatches: number,
+): string {
+  if (isSupporter(user))
+    return user.supporterUntil === -1
+      ? '创始桌友 · 永久有效'
+      : '已激活 · 有效期至 ' + new Date(user.supporterUntil!).toLocaleDateString('zh-CN');
+  const limit = friendQuota?.limit ?? freeDailyFriendMatches;
+  return allowanceText(
+    friendQuota?.allowance ?? { mode: 'daily', limit, remaining: Math.max(0, limit - (friendQuota?.used ?? 0)) },
+  );
+}
+
 export function SupporterPanel({
   inRoom = false,
+  bare = false,
   onActivated,
   bind,
 }: {
   inRoom?: boolean;
+  /** Inside a section that already shows the title and status. */
+  bare?: boolean;
   onActivated?: () => void;
   bind?: () => void;
 }) {
@@ -21,18 +47,7 @@ export function SupporterPanel({
   const [success, setSuccess] = useState('');
   if (!user) return null;
   const active = isSupporter(user);
-  const limit = friendQuota?.limit ?? freeDailyFriendMatches;
-  const status = active
-    ? user.supporterUntil === -1
-      ? '创始桌友 · 永久有效'
-      : '已激活 · 有效期至 ' + new Date(user.supporterUntil!).toLocaleDateString('zh-CN')
-    : allowanceText(
-        friendQuota?.allowance ?? {
-          mode: 'daily',
-          limit,
-          remaining: Math.max(0, limit - (friendQuota?.used ?? 0)),
-        },
-      );
+  const status = memberStatus(user, friendQuota, freeDailyFriendMatches);
 
   async function save(fn: () => Promise<void>, message: string, activate = false) {
     if (busy) return;
@@ -59,10 +74,10 @@ export function SupporterPanel({
   const theme: TableThemeId = active && user.tableTheme ? user.tableTheme : 'classic';
   return (
     <section
-      id="membership"
-      className={'member-benefits space-y-4 ' + (inRoom ? '' : 'party-panel mb-5 scroll-mt-4')}
+      id={bare ? undefined : 'membership'}
+      className={'member-benefits space-y-4 ' + (inRoom || bare ? '' : 'party-panel mb-5 scroll-mt-4')}
     >
-      {!inRoom && (
+      {!inRoom && !bare && (
         <div>
           <h3>
             <MemberMark height={17} dim={!active} />
