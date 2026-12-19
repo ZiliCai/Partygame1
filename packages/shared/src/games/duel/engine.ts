@@ -327,7 +327,7 @@ export function createDuel(
   rng: () => number,
 ): InternalDuelState {
   if (seats.length !== 2) {
-    throw new Error('《双城对弈》为 2 人专属对决游戏');
+    throw new Error('《七大奇迹：对决》为 2 人专属对决游戏');
   }
   const config = normalizeDuelConfig(rawConfig);
   const age1 = shuffle(DUEL_CARDS.filter((c) => c.age === 1).map((c) => c.id), rng).slice(0, 20);

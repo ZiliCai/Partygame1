@@ -646,10 +646,10 @@ function RulesButton() {
           <div
             className="greed-rules-dialog"
             role="dialog"
-            aria-label="贪心秘境规则"
+            aria-label="印加宝藏规则"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3>贪心秘境 · 规则说明</h3>
+            <h3>印加宝藏 · 规则说明</h3>
             <ul>
               <li><GreedText text="共进行 5 座（快局 3 座）远古秘境探险，每座秘境包含 15 张宝石牌、5 种共 15 张陷阱牌，以及每轮新加入的 1 件秘境圣物。" /></li>
               <li><GreedText text="每步仍留在秘境内的玩家同时暗选「继续深入」或「见好就收」。全员选定后同时揭晓。" /></li>

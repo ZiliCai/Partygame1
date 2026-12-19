@@ -31,6 +31,8 @@ export interface InternalRoom {
   tableTheme?: TableThemeId;
   hostIsMember?: boolean;
   tableHasMember?: boolean;
+  /** A member sat at this game while it was running, so it waits 7 days even if the membership ends first. */
+  memberKeep?: boolean;
   hostDailyFriendMatchesUsed?: number;
   /** Host's treat card on the next match; used when it finishes. */
   treat?: { userId: string; nickname: string } | null;

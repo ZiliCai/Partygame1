@@ -374,7 +374,7 @@ export function FoundryRulesModal({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#EDE4D3] pb-2">
-          <h3 className="text-base font-extrabold text-[#7C2D12]">《煤铁纪元》速查指南</h3>
+          <h3 className="text-base font-extrabold text-[#7C2D12]">《工业革命：伯明翰》速查指南</h3>
           <button type="button" onClick={onClose} className="p-1 rounded-lg hover:bg-[#F3EDE2] cursor-pointer">
             <X size={16} />
           </button>

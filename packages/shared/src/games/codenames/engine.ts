@@ -81,7 +81,7 @@ export function createCodenames(
   rng: () => number = Math.random,
 ): CnState {
   if (seats.length < 4 || seats.length > 10) {
-    throw new Error('暗语行动支持 4–10 人');
+    throw new Error('行动代号支持 4–10 人');
   }
   const config = normalizeCnConfig(rawConfig);
 

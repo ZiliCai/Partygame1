@@ -1,7 +1,7 @@
 # 凑一桌 · partygame 交接文档
 
 给接手的 agent。读完这份，再读一款结构相近的现有游戏的代码，就可以开始做下一款。
-最近一款是《丰饶岛》（`isle`），它的实现最完整，建议作为模板。
+最近一款是《卡坦岛》（`isle`），它的实现最完整，建议作为模板。
 
 ---
 
@@ -86,24 +86,24 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
 | id | 名称 | 人数 | 推荐人数 | 电脑陪练 | 规则 | 前端 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ludo` | 飞行棋 | 2–4 | 3–4 | 支持 | — | `components/LudoGameView.tsx` |
-| `gems` | 宝石工坊 | 2–4 | 3–4 | 支持 | — | `components/gems/` |
-| `valley` | 山谷集市 | 2–4 | 3–4 | 支持 | [DESIGN](./valley-market/DESIGN.md) | `components/valley/` |
-| `talisman` | 糊涂符师 | 2–4 | 4 | 支持 | [DESIGN](./talisman/DESIGN.md) | `components/talisman/` |
-| `fengsheng` | 暗电 | 3–9 | 5–8 | 支持 | [RULES](./fengsheng/RULES.md) | `components/fengsheng/` |
-| `luckybox` | 幸运九宫 | 1–12 | 2–8 | 支持 | [RULES](./luckybox/RULES.md) | `components/luckybox/` |
-| `railway` | 神州铁路 | 2–5 | 3–5 | 支持 | [RULES](./railway/RULES.md) | `components/railway/` |
-| `sixth` | 第六张 | 2–10 | 4–8 | 支持 | [RULES](./sixth/RULES.md) | `components/sixth/` |
-| `isle` | 丰饶岛 | 3–4 | 3–4 | 支持 | [RULES](./isle/RULES.md) | `components/isle/` |
-| `avalon` | 圆桌暗影 | 5–10 | 6–9 | 支持 | [RULES](./avalon/RULES.md) | `components/avalon/` |
-| `lastcard` | 喊一张 | 2–10 | 3–6 | 支持 | [RULES](./lastcard/RULES.md) | `components/lastcard/` |
-| `citadels` | 王冠城邦 | 2–7 | 4–6 | 支持 | [RULES](./citadels/RULES.md) | `components/citadels/` |
-| `arknova` | 自然方舟 | 1–4 | 1–3 | 支持 | [RULES](./arknova/RULES.md) | `components/arknova/` |
-| `greed` | 贪心秘境 | 3–8 | 4–8 | 支持 | [RULES](./greed/RULES.md) | `components/greed/` |
-| `codenames` | 暗语行动 | 4–10 | 4–8 | 支持 | [RULES](./codenames/RULES.md) | `components/codenames/` |
-| `monopoly` | 地产强手 | 2–4 | 3–4 | 支持 | [RULES](./monopoly/RULES.md) | `components/monopoly/` |
-| `mosaic` | 琉璃拼砖 | 2–4 | 2–4 | 支持 | [RULES](./mosaic/RULES.md) | `components/mosaic/` |
-| `duel` | 双城对弈 | 2 | 2 | 支持 | [RULES](./duel/RULES.md) | `components/duel/` |
-| `foundry` | 煤铁纪元 | 2–4 | 3–4 | 支持 | — | `components/foundry/` |
+| `gems` | 璀璨宝石 | 2–4 | 3–4 | 支持 | — | `components/gems/` |
+| `valley` | 骰子街 | 2–4 | 3–4 | 支持 | [DESIGN](./valley-market/DESIGN.md) | `components/valley/` |
+| `talisman` | 出包魔法师 | 2–4 | 4 | 支持 | [DESIGN](./talisman/DESIGN.md) | `components/talisman/` |
+| `fengsheng` | 风声 | 3–9 | 5–8 | 支持 | [RULES](./fengsheng/RULES.md) | `components/fengsheng/` |
+| `luckybox` | 超级幸运盒子 | 1–12 | 2–8 | 支持 | [RULES](./luckybox/RULES.md) | `components/luckybox/` |
+| `railway` | 车票之旅 | 2–5 | 3–5 | 支持 | [RULES](./railway/RULES.md) | `components/railway/` |
+| `sixth` | 谁是牛头王 | 2–10 | 4–8 | 支持 | [RULES](./sixth/RULES.md) | `components/sixth/` |
+| `isle` | 卡坦岛 | 3–4 | 3–4 | 支持 | [RULES](./isle/RULES.md) | `components/isle/` |
+| `avalon` | 阿瓦隆 | 5–10 | 6–9 | 支持 | [RULES](./avalon/RULES.md) | `components/avalon/` |
+| `lastcard` | UNO | 2–10 | 3–6 | 支持 | [RULES](./lastcard/RULES.md) | `components/lastcard/` |
+| `citadels` | 富饶之城 | 2–7 | 4–6 | 支持 | [RULES](./citadels/RULES.md) | `components/citadels/` |
+| `arknova` | 方舟动物园 | 1–4 | 1–3 | 支持 | [RULES](./arknova/RULES.md) | `components/arknova/` |
+| `greed` | 印加宝藏 | 3–8 | 4–8 | 支持 | [RULES](./greed/RULES.md) | `components/greed/` |
+| `codenames` | 行动代号 | 4–10 | 4–8 | 支持 | [RULES](./codenames/RULES.md) | `components/codenames/` |
+| `monopoly` | 大富翁 | 2–4 | 3–4 | 支持 | [RULES](./monopoly/RULES.md) | `components/monopoly/` |
+| `mosaic` | 花砖物语 | 2–4 | 2–4 | 支持 | [RULES](./mosaic/RULES.md) | `components/mosaic/` |
+| `duel` | 七大奇迹：对决 | 2 | 2 | 支持 | [RULES](./duel/RULES.md) | `components/duel/` |
+| `foundry` | 工业革命：伯明翰 | 2–4 | 3–4 | 支持 | — | `components/foundry/` |
 | `drift` | 雾海孤舟 | 3–6 | 5–6 | 支持 | [RULES](./drift/RULES.md) | `components/drift/` |
 | `gomoku` | 五子棋 | 2 | 2 | 支持 | — | `components/gomoku/` |
 | `xiangqi` | 中国象棋 | 2 | 2 | 支持 | — | `components/xiangqi/` |
@@ -135,7 +135,7 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
 
 ## 4. 新游戏接入清单（逐项打勾）
 
-用一个简短的英文 id，下文记作 `<id>`；变量前缀随 id 取，比如《第六张》是 `six`。
+用一个简短的英文 id，下文记作 `<id>`；变量前缀随 id 取，比如《谁是牛头王》是 `six`。
 
 ### 4.1 shared（`packages/shared/src/`）
 
@@ -164,7 +164,7 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
 - [ ] `db/database.ts`：`<id>: emptyGameEntry('<id>')`。
 - [ ] `lib/actionSchemas.ts`：给每种动作写清字段和取值范围。不写会过不了类型检查；写窄了，合法操作会被拒绝（`hardening.test.ts` 会查）。
 - [ ] `hardening.test.ts` 的 `ENGINES` 加一条。
-- [ ] `server.test.ts`：加一个整局联机测试，参考「丰饶岛」「第六张」两条：
+- [ ] `server.test.ts`：加一个整局联机测试，参考「卡坦岛」「谁是牛头王」两条：
   - 建房、加两个电脑、开局；
   - 人类玩家这边用 bot 函数代打；
   - 用一个旁观连接验证隐藏信息没有泄露；
@@ -201,7 +201,7 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
 - **随机数可注入**：`create(seats, rng)`、`apply(state, seat, action, rng)` 都接收 `rng`，测试用固定种子。
 - **视角投影**：
   - `project<Id>(state, viewer)` 去掉别人的手牌、牌库顺序等隐藏信息，只给数量；
-  - 事件里的私密字段也要过滤（例如丰饶岛的抽牌事件，只有当事两人能看到抽走的是什么）；
+  - 事件里的私密字段也要过滤（例如卡坦岛的抽牌事件，只有当事两人能看到抽走的是什么）；
   - 观战者的 `viewer` 为 `null`。
 - **轮到谁**：
   - 轮流行动的游戏实现 `getCurrentTurnSeat`；
@@ -209,14 +209,14 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
   - 有交易、响应这类「等别人回答」的环节时，把待回答的人排在当前玩家前面。
 - **事件流**：
   - 状态里保留最近 N 条事件，每条带递增的 `seq`，前端靠 `seq` 判断哪些是新事件、要播动画；
-  - 用一个 `push` 函数统一写入并截断长度，**每次写入都截断**，不要只在 clone 时截断。第六张曾因此超出上限。
+  - 用一个 `push` 函数统一写入并截断长度，**每次写入都截断**，不要只在 clone 时截断。谁是牛头王曾因此超出上限。
 - **日志**：`log` 存中文短句，保留最近几十条。
 - **防卡死**：
   - 引擎不能出现所有人都没有合法动作的状态；
-  - 必要时加回合上限（例如丰饶岛 `ISLE_TURN_LIMIT`）。
+  - 必要时加回合上限（例如卡坦岛 `ISLE_TURN_LIMIT`）。
 - **人机之间不要互相等**：
   - 人类可能挂机，电脑提出的事情不能无限等一个根本没法回答的人。
-  - 例子：丰饶岛的报价，手里没有对方要的牌的人会被自动判为拒绝。
+  - 例子：卡坦岛的报价，手里没有对方要的牌的人会被自动判为拒绝。
 - **结算**：
   - `extractMatchResult` 返回名次和分数；
   - `stats` 里放战绩页要展示的计数，键名和 `matchStats.ts` 保持一致。
@@ -235,15 +235,15 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
 
 - 每档在 `<ID>_BOT_DESCRIPTIONS` 里写一句玩家能看懂的话，说清楚它「怎么玩」，不要写成「更聪明」这种空话。
 - **只用投影视图做决定**，不能偷看全局状态。
-- **速度**：电脑在服务器上同步计算，单步决策尽量控制在 50ms 以内（第六张高手每步约 30ms）。
+- **速度**：电脑在服务器上同步计算，单步决策尽量控制在 50ms 以内（谁是牛头王高手每步约 30ms）。
 - 电脑需要等人类时可以返回 `null`。服务器会在下一次状态变化时重新调度，但要确保人类有界面可以回应。
 
 ### 6.2 强度验证（必须做）
 
 - 在 scratchpad 里写一个对战脚本：多种座次轮换，跑几百局，统计胜率、平均局长和每步耗时。
 - 目标是 **高手 > 普通 > 入门，并且稳定成立**。参考数据：
-  - 第六张 4 人局：高手胜率 71%，普通 13%，入门 3%。
-  - 丰饶岛 3 人局：高手 54%，普通 44%，入门 2%。运气成分大的游戏差距会小一些。
+  - 谁是牛头王 4 人局：高手胜率 71%，普通 13%，入门 3%。
+  - 卡坦岛 3 人局：高手 54%，普通 44%，入门 2%。运气成分大的游戏差距会小一些。
 - 调参时逐项关掉高手的特性做对比，找出真正起作用的那几项，没用的就删掉。
 - 最终数据写进 `RULES.md`。
 
@@ -253,8 +253,8 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
 - 写法：`const k = botDelayMs / 650`，延迟按「本游戏的前端动画毫秒数 × k」计算。
   - 默认 650ms，测试环境是 10ms，乘上 k 测试就会跑得很快。
 - 参考：
-  - 丰饶岛：掷骰后 2100、换人 1100、其他 900。
-  - 第六张：翻牌 1300 + 每步 480 + 轮末 2600。
+  - 卡坦岛：掷骰后 2100、换人 1100、其他 900。
+  - 谁是牛头王：翻牌 1300 + 每步 480 + 轮末 2600。
 - 只是回答交易、弃牌这类快动作，用 0.5–1 倍即可。
 
 ---
@@ -278,7 +278,7 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
 - **排版**：中文和数字之间加空格：「弃掉 4 张牌」「第 3 回合」「10 分」。
 - **人称中性**：用「对方」「这位玩家」，不用「他 / 她」。
 - **术语一致**：每款游戏在 `RULES.md` 定一份名词表，界面、日志、规则文档统一用同一套叫法。
-  - 例如丰饶岛：村庄、城镇、道路、锦囊、山贼、牌坊。
+  - 例如卡坦岛：村庄、城镇、道路、锦囊、山贼、牌坊。
 - **语气**：轻松、短句，不说教，不用营销腔，emoji 只在快捷短语里出现。
 
 ### 7.2 记录 / 动态（「最近动作」）
@@ -286,7 +286,7 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
 - 新的在上面，同一回合的内容归在一起，回合之间用细分隔线隔开。
 - 一行格式是「谁 + 做了什么 + 结果图标」：资源、卡牌用小图标，不用一长串文字。
 - 新出现的条目短暂高亮。
-- 还在播动画的那一步先不要显示，避免剧透。第六张会先藏起本手的收牌，等动画落地再显示。
+- 还在播动画的那一步先不要显示，避免剧透。谁是牛头王会先藏起本手的收牌，等动画落地再显示。
 
 ### 7.3 目录卡与等待页
 
@@ -347,7 +347,7 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
 - **手机竖屏（375×812）是第一优先**：
   - 主要信息（棋盘、桌面）和「当前提示 + 手牌 + 操作按钮」要在一屏内同时可见；
   - 提示、手牌、按钮做成底部固定的操作区（sticky dock），并且要足够紧凑；
-  - 丰饶岛的做法：操作区的父容器在手机上设成 `display: contents`，sticky 才能生效。
+  - 卡坦岛的做法：操作区的父容器在手机上设成 `display: contents`，sticky 才能生效。
 - **宽屏（约 720px 以上）**：左边是棋盘，右边是侧栏；棋盘随页面 sticky。
 - **统一尺寸**：
   - 同一组卡片、按钮要一样大，例如玩家卡用 `grid-auto-rows: 1fr`；
@@ -362,7 +362,7 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
 
 ### 8.3 棋盘
 
-- 用 SVG 和 viewBox 绘制，坐标用游戏单位（丰饶岛的六边形半径是 100）。
+- 用 SVG 和 viewBox 绘制，坐标用游戏单位（卡坦岛的六边形半径是 100）。
 - 数字、比例这类要读的字，在手机上至少要有 11px 左右的实际显示大小。
 - 棋盘比较密时提供缩放：
   - 双指捏合、拖动平移，电脑上用触控板捏合（ctrl+wheel）；
@@ -396,7 +396,7 @@ reviews/<游戏>-art/ 等            给 Astra 的任务书、Astra 的产出说
 - 配件数量与初始状态（随机摆放也要满足约束，跑多个种子）；
 - 每条关键规则：正常路径一条，非法动作要抛错一条；
 - 隐藏信息：别的视角看不到私密信息；
-- 资源守恒，或其他不变量（例如丰饶岛银行加所有手牌恒为每种 19 张）；
+- 资源守恒，或其他不变量（例如卡坦岛银行加所有手牌恒为每种 19 张）；
 - 电脑混合等级跑完多局：不卡死、不违规、结算正确；
 - 强度顺序：高手 > 普通 > 入门；
 - 跑得慢的测试显式写超时，如 `120_000`。
@@ -462,8 +462,8 @@ nohup codex exec --skip-git-repo-check -m gpt-6.3-astra -c model_reasoning_effor
 
 - 用 Read 工具打开 overview 检查：
   - 有没有动物；
-  - 有没有手、脸画错之类的明显问题（第六张封面的手就重画过一次）；
-  - 几种元素在小尺寸下能否分清（比如丰饶岛的麦田和沙漠都偏黄）。
+  - 有没有手、脸画错之类的明显问题（谁是牛头王封面的手就重画过一次）；
+  - 几种元素在小尺寸下能否分清（比如卡坦岛的麦田和沙漠都偏黄）。
 - 有问题就写一份小任务书让 Astra 重画，并把原图备份到 scratchpad。
 - 用户对美术提出意见时，同样交给 Astra 修改，Claude 自己验收。
 
@@ -482,11 +482,11 @@ nohup codex exec --skip-git-repo-check -m gpt-6.3-astra -c model_reasoning_effor
 
 ## 11. 历史试玩待复核项
 
-- 丰饶岛：
+- 卡坦岛：
   - 打出锦囊的确认窗口、城镇升级、终局得分表还没有在浏览器里实际点过；
   - 手机上的双指缩放只用触控板模拟过，没在真机上试过。
-- 丰饶岛高手电脑只比普通略强（4 人局对 3 个普通：33% 对 25% 基准）。想再拉开差距，要做真正的搜索或模拟。
-- 第六张：动画只在后台标签页里看过，结算弹窗在终局约 2.6 秒后出现。
+- 卡坦岛高手电脑只比普通略强（4 人局对 3 个普通：33% 对 25% 基准）。想再拉开差距，要做真正的搜索或模拟。
+- 谁是牛头王：动画只在后台标签页里看过，结算弹窗在终局约 2.6 秒后出现。
 - `docs/kouwan/DESIGN.md` 是没做的草案，题材含动物，见 1.2。
 
 ---

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, ChevronRight, Search, Users, Vote } from 'lucide-react';
-import { GAME_CATALOG, GUIDES, seatedPeople, gameAllowsBots, recommendations } from '@partygame/shared';
+import { GAME_CATALOG, GUIDES, seatedPeople, gameAllowsBots, matchesGame, recommendations } from '@partygame/shared';
 import { useAuth } from '../../context/AuthContext';
 import { GameInfo } from '../club/GameIntro';
 import { coverOf } from '../GameCoverArt';
@@ -26,7 +26,7 @@ export function Choices() {
   const list = pool
     .filter(
       (g) =>
-        (!q || g.name.includes(q.trim()) || g.subtitle.includes(q.trim())) &&
+        matchesGame(g, q) &&
         (all || q || n < 2 || fit.includes(g) || score(g.id) > 0),
     )
     .sort((a, b) => score(b.id) - score(a.id));

@@ -436,7 +436,10 @@ export function LuckyboxGameView({ state, mySeatIndex, onAction, onEmote }: Prop
   const btn = 'shrink-0 rounded-2xl px-4 h-10 text-[13px] font-black active:scale-95 transition disabled:opacity-50';
   if (finished) {
     const top = s.players.filter((p) => s.winnerSeatIndices.includes(p.seatIndex));
-    promptLine = `${top.map((p) => (p.seatIndex === mySeatIndex ? '你' : p.nickname)).join('、')} 获胜！`;
+    promptLine =
+      top.length > 3
+        ? `${top.length} 人并列获胜！`
+        : `${top.map((p) => (p.seatIndex === mySeatIndex ? '你' : p.nickname)).join('、')} 获胜！`;
   } else if (!me) {
     promptLine = s.phase === 'draft' ? '大家在挑盒子…' : `翻出 ${n}，大家在划格子…`;
   } else if (status === 'draft') {
@@ -618,7 +621,7 @@ function RulesSheet({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] md:items-center md:p-6" onClick={onClose}>
       <div className="w-full max-w-lg max-h-[85dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl bg-[#FFFDF9] p-4 pb-5 safe-bottom shadow-2xl animate-sheet-up" onClick={(e) => e.stopPropagation()}>
         <div className="mb-2 flex items-center gap-2">
-          <h3 className="text-base font-black text-[#2C241D]">幸运九宫 · 规则速查</h3>
+          <h3 className="text-base font-black text-[#2C241D]">超级幸运盒子 · 规则速查</h3>
           <button type="button" onClick={onClose} className="ml-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[#F3EDE2] text-[#786B5D]" aria-label="关闭">
             <X className="h-4 w-4" />
           </button>

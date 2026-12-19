@@ -344,7 +344,7 @@ export function MonoGameView({ room, view, mySeatIndex, onAction, onEmote }: Pro
         <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="w-full max-w-lg rounded-3xl bg-[#FFFDF8] border border-[#E5DAC5] shadow-xl p-5 space-y-3 max-h-[85vh] overflow-y-auto text-xs text-[#4A3F35]">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#2C241D]">《地产强手》城邦经营指南</h3>
+              <h3 className="text-base font-bold text-[#2C241D]">《大富翁》城邦经营指南</h3>
               <button type="button" onClick={() => setShowRules(false)} className="p-1.5 rounded-xl text-[#786B5D] hover:bg-[#F3EDE2] cursor-pointer">
                 <X size={18} />
               </button>

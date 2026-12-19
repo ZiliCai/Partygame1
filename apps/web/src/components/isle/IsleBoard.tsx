@@ -184,7 +184,7 @@ export function IsleBoard({ v, targets, glow, onVertex, onEdge, onHex }: Props) 
       className="isle-board"
       viewBox={`${cam.cx - vw / 2} ${cam.cy - vh / 2} ${vw} ${vh}`}
       role="img"
-      aria-label="丰饶岛棋盘"
+      aria-label="卡坦岛棋盘"
       style={{ touchAction: cam.s > 1 ? 'none' : 'pan-y' }}
       {...handlers}
     >

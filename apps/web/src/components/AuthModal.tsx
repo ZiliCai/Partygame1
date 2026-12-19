@@ -108,7 +108,7 @@ export function AuthModal({ open, initialMode = 'register', onClose, loginOnly =
               required
               autoCapitalize="none"
               autoComplete="username"
-              className="w-full rounded-xl border border-[#E7DFD1] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#D97706]"
+              className="w-full rounded-xl border border-[#E7DFD1] bg-white px-3.5 py-2.5 text-base outline-none focus:border-[#174A39]"
             />
           </div>
 
@@ -123,7 +123,7 @@ export function AuthModal({ open, initialMode = 'register', onClose, loginOnly =
                 onChange={(e) => setNickname(e.target.value)}
                 maxLength={16}
                 placeholder="局内展示的名称"
-                className="w-full rounded-xl border border-[#E7DFD1] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#D97706]"
+                className="w-full rounded-xl border border-[#E7DFD1] bg-white px-3.5 py-2.5 text-base outline-none focus:border-[#174A39]"
               />
             </div>
           )}
@@ -141,7 +141,7 @@ export function AuthModal({ open, initialMode = 'register', onClose, loginOnly =
               minLength={mode === 'register' ? 8 : undefined}
               maxLength={64}
               autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-              className="w-full rounded-xl border border-[#E7DFD1] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#D97706]"
+              className="w-full rounded-xl border border-[#E7DFD1] bg-white px-3.5 py-2.5 text-base outline-none focus:border-[#174A39]"
             />
           </div>
 
@@ -168,7 +168,7 @@ export function AuthModal({ open, initialMode = 'register', onClose, loginOnly =
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 rounded-xl bg-[#D97706] hover:bg-[#B45309] disabled:opacity-60 text-white font-semibold text-sm shadow-sm transition fx-ripple press-soft"
+            className="club-btn w-full min-h-12 text-[15px] fx-ripple"
           >
             {submitting ? '提交中...' : mode === 'login' ? '立即登录' : isUpgrade ? '确认绑定' : '创建账号'}
           </button>

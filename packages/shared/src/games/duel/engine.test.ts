@@ -31,7 +31,7 @@ function makeSeats(levels: [BotLevel, BotLevel]): RoomSeat[] {
   }));
 }
 
-describe('duel (双城对弈) engine', () => {
+describe('duel (七大奇迹：对决) engine', () => {
   it('validates 66 cards, 10 wonders, 8 tokens, and acyclic 20-slot Age I–III pyramids', () => {
     expect(DUEL_CARDS.length).toBe(66);
     expect(DUEL_CARDS.filter((c) => c.age === 1).length).toBe(23);

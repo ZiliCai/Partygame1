@@ -1,4 +1,4 @@
-/** 宝石工坊 — original gem-trading / workshop-building game. */
+/** 璀璨宝石: gem trading and card building. */
 
 export type GemColor = 'ruby' | 'amber' | 'jade' | 'sapphire' | 'amethyst';
 export type TokenColor = GemColor | 'gold';

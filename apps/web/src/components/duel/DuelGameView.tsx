@@ -375,7 +375,7 @@ export function DuelGameView({ view, mySeatIndex, onAction, onEmote }: Props) {
         <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="w-full max-w-lg rounded-3xl bg-[#FFFDF8] border border-[#E5DAC5] shadow-xl p-5 space-y-3 max-h-[85vh] overflow-y-auto text-xs text-[#4A3F35]">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#2C241D]">《双城对弈》三线制胜指南</h3>
+              <h3 className="text-base font-bold text-[#2C241D]">《七大奇迹：对决》三线制胜指南</h3>
               <button
                 type="button"
                 onClick={() => setShowRules(false)}

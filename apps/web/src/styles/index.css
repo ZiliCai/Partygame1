@@ -443,7 +443,7 @@ html[data-theme='celadon'] body::before {
   animation: seat-enter 0.22s ease-out;
 }
 
-/* ---------- 山谷集市 ---------- */
+/* ---------- 骰子街 ---------- */
 .valley-table {
   /* Meadow green with a wooden rim */
   background: linear-gradient(180deg, #4E7A3A 0%, #3E6B33 100%);
@@ -487,7 +487,7 @@ html[data-theme='celadon'] body::before {
   animation: town-lit 0.7s ease-out 2;
 }
 
-/* 山谷集市 redesign: sky → plaza → market street → my district */
+/* 骰子街 redesign: sky → plaza → market street → my district */
 .valley-sky {
   background:
     radial-gradient(ellipse 70% 40% at 50% 112%, #6E9B45 60%, transparent 61%),
@@ -668,7 +668,7 @@ html[data-theme='celadon'] body::before {
   .animate-vignette { animation: none; opacity: 0.6; }
 }
 
-/* ---------- 宝石工坊 ---------- */
+/* ---------- 璀璨宝石 ---------- */
 .gems-table {
   /* Plain muted baize, no glow */
   background: #2F5446;
@@ -852,7 +852,7 @@ button.press-soft:not(:disabled):active {
   }
 }
 
-/* ---------- 糊涂符师 ---------- */
+/* ---------- 出包魔法师 ---------- */
 .talisman-hall {
   background: linear-gradient(180deg, #E9D3AE 0%, #DDBF91 100%);
   box-shadow: inset 0 0 0 1.5px rgba(122, 85, 50, 0.3);

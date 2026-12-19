@@ -159,6 +159,7 @@ export function Report({ report }: { report: PartyReport }) {
           </label>
         )}
       </div>
+      {!deluxe && <p className="party-hint">桌上有会员时，战报会是长图，带上每个奖项的理由和整场游戏清单，还能换配色。</p>}
       {deluxe && (
         <div className="club-tabs">
           <button aria-pressed={style === 'pine'} onClick={() => setStyle('pine')}>

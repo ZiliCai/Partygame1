@@ -1,24 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
+  ArrowLeft,
   ArrowRight,
   CalendarDays,
-  Check,
-  ChevronDown,
+  ChevronLeft,
   ChevronRight,
-  Clock3,
   Dices,
   DoorOpen,
-  Gamepad2,
   History,
   Medal,
   Plus,
   Search,
   ShoppingBag,
   SlidersHorizontal,
-  Sparkles,
-  Users,
-  X,
 } from 'lucide-react';
 import {
   GAME_CATALOG,
@@ -26,14 +21,18 @@ import {
   GAME_CATEGORY,
   MOODS,
   PARTY_CAPACITY,
+  SIMILAR_GAME,
   allowanceText,
   isSupporter,
+  foundBySimilar,
   isValidRoomCode,
+  matchesGame,
   normalizeRoomCode,
   recommendations,
   type GameCategoryId,
   type GameCatalogEntry,
   type GameType,
+  type OpenTable,
   type RoomState,
   type DiscoveryFilter,
   type Mood,
@@ -44,10 +43,11 @@ import { emitAck, ensureConnected, getSocket } from '../lib/socket';
 import { sound } from '../lib/sound';
 import { AvatarBadge } from '../components/AvatarBadge';
 import { AuthModal } from '../components/AuthModal';
-import { GameCoverArt } from '../components/GameCoverArt';
 import { GamePicker } from '../components/GamePicker';
-import { GameIntro, GameInfo } from '../components/club/GameIntro';
+import { GameIntro } from '../components/club/GameIntro';
+import { GameBox } from '../components/club/GameBox';
 import { Brand, Sheet } from '../components/club/Sheet';
+import '../styles/shelf.css';
 import { lazyPage } from '../lib/lazyPage';
 import { SITE_ICP, SITE_POLICE } from '../lib/site';
 import { recentGames } from '../lib/recentGames';
@@ -73,25 +73,61 @@ const highlights: GameType[] = [
 ];
 const counts = Array.from({ length: PARTY_CAPACITY }, (_, i) => i + 1);
 
-function Tile({ game, open, small = false }: { game: GameCatalogEntry; open: () => void; small?: boolean }) {
+/** One row of standing boxes that scrolls sideways; the arrows show on screens with a mouse. */
+function Shelf({
+  title,
+  count,
+  games,
+  open,
+  more,
+}: {
+  title: string;
+  count?: number;
+  games: GameCatalogEntry[];
+  open: (g: GameCatalogEntry) => void;
+  more?: () => void;
+}) {
+  const row = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
+  const measure = () => {
+    const el = row.current;
+    if (el) setEdge({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 4 });
+  };
+  useEffect(() => {
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [games.length]);
+  const page = (dir: number) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.8, behavior: 'smooth' });
   return (
-    <button className={'club-tile' + (small ? ' mini-tile' : '')} onClick={open}>
-      <span className="club-art">
-        <GameCoverArt gameId={game.id} isAvailable />
-        {game.isNew && !small && <span className="club-new">新上线</span>}
-      </span>
-      <span className="club-copy">
-        <strong>{game.name}</strong>
-        {!small && (
-          <>
-            <span>{game.subtitle}</span>
-            <GameInfo game={game} />
-          </>
+    <section className="shelf" aria-label={title}>
+      <div className="shelf-head">
+        <h2>
+          {title}
+          {count !== undefined && <small>{count} 款</small>}
+        </h2>
+        {more && (
+          <button type="button" onClick={more}>
+            全部 <ChevronRight size={15} />
+          </button>
         )}
-      </span>
-    </button>
+        <button type="button" className="shelf-arrow" aria-label="往前翻" disabled={edge.start} onClick={() => page(-1)}>
+          <ChevronLeft size={17} />
+        </button>
+        <button type="button" className="shelf-arrow" aria-label="往后翻" disabled={edge.end} onClick={() => page(1)}>
+          <ChevronRight size={17} />
+        </button>
+      </div>
+      <div className="shelf-row" ref={row} onScroll={measure}>
+        {games.map((g) => (
+          <GameBox key={g.id} game={g} open={() => open(g)} />
+        ))}
+      </div>
+    </section>
   );
 }
+
+const TIMES = [10, 15, 20, 30, 45, 60, 90];
 
 export function HomePage() {
   const { user, loading, ensureAuth, disabledGames, friendQuota, freeDailyFriendMatches } = useAuth();
@@ -101,6 +137,7 @@ export function HomePage() {
   const [authOpen, setAuthOpen] = useState(false);
   const [code, setCode] = useState('');
   const [rejoin, setRejoin] = useState<RoomState | null>(null);
+  const [tables, setTables] = useState<OpenTable[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [pool, draw] = useState<GameCatalogEntry[]>([]);
@@ -124,37 +161,23 @@ export function HomePage() {
     return () => cancelAnimationFrame(frame);
   }, [jumpToLibrary, loading]);
   const [prefs, setPrefs] = useState<DiscoveryFilter>({});
+  const [filterOpen, setFilterOpen] = useState(false);
   const [recent] = useState(recentGames);
   const limit = friendQuota?.limit ?? freeDailyFriendMatches;
   const left = Math.max(0, limit - (friendQuota?.used ?? 0));
-  const filtered = !!(
-    prefs.count ||
-    prefs.minutes ||
-    prefs.beginner ||
-    prefs.mood ||
-    prefs.difficulty ||
-    query.trim() ||
-    category !== 'all'
-  );
+  const filterCount = [prefs.count, prefs.minutes, prefs.mood, prefs.beginner || prefs.difficulty].filter(Boolean).length;
+  const searching = !!query.trim();
   const visible = GAME_CATALOG.filter((g) => !disabledGames.includes(g.id) && g.status === 'available');
   const byId = (id: GameType) => visible.find((g) => g.id === id);
   const history = recent.map(byId).filter((g): g is GameCatalogEntry => !!g);
   const candidates = recommendations(prefs, visible);
   const games = candidates.filter(
     (g) =>
-      (category === 'all' || GAME_CATEGORY[g.id] === category) &&
-      [g.name, g.subtitle, GAME_CATEGORIES.find((c) => c.id === GAME_CATEGORY[g.id])?.name ?? ''].some((t) =>
-        t.includes(query.trim()),
-      ),
+      (category === 'all' || GAME_CATEGORY[g.id] === category) && matchesGame(g, query),
   );
-  const [rotation, setRotation] = useState(0);
   const featured = highlights.map(byId).filter((g): g is GameCatalogEntry => !!g);
-  const picks = featured.length ? featured : candidates;
-  const featuredRow = [...picks.slice(rotation), ...picks.slice(0, rotation)].slice(0, 4);
-  const update = (v: DiscoveryFilter) => {
-    setRotation(0);
-    setPrefs(v);
-  };
+  const update = (v: DiscoveryFilter) => setPrefs(v);
+  const shelfOf = (id: GameCategoryId) => visible.filter((g) => GAME_CATEGORY[g.id] === id);
   const clear = () => {
     update({});
     setQuery('');
@@ -165,6 +188,10 @@ export function HomePage() {
     sound.playDice();
     draw(games);
   };
+  useEffect(() => {
+    if (!user) return;
+    api.getMyTables().then((r) => setTables(r.tables), () => {});
+  }, [user?.id]);
   useEffect(() => {
     if (!user) return;
     const last = getStoredLastRoom();
@@ -220,10 +247,6 @@ export function HomePage() {
         <header className="club-head">
           <Brand />
           <nav>
-            <a href="#library">
-              <Gamepad2 />
-              全部游戏
-            </a>
             <Link to="/leaderboard">
               <Medal />
               本周榜
@@ -261,7 +284,20 @@ export function HomePage() {
             {error}
           </p>
         )}
-        {rejoin && (
+        {tables.map((t) => (
+          <button key={t.code} className="club-return" onClick={() => navigate('/room/' + t.code)}>
+            <History size={18} />
+            <span>
+              接着打 {byId(t.gameType)?.name ?? '这一局'} · {t.code}
+              {t.others.length > 0 && ' · 和 ' + t.others.join('、')}
+              {t.keptUntil && (
+                <small>会员留房，{new Date(t.keptUntil).toLocaleDateString('zh-CN')} 前都能回来接着打</small>
+              )}
+            </span>
+            <ChevronRight size={17} />
+          </button>
+        ))}
+        {rejoin && !tables.some((t) => t.code === rejoin.code) && (
           <button className="club-return" onClick={() => navigate('/room/' + rejoin.code)}>
             <History size={18} />
             <span>
@@ -305,169 +341,91 @@ export function HomePage() {
           </Link>
           {user?.isGuest && <button onClick={() => setAuthOpen(true)}>登录 / 绑定账号</button>}
         </div>
-        {history.length > 0 && !filtered && (
-          <section className="recent-row">
-            <h2>
-              <History size={17} />
-              最近玩过
-            </h2>
-            <div>
-              {history.map((g) => (
-                <Tile key={g.id} small game={g} open={() => setPicked(g)} />
+        <div id="library" className="lib-bar">
+          <label className="club-search">
+            <Search size={17} />
+            <input
+              type="search"
+              aria-label="搜索桌游"
+              placeholder="搜索游戏"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <button
+            type="button"
+            className="lib-filter"
+            data-on={filterCount ? '' : undefined}
+            onClick={() => setFilterOpen(true)}
+            aria-label={filterCount ? `筛选，已选 ${filterCount} 项` : '筛选'}
+          >
+            <SlidersHorizontal size={17} />
+            <span>筛选</span>
+            {!!filterCount && <b>{filterCount}</b>}
+          </button>
+          <button className="club-btn pick" disabled={!games.length} onClick={recommend}>
+            <Dices size={18} />
+            <span>帮我选一款</span>
+          </button>
+        </div>
+        {filterCount || searching ? (
+          <section className="lib-results" aria-live="polite">
+            <div className="shelf-head">
+              <h2>
+                {searching ? `搜索「${query.trim()}」` : '适合这一桌'}
+                <small>{games.length} 款</small>
+              </h2>
+              <button type="button" onClick={clear}>
+                清除
+              </button>
+            </div>
+            {games.length ? (
+              <div className="box-grid">
+                {games.map((g) => (
+                  <GameBox
+                    key={g.id}
+                    game={g}
+                    open={() => setPicked(g)}
+                    note={foundBySimilar(g, query) ? `题材近似《${SIMILAR_GAME[g.id]}》` : undefined}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="lib-empty">
+                没有找到合适的桌游。
+                <button onClick={clear}>看全部</button>
+              </p>
+            )}
+          </section>
+        ) : category !== 'all' ? (
+          <section className="lib-results">
+            <div className="shelf-head">
+              <h2>
+                {GAME_CATEGORIES.find((c) => c.id === category)?.name}
+                <small>{games.length} 款</small>
+              </h2>
+              <button type="button" onClick={() => setCategory('all')}>
+                <ArrowLeft size={15} /> 全部货架
+              </button>
+            </div>
+            <div className="box-grid">
+              {games.map((g) => (
+                <GameBox key={g.id} game={g} open={() => setPicked(g)} />
               ))}
             </div>
           </section>
+        ) : (
+          <>
+            {history.length > 0 && <Shelf title="最近玩过" games={history} open={setPicked} />}
+            {featured.length > 0 && <Shelf title="今晚推荐" games={featured} open={setPicked} />}
+            {GAME_CATEGORIES.map((c) => {
+              const list = shelfOf(c.id);
+              return list.length ? (
+                <Shelf key={c.id} title={c.name} count={list.length} games={list} open={setPicked} more={() => setCategory(c.id)} />
+              ) : null;
+            })}
+          </>
         )}
-        <section className="club-discover" aria-label="场景推荐">
-          <div className="club-title">
-            <h2>
-              <Sparkles />
-              {filtered ? '适合这一桌' : '今晚玩什么？'}
-              {prefs.difficulty && <small>{prefs.difficulty} 星</small>}
-            </h2>
-            {filtered && (
-              <button onClick={clear}>
-                重置筛选
-                <X size={15} />
-              </button>
-            )}
-            {!filtered && picks.length > 4 && (
-              <button onClick={() => setRotation((rotation + 4) % picks.length)}>
-                换一批
-                <ArrowRight size={16} />
-              </button>
-            )}
-          </div>
-          <div className="club-filters">
-            <label>
-              <Users />
-              <select
-                aria-label="参与人数"
-                value={prefs.count ?? ''}
-                onChange={(e) => update({ ...prefs, count: Number(e.target.value) || undefined })}
-              >
-                <option value="">几个人</option>
-                {counts.map((n) => (
-                  <option key={n} value={n}>
-                    {n} 人
-                  </option>
-                ))}
-              </select>
-              <ChevronDown />
-            </label>
-            <label>
-              <Clock3 />
-              <select
-                aria-label="可用时间"
-                value={prefs.minutes ?? ''}
-                onChange={(e) => update({ ...prefs, minutes: Number(e.target.value) || undefined })}
-              >
-                <option value="">多长时间</option>
-                {[10, 15, 20, 30, 45, 60, 90].map((n) => (
-                  <option key={n} value={n}>
-                    {n} 分钟
-                  </option>
-                ))}
-              </select>
-              <ChevronDown />
-            </label>
-            <label>
-              <SlidersHorizontal />
-              <select
-                aria-label="聚会场景"
-                value={prefs.mood ?? ''}
-                onChange={(e) => update({ ...prefs, mood: (e.target.value || undefined) as Mood | undefined })}
-              >
-                <option value="">想玩哪种</option>
-                {Object.entries(MOODS).map(([id, t]) => (
-                  <option key={id} value={id}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown />
-            </label>
-            <button
-              className="club-easy"
-              aria-pressed={!!prefs.beginner}
-              onClick={() => update({ ...prefs, difficulty: undefined, beginner: !prefs.beginner })}
-            >
-              <span>{prefs.beginner && <Check size={13} />}</span>新手友好
-            </button>
-            <button className="club-btn shuffle" disabled={!games.length} onClick={recommend}>
-              <Dices size={19} />
-              帮我选一款
-            </button>
-          </div>
-          {prefs.minutes && (
-            <p className="text-xs mb-3 text-[#716554]">按预计最短时长筛选，优先推荐时间更充裕的游戏。</p>
-          )}
-          {!filtered && (
-            <div className="club-grid">
-              {featuredRow.map((g) => (
-                <Tile key={g.id} game={g} open={() => setPicked(g)} />
-              ))}
-            </div>
-          )}
-        </section>
-        <section id="library" className={filtered ? 'club-results' : undefined}>
-          <div className="club-title">
-            <h2 aria-live="polite">
-              <Gamepad2 />
-              {filtered ? '匹配游戏' : '全部游戏'} <small>{games.length}</small>
-            </h2>
-            <label className="club-search">
-              <Search size={17} />
-              <input
-                type="search"
-                aria-label="搜索桌游"
-                placeholder="搜索游戏"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </label>
-          </div>
-          <div className="club-tabs">
-            {[{ id: 'all' as const, name: '全部' }, ...GAME_CATEGORIES].map((c) => (
-              <button key={c.id} aria-pressed={category === c.id} onClick={() => setCategory(c.id)}>
-                {c.name}
-              </button>
-            ))}
-            <label className="club-difficulty">
-              <select
-                aria-label="游戏难度"
-                value={prefs.beginner ? 'beginner' : (prefs.difficulty ?? '')}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  update({
-                    ...prefs,
-                    beginner: value === 'beginner',
-                    difficulty: (Number(value) || undefined) as DiscoveryFilter['difficulty'],
-                  });
-                }}
-              >
-                <option value="">全部难度</option>
-                <option value="beginner">新手友好</option>
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <option value={star} key={star}>
-                    难度 {star} 星
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={15} />
-            </label>
-          </div>
-          <div className="club-grid">
-            {games.map((g) => (
-              <Tile key={g.id} game={g} open={() => setPicked(g)} />
-            ))}
-          </div>
-          {!games.length && (
-            <div className="club-blank">
-              没有找到合适的桌游。<button onClick={clear}>查看全部</button>
-            </div>
-          )}
-        </section>
         <footer className="club-footer">
           <Brand />
           <Link to="/privacy">隐私说明</Link>
@@ -501,6 +459,89 @@ export function HomePage() {
           busy={actDisabled}
           launch={(practice) => void create(picked.id, practice)}
         />
+      )}
+      {filterOpen && (
+        <Sheet title="按这一桌来挑" onClose={() => setFilterOpen(false)}>
+          <div className="lib-sheet">
+            <fieldset>
+              <legend>几个人</legend>
+              <div className="lib-chips">
+                {counts.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={prefs.count === n}
+                    onClick={() => update({ ...prefs, count: prefs.count === n ? undefined : n })}
+                  >
+                    {n} 人
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>有多长时间</legend>
+              <div className="lib-chips">
+                {TIMES.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={prefs.minutes === n}
+                    onClick={() => update({ ...prefs, minutes: prefs.minutes === n ? undefined : n })}
+                  >
+                    {n} 分钟
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>想玩哪种</legend>
+              <div className="lib-chips">
+                {(Object.entries(MOODS) as [Mood, string][]).map(([id, text]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={prefs.mood === id}
+                    onClick={() => update({ ...prefs, mood: prefs.mood === id ? undefined : id })}
+                  >
+                    {text}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>难度</legend>
+              <div className="lib-chips">
+                <button
+                  type="button"
+                  aria-pressed={!!prefs.beginner}
+                  onClick={() => update({ ...prefs, difficulty: undefined, beginner: !prefs.beginner || undefined })}
+                >
+                  新手友好
+                </button>
+                {([1, 2, 3, 4, 5] as const).map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    aria-pressed={prefs.difficulty === star}
+                    onClick={() =>
+                      update({ ...prefs, beginner: undefined, difficulty: prefs.difficulty === star ? undefined : star })
+                    }
+                  >
+                    {star} 星
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <div className="lib-sheet-foot">
+              <button type="button" className="club-btn subtle" disabled={!filterCount} onClick={() => update({})}>
+                清除
+              </button>
+              <button type="button" className="club-btn" onClick={() => setFilterOpen(false)}>
+                看 {games.length} 款
+              </button>
+            </div>
+          </div>
+        </Sheet>
       )}
       {join && (
         <Sheet title="加入好友房间" onClose={() => setJoin(false)}>

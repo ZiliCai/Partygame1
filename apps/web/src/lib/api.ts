@@ -1,4 +1,15 @@
-import type { DailyFriendQuota, GameType, RoomState, TableThemeId, UserProfile, UserStats, WeeklyLeaderboard } from '@partygame/shared';
+import type {
+  DailyFriendQuota,
+  GameType,
+  MatchHistoryPage,
+  OpenTable,
+  PlayTrend,
+  RoomState,
+  TableThemeId,
+  UserProfile,
+  UserStats,
+  WeeklyLeaderboard,
+} from '@partygame/shared';
 
 export interface ProfileUpdate {
   nickname?: string;
@@ -177,6 +188,12 @@ export const api = {
   getStats() {
     return request<{ stats: UserStats }>('/api/profile/stats');
   },
+  getMatches(before?: number) {
+    return request<MatchHistoryPage>('/api/profile/matches' + (before ? '?before=' + before : ''));
+  },
+  getTrend() {
+    return request<{ trend: PlayTrend }>('/api/profile/trend');
+  },
   trial(){
     return request<{user:UserProfile}>('/api/account/trial',{method:'POST',body:'{}'});
   },
@@ -185,6 +202,9 @@ export const api = {
   },
   getLeaderboard() {
     return request<{ board: WeeklyLeaderboard }>('/api/leaderboard');
+  },
+  getMyTables() {
+    return request<{ tables: OpenTable[] }>('/api/rooms/mine');
   },
   getRoom(code: string) {
     return request<{ room: RoomState }>(`/api/rooms/${encodeURIComponent(code)}`);

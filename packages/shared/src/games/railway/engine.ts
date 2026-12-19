@@ -46,7 +46,7 @@ function refill(s: RailwayState, rng: () => number) {
 }
 
 export function createRailway(seats: RoomSeat[], rng = Math.random): RailwayState {
-  if (seats.length < 2 || seats.length > 5) throw new Error('神州铁路支持 2–5 人');
+  if (seats.length < 2 || seats.length > 5) throw new Error('车票之旅支持 2–5 人');
   const deck: RailCard[] = RAIL_COLORS.flatMap((c) => Array<RailCard>(12).fill(c));
   deck.push(...Array<RailCard>(14).fill('loco'));
   shuffle(deck, rng);

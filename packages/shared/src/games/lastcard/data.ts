@@ -87,7 +87,7 @@ export function normalizeLcConfig(raw: unknown): LcConfig {
 }
 
 export const LC_BOT_DESCRIPTIONS: Record<BotLevel, string> = {
-  easy: '能出就随手出一张，会硬出变色加四，偶尔忘了喊「喊一张」。',
+  easy: '能出就随手出一张，会硬出变色加四，偶尔忘了喊 UNO。',
   normal: '先出让手牌好接的牌，变色选自己最多的颜色，下家快出完时用功能牌拦。',
   hard: '每一步把几种出法各模拟打几十局，挑赢面最大的；会掂量对方是不是在虚张声势。',
 };

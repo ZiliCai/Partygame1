@@ -100,6 +100,43 @@ export interface MatchHistoryItem {
   details: Record<string, number | string>;
 }
 
+/** Free accounts list this many days of matches; members see all of them. Totals always count everything. */
+export const FREE_HISTORY_DAYS = 30;
+
+export interface MatchHistoryPage {
+  matches: MatchHistoryItem[];
+  hasMore: boolean;
+  /** Set for free accounts: how many older matches the 30-day window hides. */
+  hiddenOlder?: number;
+}
+
+export interface TrendPoint {
+  /** Beijing month, "2026-12". */
+  month: string;
+  matches: number;
+  wins: number;
+}
+
+/** Member only: matches and wins per month, overall and for the most played games. */
+export interface PlayTrend {
+  overall: TrendPoint[];
+  games: Array<{ gameType: GameType; points: TrendPoint[] }>;
+}
+
+/** Days a member's table that stopped mid-game waits for the same players. */
+export const MEMBER_ROOM_KEEP_DAYS = 7;
+
+/** A table this player sits at that is still mid-game, for the home page. */
+export interface OpenTable {
+  code: string;
+  gameType: GameType;
+  updatedAt: number;
+  /** The other people at the table. */
+  others: string[];
+  /** Kept for the players this long because a member sat at the table. */
+  keptUntil?: number;
+}
+
 export interface UserStats {
   totalMatches: number;
   totalWins: number;

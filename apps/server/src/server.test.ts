@@ -212,7 +212,7 @@ describe('Server API & Socket.IO room lifecycle', () => {
     }
   }, 10_000);
 
-  it('plays a 山谷集市 room with bots of every level to settlement', async () => {
+  it('plays a 骰子街 room with bots of every level to settlement', async () => {
     const owner = await guest();
     const host = await connect(owner.token);
     try {
@@ -245,7 +245,7 @@ describe('Server API & Socket.IO room lifecycle', () => {
     }
   }, 25_000);
 
-  it('plays a 糊涂符师 room with bots of every level, never showing you your own talismans', async () => {
+  it('plays a 出包魔法师 room with bots of every level, never showing you your own talismans', async () => {
     const owner = await guest();
     const host = await connect(owner.token);
     try {
@@ -410,7 +410,7 @@ describe('Server API & Socket.IO room lifecycle', () => {
     } finally { host.disconnect(); audience.disconnect(); }
   }, 20_000);
 
-  it('plays 神州铁路 over sockets, with private player and spectator projections through settlement', async () => {
+  it('plays 车票之旅 over sockets, with private player and spectator projections through settlement', async () => {
     const owner = await guest(), observer = await guest();
     const host = await connect(owner.token), spectator = await connect(observer.token);
     try {
@@ -464,7 +464,7 @@ describe('Server API & Socket.IO room lifecycle', () => {
     }
   }, 25_000);
 
-  it('plays 第六张 over sockets with simultaneous hidden choices', async () => {
+  it('plays 谁是牛头王 over sockets with simultaneous hidden choices', async () => {
     const owner = await guest(), observer = await guest();
     const host = await connect(owner.token), spectator = await connect(observer.token);
     try {
@@ -503,7 +503,7 @@ describe('Server API & Socket.IO room lifecycle', () => {
     }
   }, 30_000);
 
-  it('plays a whole 喊一张 game with two bots, keeping hands and draws private', async () => {
+  it('plays a whole UNO game with two bots, keeping hands and draws private', async () => {
     const owner = await guest(), observer = await guest();
     const host = await connect(owner.token), spectator = await connect(observer.token);
     try {
@@ -546,7 +546,7 @@ describe('Server API & Socket.IO room lifecycle', () => {
     }
   }, 30_000);
 
-  it('plays a whole 丰饶岛 game with two bots, keeping hands and cards private', async () => {
+  it('plays a whole 卡坦岛 game with two bots, keeping hands and cards private', async () => {
     const owner = await guest(), observer = await guest();
     const host = await connect(owner.token), spectator = await connect(observer.token);
     try {
@@ -780,7 +780,7 @@ describe('Server API & Socket.IO room lifecycle', () => {
     }
   }, 30_000);
 
-  it('plays a whole 贪心秘境 game with bots, keeping deck, choices, and hidden banks private', async () => {
+  it('plays a whole 印加宝藏 game with bots, keeping deck, choices, and hidden banks private', async () => {
     const owner = await guest();
     const observer = await guest();
     const host = await connect(owner.token);
@@ -839,7 +839,7 @@ describe('Server API & Socket.IO room lifecycle', () => {
     }
   }, 30_000);
 
-  it('plays a whole 暗语行动 game with bots, keeping unrevealed key card private from operatives and spectators', async () => {
+  it('plays a whole 行动代号 game with bots, keeping unrevealed key card private from operatives and spectators', async () => {
     const owner = await guest();
     const observer = await guest();
     const host = await connect(owner.token);
@@ -897,7 +897,7 @@ describe('Server API & Socket.IO room lifecycle', () => {
     }
   }, 30_000);
 
-  it('restores an old waiting 地产强手 room with the 28-tile starting configuration', async () => {
+  it('restores an old waiting 大富翁 room with the 28-tile starting configuration', async () => {
     const owner = await guest();
     const host = await connect(owner.token);
     try {
@@ -919,7 +919,7 @@ describe('Server API & Socket.IO room lifecycle', () => {
     }
   });
 
-  it.each(['nanjing', 'classic40', 'quick28'])('plays a whole 地产强手 %s match with bots, keeping card decks hidden', async (mapId) => {
+  it.each(['nanjing', 'classic40', 'quick28'])('plays a whole 大富翁 %s match with bots, keeping card decks hidden', async (mapId) => {
     const owner = await guest();
     const observer = await guest();
     const host = await connect(owner.token);
@@ -973,7 +973,7 @@ describe('Server API & Socket.IO room lifecycle', () => {
     }
   }, 30_000);
 
-  it('plays a whole 琉璃拼砖 match with bots, keeping tile bag private from players and spectators', async () => {
+  it('plays a whole 花砖物语 match with bots, keeping tile bag private from players and spectators', async () => {
     const owner = await guest();
     const observer = await guest();
     const host = await connect(owner.token);
@@ -1021,7 +1021,7 @@ describe('Server API & Socket.IO room lifecycle', () => {
     }
   }, 30_000);
 
-  it('plays a whole 双城对弈 match with a bot, keeping face-down cards and reserve tokens hidden', async () => {
+  it('plays a whole 七大奇迹：对决 match with a bot, keeping face-down cards and reserve tokens hidden', async () => {
     const owner = await guest();
     const observer = await guest();
     const host = await connect(owner.token);
@@ -1076,7 +1076,7 @@ describe('Server API & Socket.IO room lifecycle', () => {
     }
   }, 30_000);
 
-  it('plays a whole 煤铁纪元 quick match with a bot, keeping drawDeck and opponent hands hidden', async () => {
+  it('plays a whole 工业革命：伯明翰 quick match with a bot, keeping drawDeck and opponent hands hidden', async () => {
     const owner = await guest();
     const observer = await guest();
     const host = await connect(owner.token);

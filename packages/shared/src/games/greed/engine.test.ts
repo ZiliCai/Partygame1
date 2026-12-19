@@ -41,7 +41,7 @@ function customState(overrides: Partial<GreedState>, seatsCount = 4): GreedState
   return { ...base, ...overrides };
 }
 
-describe('greed (贪心秘境) engine', () => {
+describe('greed (印加宝藏) engine', () => {
   it('initializes with 3–8 players and correct round-1 card counts', () => {
     expect(() => createGreed(makeSeats(2))).toThrow('3–8');
     expect(() => createGreed(makeSeats(9))).toThrow('3–8');

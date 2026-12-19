@@ -937,7 +937,48 @@ a.party-link,
   line-height: 1.6;
 }
 .member-summary strong {
+  display: block;
   font-size: 15px;
+}
+.member-compare {
+  width: 100%;
+  margin: 4px 0 2px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.member-compare th,
+.member-compare td {
+  padding: 7px 6px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #d9e4d2;
+}
+.member-compare thead th {
+  font-size: 12px;
+  font-weight: 750;
+  color: #556451;
+  border-bottom-width: 2px;
+}
+.member-compare tbody th {
+  width: 30%;
+  font-weight: 700;
+  color: #25432f;
+}
+.member-compare td {
+  color: #5d6a57;
+}
+.member-compare td:last-child {
+  width: 38%;
+  color: #1d3d2a;
+  font-weight: 650;
+}
+.member-compare .member-group th {
+  padding-top: 12px;
+  font-size: 11.5px;
+  font-weight: 750;
+  color: #7a6a3e;
+  border-bottom: 0;
 }
 .member-summary small {
   font-size: 12px;
@@ -1082,4 +1123,21 @@ html:is([data-theme='ocean'], [data-theme='twilight']) [data-club-game] .gem-bac
 /* Tables sized to the screen leave room for the guide strip while it is open. */
 .app-shell:has(> .party-coach) {
   --guide-h: 28px;
+}
+
+.party-member-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -2px 0 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #f6edd8;
+  color: #5a4519;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.party-member-note > :first-child {
+  flex-shrink: 0;
+  margin-top: 2px;
 }

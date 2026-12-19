@@ -276,3 +276,49 @@ function setItems(db: AppDatabase, userId: string, items: Record<string, number>
     .prepare('UPDATE users SET items_json = ? WHERE id = ?')
     .run(JSON.stringify(items), userId);
 }
+
+describe('match history pages', () => {
+  const DAY = 86_400_000;
+  it('shows free players 30 days, members everything, a page at a time', () => {
+    const db = freshDb();
+    const me = db.createGuest('me').user;
+    const other = db.createGuest('other').user;
+    const now = Date.UTC(2026, 11, 19, 4);
+    // One match a day for 45 days; I win every third.
+    for (let d = 0; d < 45; d++) {
+      const win = d % 3 === 0;
+      db.saveMatchResult('R' + d, result('ludo', 15, [seat(me.id, 0, win ? 1 : 2), seat(other.id, 1, win ? 2 : 1)], now - d * DAY - 1000));
+    }
+    const free = db.getMatchHistory(me.id, undefined, 20, now);
+    expect(free.matches).toHaveLength(20);
+    expect(free.hasMore).toBe(true);
+    expect(free.matches[0].finishedAt).toBeGreaterThan(free.matches[19].finishedAt);
+    const rest = db.getMatchHistory(me.id, free.matches[19].finishedAt, 20, now);
+    expect(rest.matches).toHaveLength(10);
+    expect(rest.hasMore).toBe(false);
+    expect(rest.hiddenOlder).toBe(15);
+
+    const code = db.createRedeemCode(30, 1).code;
+    db.redeemCode(me.id, code);
+    const all = db.getMatchHistory(me.id, rest.matches[9].finishedAt, 50, now);
+    expect(all.matches).toHaveLength(15);
+    expect(all.hiddenOlder).toBeUndefined();
+  });
+
+  it('counts matches and wins per Beijing month, overall and per game', () => {
+    const db = freshDb();
+    const me = db.createGuest('me').user;
+    const other = db.createGuest('other').user;
+    const now = Date.UTC(2026, 11, 19, 4);
+    // 1 December 00:30 Beijing time is still November in UTC.
+    db.saveMatchResult('A', result('ludo', 15, [seat(me.id, 0, 1), seat(other.id, 1, 2)], Date.UTC(2026, 10, 30, 16, 30)));
+    db.saveMatchResult('B', result('gomoku', 15, [seat(me.id, 0, 2), seat(other.id, 1, 1)], Date.UTC(2026, 11, 5)));
+    db.saveMatchResult('C', result('ludo', 15, [seat(me.id, 0, 2), seat(other.id, 1, 1)], Date.UTC(2026, 9, 3)));
+    const trend = db.getPlayTrend(me.id, 12, now);
+    expect(trend.overall).toHaveLength(12);
+    expect(trend.overall.at(-1)).toEqual({ month: '2026-12', matches: 2, wins: 1 });
+    expect(trend.overall.at(-2)).toEqual({ month: '2026-11', matches: 0, wins: 0 });
+    expect(trend.overall.at(-3)).toEqual({ month: '2026-10', matches: 1, wins: 0 });
+    expect(trend.games.map((g) => g.gameType)).toEqual(['ludo', 'gomoku']);
+  });
+});

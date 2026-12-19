@@ -273,7 +273,7 @@ export function citEventText(e: CitEvent, nameOf: (seat: number) => string): str
     case 'crown':
       return `${nameOf(e.seat)}拿到皇冠`;
     case 'finish':
-      return `终局：${nameOf(e.winnerSeat)}赢得王冠城邦！`;
+      return `终局：${nameOf(e.winnerSeat)}赢得富饶之城！`;
   }
 }
 
@@ -498,7 +498,7 @@ export function CitRulesModal({
               <span className="cit-kicker">规则速查</span>
               <h3 className="cit-sheet-title flex items-center gap-1.5">
                 <BookOpen className="w-4 h-4 text-[#8b5a2b]" />
-                王冠城邦
+                富饶之城
               </h3>
             </div>
             <button type="button" onClick={onClose} className="cit-icon-btn" aria-label="关闭">
@@ -710,7 +710,7 @@ export function CitSettlementModal({
             </span>
           )}
           <p className="cit-stage-kicker">终局计分</p>
-          <h2 className="cit-result-title">{winner ? `${you(winner.seatIndex) ? '你' : winner.nickname}赢得王冠城邦` : '终局结算'}</h2>
+          <h2 className="cit-result-title">{winner ? `${you(winner.seatIndex) ? '你' : winner.nickname}赢得富饶之城` : '终局结算'}</h2>
           <p className="cit-result-sub">
             {top ? `${top.total} 分` : ''}
             {` · 共 ${view.round} 轮`}

@@ -211,7 +211,7 @@ export function createGreed(
   rng: () => number = Math.random,
 ): GreedState {
   if (seats.length < 3 || seats.length > 8) {
-    throw new Error('贪心秘境支持 3–8 人');
+    throw new Error('印加宝藏支持 3–8 人');
   }
   const config = normalizeGreedConfig(rawConfig);
   const players: GreedPlayerState[] = seats.map((seat) => ({

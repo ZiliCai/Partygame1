@@ -37,7 +37,7 @@ function makeSeats(n: number): RoomSeat[] {
   }));
 }
 
-describe('foundry (煤铁纪元) engine', () => {
+describe('foundry (工业革命：伯明翰) engine', () => {
   it('keeps all active cities and merchants connected in both canal and rail networks at 2/3/4 players', () => {
     for (const playerCount of [2, 3, 4]) {
       const nodes = [

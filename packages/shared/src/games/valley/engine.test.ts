@@ -51,14 +51,14 @@ function playOut(n: number, seed: number, levels: BotLevel[]): ValleyState {
   return state;
 }
 
-describe('山谷集市 v1.0 data', () => {
+describe('骰子街 v1.0 data', () => {
   it('has 17 buildings and 4 private landmarks', () => {
     expect(BUILDINGS).toHaveLength(17);
     expect(LANDMARKS.map((l) => l.id)).toEqual(['windmill', 'arch', 'observatory', 'bell']);
   });
 });
 
-describe('山谷集市 v1.0 rules', () => {
+describe('骰子街 v1.0 rules', () => {
   it('gives every seat the same 3 coins whoever goes first', () => {
     for (const purses of [[3, 3], [3, 3, 3], [3, 3, 3, 3]]) {
       const n = purses.length;
@@ -193,7 +193,7 @@ describe('山谷集市 v1.0 rules', () => {
   });
 });
 
-describe('山谷集市 v1.0 bots', () => {
+describe('骰子街 v1.0 bots', () => {
   it('builds the windmill and uses an existing supply of ranches on normal', () => {
     const s = start();
     s.phase = 'build';

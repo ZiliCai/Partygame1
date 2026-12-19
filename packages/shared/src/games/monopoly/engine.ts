@@ -127,7 +127,7 @@ export function createMonopoly(
   rng: () => number = Math.random,
 ): MonoState {
   if (seats.length < 2 || seats.length > 4) {
-    throw new Error('地产强手支持 2–4 人');
+    throw new Error('大富翁支持 2–4 人');
   }
   const config = normalizeMonoConfig(rawConfig);
   const map = monoGetMap(config.mapId);
@@ -620,7 +620,7 @@ function applyMonopolyAction(
   rng: () => number,
 ): MonoState {
   if (state.phase === 'finished') {
-    throw new Error('本局地产强手已经结束');
+    throw new Error('本局大富翁已经结束');
   }
   const s = cloneState(state);
   syncFeatures(s, rng);

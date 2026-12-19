@@ -123,13 +123,21 @@ export function TreatBar({
 }
 
 /** Profile: coins, the things held, and the way into the shop. Tap a row for what it does. */
-export function ItemsList({ items, coins }: { items: Partial<Record<string, number>>; coins: number }) {
+export function ItemsList({
+  items,
+  coins,
+  heading = true,
+}: {
+  items: Partial<Record<string, number>>;
+  coins: number;
+  heading?: boolean;
+}) {
   const [open, setOpen] = useState<GrowthItemDef | null>(null);
   const [shop, setShop] = useState(false);
   return (
     <div>
-      <div className="flex items-center justify-between mb-2">
-        <h2 className="text-sm font-bold text-[#2C241D]">道具</h2>
+      <div className={'flex items-center mb-2 ' + (heading ? 'justify-between' : 'justify-end')}>
+        {heading && <h2 className="text-sm font-bold text-[#2C241D]">道具</h2>}
         <div className="flex items-center gap-1.5">
           <span className="flex items-center gap-1 rounded-full bg-[#2C241D] px-2 py-0.5 text-xs font-extrabold tabular-nums text-[#FDE68A]">
             <CoinIcon size={15} />

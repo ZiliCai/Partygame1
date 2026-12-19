@@ -113,7 +113,7 @@ export function createAvState(
 ): AvState {
   const n = seats.length;
   if (n < AV_MIN_PLAYERS || n > AV_MAX_PLAYERS) {
-    throw new Error(`圆桌暗影需要 ${AV_MIN_PLAYERS}–${AV_MAX_PLAYERS} 位玩家`);
+    throw new Error(`阿瓦隆需要 ${AV_MIN_PLAYERS}–${AV_MAX_PLAYERS} 位玩家`);
   }
   const cfg = normalizeAvConfig(config);
   const rolesInPlay = resolveAvRoles(n, cfg);

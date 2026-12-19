@@ -1,4 +1,4 @@
-/** 山谷集市 v1.0 engine: private landmark race, four building types, 钱庄 / 换铺 choices. */
+/** 骰子街 v1.0 engine: private landmark race, four building types, 钱庄 / 换铺 choices. */
 import type { GameEngine } from '../../engine/types.js';
 import type { BotLevel, MatchParticipantResult, RoomSeat } from '../../types/common.js';
 import {

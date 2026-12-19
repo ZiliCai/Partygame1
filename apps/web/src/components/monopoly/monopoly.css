@@ -755,7 +755,7 @@ span.mono-region-mark { width: clamp(8px, 14cqmin, 12px); height: clamp(8px, 14c
 .mono-deed-buildings img, .mono-deed-buildings svg { width: 100%; height: 100%; object-fit: contain; }
 .mono-deed-owner .mono-deed-buildings { margin-inline: 4px 0; }
 
-/* ---------- 城邦见闻: compact card + frosted-glass log (same pattern as 王冠城邦) ---------- */
+/* ---------- 城邦见闻: compact card + frosted-glass log (same pattern as 富饶之城) ---------- */
 .mono-logcard {
   display: flex;
   flex-direction: column;

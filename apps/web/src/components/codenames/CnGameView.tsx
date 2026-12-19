@@ -493,10 +493,10 @@ function RulesButton() {
           <div
             className="cn-rules-dialog"
             role="dialog"
-            aria-label="暗语行动规则"
+            aria-label="行动代号规则"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3>暗语行动 · 规则说明</h3>
+            <h3>行动代号 · 规则说明</h3>
             <ul>
               <li><CnText text="红蓝两队各由 1 名「情报官」和 1–4 名「外勤」组成，共 25 张词卡（先手队 9 张、后手队 8 张、路人 7 张、黑牌 1 张）。" /></li>
               <li><strong>情报官出题</strong>：只有双方情报官能看到 25 张词卡的秘密底图。轮到本队时，给出「1 个中文关联词 + 数字 N」（N 代表本线索相关词数；0 或 ∞ 表示不限次数）。关联词不得与任何<strong>未翻开</strong>词卡重字或包含。</li>

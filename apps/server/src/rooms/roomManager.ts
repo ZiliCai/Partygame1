@@ -20,7 +20,9 @@ import {
   type MatchResult,
   type MonoConfig,
   type RoomSeat,
+  type OpenTable,
   type RoomState,
+  MEMBER_ROOM_KEEP_DAYS,
   type ServerToClientEvents,
   type UserProfile,
   isBotLevel,
@@ -56,6 +58,8 @@ const MAX_SPECTATORS = 30;
 const MIN = 60_000;
 /** Shortest time between two throws by one player: fast enough to pelt someone, not to flood the table. */
 const PRANK_GAP_MS = 350;
+/** A member's table that stopped mid-game waits this long for the same players. */
+const MEMBER_KEEP_MS = MEMBER_ROOM_KEEP_DAYS * 24 * 60 * MIN;
 /** How long a room survives without activity, by whether anyone still has it open. */
 const ROOM_TTL_MS = {
   waiting: { empty: 30 * MIN, open: 12 * 60 * MIN },
@@ -171,6 +175,8 @@ export class RoomManager {
         this.db.deleteRoomSnapshot(code);
       }
     }
+    // Snapshots are kept as long as a member's table may wait; everything older goes now.
+    this.sweep();
   }
 
   private getEngine(gameType: GameType): GameEngine<any, any, any, any> {
@@ -298,11 +304,35 @@ export class RoomManager {
     this.io.in(code).socketsLeave(code);
   }
 
+  private ttl(room: InternalRoom): number {
+    const ttl = ROOM_TTL_MS[room.status][this.roomIsOpen(room.code) ? 'open' : 'empty'];
+    return this.isKept(room) ? Math.max(ttl, MEMBER_KEEP_MS) : ttl;
+  }
+
+  /** A member's unfinished game waits for its players, unless it runs on a clock and would finish without them. */
+  private isKept(room: InternalRoom): boolean {
+    return room.status === 'playing' && !!(room.memberKeep || room.tableHasMember) && !ENGINES[room.gameType].getNextDeadline;
+  }
+
+  /** Tables this player sits at that are still mid-game, newest first. */
+  openTablesOf(userId: string): OpenTable[] {
+    return [...this.rooms.values()]
+      .filter((r) => r.status === 'playing' && r.seats.some((s) => !s.isBot && s.userId === userId))
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+      .slice(0, 3)
+      .map((r) => ({
+        code: r.code,
+        gameType: r.gameType,
+        updatedAt: r.updatedAt,
+        others: r.seats.filter((s) => !s.isBot && s.userId !== userId).map((s) => s.nickname),
+        ...(this.isKept(r) && { keptUntil: r.updatedAt + MEMBER_KEEP_MS }),
+      }));
+  }
+
   /** Drops abandoned rooms and stale bookkeeping. Called every few minutes. */
   sweep(now = Date.now()): void {
     for (const room of [...this.rooms.values()]) {
-      const ttl = ROOM_TTL_MS[room.status][this.roomIsOpen(room.code) ? 'open' : 'empty'];
-      if (now - room.updatedAt > ttl) this.closeRoom(room.code, '房间太久没有动静，已经解散');
+      if (now - room.updatedAt > this.ttl(room)) this.closeRoom(room.code, '房间太久没有动静，已经解散');
     }
     for (const [id,at] of this.reactionAt) if(now-at>(id.startsWith('hurry:')?24*60*MIN:MIN)) this.reactionAt.delete(id);
     for (const [id, at] of this.emoteCooldowns) if (now - at > MIN) this.emoteCooldowns.delete(id);
@@ -742,10 +772,11 @@ export class RoomManager {
           (r) => r.status !== 'finished' && r.seats.some((s) => s.isHost && s.userId === user.id),
         );
         if (hosting.length >= MAX_HOSTED_ROOMS) {
-          // Make room by dropping the oldest one nobody has open, lobbies before games in progress.
+          // Make room by dropping the oldest one nobody has open: lobbies, then games in progress, then kept games.
+          const worth = (r: InternalRoom) => Number(r.status === 'playing') + Number(this.isKept(r));
           const stale = hosting
             .filter((r) => !this.roomIsOpen(r.code))
-            .sort((a, b) => Number(a.status === 'playing') - Number(b.status === 'playing') || a.updatedAt - b.updatedAt)[0];
+            .sort((a, b) => worth(a) - worth(b) || a.updatedAt - b.updatedAt)[0];
           if (!stale) throw new Error(`最多同时开 ${MAX_HOSTED_ROOMS} 个房间，先离开一个再开`);
           this.closeRoom(stale.code, '房主开了新房间，这个房间已经解散');
         }

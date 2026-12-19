@@ -218,7 +218,7 @@ function advanceCalling(s: CitState, rng: () => number): void {
     }
     pushEvent(s, { kind: 'finish', winnerSeat: s.winnerSeat });
     const winner = citFindPlayer(s.players, s.winnerSeat);
-    pushLog(s, `终局结算：${winner.nickname} 以 ${ranked[0].total} 分赢得王冠城邦！`);
+    pushLog(s, `终局结算：${winner.nickname} 以 ${ranked[0].total} 分赢得富饶之城！`);
     return;
   }
 
@@ -233,7 +233,7 @@ export function createCitState(
 ): CitState {
   const n = seats.length;
   if (n < CIT_MIN_PLAYERS || n > CIT_MAX_PLAYERS) {
-    throw new Error(`王冠城邦支持 ${CIT_MIN_PLAYERS}–${CIT_MAX_PLAYERS} 位玩家`);
+    throw new Error(`富饶之城支持 ${CIT_MIN_PLAYERS}–${CIT_MAX_PLAYERS} 位玩家`);
   }
   const cfg = normalizeCitConfig(config);
   const sortedSeats = [...seats].sort((a, b) => a.seatIndex - b.seatIndex);

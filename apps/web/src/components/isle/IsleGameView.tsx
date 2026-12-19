@@ -556,8 +556,8 @@ function RulesButton() {
       </button>
       {open && (
         <div className="isle-sheet-backdrop" onClick={() => setOpen(false)}>
-          <div className="isle-sheet isle-rules" role="dialog" aria-label="丰饶岛规则" onClick={(e) => e.stopPropagation()}>
-            <h3>丰饶岛 · 规则</h3>
+          <div className="isle-sheet isle-rules" role="dialog" aria-label="卡坦岛规则" onClick={(e) => e.stopPropagation()}>
+            <h3>卡坦岛 · 规则</h3>
             <ul>
               <li><IsleText text="开局按顺序每人建 1 座村庄、修 1 条路，再倒序来一轮。第二座村庄立刻拿到周围地块各 1 张资源。" /></li>
               <li><IsleText text="每回合先掷两颗骰子：点数对应的地块给相邻的村庄 1 张、城镇 2 张资源（山贼所在地块不产）。" /></li>

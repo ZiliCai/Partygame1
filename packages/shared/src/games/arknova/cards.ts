@@ -18,7 +18,7 @@ export const ARK_CARD_BY_ID: Record<string, ArkCardDef> = Object.fromEntries(
 
 export function arkCard(cardId: string): ArkCardDef {
   const c = ARK_CARD_BY_ID[cardId];
-  if (!c) throw new Error(`未知自然方舟卡牌: ${cardId}`);
+  if (!c) throw new Error(`未知方舟动物园卡牌: ${cardId}`);
   return c;
 }
 

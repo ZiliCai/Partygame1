@@ -1055,10 +1055,10 @@ export function ArkRulesModal({
 
   return (
     <div className="ark-modal-backdrop" onClick={onClose}>
-      <div ref={boxRef} className="ark-modal ark-rules" role="dialog" aria-label="自然方舟规则" onClick={(e) => e.stopPropagation()}>
+      <div ref={boxRef} className="ark-modal ark-rules" role="dialog" aria-label="方舟动物园规则" onClick={(e) => e.stopPropagation()}>
         <div className="ark-rules-top">
           <div className="flex items-center justify-between">
-            <h3 className="ark-sheet-title">《自然方舟》规则速查</h3>
+            <h3 className="ark-sheet-title">《方舟动物园》规则速查</h3>
             <button type="button" onClick={onClose} className="ark-icon-close" aria-label="关闭">
               <X className="w-4 h-4" />
             </button>
@@ -1351,7 +1351,7 @@ export function ArkSettlementModal({
 
   return (
     <div className="ark-modal-backdrop" onClick={onDismiss}>
-      <div className="ark-modal ark-result" role="dialog" aria-label="自然方舟终局结算" onClick={(e) => e.stopPropagation()}>
+      <div className="ark-modal ark-result" role="dialog" aria-label="方舟动物园终局结算" onClick={(e) => e.stopPropagation()}>
         <div className="ark-result-hero">
           <button type="button" onClick={onDismiss} className="ark-result-close" aria-label="回到棋盘查看">
             <X className="w-4 h-4" />

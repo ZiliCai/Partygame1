@@ -72,7 +72,7 @@ export function makeIsleBoard(rng: () => number): IsleBoard {
 }
 
 export function createIsle(seats: RoomSeat[], rng = Math.random): IsleState {
-  if (seats.length < 3 || seats.length > 4) throw new Error('丰饶岛支持 3–4 人');
+  if (seats.length < 3 || seats.length > 4) throw new Error('卡坦岛支持 3–4 人');
   const board = makeIsleBoard(rng);
   const seatIds = seats.map((s) => s.seatIndex);
   const start = Math.floor(rng() * seatIds.length);

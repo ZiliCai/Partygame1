@@ -27,7 +27,7 @@ interface Props {
   onEmote: (emoteId: string) => void;
 }
 
-/** Timing (ms), mirrored by the server's bot delays for 第六张. */
+/** Timing (ms), mirrored by the server's bot delays for 谁是牛头王. */
 const REVEAL_MS = 900;
 const STEP_MS = 480;
 const SUMMARY_MS = 2600;
@@ -367,7 +367,9 @@ export function SixthGameView({ room, view, mySeatIndex, onAction, onEmote }: Pr
       : `等 ${name(v.pickSeat!)} 选一列收走…`;
   else if (!me) prompt = notReady.length ? `等 ${notReady.length} 人出牌` : '翻牌中…';
   else if (v.chosen !== null)
-    prompt = notReady.length ? `已暗出 ${v.chosen}，等 ${notReady.map((p) => p.nickname).join('、')}（还能换）` : '翻牌中…';
+    prompt = notReady.length
+      ? `已暗出 ${v.chosen}，等 ${notReady.length > 3 ? notReady.length + ' 人' : notReady.map((p) => p.nickname).join('、')}（还能换）`
+      : '翻牌中…';
   else if (sel === null) prompt = '挑一张牌暗出，所有人出完后一起翻开';
   else if (preview === -1) prompt = `${sel} 比每列末尾都小：翻开后要选一列收走`;
   else if (previewFull) prompt = `按现在的桌面，${sel} 会成为第 ${preview! + 1} 列的第六张，收走 ${sixSum(v.rows[preview!])} 点`;
@@ -473,8 +475,8 @@ function RulesButton() {
       </button>
       {open && (
         <div className="six-rules-backdrop" onClick={() => setOpen(false)}>
-          <div className="six-rules" role="dialog" aria-label="第六张规则" onClick={(e) => e.stopPropagation()}>
-            <h3>第六张 · 规则</h3>
+          <div className="six-rules" role="dialog" aria-label="谁是牛头王规则" onClick={(e) => e.stopPropagation()}>
+            <h3>谁是牛头王 · 规则</h3>
             <ul>
               <li>104 张牌，数字 1–104。每轮每人 10 张，桌上翻开 4 张各起一列。</li>
               <li>每手所有人同时暗出一张，出齐后一起翻开，从小到大依次放下。</li>

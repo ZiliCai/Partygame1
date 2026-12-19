@@ -702,7 +702,7 @@ function RulesSheet({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-2 flex items-center gap-2">
-          <h3 className="text-base font-black text-[#2C241D]">暗电 · 规则速查</h3>
+          <h3 className="text-base font-black text-[#2C241D]">风声 · 规则速查</h3>
           <button type="button" onClick={onClose} className="ml-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[#F3EDE2] text-[#786B5D]" aria-label="关闭">
             <X className="h-4 w-4" />
           </button>
