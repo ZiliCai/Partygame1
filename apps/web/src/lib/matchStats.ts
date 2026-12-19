@@ -80,7 +80,7 @@ export function highlightLine(gameType: GameType, h: Record<string, number>): st
   if (gameType === 'avalon') {
     return `累计获胜 ${n('won')} 局 · 出征 ${n('questsJoined')} 次 · 刺中梅林 ${n('assassinatedMerlin')} 次`;
   }
-  if (gameType === 'lastcard') return `累计出牌 ${n('played')} 张 · 忘喊一张 ${n('forgot')} 次`;
+  if (gameType === 'lastcard') return `累计出牌 ${n('played')} 张 · 忘喊 UNO ${n('forgot')} 次`;
   if (gameType === 'citadels') return `累计总分 ${n('score')} · 建成 ${n('districts')} 座 · 拆城 ${n('destroyed')} 次`;
   if (gameType === 'arknova') return `累计放养动物 ${n('animals')} 只 · 支持项目 ${n('projects')} 项 · 总得分 ${n('score')}`;
   if (gameType === 'greed') return `累计带回 ${n('gems')} 宝石 · 圣物 ${n('relics')} 件 · 塌方 ${n('busts')} 次`;

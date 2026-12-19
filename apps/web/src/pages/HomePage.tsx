@@ -21,9 +21,12 @@ import {
   GAME_CATEGORY,
   MOODS,
   PARTY_CAPACITY,
+  SIMILAR_GAME,
   allowanceText,
   isSupporter,
+  foundBySimilar,
   isValidRoomCode,
+  matchesGame,
   normalizeRoomCode,
   recommendations,
   type GameCategoryId,
@@ -170,10 +173,7 @@ export function HomePage() {
   const candidates = recommendations(prefs, visible);
   const games = candidates.filter(
     (g) =>
-      (category === 'all' || GAME_CATEGORY[g.id] === category) &&
-      [g.name, g.subtitle, GAME_CATEGORIES.find((c) => c.id === GAME_CATEGORY[g.id])?.name ?? ''].some((t) =>
-        t.includes(query.trim()),
-      ),
+      (category === 'all' || GAME_CATEGORY[g.id] === category) && matchesGame(g, query),
   );
   const featured = highlights.map(byId).filter((g): g is GameCatalogEntry => !!g);
   const update = (v: DiscoveryFilter) => setPrefs(v);
@@ -382,7 +382,12 @@ export function HomePage() {
             {games.length ? (
               <div className="box-grid">
                 {games.map((g) => (
-                  <GameBox key={g.id} game={g} open={() => setPicked(g)} />
+                  <GameBox
+                    key={g.id}
+                    game={g}
+                    open={() => setPicked(g)}
+                    note={foundBySimilar(g, query) ? `题材近似《${SIMILAR_GAME[g.id]}》` : undefined}
+                  />
                 ))}
               </div>
             ) : (

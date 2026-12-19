@@ -179,7 +179,7 @@ export function LastcardGameView({ room, view, mySeatIndex, onAction, onEmote }:
         sound.playStep();
         const c = lcCard(e.card);
         if (!c.color) later(() => shout(`变成${LC_COLOR_NAMES[e.color]}色`, 'color'), 380);
-        if (e.call) later(() => bubble(e.seat, '喊一张！'), 200);
+        if (e.call) later(() => bubble(e.seat, 'UNO！'), 200);
         if (e.call) sound.playFinalRound();
         delay += 300;
       } else if (e.kind === 'draw') {
@@ -188,7 +188,7 @@ export function LastcardGameView({ room, view, mySeatIndex, onAction, onEmote }:
           sound.playMove();
           if (e.reason === 'forgot') {
             sound.playCapture();
-            shout(`${subj(e.seat)}忘了喊「喊一张」，罚摸 ${e.count} 张`, 'penalty');
+            shout(`${subj(e.seat)}忘了喊 UNO，罚摸 ${e.count} 张`, 'penalty');
           } else if (e.reason === 'penalty') {
             sound.playCapture();
             shout(`${subj(e.seat)}摸 ${e.count} 张`, 'penalty');
@@ -292,7 +292,7 @@ export function LastcardGameView({ room, view, mySeatIndex, onAction, onEmote }:
                 {!finished && nextSeat === p.seatIndex && v.turn !== p.seatIndex && <em className="lc-next">下一个</em>}
               </span>
             </div>
-            {p.handCount === 1 && !finished && <span className="lc-one">{p.called ? '喊一张！' : '最后一张'}</span>}
+            {p.handCount === 1 && !finished && <span className="lc-one">{p.called ? 'UNO！' : '最后一张'}</span>}
             {b && (
               <span key={b.key} className="lc-bubble">
                 {b.text}
@@ -459,7 +459,7 @@ export function LastcardGameView({ room, view, mySeatIndex, onAction, onEmote }:
             }}
           >
             <Megaphone className="h-4 w-4" />
-            {called ? '已喊一张' : '喊一张！'}
+            {called ? '已喊 UNO' : '喊 UNO！'}
           </button>
         )}
         <RulesButton stack={v.config.stack} callRule={v.config.callRule} />
@@ -568,8 +568,8 @@ function RulesButton({ stack, callRule }: { stack: boolean; callRule: boolean })
       </button>
       {open && (
         <div className="lc-picker-backdrop" onClick={() => setOpen(false)}>
-          <div className="lc-picker lc-rules" role="dialog" aria-label="喊一张规则" onClick={(e) => e.stopPropagation()}>
-            <h3>喊一张 · 规则</h3>
+          <div className="lc-picker lc-rules" role="dialog" aria-label="UNO 规则" onClick={(e) => e.stopPropagation()}>
+            <h3>UNO · 规则</h3>
             <ul>
               <li><LcText text="108 张牌：红黄绿蓝四色，每色 0–9 数字牌和「跳过」「反转」「加二」；另有 4 张变色、4 张变色加四。每人 7 张。" /></li>
               <li><LcText text="轮到你时，接一张和牌堆顶颜色相同、或数字/符号相同的牌；万能牌随时能出，并指定下一种颜色。" /></li>
@@ -583,8 +583,8 @@ function RulesButton({ stack, callRule }: { stack: boolean; callRule: boolean })
               </li>
               <li>
                 {callRule
-                  ? '出倒数第二张时要先点「喊一张！」，忘了喊会罚摸 2 张。'
-                  : '本房不用喊「喊一张」，剩一张也不罚。'}
+                  ? '出倒数第二张时要先点「喊 UNO！」，忘了喊会罚摸 2 张。'
+                  : '本房不用喊 UNO，剩一张也不罚。'}
               </li>
               <li><LcText text="先出完手牌的人获胜；其余人按剩牌分数排名（数字按面值，功能牌 20，万能牌 50，越少越好）。" /></li>
             </ul>

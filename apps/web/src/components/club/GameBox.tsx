@@ -5,17 +5,17 @@ import { coverOf } from '../GameCoverArt';
 export const playersText = ({ minPlayers: min, maxPlayers: max }: GameCatalogEntry) =>
   (min === max ? String(min) : min + '–' + max) + ' 人';
 
-/** A game drawn as a standing box: cover on the front, its colour on the spine. */
-export function GameBox({ game, open }: { game: GameCatalogEntry; open: () => void }) {
+/** A game drawn as a standing box: cover on the front, its name on a spine in its own colour. */
+export function GameBox({ game, open, note }: { game: GameCatalogEntry; open: () => void; note?: string }) {
   const cover = coverOf(game.id);
   const players = playersText(game);
-  return (
+  const box = (
     <button
       type="button"
       className="gbox"
       onClick={open}
       style={{ '--spine': game.accentColor } as CSSProperties}
-      aria-label={`${game.name}，${players}，${game.estimatedMinutes}${game.isNew ? '，新上线' : ''}`}
+      aria-label={`${game.name}，${players}，${game.estimatedMinutes}${game.isNew ? '，新上线' : ''}${note ? '，' + note : ''}`}
     >
       <span className="gbox-body" aria-hidden>
         <span className="gbox-front">
@@ -24,11 +24,18 @@ export function GameBox({ game, open }: { game: GameCatalogEntry; open: () => vo
           <span className="gbox-title">{game.name}</span>
           <span className="gbox-players">{players}</span>
         </span>
-        <span className="gbox-side">
+        <span className="gbox-side" data-long={game.name.length > 6 ? '' : undefined}>
           <span>{game.name}</span>
         </span>
         <span className="gbox-top" />
       </span>
     </button>
+  );
+  if (!note) return box;
+  return (
+    <div className="gbox-noted">
+      {box}
+      <small aria-hidden>{note}</small>
+    </div>
   );
 }

@@ -39,7 +39,7 @@ function deal(s: SixState, rng: () => number) {
 }
 
 export function createSixth(seats: RoomSeat[], rng = Math.random): SixState {
-  if (seats.length < 2 || seats.length > 10) throw new Error('第六张支持 2–10 人');
+  if (seats.length < 2 || seats.length > 10) throw new Error('谁是牛头王支持 2–10 人');
   const s: SixState = {
     phase: 'select',
     round: 1,

@@ -1,5 +1,5 @@
 /**
- * 糊涂符师 v0.2 — see docs/talisman/DESIGN.md.
+ * 出包魔法师 v0.2 — see docs/talisman/DESIGN.md.
  * Everyone sees the other players' talismans but not their own; cast a number you think you hold.
  */
 

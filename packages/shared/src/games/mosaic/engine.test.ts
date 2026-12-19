@@ -42,7 +42,7 @@ function countAllTiles(s: MosaicState): number {
   return total;
 }
 
-describe('mosaic (琉璃拼砖) engine', () => {
+describe('mosaic (花砖物语) engine', () => {
   it('initializes 100 tiles and 5/7/9 factories for 2–4p, and strips hidden bag from view', () => {
     for (const count of [2, 3, 4] as const) {
       const levels = Array.from({ length: count }, () => 'normal' as BotLevel);

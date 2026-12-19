@@ -358,7 +358,7 @@ export function CitadelsGameView({
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="cit-stage-kicker">终局</p>
-                  <p className="cit-stage-title">{nameOf(v.winnerSeat)}赢得王冠城邦</p>
+                  <p className="cit-stage-title">{nameOf(v.winnerSeat)}赢得富饶之城</p>
                   <p className="cit-stage-sub">{v.scores?.[0]?.total ?? 0} 分 · 共 {v.round} 轮</p>
                 </div>
                 <button type="button" onClick={() => setSettlementOpen(true)} className="cit-btn cit-btn-gold shrink-0">

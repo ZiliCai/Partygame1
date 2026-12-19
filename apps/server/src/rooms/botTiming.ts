@@ -12,13 +12,13 @@ export function botDelayFor(room: InternalRoom, botDelayMs: number): number {
     return Math.round(botDelayMs * (answered ? 0.44 : 1.45));
   }
   if (room.gameType === 'valley') {
-    // 山谷集市: let the dice land (adjust) and the coins fly (build) before the next step.
+    // 骰子街: let the dice land (adjust) and the coins fly (build) before the next step.
     if (phase === 'adjust') return Math.round(botDelayMs * 2.2);
     if (phase === 'build') return Math.round(botDelayMs * 3);
     return Math.round(botDelayMs * 1.6);
   }
   if (room.gameType === 'talisman') {
-    // 糊涂符师: each call has a ~1s reveal; a finished round shows every hidden talisman first.
+    // 出包魔法师: each call has a ~1s reveal; a finished round shows every hidden talisman first.
     const st = room.rawGameState as {
       turnCasts?: number;
       turnCount?: number;
@@ -38,7 +38,7 @@ export function botDelayFor(room: InternalRoom, botDelayMs: number): number {
     return Math.round(botDelayMs * 1.1);
   }
   if (room.gameType === 'sixth') {
-    // 第六张: after a reveal, let the cards slide into their rows (and a new round deal) before
+    // 谁是牛头王: after a reveal, let the cards slide into their rows (and a new round deal) before
     // bots pick again; within a turn, bots put their hidden cards down in quick succession.
     const st = room.rawGameState as {
       players: Array<{ chosen: number | null }>;
@@ -53,7 +53,7 @@ export function botDelayFor(room: InternalRoom, botDelayMs: number): number {
     return Math.round(k * (1300 + st.last.steps.length * 480 + (st.last.roundEnd ? 2600 : 0)));
   }
   if (room.gameType === 'isle') {
-    // 丰饶岛: after a roll let the dice land and the resource cards fly to their owners;
+    // 卡坦岛: after a roll let the dice land and the resource cards fly to their owners;
     // trade answers and discards are quick, the rest a normal beat.
     const st = room.rawGameState as { offer: unknown; events: Array<{ kind: string }> };
     const k = botDelayMs / 650;
@@ -87,7 +87,7 @@ export function botDelayFor(room: InternalRoom, botDelayMs: number): number {
     return Math.round(k * 1300);
   }
   if (room.gameType === 'lastcard') {
-    // 喊一张: a played card flies to the pile (~0.5s); drawn cards fly in one after another.
+    // UNO: a played card flies to the pile (~0.5s); drawn cards fly in one after another.
     const st = room.rawGameState as { events: Array<{ kind: string; count?: number }> };
     const k = botDelayMs / 650;
     const last = st.events[st.events.length - 1];
@@ -121,7 +121,7 @@ export function botDelayFor(room: InternalRoom, botDelayMs: number): number {
     return Math.round(k * 700);
   }
   if (room.gameType === 'greed') {
-    // 贪心秘境: quick hidden decision stagger; leave time to read revealed cards & round summaries.
+    // 印加宝藏: quick hidden decision stagger; leave time to read revealed cards & round summaries.
     const st = room.rawGameState as {
       players: Array<{ inTemple: boolean; choice: unknown }>;
       lastStep: { roundEnd: unknown } | null;
@@ -135,20 +135,20 @@ export function botDelayFor(room: InternalRoom, botDelayMs: number): number {
     return Math.round(k * 1200);
   }
   if (room.gameType === 'codenames') {
-    // 暗语行动: pause cleanly for reading clues and revealing cards.
+    // 行动代号: pause cleanly for reading clues and revealing cards.
     const k = botDelayMs / 650;
     if (phase === 'clue') return Math.round(k * 1500);
     return Math.round(k * 1250);
   }
   if (room.gameType === 'monopoly') {
-    // 地产强手: crisp beat for dice, buying, trading, and debt decisions.
+    // 大富翁: crisp beat for dice, buying, trading, and debt decisions.
     const k = botDelayMs / 650;
     if (phase === 'buy' || phase === 'trade' || phase === 'debt') return Math.round(k * 900);
     if (phase === 'manage') return Math.round(k * 850);
     return Math.round(k * 1250);
   }
   if (room.gameType === 'mosaic') {
-    // 琉璃拼砖: pause briefly after a round-end tiling score, brisk drafting beats otherwise.
+    // 花砖物语: pause briefly after a round-end tiling score, brisk drafting beats otherwise.
     const st = room.rawGameState as { events: Array<{ kind: string }> };
     const k = botDelayMs / 650;
     const last = st.events[st.events.length - 1]?.kind;
@@ -156,7 +156,7 @@ export function botDelayFor(room: InternalRoom, botDelayMs: number): number {
     return Math.round(k * 850);
   }
   if (room.gameType === 'duel') {
-    // 双城对弈: brisk drafting & wonder beats; pause slightly longer on age transitions or token triggers.
+    // 七大奇迹：对决: brisk drafting & wonder beats; pause slightly longer on age transitions or token triggers.
     const st = room.rawGameState as { events: Array<{ kind: string }> };
     const k = botDelayMs / 650;
     const last = st.events[st.events.length - 1]?.kind;
@@ -174,7 +174,7 @@ export function botDelayFor(room: InternalRoom, botDelayMs: number): number {
     return Math.round(k * 1050);
   }
   if (room.gameType === 'foundry') {
-    // 煤铁纪元: measured beat for industrial planning, pause slightly on era transitions or round ends.
+    // 工业革命：伯明翰: measured beat for industrial planning, pause slightly on era transitions or round ends.
     const st = room.rawGameState as { events: Array<{ kind: string }> };
     const k = botDelayMs / 650;
     const last = st.events[st.events.length - 1]?.kind;
@@ -218,6 +218,6 @@ export function botDelayFor(room: InternalRoom, botDelayMs: number): number {
     const someoneDone = st.players.some((p) => p.status === 'done');
     return Math.round(botDelayMs * (someoneDone ? 0.4 : 1.6));
   }
-  if (phase === 'discard') return Math.round(botDelayMs * 0.8); // 宝石工坊: returning extra gems
+  if (phase === 'discard') return Math.round(botDelayMs * 0.8); // 璀璨宝石: returning extra gems
   return phase === 'roll' ? Math.round(botDelayMs * 2.2) : Math.round(botDelayMs * 2);
 }

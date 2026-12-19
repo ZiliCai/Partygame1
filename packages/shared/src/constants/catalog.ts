@@ -103,7 +103,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'gems',
-    name: '宝石工坊',
+    name: '璀璨宝石',
     subtitle: '收宝石 · 攒卡迎贵客',
     description: '轮流拿宝石买卡牌，买下的卡能抵宝石，越买越省；看中又买不起的，可以暗中先留住。集齐颜色贵客就会登门，先到目标分的人获胜。',
     minPlayers: 2,
@@ -114,7 +114,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'valley',
-    name: '山谷集市',
+    name: '骰子街',
     subtitle: '掷骰开工 · 建齐地标',
     description: '掷出的点数决定哪些建筑开工赚钱，用收入扩建小镇，谁先建齐自己的 4 座地标就获胜。骰子一落，好几家店一起进账，最是开心。',
     minPlayers: 2,
@@ -125,7 +125,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'talisman',
-    name: '糊涂符师',
+    name: '出包魔法师',
     subtitle: '看人不见己 · 推理念符',
     description: '别人的符看得一清二楚，自己的一张都看不见。数数同门架上和废符堆里的符，猜自己能念哪一道；念错了，符纸糊一脸，全桌笑翻。',
     minPlayers: 2,
@@ -136,7 +136,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'fengsheng',
-    name: '暗电',
+    name: '风声',
     subtitle: '谍战推理 · 暗传情报',
     description: '潜伏战线和军情处暗中较量，打酱油的各怀任务。传情报、截获、破译、锁定，集齐三张本方情报就赢，收到三张假情报就会牺牲。情报递到面前，接不接最揪心。',
     minPlayers: 3,
@@ -147,7 +147,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'luckybox',
-    name: '幸运九宫',
+    name: '超级幸运盒子',
     subtitle: '翻数字 · 划九宫',
     description: '每回合翻一个数字，所有人同时在自己的 3×3 盒子里划掉它。凑满一行或一列拿星星、闪电、月亮，还可能连锁再划；越早划满整盒，分越高。',
     minPlayers: 1,
@@ -158,7 +158,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'railway',
-    name: '神州铁路',
+    name: '车票之旅',
     subtitle: '集车厢 · 抢要道连城',
     description: '攒车厢，在 39 座城市间铺自己的铁路。连通秘密车票上的两座城才算完成车票，还要争一条最长线路。抢先占下对手要走的换乘要道，最解气。',
     minPlayers: 2,
@@ -169,7 +169,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'sixth',
-    name: '第六张',
+    name: '谁是牛头王',
     subtitle: '同时暗出 · 别当第六张',
     description: '大家同时暗出一张数字牌，从小到大接到四列末尾。谁的牌成了某一列的第六张，就得收走前五张和罚点。有人罚满 66 点时结束，罚点最少的人获胜。',
     minPlayers: 2,
@@ -180,7 +180,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'isle',
-    name: '丰饶岛',
+    name: '卡坦岛',
     subtitle: '掷骰产资源 · 交易建城',
     description: '19 块六边形拼成一座海岛，掷骰决定哪里产出木材、砖块、棉花、小麦和矿石。拿它们修路、建村、升级城镇、买锦囊，缺了就找人讨价还价。先拿到 10 分的人获胜。',
     minPlayers: 3,
@@ -191,9 +191,9 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'avalon',
-    name: '圆桌暗影',
+    name: '阿瓦隆',
     subtitle: '隐匿阵营 · 选队表决',
-    description: '蓝方忠臣与红方爪牙同坐圆桌，五轮任务都要先选队、亮票表决，再秘密执行。蓝方完成三轮并藏好先知就赢；红方破坏三轮，或终局刺中先知，也能翻盘。',
+    description: '蓝方忠臣与红方爪牙同坐圆桌，五轮任务都要先选队、亮票表决，再秘密执行。蓝方完成三轮并藏好梅林就赢；红方破坏三轮，或终局刺中梅林，也能翻盘。',
     minPlayers: 5,
     maxPlayers: 10,
     estimatedMinutes: '20–40 分钟',
@@ -202,9 +202,9 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'lastcard',
-    name: '喊一张',
+    name: 'UNO',
     subtitle: '同色同数 · 先出完就赢',
-    description: '按颜色或数字往上接牌，接不上就摸；跳过、反转、加二和万能变色随时搅局。只剩一张时要喊「喊一张」，忘了罚摸两张。先出完手牌的人获胜。',
+    description: '按颜色或数字往上接牌，接不上就摸；跳过、反转、加二和万能变色随时搅局。只剩一张时要喊 UNO，忘了罚摸两张。先出完手牌的人获胜。',
     minPlayers: 2,
     maxPlayers: 10,
     estimatedMinutes: '10–20 分钟',
@@ -213,7 +213,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'citadels',
-    name: '王冠城邦',
+    name: '富饶之城',
     subtitle: '暗抽角色 · 建城读心',
     description: '每轮暗中轮抽八大角色，按编号现身收税、建造地区，或刺杀、偷窃、换牌、拆城。有人建满目标座数就终局，造价加五色与先手奖励最高者胜。',
     minPlayers: 2,
@@ -224,7 +224,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'arknova',
-    name: '自然方舟',
+    name: '方舟动物园',
     subtitle: '扩建园区 · 放养动物',
     description: '轮流运转抽牌、建造、动物、协会、赞助商五张行动牌，扩建六角形园区、放养动物、结交友好动物园和合作大学、支持保护项目。魅力与保护两轨交汇时收局，总分最高者胜。',
     minPlayers: 1,
@@ -235,7 +235,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'greed',
-    name: '贪心秘境',
+    name: '印加宝藏',
     subtitle: '结伴探险 · 见好就收',
     description: '同闯五座秘境，每步同时暗选继续深入还是携宝撤退。新宝石由留下的人平分，零头留给撤退者捡；同一陷阱出现两次就塌方，没撤的人宝石归零。五轮后宝石最多者胜。',
     minPlayers: 3,
@@ -246,7 +246,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'codenames',
-    name: '暗语行动',
+    name: '行动代号',
     subtitle: '一词暗号 · 避开黑牌',
     description: '红蓝两队围着 5×5 词板。每队情报官看着秘密底图，只说一个词和一个数字；队友照暗号逐个猜，先找齐本方全部特工就赢，碰到黑牌立刻输。队友秒懂的默契最上头。',
     minPlayers: 4,
@@ -257,7 +257,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'monopoly',
-    name: '地产强手',
+    name: '大富翁',
     subtitle: '掷骰买地 · 盖房收租',
     description: '在南京、希腊或伦敦地图上掷骰前进，买地或参加拍卖，集齐同色街区就能盖房收租。速战比净资产，经典模式可以淘汰对手。看好友一脚踩进自家高价街区，最痛快。',
     minPlayers: 2,
@@ -268,7 +268,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'mosaic',
-    name: '琉璃拼砖',
+    name: '花砖物语',
     subtitle: '取彩砖 · 拼墙计分',
     description: '每轮从工坊圆盘或中央余料区取走同色琉璃砖，排进备砖槽；集满一行就贴上 5×5 花墙，横竖连得越长分越高。整行、整列和五枚同色有加分，掉落的砖要扣分。',
     minPlayers: 2,
@@ -279,7 +279,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'duel',
-    name: '双城对弈',
+    name: '七大奇迹：对决',
     subtitle: '三纪对弈 · 三路可胜',
     description: '二人三个纪元对决。从明暗交错的金字塔牌阵轮流抽牌，攒资源、串贸易、盖奇观。军势直抵敌城或集齐六种科研符号立刻获胜，否则比三纪积分。每抽一张都怕给对手翻出好牌。',
     minPlayers: 2,
@@ -290,7 +290,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   },
   {
     id: 'foundry',
-    name: '煤铁纪元',
+    name: '工业革命：伯明翰',
     subtitle: '修运河铁路 · 建厂争先',
     description: '从运河时代走到蒸汽铁路，在英格兰中部铺路网，开煤矿、铁厂、酒坊和织造作坊。盯紧煤铁价钱、借商埠抢首卖红利，还要少花钱争下一轮先手。两个时代结算后分高者胜。',
     minPlayers: 2,

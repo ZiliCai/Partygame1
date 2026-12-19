@@ -32,7 +32,7 @@ function start(n = 2): GemsState {
   return { ...s, currentTurnIdx: 0, startTurnIdx: 0 };
 }
 
-describe('宝石工坊 data', () => {
+describe('璀璨宝石 data', () => {
   it('has an original 35/25/15 deck with balanced colors and 8 patrons', () => {
     expect(ALL_CARDS[1]).toHaveLength(35);
     expect(ALL_CARDS[2]).toHaveLength(25);
@@ -68,7 +68,7 @@ describe('宝石工坊 data', () => {
   });
 });
 
-describe('宝石工坊 rules', () => {
+describe('璀璨宝石 rules', () => {
   it('takes 3 different or 2 of the same (only when 4+ are left)', () => {
     let s = start(2);
     s = gemsEngine.applyAction(s, 0, { type: 'take', colors: ['ruby', 'amber', 'jade'] }).state;
@@ -260,7 +260,7 @@ describe('宝石工坊 rules', () => {
   });
 });
 
-describe('宝石工坊 bot levels', () => {
+describe('璀璨宝石 bot levels', () => {
   it.each(normalGames)('replays every normal action ($players players, seed $seed)', (game) => {
     for (const level of ['normal', undefined] as const) {
       const rng = seeded(game.seed);

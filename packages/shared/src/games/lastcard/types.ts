@@ -1,4 +1,4 @@
-/** 《喊一张》: the public-domain "match colour or number, empty your hand first" shedding game. Rules: docs/lastcard/RULES.md */
+/** UNO: the public-domain "match colour or number, empty your hand first" shedding game. Rules: docs/lastcard/RULES.md */
 import type { RoomSeat } from '../../types/common.js';
 
 export type LcColor = 'red' | 'yellow' | 'green' | 'blue';
@@ -21,7 +21,7 @@ export interface LcConfig {
 }
 
 export type LcAction =
-  /** `color` is required for wild cards; `call` = shout "一张" while playing the second-to-last card. */
+  /** `color` is required for wild cards; `call` = shout "UNO" while playing the second-to-last card. */
   | { type: 'play'; card: number; color?: LcColor; call?: boolean }
   /** Draw one card, or take the stacked penalty when one is pending. */
   | { type: 'draw' }
@@ -43,7 +43,7 @@ export type LcEvent =
   | { seq: number; kind: 'win'; seat: number };
 
 interface LcPublicPlayer extends Pick<RoomSeat, 'seatIndex' | 'userId' | 'nickname' | 'avatarId' | 'isBot'> {
-  /** Called "一张" and still holding exactly one card. */
+  /** Called "UNO" and still holding exactly one card. */
   called: boolean;
   /** Colours this player drew on instead of playing (public: everyone saw it). Cleared when they play that colour. */
   missed: LcColor[];

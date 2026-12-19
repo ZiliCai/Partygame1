@@ -58,7 +58,7 @@ const total = (s: IsleState) => {
   return all;
 };
 
-describe('丰饶岛 board', () => {
+describe('卡坦岛 board', () => {
   it('has the standard 19-hex geometry with 9 harbours on the coast', () => {
     expect(ISLE_HEXES).toHaveLength(19);
     expect(ISLE_VERTICES).toHaveLength(54);
@@ -86,7 +86,7 @@ describe('丰饶岛 board', () => {
   });
 });
 
-describe('丰饶岛 setup', () => {
+describe('卡坦岛 setup', () => {
   it('goes in snake order and pays out the second settlement', () => {
     let s = createIsle(seats(3), random(3));
     const order = s.order;
@@ -123,7 +123,7 @@ describe('丰饶岛 setup', () => {
   });
 });
 
-describe('丰饶岛 turns', () => {
+describe('卡坦岛 turns', () => {
   it('produces resources for the rolled number, skipping the robber', () => {
     const s = afterSetup(3, 5);
     const hex = ISLE_HEXES.find((h) => s.board.numbers[h.id] === 8)!;
@@ -303,7 +303,7 @@ function playGame(levels: BotLevel[], seed: number) {
   return s;
 }
 
-describe('丰饶岛 bots', () => {
+describe('卡坦岛 bots', () => {
   it('finish games for 3 and 4 players without breaking any rule', () => {
     for (let seed = 1; seed <= 12; seed++) {
       const n = seed % 2 ? 3 : 4;

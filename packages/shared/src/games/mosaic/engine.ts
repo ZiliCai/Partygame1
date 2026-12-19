@@ -224,7 +224,7 @@ export function createMosaic(
   rng: () => number,
 ): MosaicState {
   if (seats.length < 2 || seats.length > 4) {
-    throw new Error('《琉璃拼砖》支持 2–4 人游玩');
+    throw new Error('《花砖物语》支持 2–4 人游玩');
   }
   const config = normalizeMosaicConfig(rawConfig);
   const fullBag: MosaicColor[] = [];

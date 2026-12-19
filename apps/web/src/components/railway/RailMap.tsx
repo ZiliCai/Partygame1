@@ -279,7 +279,7 @@ export function RailMap({
         <svg
           viewBox="0 0 1040 710"
           role="group"
-          aria-label="神州铁路城市线路图"
+          aria-label="车票之旅城市线路图"
           style={{
             width: ticketWidth ?? (zoom === 0 ? '100%' : 'max(' + zoom * 100 + '%, ' + zoom * 1000 + 'px)'),
           }}

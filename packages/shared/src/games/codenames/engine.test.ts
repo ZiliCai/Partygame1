@@ -36,7 +36,7 @@ function makeSeats(n: number): RoomSeat[] {
   }));
 }
 
-describe('codenames (暗语行动) engine & word bank', () => {
+describe('codenames (行动代号) engine & word bank', () => {
   it('has a valid, deduplicated Chinese word bank covering all concepts', () => {
     expect(CN_WORDS.length).toBeGreaterThanOrEqual(240);
     expect(CN_CONCEPTS.length).toBeGreaterThanOrEqual(75);

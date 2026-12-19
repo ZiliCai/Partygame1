@@ -1,4 +1,4 @@
-/** 《丰饶岛》: faithful replica of the classic hex-island trading game (base rules). Rules: docs/isle/RULES.md */
+/** 《卡坦岛》: faithful replica of the classic hex-island trading game (base rules). Rules: docs/isle/RULES.md */
 import type { RoomSeat } from '../../types/common.js';
 
 export type IsleRes = 'wood' | 'brick' | 'cotton' | 'wheat' | 'ore';

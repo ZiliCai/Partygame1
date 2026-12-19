@@ -1,4 +1,4 @@
-/** 山谷集市 v1.0 — dice-activated town building; first to finish their own landmarks wins. */
+/** 骰子街 v1.0 — dice-activated town building; first to finish their own landmarks wins. */
 
 /** field: any roll, bank pays · shop: own roll, bank pays · food: others' roll, roller pays · estate: own roll, special. */
 export type ValleyCategory = 'field' | 'shop' | 'food' | 'estate';

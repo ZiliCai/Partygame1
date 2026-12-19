@@ -1,4 +1,4 @@
-/** 《第六张》: faithful replica of the classic 104-card "sixth card takes the row" game. Rules: docs/sixth/RULES.md */
+/** 《谁是牛头王》: faithful replica of the classic 104-card "sixth card takes the row" game. Rules: docs/sixth/RULES.md */
 import type { RoomSeat } from '../../types/common.js';
 
 export type SixAction = { type: 'play'; card: number } | { type: 'row'; row: number };

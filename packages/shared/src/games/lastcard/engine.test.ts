@@ -64,7 +64,7 @@ const act = (color: string, kind: string, k = 0) => find((c) => c.color === colo
 const wild = (k = 0) => find((c) => c.kind === 'wild', k);
 const wild4 = (k = 0) => find((c) => c.kind === 'wild4', k);
 
-describe('喊一张', () => {
+describe('UNO', () => {
   it('has the classic 108-card deck', () => {
     expect(LC_DECK.length).toBe(108);
     expect(LC_DECK.filter((c) => c.kind === 'num').length).toBe(76);

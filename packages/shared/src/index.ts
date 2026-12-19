@@ -2,6 +2,7 @@ export * from './types/party.js';
 export * from './constants/discovery.js';
 export * from './types/common.js';
 export * from './constants/catalog.js';
+export * from './constants/gameNames.js';
 export * from './constants/growth.js';
 export * from './constants/voice.js';
 export * from './engine/types.js';

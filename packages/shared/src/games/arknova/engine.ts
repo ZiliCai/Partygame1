@@ -2084,7 +2084,7 @@ export const arknovaEngine: GameEngine<ArkState, ArkAction, ArkConfig, ArkView> 
 
   createInitialState(seats: RoomSeat[], config: ArkConfig, rng: () => number = Math.random): ArkState {
     const n = seats.length;
-    if (n < 1 || n > 4) throw new Error('《自然方舟》支持 1–4 人对局');
+    if (n < 1 || n > 4) throw new Error('《方舟动物园》支持 1–4 人对局');
 
     const sortedSeats = [...seats].sort((a, b) => a.seatIndex - b.seatIndex);
     const sharedRandomMap =

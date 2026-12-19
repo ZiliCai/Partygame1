@@ -53,7 +53,7 @@ function countAll(s: TalismanState): number {
   return s.deck.length + s.secret.length + s.removed.length + s.discard.length + s.players.reduce((n, p) => n + p.rack.filter(Boolean).length, 0);
 }
 
-describe('糊涂符师 dealing', () => {
+describe('出包魔法师 dealing', () => {
   it.each([
     [2, 12, 10],
     [3, 6, 11],

@@ -27,7 +27,7 @@ export function LastcardRules({ room, isHost, update }: RuleProps) {
       </div>
       <div className="flex items-center justify-between text-xs">
         <div>
-          <p className="font-semibold text-[#2C241D]">喊「喊一张」</p>
+          <p className="font-semibold text-[#2C241D]">喊 UNO</p>
           <p className="text-[11px] text-[#786B5D]">出倒数第二张要先喊，忘了喊罚摸 2 张</p>
         </div>
         <div className="flex gap-1 bg-[#F3EDE2] p-1 rounded-xl">
@@ -56,7 +56,7 @@ export function LastcardRules({ room, isHost, update }: RuleProps) {
         </p>
         <p>
           先出完手牌的人获胜，其余人按剩牌分数排名。2–10 人，{lcConfig.stack ? '开了叠加' : '不叠加'}，
-          {lcConfig.callRule ? '要喊「喊一张」' : '不用喊「喊一张」'}。
+          {lcConfig.callRule ? '要喊 UNO' : '不用喊 UNO'}。
         </p>
       </div>
     </div>

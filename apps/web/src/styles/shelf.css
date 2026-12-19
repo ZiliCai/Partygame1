@@ -3,7 +3,7 @@
 /* ---------- Box ---------- */
 .gbox {
   --w: 150px;
-  --d: 19px;
+  --d: 46px;
   position: relative;
   flex: none;
   width: var(--w);
@@ -28,7 +28,7 @@
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: rotateX(-8deg) rotateY(-25deg);
+  transform: rotateX(-8deg) rotateY(-36deg);
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .gbox-front,
@@ -81,6 +81,9 @@
     0 1px 0 #00000080,
     0 2px 8px #000000a0;
   -webkit-text-stroke: 0.3px #fff8e6;
+  /* Long names break after 「：」, not in the middle of a word. */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .gbox-players {
   position: absolute;
@@ -116,17 +119,26 @@
   overflow: hidden;
   transform: rotateY(90deg);
   background:
-    linear-gradient(90deg, #00000038, #0000 30%, #ffffff14 70%, #00000030),
+    linear-gradient(90deg, #00000052, #0000002e 22%, #0000002e 78%, #00000057),
     var(--spine, #8a5a2b);
   box-shadow: inset 0 0 0 1px #00000030;
 }
 .gbox-side span {
   writing-mode: vertical-rl;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.2em;
-  color: #ffffffd0;
+  text-orientation: upright;
+  /* Seen at an angle the letters narrow, so they are set wider to read normally. */
+  transform: scaleX(1.45);
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #fff8e6;
+  text-shadow: 0 1px 2px #00000073;
   white-space: nowrap;
+}
+.gbox-side[data-long] span {
+  font-size: 15px;
+  letter-spacing: 0.02em;
 }
 .gbox-top {
   left: 0;
@@ -141,7 +153,7 @@
 }
 @media (hover: hover) {
   .gbox:hover .gbox-body {
-    transform: translateY(-6px) rotateX(-6deg) rotateY(-12deg);
+    transform: translateY(-6px) rotateX(-7deg) rotateY(-30deg);
   }
   .gbox:hover:before {
     transform: scale(0.9);
@@ -149,7 +161,7 @@
   }
 }
 .gbox:active .gbox-body {
-  transform: translateY(-2px) rotateX(-5deg) rotateY(-12deg) scale(0.98);
+  transform: translateY(-2px) rotateX(-7deg) rotateY(-30deg) scale(0.98);
 }
 .gbox:focus-visible {
   outline: none;
@@ -163,6 +175,18 @@
   .gbox:before {
     transition: none;
   }
+}
+
+.gbox-noted {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.gbox-noted small {
+  font-size: 12px;
+  line-height: 1.35;
+  word-break: keep-all;
+  color: var(--ash);
 }
 
 /* ---------- Shelf ---------- */
@@ -222,7 +246,7 @@
   position: relative;
   z-index: 1;
   display: flex;
-  gap: 30px;
+  gap: 24px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
@@ -317,7 +341,7 @@
 .box-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 34px 30px;
+  gap: 34px 24px;
   padding: 24px 4px 10px;
 }
 .box-grid .gbox {
@@ -384,7 +408,7 @@
 @media (max-width: 760px) {
   .gbox {
     --w: 116px;
-    --d: 15px;
+    --d: 36px;
   }
   .gbox-title {
     left: 7px;
@@ -404,7 +428,10 @@
     padding: 1px 5px;
   }
   .gbox-side span {
-    font-size: 8px;
+    font-size: 14px;
+  }
+  .gbox-side[data-long] span {
+    font-size: 11.5px;
   }
   .shelf {
     margin-top: 18px;
@@ -413,7 +440,7 @@
     font-size: 17px;
   }
   .shelf-row {
-    gap: 22px;
+    gap: 18px;
     padding: 12px 18px 13px 2px;
     margin: 0 -15px 0 -2px;
   }
@@ -445,7 +472,7 @@
   }
   .box-grid {
     grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-    gap: 26px 20px;
+    gap: 26px 16px;
     padding-top: 18px;
   }
   .box-grid .gbox-title {

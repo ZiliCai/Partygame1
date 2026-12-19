@@ -50,7 +50,7 @@ function play(n: number, seed: number, levels: BotLevel[]) {
   return s;
 }
 
-describe('第六张', () => {
+describe('谁是牛头王', () => {
   it('card penalties add up to 171', () => {
     const all = Array.from({ length: SIX_CARDS }, (_, i) => i + 1);
     expect(sixSum(all)).toBe(171);

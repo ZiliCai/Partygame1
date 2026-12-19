@@ -59,7 +59,7 @@ function checkCards(s: RailwayState) {
   expect([...ids].sort((a, b) => a - b)).toEqual(RAIL_TICKETS.map((t) => t.id));
 }
 
-describe('神州铁路', () => {
+describe('车票之旅', () => {
   it('connects all stations and prices every distinct ticket by constrained shortest distance', () => {
     expect(RAIL_CITIES).toHaveLength(39);
     expect(new Set(RAIL_TICKETS.map((t) => [t.a, t.b].sort().join('/'))).size).toBe(30);

@@ -46,7 +46,7 @@ export function lcNextSeat(s: Pick<LcState, 'players' | 'dir'>, from: number, st
 }
 
 export function createLastcard(seats: RoomSeat[], config: LcConfig = getDefaultLcConfig(), rng = Math.random): LcState {
-  if (seats.length < 2 || seats.length > 10) throw new Error('喊一张支持 2–10 人');
+  if (seats.length < 2 || seats.length > 10) throw new Error('UNO 支持 2–10 人');
   const deck = shuffle(
     Array.from({ length: LC_DECK_SIZE }, (_, i) => i),
     rng,
@@ -217,7 +217,7 @@ export function applyLastcard(state: LcState, seat: number, action: LcAction, rn
     const call = p.hand.length === 1 && !!action.call;
     p.called = call;
     push(s, { kind: 'play', seat, card: id, color, call, left: p.hand.length });
-    log(s, p.nickname + ' 出 ' + lcCardName(id) + (card.color ? '' : '，指定' + LC_COLOR_NAMES[color] + '色') + (call ? '，喊「喊一张」' : ''));
+    log(s, p.nickname + ' 出 ' + lcCardName(id) + (card.color ? '' : '，指定' + LC_COLOR_NAMES[color] + '色') + (call ? '，喊 UNO' : ''));
 
     if (p.hand.length === 0) {
       log(s, p.nickname + ' 出完了手牌');
@@ -228,7 +228,7 @@ export function applyLastcard(state: LcState, seat: number, action: LcAction, rn
       const got = drawCards(s, p, 2, rng);
       p.stats.forgot += 1;
       push(s, { kind: 'draw', seat, count: got.length, reason: 'forgot', cards: got });
-      log(s, p.nickname + ' 忘了喊「喊一张」，罚摸 ' + got.length + ' 张');
+      log(s, p.nickname + ' 忘了喊 UNO，罚摸 ' + got.length + ' 张');
     }
 
     if (card.kind === 'skip') {

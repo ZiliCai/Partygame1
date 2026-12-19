@@ -37,7 +37,7 @@ function makeSeats(n: number): RoomSeat[] {
   }));
 }
 
-describe('monopoly (地产强手) engine', () => {
+describe('monopoly (大富翁) engine', () => {
   it('validates 28-tile board, cards, and 2–4p initialization', () => {
     expect(map.nodes).toHaveLength(28);
     expect(map.chance.length).toBeGreaterThanOrEqual(10);

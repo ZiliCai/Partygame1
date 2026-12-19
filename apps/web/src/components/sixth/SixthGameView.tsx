@@ -27,7 +27,7 @@ interface Props {
   onEmote: (emoteId: string) => void;
 }
 
-/** Timing (ms), mirrored by the server's bot delays for 第六张. */
+/** Timing (ms), mirrored by the server's bot delays for 谁是牛头王. */
 const REVEAL_MS = 900;
 const STEP_MS = 480;
 const SUMMARY_MS = 2600;
@@ -475,8 +475,8 @@ function RulesButton() {
       </button>
       {open && (
         <div className="six-rules-backdrop" onClick={() => setOpen(false)}>
-          <div className="six-rules" role="dialog" aria-label="第六张规则" onClick={(e) => e.stopPropagation()}>
-            <h3>第六张 · 规则</h3>
+          <div className="six-rules" role="dialog" aria-label="谁是牛头王规则" onClick={(e) => e.stopPropagation()}>
+            <h3>谁是牛头王 · 规则</h3>
             <ul>
               <li>104 张牌，数字 1–104。每轮每人 10 张，桌上翻开 4 张各起一列。</li>
               <li>每手所有人同时暗出一张，出齐后一起翻开，从小到大依次放下。</li>
